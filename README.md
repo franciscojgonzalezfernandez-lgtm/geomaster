@@ -28,7 +28,16 @@ Three things make this hard to measure, and they shape the whole design:
 2. **Visibility depends on language and place.** In Switzerland the same business competes in DE, FR and EN. Language, country and region are parameters of every measurement, not an afterthought.
 3. **Knowing is not enough.** Each recommendation comes with literal evidence, a range of potential points (not an optimistic ceiling), and a before/after check on the prompts it affects.
 
-The first real customer is the author's own snowboard school, [rideflumserberg.ch](https://rideflumserberg.ch) (baseline mention rate 20 %, September 2026).
+### Why I am building it
+
+GEOMASTER has four jobs at once, and each one shapes a different part of the project:
+
+| Goal | What it means in practice |
+| --- | --- |
+| **Use it myself** | GEO is the new SEO: being named in AI answers matters as much as ranking on Google. My first customer is my own snowboard school, [rideflumserberg.ch](https://rideflumserberg.ch) (baseline mention rate 20 %, September 2026), and every feature is tested on it first. |
+| **Use it for my freelance clients** | As a freelance consultant I need to diagnose clients' AI visibility and prove that my work improved it, with numbers and literal evidence instead of screenshots of one chat. |
+| **Monetize a growing need** | More and more buying decisions start in an AI assistant, and Swiss/DACH SMEs have no affordable, multilingual tool to measure it. GEOMASTER is a real SaaS with plans in CHF and a hard break-even target, not a demo. |
+| **Learn, as an academic project** | Two things I wanted to master: handling **uncertain, non-deterministic results** with proper statistics (sampling, confidence intervals, minimum sample sizes, versioned measurements), and working in depth with the **three most widely used LLM APIs: OpenAI, Gemini and Claude**, including their web search and grounding tools, structured output, pricing and failure modes, behind one provider layer. |
 
 ## How it works
 
