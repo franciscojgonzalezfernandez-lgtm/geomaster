@@ -346,7 +346,7 @@ class ExtractionWorkerTest {
         assertEquals(0, new BigDecimal("0.000160").compareTo((BigDecimal) s.get("extraction_cost_chf")));
         assertEquals(0, new BigDecimal("0.000160").compareTo((BigDecimal) s.get("added_cost")), "REQ-16");
         assertEquals("ext-1", s.get("extractor"));
-        assertEquals("res-1", s.get("resolver"));
+        assertEquals("res-2", s.get("resolver"));
         assertEquals(true, s.get("engines_kept"), "analysis adds to the planner's versions");
         assertEquals(0, s.get("brands_version"));
 

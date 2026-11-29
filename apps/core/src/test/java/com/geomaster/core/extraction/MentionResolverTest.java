@@ -25,6 +25,21 @@ class MentionResolverTest {
     }
 
     @Test
+    void aTrailingBracketResolvesByTheNameBeforeItOrByItsContent() {
+        List<MentionResolver.Mention> m = RESOLVER.mentions(List.of(
+                row(1, "Ride Flumserberg (RF)", "rideflumserbergrf", null, 1),
+                row(2, "Schweizer Skischule (Skischule)", "schweizerskischuleskischule", null, 2),
+                row(3, "Snowboard Heroes (SH)", "snowboardheroessh", null, 3)));
+
+        assertEquals(OWN, m.get(0).brandId(), "name before the bracket");
+        assertEquals(RIVAL, m.get(1).brandId(), "bracket content");
+        assertNull(m.get(2).brandId(), "untracked stays untracked");
+        assertEquals(List.of(), MentionResolver.bracketKeys("Ride Flumserberg"));
+        assertEquals(List.of("ride", "rf"), MentionResolver.bracketKeys("Ride (RF)"));
+        assertEquals(MentionResolver.VERSION, "res-2");
+    }
+
+    @Test
     void namesAndDomainsOfOneBrandCollapseToTheEarliestPosition() {
         List<MentionResolver.Mention> m = RESOLVER.mentions(List.of(
                 row(1, "Snowboard Heroes", "snowboardheroes", null, 2),

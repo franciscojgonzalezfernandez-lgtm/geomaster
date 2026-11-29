@@ -28,7 +28,7 @@ public class ExtractionConfig {
             throw new IllegalStateException("geomaster.extractor is enabled but ANTHROPIC_API_KEY is not set");
         }
         ClaudeAdapter claude = new ClaudeAdapter(AnthropicClients.create(props.apiKey(), props.timeout()));
-        return new Extractor(claude, props, ExtractorPrompt.v1(), costs);
+        return new Extractor(claude, props, ExtractorPrompt.current(), costs);
     }
 
     /** Always registered; idle without an {@link Extractor} (disabled, or no test extractor). */
