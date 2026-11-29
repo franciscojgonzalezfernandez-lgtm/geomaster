@@ -28,7 +28,9 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -41,13 +43,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Runs only through {@code ./gradlew :core:extractorEval} (sets {@code -DextractorEval=true}) with
  * {@code ANTHROPIC_API_KEY}; about 131 Haiku calls, well under CHF 0.10.
+ *
+ * <p>Output cache: each extraction is stored in {@code build/eval/cache/<fingerprint>.jsonl} by answer id
+ * and answer hash. While the extractor fingerprint (prompt, schema, model, effort, thinking, max
+ * tokens) is unchanged, a later run reuses those outputs for free, so a change that only touches
+ * scoring, resolution or the report costs nothing. CI keeps the directory in the Actions cache.
+ * {@code EXTRACTOR_EVAL_FRESH=true} ignores the cache and calls the model for every answer (the monthly
+ * scheduled run does, to catch provider drift and measure run-to-run noise).
  */
 @EnabledIfSystemProperty(named = "extractorEval", matches = "true")
 class ExtractorEval {
 
     static final Path REPORT_JSON = Path.of("build/eval/extractor-report.json");
     static final Path REPORT_MD = Path.of("build/eval/extractor-report.md");
+    static final Path CACHE_DIR = Path.of("build/eval/cache");
     static final JsonMapper JSON = JsonMapper.builder().build();
+
+    /** One cached extractor output; reused only for the same answer id, answer text and fingerprint. */
+    record CachedExtraction(String id, String answerSha256, List<ExtractedBrand> brands, int dropped) {}
 
     @Test
     void extractorMeetsPrecisionAndRecallOnDatasetV1() throws Exception {
@@ -64,6 +77,11 @@ class ExtractorEval {
                 props, prompt, new CostCalculator(providers));
 
         List<EvalScorer.Gold> gold = EvalDatasetBuilder.read(EvalDatasetBuilder.DATASET).stream().map(ExtractorEval::gold).toList();
+        boolean fresh = "true".equalsIgnoreCase(System.getenv("EXTRACTOR_EVAL_FRESH"));
+        Path cacheFile = CACHE_DIR.resolve(extractor.version().fingerprint() + ".jsonl");
+        Map<String, CachedExtraction> cached = fresh ? Map.of() : readCache(cacheFile);
+        Map<String, CachedExtraction> store = new ConcurrentHashMap<>(cached);
+        AtomicInteger cacheHits = new AtomicInteger();
         Instant start = Instant.now();
         List<EvalScorer.AnswerScore> scores = new ArrayList<>();
         BigDecimal[] cost = {BigDecimal.ZERO};
@@ -74,10 +92,18 @@ class ExtractorEval {
                 fs.add(pool.submit(() -> {
                     permits.acquireUninterruptibly();
                     EvalScorer.AnswerScore s;
+                    String answerSha = sha256(g.answer());
+                    CachedExtraction hit = cached.get(g.id());
                     try {
-                        Extractor.Extraction x = extractor.extract(g.answer());
-                        add(cost, x.cost());
-                        s = EvalScorer.score(g, x.brands(), x.dropped());
+                        if (hit != null && hit.answerSha256().equals(answerSha)) {
+                            cacheHits.incrementAndGet();
+                            s = EvalScorer.score(g, hit.brands(), hit.dropped());
+                        } else {
+                            Extractor.Extraction x = extractor.extract(g.answer());
+                            add(cost, x.cost());
+                            store.put(g.id(), new CachedExtraction(g.id(), answerSha, x.brands(), x.dropped()));
+                            s = EvalScorer.score(g, x.brands(), x.dropped());
+                        }
                     } catch (ExtractionException e) {
                         add(cost, e.cost());
                         s = EvalScorer.failed(g, e.reason() + ": " + e.getMessage());
@@ -96,6 +122,7 @@ class ExtractorEval {
             }
         }
         scores.sort(java.util.Comparator.comparing(EvalScorer.AnswerScore::id));
+        writeCache(cacheFile, store);
         Duration took = Duration.between(start, Instant.now());
 
         EvalScorer.Totals all = EvalScorer.total(scores);
@@ -108,6 +135,8 @@ class ExtractorEval {
         report.put("resolverVersion", MentionResolver.VERSION);
         report.put("model", props.model());
         report.put("costChf", cost[0]);
+        report.put("cacheHits", cacheHits.get());
+        report.put("freshRun", fresh);
         report.put("durationSeconds", took.toSeconds());
         report.put("thresholds", Map.of("precision", EvalScorer.MIN_PRECISION, "recall", EvalScorer.MIN_RECALL));
         report.put("passed", all.passes());
@@ -176,7 +205,9 @@ class ExtractorEval {
         sb.append("Extractor `").append(r.get("extractorVersion")).append("` (").append(r.get("model"))
                 .append("), resolver `").append(r.get("resolverVersion")).append("`, dataset `")
                 .append(String.valueOf(r.get("datasetSha256")), 0, 12).append("`, cost CHF ").append(r.get("costChf"))
-                .append(", ").append(r.get("durationSeconds")).append(" s.\n\n");
+                .append(", ").append(r.get("durationSeconds")).append(" s, ").append(r.get("cacheHits"))
+                .append(" of ").append(scores.size()).append(" extractions from cache").append(Boolean.TRUE.equals(r.get("freshRun")) ? " (fresh run)" : "")
+                .append(".\n\n");
         sb.append("| Scope | Answers | Failed | Precision | Recall | Position | Sentiment | Recommended | TP | FP | FN |\n");
         sb.append("| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |\n");
         row(sb, "**all** (gate P ≥ 0.95, R ≥ 0.90)", all);
@@ -201,6 +232,30 @@ class ExtractorEval {
 
     private static String cell(List<String> names) {
         return String.join(", ", names).replace("|", "/");
+    }
+
+    static Map<String, CachedExtraction> readCache(Path file) throws Exception {
+        Map<String, CachedExtraction> m = new ConcurrentHashMap<>();
+        if (Files.exists(file)) {
+            for (String line : Files.readAllLines(file)) {
+                if (!line.isBlank()) {
+                    CachedExtraction c = JSON.readValue(line, CachedExtraction.class);
+                    m.put(c.id(), c);
+                }
+            }
+        }
+        return m;
+    }
+
+    static void writeCache(Path file, Map<String, CachedExtraction> entries) throws Exception {
+        Files.createDirectories(file.getParent());
+        StringBuilder sb = new StringBuilder();
+        new java.util.TreeMap<>(entries).values().forEach(c -> sb.append(JSON.writeValueAsString(c)).append('\n'));
+        Files.writeString(file, sb.toString());
+    }
+
+    static String sha256(String text) {
+        return com.geomaster.core.scan.CacheKey.sha256(text);
     }
 
     private static String sha256(Path file) throws Exception {

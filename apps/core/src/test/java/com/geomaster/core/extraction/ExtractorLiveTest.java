@@ -12,10 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * One real call to the extractor model (≈ CHF 0.001). Runs only when {@code ANTHROPIC_API_KEY} is in
- * the environment, so CI without the key skips it; it proves the API accepts prompt v1, schema v1,
- * effort and thinking as configured.
+ * One real call to the extractor model (≈ CHF 0.001); it proves the API accepts the prompt, schema,
+ * effort and thinking as configured. Billed, so it runs only with {@code GEOMASTER_PROVIDER_SMOKE=true}
+ * (like the provider smoke tests) and {@code ANTHROPIC_API_KEY}: having the key in the shell is not
+ * enough, so a plain local {@code ./gradlew :core:test} never spends.
  */
+@EnabledIfEnvironmentVariable(named = "GEOMASTER_PROVIDER_SMOKE", matches = "true")
 @EnabledIfEnvironmentVariable(named = "ANTHROPIC_API_KEY", matches = ".+")
 class ExtractorLiveTest {
 

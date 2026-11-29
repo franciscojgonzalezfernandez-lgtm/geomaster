@@ -5,10 +5,15 @@ on:
   push:
     branches: [main]
     paths: ["apps/core/**", "packages/plans/**", "packages/api-contract/**", "gradle/**", "gradlew", "settings.gradle.kts"]
-  # Weekly extractor eval against the live model (extraction-analysis REQ-21), catches provider drift.
+  # Monthly fresh extractor eval against the live model (extraction-analysis REQ-21), catches provider drift.
   schedule:
-    - cron: "0 5 * * 1"
+    - cron: "0 5 1 * *"
   workflow_dispatch:
+    inputs:
+      fresh:
+        description: "Ignore cached extractor outputs and call the model for every answer"
+        type: boolean
+        default: false
 jobs:
   core:
     runs-on: ubuntu-latest
@@ -23,8 +28,10 @@ jobs:
       - run: ./gradlew :core:build
 
   # Extractor eval (extraction-analysis T9, REQ-21, REQ-22). A required check, so the job always starts
-  # and reports; the paid eval only runs when a PR touches what shapes extractor output or scoring, on
-  # the weekly schedule, or by hand. Pushes to main skip it (the PR already ran it).
+  # and reports; the eval only runs when a PR touches what shapes extractor output or scoring, on the
+  # monthly schedule, or by hand. Pushes to main skip it (the PR already ran it). Extractor outputs are
+  # cached per fingerprint (Actions cache), so a re-run with an unchanged extractor costs nothing; the
+  # monthly run and a dispatch with fresh=true call the model for every answer.
   extractor-eval:
     runs-on: ubuntu-latest
     steps:
@@ -60,9 +67,17 @@ jobs:
           java-version: 25
       - if: steps.gate.outputs.run == 'true'
         uses: gradle/actions/setup-gradle@v4
+      # Entries are keyed by extractor fingerprint inside the files, so restoring an older cache is safe.
+      - if: steps.gate.outputs.run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: apps/core/build/eval/cache
+          key: extractor-eval-cache-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: extractor-eval-cache-
       - if: steps.gate.outputs.run == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EXTRACTOR_EVAL_FRESH: ${{ github.event_name == 'schedule' || inputs.fresh == true }}
         run: ./gradlew :core:extractorEval
       - if: always() && steps.gate.outputs.run == 'true'
         uses: actions/upload-artifact@v4
