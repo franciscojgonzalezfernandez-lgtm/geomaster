@@ -252,8 +252,15 @@ limit.
     `extraction` package (extractor, prompt, grounding, resolver), `resources/extractor/`, the Claude
     adapter, `BrandNormalizer`, `src/eval/`, the eval runner or scorer, the workflow itself,
     `geomaster.extractor.*` or `usd-to-chf` in `application.properties`, or the `anthropic-java`
-    version. It also runs weekly (Monday 05:00 UTC, catches provider drift) and by hand. Pushes to
+    version. It also runs monthly (1st, 05:00 UTC, catches provider drift) and by hand. Pushes to
     `main` skip it.
+  - Output cache (2026-11-29, to stop paying for unchanged extractors): every extraction is stored
+    under `build/eval/cache/<extractor fingerprint>.jsonl` by answer id and answer hash, kept in the
+    Actions cache. A run reuses an output only when the fingerprint (prompt, schema, model, effort,
+    thinking, max tokens) and the answer text are unchanged, so a resolver, scorer or label change is
+    scored for free on the same model outputs, and any extractor change calls the model again. The
+    monthly run and a dispatch with `fresh=true` ignore the cache (provider drift, run-to-run noise).
+    The report states how many extractions came from the cache.
   - It needs the `ANTHROPIC_API_KEY` repo secret.
   - It is a required check (REQ-22). The job always starts so the check never hangs as "expected";
     a `git diff` step against the base decides whether the paid eval runs or the job passes as
