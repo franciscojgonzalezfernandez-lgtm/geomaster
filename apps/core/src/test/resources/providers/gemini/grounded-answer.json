@@ -1,0 +1,41 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "role": "model",
+        "parts": [
+          { "text": "The user asks for a snowboard school at Flumserberg.", "thought": true },
+          { "text": "Am Flumserberg ist **Ride Flumserberg** eine beliebte Snowboardschule" },
+          { "text": " mit Kursen für Kinder und Erwachsene. Eine Alternative ist die Skischule Flumserberg." }
+        ]
+      },
+      "finishReason": "STOP",
+      "groundingMetadata": {
+        "webSearchQueries": ["Snowboardschule Flumserberg", "Flumserberg snowboard lessons"],
+        "searchEntryPoint": {
+          "renderedContent": "<style>.container{display:flex}</style><div class=\"container\"><a class=\"chip\" href=\"https://www.google.com/search?q=Snowboardschule+Flumserberg\">Snowboardschule Flumserberg</a></div>"
+        },
+        "groundingChunks": [
+          { "web": { "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AAA111", "title": "rideflumserberg.ch" } },
+          { "web": { "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/BBB222", "title": "skischule-flumserberg.ch" } },
+          { "web": { "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/CCC333", "title": "rideflumserberg.ch" } }
+        ],
+        "groundingSupports": [
+          {
+            "segment": { "startIndex": 0, "endIndex": 70, "text": "Am Flumserberg ist **Ride Flumserberg** eine beliebte Snowboardschule" },
+            "groundingChunkIndices": [0, 2]
+          }
+        ]
+      }
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 14,
+    "candidatesTokenCount": 120,
+    "toolUsePromptTokenCount": 2100,
+    "thoughtsTokenCount": 380,
+    "totalTokenCount": 2614
+  },
+  "modelVersion": "gemini-3.8-flash-001",
+  "responseId": "resp-123"
+}
