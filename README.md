@@ -14,7 +14,7 @@ GEOMASTER is a GEO (Generative Engine Optimization) visibility SaaS for Swiss an
 | **Web** | https://geomaster-coral.vercel.app (custom domain geo-masterizer.com coming with the beta) |
 | **Core API** | https://geomaster-core.fly.dev/actuator/health |
 | **Status** | Pre-beta, in production since 2026-11-24 · closed beta 2026-12-14 · public launch 2027-02-15 |
-| **Repository** | Private · public case study at launch, access on request |
+| **Repository** | Public · built in the open, one spec task per PR |
 
 ---
 
