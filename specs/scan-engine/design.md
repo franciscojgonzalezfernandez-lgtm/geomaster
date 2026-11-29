@@ -31,7 +31,10 @@ POST /v1/projects/{id}/scans ─┐          weekly scheduler ─┐
     `AnswerRequest(promptText, locale, country, region, maxSearches)` and
     `ProviderAnswer(text, List<Citation>, List<String> searchQueries, int searchCount, Usage tokens, String model, String modelVersion, String searchSuggestionsHtml, Duration latency)`.
   - Implementations: `OpenAiAdapter` (Responses API, `web_search` tool, `user_location`), `GeminiAdapter`
-    (`google_search` grounding; stores `searchEntryPoint.renderedContent`), `ClaudeAdapter` (web search
+    (`google_search` grounding; stores `searchEntryPoint.renderedContent`; resolves the
+    `vertexaisearch.cloud.google.com` redirect URIs of grounding chunks to the source URL so cited domains
+    are real; Google exposes no per-call search cap, no user location for Search grounding and no billed
+    query count, so `searchCount` = `webSearchQueries` size), `ClaudeAdapter` (web search
     server tool with `max_uses` and `user_location`). `FakeAdapter` for tests and local dev (no keys).
   - `ProviderErrors` classifies failures: retryable (timeout, 429, 5xx) vs permanent (4xx, refusal).
 - `ProviderConfig` (`geomaster.providers.<engine>.*`): enabled, model, api-key (env only), max concurrency,

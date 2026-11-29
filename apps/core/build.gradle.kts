@@ -39,6 +39,8 @@ dependencies {
 	implementation("com.anthropic:anthropic-java:3.8.0") {
 		exclude(group = "io.swagger.core.v3", module = "swagger-annotations")
 	}
+	// Gemini engine (scan-engine T8): official Google Gen AI SDK, Gemini Developer API (ADR-0007).
+	implementation("com.google.genai:google-genai:2.3.0")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1")
 	implementation("org.flywaydb:flyway-database-postgresql")
 	// Custom spans per scan and per LLM call (T11); the agent supplies the SDK at runtime.
