@@ -35,7 +35,7 @@ POST /v1/projects/{id}/scans ─┐          weekly scheduler ─┐
     `vertexaisearch.cloud.google.com` redirect URIs of grounding chunks to the source URL so cited domains
     are real; Google exposes no per-call search cap, no user location for Search grounding and no billed
     query count, so `searchCount` = `webSearchQueries` size), `ClaudeAdapter` (Messages API,
-    `web_search_20260209` server tool with `max_uses` as the search cap and an approximate `user_location`;
+    basic `web_search_20250305` server tool (the `_20260209` dynamic-filtering version returns no citations) with `max_uses` as the search cap and an approximate `user_location`;
     no system prompt; a `pause_turn` is resumed by re-sending the partial turn, at most 3 times; `searchCount`
     = `usage.server_tool_use.web_search_requests`; citations from `web_search_result_location`; a `refusal`
     stop fails the unit without retry). `FakeAdapter` for tests and local dev (no keys).
