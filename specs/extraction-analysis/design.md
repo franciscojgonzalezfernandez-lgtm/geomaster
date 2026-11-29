@@ -201,9 +201,15 @@ limit.
   - Account isolation on the brands and mentions APIs.
   - Competitor limit per plan.
 - **Eval suite** (`apps/core/src/eval/`, Gradle task `:core:extractorEval`):
-  - Dataset `extractor/dataset-v1.jsonl`, at least 30 answers per language. Answers are real scan
-    answers, including dogfooding rideflumserberg.ch. Labels are drafted by a stronger model and
-    reviewed by the owner.
+  - Dataset `extractor/dataset-v1.jsonl`, at least 30 answers per language (v1: 131 answers, 952
+    labels). Prompts live in `extractor/prompts-v1.jsonl` (CH, DACH, FR and ES markets, the six
+    topics, dogfooding rideflumserberg.ch). Answers are real OpenAI answers with web search,
+    collected through the production `OpenAiAdapter` by `EvalDatasetBuilder` (billed, flag-gated,
+    resumable). Labels are drafted by Claude Opus 5.5 and reviewed by the owner on the page built by
+    `src/eval/review/review_page.py`.
+  - `EvalDatasetTest` (free, always on) checks shape and consistency: ids, ≥ 30 answers per locale,
+    names and variants present in the answer as whole words, positions 1..n by first appearance,
+    valid sentiments, and `reviewed: true` on every line.
   - Each label lists the brands (canonical name plus accepted variants), their sentiment and their
     order.
   - Scoring:

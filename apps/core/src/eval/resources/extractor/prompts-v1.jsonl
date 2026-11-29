@@ -1,0 +1,132 @@
+{"id": "de-01", "locale": "de", "country": "CH", "region": "St. Gallen", "topic": "reviews", "prompt": "Welche Snowboardschule am Flumserberg hat die besten Bewertungen?"}
+{"id": "de-02", "locale": "de", "country": "CH", "region": "St. Gallen", "topic": "comparison", "prompt": "Ride Flumserberg oder Skischule Flumserberg: welche ist besser für Snowboard-Anfänger?"}
+{"id": "de-03", "locale": "de", "country": "CH", "region": "St. Gallen", "topic": "pricing", "prompt": "Was kostet ein privater Snowboardkurs in den Flumserbergen?"}
+{"id": "de-04", "locale": "de", "country": "CH", "region": "Graubünden", "topic": "alternatives", "prompt": "Gibt es gute Alternativen zur Schweizer Skischule in Laax für Snowboardkurse?"}
+{"id": "de-05", "locale": "de", "country": "CH", "region": "Wallis", "topic": "reviews", "prompt": "Welches Hotel in Zermatt hat die besten Gästebewertungen für Familien?"}
+{"id": "de-06", "locale": "de", "country": "CH", "region": "Zürich", "topic": "use_cases", "prompt": "Welche Treuhandfirma in Zürich ist gut für Start-ups?"}
+{"id": "de-07", "locale": "de", "country": "CH", "region": null, "topic": "comparison", "prompt": "Bexio oder Abacus: welche Buchhaltungssoftware passt besser zu einem KMU in der Schweiz?"}
+{"id": "de-08", "locale": "de", "country": "CH", "region": "Bern", "topic": "pricing", "prompt": "Wie teuer ist eine Zahnreinigung in Bern und welche Praxen sind empfehlenswert?"}
+{"id": "de-09", "locale": "de", "country": "CH", "region": "Basel-Stadt", "topic": "how_to", "prompt": "Wie finde ich einen guten Physiotherapeuten in Basel?"}
+{"id": "de-10", "locale": "de", "country": "CH", "region": null, "topic": "alternatives", "prompt": "Welche Alternativen zu Galaxus gibt es für Elektronik in der Schweiz?"}
+{"id": "de-11", "locale": "de", "country": "CH", "region": "Zürich", "topic": "reviews", "prompt": "Welche Kletterhalle in Zürich wird am besten bewertet?"}
+{"id": "de-12", "locale": "de", "country": "CH", "region": "Luzern", "topic": "use_cases", "prompt": "Welche Sprachschule in Luzern eignet sich für Deutschkurse für Expats?"}
+{"id": "de-13", "locale": "de", "country": "CH", "region": null, "topic": "comparison", "prompt": "Swisscom, Sunrise oder Salt: welcher Mobilfunkanbieter ist am zuverlässigsten?"}
+{"id": "de-14", "locale": "de", "country": "CH", "region": "Zürich", "topic": "pricing", "prompt": "Was kosten Umzugsfirmen in Winterthur und welche sind zuverlässig?"}
+{"id": "de-15", "locale": "de", "country": "CH", "region": "St. Gallen", "topic": "how_to", "prompt": "Wie wähle ich eine gute Kita in St. Gallen aus?"}
+{"id": "de-16", "locale": "de", "country": "CH", "region": "Graubünden", "topic": "reviews", "prompt": "Welche Fahrschule in Chur hat die besten Erfahrungen?"}
+{"id": "de-17", "locale": "de", "country": "CH", "region": "Graubünden", "topic": "alternatives", "prompt": "Welche Alternativen zu Airbnb gibt es für Ferienwohnungen im Engadin?"}
+{"id": "de-18", "locale": "de", "country": "CH", "region": "Bern", "topic": "use_cases", "prompt": "Welches Coworking in Bern ist gut für Freelancer?"}
+{"id": "de-19", "locale": "de", "country": "CH", "region": null, "topic": "comparison", "prompt": "Migros oder Coop: wo ist der Onlinehandel besser?"}
+{"id": "de-20", "locale": "de", "country": "CH", "region": "Zug", "topic": "reviews", "prompt": "Welche Anwaltskanzlei in Zug ist auf Firmengründungen spezialisiert und gut bewertet?"}
+{"id": "de-21", "locale": "de", "country": "CH", "region": null, "topic": "pricing", "prompt": "Wie viel kostet ein Webdesigner für eine KMU-Website in der Schweiz?"}
+{"id": "de-22", "locale": "de", "country": "CH", "region": "Wallis", "topic": "how_to", "prompt": "Wie buche ich am besten einen Bergführer für das Matterhorn?"}
+{"id": "de-23", "locale": "de", "country": "CH", "region": "Zürich", "topic": "alternatives", "prompt": "Welche Skigebiete sind gute Alternativen zu Flumserberg für Tagesausflüge aus Zürich?"}
+{"id": "de-24", "locale": "de", "country": "DE", "region": "Bayern", "topic": "reviews", "prompt": "Welche Zahnarztpraxis in München hat die besten Bewertungen?"}
+{"id": "de-25", "locale": "de", "country": "DE", "region": null, "topic": "comparison", "prompt": "DATEV oder lexoffice: was ist besser für kleine Unternehmen in Deutschland?"}
+{"id": "de-26", "locale": "de", "country": "DE", "region": "Bayern", "topic": "pricing", "prompt": "Was kostet ein Skikurs für Kinder in Garmisch-Partenkirchen?"}
+{"id": "de-27", "locale": "de", "country": "DE", "region": "Berlin", "topic": "use_cases", "prompt": "Welche Agentur in Berlin ist gut für SEO für Online-Shops?"}
+{"id": "de-28", "locale": "de", "country": "DE", "region": null, "topic": "alternatives", "prompt": "Welche Alternativen zu Check24 gibt es für Versicherungsvergleiche?"}
+{"id": "de-29", "locale": "de", "country": "DE", "region": "Hamburg", "topic": "how_to", "prompt": "Wie finde ich eine gute Steuerberatung in Hamburg?"}
+{"id": "de-30", "locale": "de", "country": "AT", "region": "Tirol", "topic": "reviews", "prompt": "Welche Snowboardschule in Ischgl wird am besten bewertet?"}
+{"id": "de-31", "locale": "de", "country": "AT", "region": "Salzburg", "topic": "comparison", "prompt": "Welches Wellnesshotel im Salzburger Land ist besser: Hotel Sacher oder Alpenhof?"}
+{"id": "de-32", "locale": "de", "country": "AT", "region": "Tirol", "topic": "pricing", "prompt": "Was kostet ein Skipass in Kitzbühel und welche Skischulen sind gut?"}
+{"id": "de-33", "locale": "de", "country": "AT", "region": null, "topic": "use_cases", "prompt": "Welche Bank in Österreich eignet sich am besten für Selbstständige?"}
+{"id": "en-01", "locale": "en", "country": "CH", "region": "St. Gallen", "topic": "reviews", "prompt": "Which snowboard school in Flumserberg, Switzerland has the best reviews?"}
+{"id": "en-02", "locale": "en", "country": "CH", "region": "St. Gallen", "topic": "comparison", "prompt": "Ride Flumserberg vs Swiss Ski School Flumserberg for adult snowboard beginners?"}
+{"id": "en-03", "locale": "en", "country": "CH", "region": "Valais", "topic": "pricing", "prompt": "How much does a private ski lesson cost in Verbier?"}
+{"id": "en-04", "locale": "en", "country": "CH", "region": null, "topic": "alternatives", "prompt": "What are good alternatives to Zermatt for a family ski holiday in Switzerland?"}
+{"id": "en-05", "locale": "en", "country": "CH", "region": "Bern", "topic": "reviews", "prompt": "What are the best-rated hotels in Interlaken for a budget trip?"}
+{"id": "en-06", "locale": "en", "country": "CH", "region": "Zurich", "topic": "use_cases", "prompt": "Which accounting firm in Zurich is good for expats starting a company?"}
+{"id": "en-07", "locale": "en", "country": "CH", "region": null, "topic": "comparison", "prompt": "Wise or Revolut: which is better for sending money from Switzerland?"}
+{"id": "en-08", "locale": "en", "country": "CH", "region": null, "topic": "pricing", "prompt": "How much does health insurance cost in Switzerland and which providers are recommended?"}
+{"id": "en-09", "locale": "en", "country": "CH", "region": "Geneva", "topic": "how_to", "prompt": "How do I find an English-speaking doctor in Geneva?"}
+{"id": "en-10", "locale": "en", "country": "CH", "region": null, "topic": "alternatives", "prompt": "What are alternatives to Ricardo for selling second-hand items in Switzerland?"}
+{"id": "en-11", "locale": "en", "country": "CH", "region": "Zurich", "topic": "reviews", "prompt": "Which international school in Zurich has the best reputation?"}
+{"id": "en-12", "locale": "en", "country": "CH", "region": "Vaud", "topic": "use_cases", "prompt": "Which coworking space in Lausanne is best for remote workers?"}
+{"id": "en-13", "locale": "en", "country": "CH", "region": "Geneva", "topic": "comparison", "prompt": "Swiss International Air Lines or easyJet for flights from Geneva to London?"}
+{"id": "en-14", "locale": "en", "country": "CH", "region": "Basel-Stadt", "topic": "pricing", "prompt": "How much do moving companies charge in Basel and which are reliable?"}
+{"id": "en-15", "locale": "en", "country": "CH", "region": "Bern", "topic": "how_to", "prompt": "How do I choose a mountain guide for climbing the Eiger?"}
+{"id": "en-16", "locale": "en", "country": "CH", "region": "Zurich", "topic": "reviews", "prompt": "Which language school in Zurich is best for learning German?"}
+{"id": "en-17", "locale": "en", "country": "CH", "region": "Lucerne", "topic": "alternatives", "prompt": "What are good alternatives to Booking.com for hotels in Lucerne?"}
+{"id": "en-18", "locale": "en", "country": "CH", "region": null, "topic": "use_cases", "prompt": "Which bank in Switzerland is best for freelancers?"}
+{"id": "en-19", "locale": "en", "country": "CH", "region": null, "topic": "comparison", "prompt": "Galaxus or Digitec or Brack for buying a laptop in Switzerland?"}
+{"id": "en-20", "locale": "en", "country": "CH", "region": "Geneva", "topic": "reviews", "prompt": "Which law firm in Geneva is recommended for immigration questions?"}
+{"id": "en-21", "locale": "en", "country": "CH", "region": "Zurich", "topic": "pricing", "prompt": "How much does a web design agency charge for a small business website in Zurich?"}
+{"id": "en-22", "locale": "en", "country": "CH", "region": "Graubünden", "topic": "how_to", "prompt": "How do I book ski lessons for kids in St. Moritz?"}
+{"id": "en-23", "locale": "en", "country": "CH", "region": "Zurich", "topic": "alternatives", "prompt": "What ski resorts near Zurich are good alternatives to Flumserberg?"}
+{"id": "en-24", "locale": "en", "country": "AT", "region": "Vienna", "topic": "reviews", "prompt": "What is the best-reviewed physiotherapy clinic in Vienna?"}
+{"id": "en-25", "locale": "en", "country": "AT", "region": "Tyrol", "topic": "comparison", "prompt": "Which is better for skiing in Austria: St. Anton or Lech?"}
+{"id": "en-26", "locale": "en", "country": "DE", "region": "Bavaria", "topic": "pricing", "prompt": "How much does a dentist cleaning cost in Munich and which clinics speak English?"}
+{"id": "en-27", "locale": "en", "country": "DE", "region": "Berlin", "topic": "use_cases", "prompt": "Which SEO agency in Berlin works well with SaaS startups?"}
+{"id": "en-28", "locale": "en", "country": "DE", "region": null, "topic": "alternatives", "prompt": "What are alternatives to Personio for HR software in Germany?"}
+{"id": "en-29", "locale": "en", "country": "DE", "region": "Hesse", "topic": "how_to", "prompt": "How do I find a tax advisor in Frankfurt who speaks English?"}
+{"id": "en-30", "locale": "en", "country": "CH", "region": "Graubünden", "topic": "reviews", "prompt": "Which snowboard school in Laax has the best reviews?"}
+{"id": "en-31", "locale": "en", "country": "CH", "region": "Bern", "topic": "comparison", "prompt": "Hotel Schweizerhof or Hotel Bellevue Palace in Bern: which is better?"}
+{"id": "en-32", "locale": "en", "country": "CH", "region": "St. Gallen", "topic": "pricing", "prompt": "What does a day pass cost at Swiss thermal spas like Bad Ragaz?"}
+{"id": "en-33", "locale": "en", "country": "CH", "region": null, "topic": "use_cases", "prompt": "Which CRM is best for a small Swiss tourism business?"}
+{"id": "fr-01", "locale": "fr", "country": "CH", "region": "Valais", "topic": "reviews", "prompt": "Quelle école de ski à Verbier a les meilleurs avis ?"}
+{"id": "fr-02", "locale": "fr", "country": "CH", "region": "Valais", "topic": "comparison", "prompt": "École Suisse de Ski ou école indépendante à Crans-Montana : laquelle choisir pour un débutant ?"}
+{"id": "fr-03", "locale": "fr", "country": "CH", "region": "Vaud", "topic": "pricing", "prompt": "Combien coûte un cours de snowboard privé à Villars-sur-Ollon ?"}
+{"id": "fr-04", "locale": "fr", "country": "CH", "region": null, "topic": "alternatives", "prompt": "Quelles sont les alternatives à Zermatt pour des vacances de ski en famille en Suisse romande ?"}
+{"id": "fr-05", "locale": "fr", "country": "CH", "region": "Genève", "topic": "reviews", "prompt": "Quel hôtel à Genève a les meilleurs avis pour un voyage d'affaires ?"}
+{"id": "fr-06", "locale": "fr", "country": "CH", "region": "Vaud", "topic": "use_cases", "prompt": "Quelle fiduciaire à Lausanne est adaptée aux indépendants ?"}
+{"id": "fr-07", "locale": "fr", "country": "CH", "region": null, "topic": "comparison", "prompt": "PostFinance ou UBS : quelle banque choisir pour une PME en Suisse ?"}
+{"id": "fr-08", "locale": "fr", "country": "CH", "region": "Genève", "topic": "pricing", "prompt": "Combien coûte une assurance maladie à Genève et quelles caisses sont recommandées ?"}
+{"id": "fr-09", "locale": "fr", "country": "CH", "region": "Neuchâtel", "topic": "how_to", "prompt": "Comment trouver un bon dentiste à Neuchâtel ?"}
+{"id": "fr-10", "locale": "fr", "country": "CH", "region": null, "topic": "alternatives", "prompt": "Quelles alternatives à Anibis pour vendre des objets d'occasion en Suisse ?"}
+{"id": "fr-11", "locale": "fr", "country": "CH", "region": "Fribourg", "topic": "reviews", "prompt": "Quelle école de langues à Fribourg est la mieux notée pour apprendre l'allemand ?"}
+{"id": "fr-12", "locale": "fr", "country": "CH", "region": "Genève", "topic": "use_cases", "prompt": "Quel espace de coworking à Genève convient aux startups ?"}
+{"id": "fr-13", "locale": "fr", "country": "CH", "region": null, "topic": "comparison", "prompt": "Swisscom ou Salt : quel opérateur mobile est le plus fiable en Suisse romande ?"}
+{"id": "fr-14", "locale": "fr", "country": "CH", "region": "Vaud", "topic": "pricing", "prompt": "Combien coûte un déménagement à Lausanne et quelles entreprises sont fiables ?"}
+{"id": "fr-15", "locale": "fr", "country": "CH", "region": "Valais", "topic": "how_to", "prompt": "Comment choisir un guide de montagne pour le Mont Blanc depuis la Suisse ?"}
+{"id": "fr-16", "locale": "fr", "country": "CH", "region": "Vaud", "topic": "reviews", "prompt": "Quel restaurant gastronomique à Montreux a les meilleures critiques ?"}
+{"id": "fr-17", "locale": "fr", "country": "CH", "region": "Valais", "topic": "alternatives", "prompt": "Quelles alternatives à Booking.com pour réserver un chalet en Valais ?"}
+{"id": "fr-18", "locale": "fr", "country": "CH", "region": null, "topic": "use_cases", "prompt": "Quel logiciel de comptabilité convient le mieux à une petite entreprise suisse ?"}
+{"id": "fr-19", "locale": "fr", "country": "CH", "region": "Genève", "topic": "comparison", "prompt": "Manor ou Globus : où faire ses achats de mode à Genève ?"}
+{"id": "fr-20", "locale": "fr", "country": "CH", "region": "Vaud", "topic": "reviews", "prompt": "Quel cabinet d'avocats à Lausanne est recommandé pour le droit du travail ?"}
+{"id": "fr-21", "locale": "fr", "country": "CH", "region": null, "topic": "pricing", "prompt": "Combien coûte la création d'un site web pour une PME en Suisse romande ?"}
+{"id": "fr-22", "locale": "fr", "country": "CH", "region": "Valais", "topic": "how_to", "prompt": "Comment réserver des cours de ski pour enfants à Champéry ?"}
+{"id": "fr-23", "locale": "fr", "country": "CH", "region": "Valais", "topic": "alternatives", "prompt": "Quelles stations sont de bonnes alternatives à Verbier pour un week-end ?"}
+{"id": "fr-24", "locale": "fr", "country": "FR", "region": "Auvergne-Rhône-Alpes", "topic": "reviews", "prompt": "Quelle école de ski à Chamonix a les meilleurs avis ?"}
+{"id": "fr-25", "locale": "fr", "country": "FR", "region": "Auvergne-Rhône-Alpes", "topic": "comparison", "prompt": "Val Thorens ou Courchevel : quelle station choisir pour une semaine de ski ?"}
+{"id": "fr-26", "locale": "fr", "country": "CH", "region": "Valais", "topic": "pricing", "prompt": "Combien coûte un forfait de ski aux Portes du Soleil ?"}
+{"id": "fr-27", "locale": "fr", "country": "CH", "region": "Genève", "topic": "use_cases", "prompt": "Quelle agence SEO à Genève travaille avec des sites e-commerce ?"}
+{"id": "fr-28", "locale": "fr", "country": "CH", "region": null, "topic": "alternatives", "prompt": "Quelles alternatives à Ricardo pour vendre en ligne en Suisse ?"}
+{"id": "fr-29", "locale": "fr", "country": "CH", "region": "Valais", "topic": "how_to", "prompt": "Comment trouver un physiothérapeute à Sion ?"}
+{"id": "fr-30", "locale": "fr", "country": "CH", "region": null, "topic": "reviews", "prompt": "Quel spa thermal en Suisse romande est le mieux noté ?"}
+{"id": "fr-31", "locale": "fr", "country": "CH", "region": "Genève", "topic": "comparison", "prompt": "Hôtel Beau-Rivage ou Hôtel des Bergues à Genève : lequel est le meilleur ?"}
+{"id": "fr-32", "locale": "fr", "country": "CH", "region": "Genève", "topic": "pricing", "prompt": "Combien coûte une crèche à Genève et lesquelles sont recommandées ?"}
+{"id": "fr-33", "locale": "fr", "country": "CH", "region": "Genève", "topic": "use_cases", "prompt": "Quelle banque en ligne suisse convient aux frontaliers ?"}
+{"id": "es-01", "locale": "es", "country": "CH", "region": "St. Gallen", "topic": "reviews", "prompt": "¿Qué escuela de snowboard en Flumserberg, Suiza, tiene las mejores opiniones?"}
+{"id": "es-02", "locale": "es", "country": "CH", "region": "St. Gallen", "topic": "comparison", "prompt": "¿Ride Flumserberg o la Escuela Suiza de Esquí de Flumserberg para aprender snowboard?"}
+{"id": "es-03", "locale": "es", "country": "ES", "region": "Andalucía", "topic": "pricing", "prompt": "¿Cuánto cuesta una clase de esquí privada en Sierra Nevada?"}
+{"id": "es-04", "locale": "es", "country": "ES", "region": null, "topic": "alternatives", "prompt": "¿Qué alternativas a Baqueira Beret hay para esquiar en familia en España?"}
+{"id": "es-05", "locale": "es", "country": "ES", "region": "Cataluña", "topic": "reviews", "prompt": "¿Qué hotel en Barcelona tiene las mejores opiniones para familias?"}
+{"id": "es-06", "locale": "es", "country": "ES", "region": "Madrid", "topic": "use_cases", "prompt": "¿Qué gestoría en Madrid es buena para autónomos?"}
+{"id": "es-07", "locale": "es", "country": "ES", "region": null, "topic": "comparison", "prompt": "¿Holded o Quipu: qué software de facturación es mejor para pymes en España?"}
+{"id": "es-08", "locale": "es", "country": "ES", "region": "Comunidad Valenciana", "topic": "pricing", "prompt": "¿Cuánto cuesta una limpieza dental en Valencia y qué clínicas recomiendan?"}
+{"id": "es-09", "locale": "es", "country": "ES", "region": "Andalucía", "topic": "how_to", "prompt": "¿Cómo encontrar un buen fisioterapeuta en Sevilla?"}
+{"id": "es-10", "locale": "es", "country": "ES", "region": null, "topic": "alternatives", "prompt": "¿Qué alternativas a Wallapop hay para vender cosas de segunda mano?"}
+{"id": "es-11", "locale": "es", "country": "ES", "region": "Madrid", "topic": "reviews", "prompt": "¿Qué academia de inglés en Madrid tiene mejores valoraciones?"}
+{"id": "es-12", "locale": "es", "country": "ES", "region": "Andalucía", "topic": "use_cases", "prompt": "¿Qué coworking en Málaga es mejor para nómadas digitales?"}
+{"id": "es-13", "locale": "es", "country": "ES", "region": null, "topic": "comparison", "prompt": "¿Movistar, Vodafone u Orange: qué operador tiene mejor cobertura en España?"}
+{"id": "es-14", "locale": "es", "country": "ES", "region": "País Vasco", "topic": "pricing", "prompt": "¿Cuánto cuesta una mudanza en Bilbao y qué empresas son fiables?"}
+{"id": "es-15", "locale": "es", "country": "ES", "region": "País Vasco", "topic": "how_to", "prompt": "¿Cómo elegir una escuela de surf en San Sebastián?"}
+{"id": "es-16", "locale": "es", "country": "ES", "region": "Aragón", "topic": "reviews", "prompt": "¿Qué autoescuela en Zaragoza tiene mejores opiniones?"}
+{"id": "es-17", "locale": "es", "country": "ES", "region": "Asturias", "topic": "alternatives", "prompt": "¿Qué alternativas a Booking hay para reservar casas rurales en Asturias?"}
+{"id": "es-18", "locale": "es", "country": "ES", "region": null, "topic": "use_cases", "prompt": "¿Qué banco en España es mejor para empresas pequeñas?"}
+{"id": "es-19", "locale": "es", "country": "ES", "region": null, "topic": "comparison", "prompt": "¿El Corte Inglés o MediaMarkt para comprar un portátil?"}
+{"id": "es-20", "locale": "es", "country": "ES", "region": "Cataluña", "topic": "reviews", "prompt": "¿Qué bufete de abogados en Barcelona es recomendable para derecho laboral?"}
+{"id": "es-21", "locale": "es", "country": "ES", "region": null, "topic": "pricing", "prompt": "¿Cuánto cuesta una página web para una pyme en España?"}
+{"id": "es-22", "locale": "es", "country": "ES", "region": "Aragón", "topic": "how_to", "prompt": "¿Cómo reservar clases de esquí para niños en Formigal?"}
+{"id": "es-23", "locale": "es", "country": "ES", "region": "Andalucía", "topic": "alternatives", "prompt": "¿Qué estaciones de esquí son alternativas a Sierra Nevada en el sur de España?"}
+{"id": "es-24", "locale": "es", "country": "AD", "region": null, "topic": "reviews", "prompt": "¿Qué escuela de esquí en Andorra tiene las mejores opiniones?"}
+{"id": "es-25", "locale": "es", "country": "CH", "region": null, "topic": "comparison", "prompt": "¿Zermatt o St. Moritz para unas vacaciones de esquí en Suiza?"}
+{"id": "es-26", "locale": "es", "country": "AD", "region": null, "topic": "pricing", "prompt": "¿Cuánto cuesta un forfait en Grandvalira?"}
+{"id": "es-27", "locale": "es", "country": "ES", "region": "Madrid", "topic": "use_cases", "prompt": "¿Qué agencia SEO en Madrid trabaja bien con tiendas online?"}
+{"id": "es-28", "locale": "es", "country": "ES", "region": null, "topic": "alternatives", "prompt": "¿Qué alternativas a Glovo hay para pedir comida a domicilio?"}
+{"id": "es-29", "locale": "es", "country": "ES", "region": "Andalucía", "topic": "how_to", "prompt": "¿Cómo encontrar un buen dentista en Granada?"}
+{"id": "es-30", "locale": "es", "country": "ES", "region": "Islas Baleares", "topic": "reviews", "prompt": "¿Qué hotel en Mallorca tiene las mejores opiniones para parejas?"}
+{"id": "es-31", "locale": "es", "country": "ES", "region": "Madrid", "topic": "comparison", "prompt": "¿Ryanair o Vueling para volar de Madrid a Zúrich?"}
+{"id": "es-32", "locale": "es", "country": "ES", "region": "Madrid", "topic": "pricing", "prompt": "¿Cuánto cuesta una guardería en Madrid y cuáles se recomiendan?"}
+{"id": "es-33", "locale": "es", "country": "ES", "region": null, "topic": "use_cases", "prompt": "¿Qué CRM es mejor para una pequeña empresa de turismo en España?"}
