@@ -34,6 +34,7 @@ Context that is not fully captured in the PRD or the ADRs. Read after `docs/PRD.
 | Core | Fly.io app `geomaster-core` (fra, shared-cpu-1x 1 GB, always on, ~USD 6/month), https://geomaster-core.fly.dev | `.github/workflows/deploy-core.yml` (`FLY_API_TOKEN` repo secret); manual: `gh workflow run deploy-core.yml` |
 | Database | Neon Postgres (EU). Web uses the pooled URL; core uses the direct JDBC URL. Flyway migrates on core boot | — |
 
+- Fly org `personal` was still on the free trial with no card on 2026-11-29: Fly stops trial machines 5 minutes after each start, so core was down most of the time. Fix: add a card in Fly billing. `scripts/ensure-core-running.sh` runs after every deploy and every 3 hours (`core-uptime.yml`); it restarts a stopped core and fails the run so GitHub emails the owner.
 - Secrets live only in Vercel env (production) and `fly secrets`; names are listed in `apps/core/fly.toml`. Never in the repo.
 - Google OAuth client (project `geomaster-515216`) has redirect URIs for localhost:3000, geo-masterizer.com and geomaster-coral.vercel.app.
 - Traces go to Langfuse EU (project in the owner's Langfuse org; AI features off). Spans: `scan.plan`, `scan.unit`, `chat <model>`, `scan.finalize`; session = scan id; no prompt/answer text unless `geomaster.telemetry.capture-content=true`. Key rotation: `scripts/set-langfuse-secret.sh`, then redeploy.

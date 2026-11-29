@@ -18,3 +18,8 @@ jobs:
       - run: flyctl deploy . --config apps/core/fly.toml --dockerfile apps/core/Dockerfile --remote-only
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      # A deploy keeps a machine's previous state: if it was stopped, it stays stopped. Start it and
+      # wait for health, so a green deploy means core is serving.
+      - run: scripts/ensure-core-running.sh || scripts/ensure-core-running.sh
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
