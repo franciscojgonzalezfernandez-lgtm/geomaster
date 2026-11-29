@@ -124,6 +124,9 @@ public final class UnitExecutor {
         if (retryable && u.attempt() < props.maxAttempts()) {
             return queue.markRetry(u, error, props.backoff(u.attempt())) ? Outcome.RETRY : Outcome.LOST_LEASE;
         }
+        // A unit that fails for good must be visible in the logs, not only in scan_unit.last_error (NFR-10).
+        log.warn("Unit {} on {} failed after attempt {} ({}): {}", u.id(), u.engine().id(), u.attempt(),
+                retryable ? "retries exhausted" : "not retryable", error);
         return queue.markFailed(u, error) ? Outcome.FAILED : Outcome.LOST_LEASE;
     }
 }
