@@ -73,7 +73,9 @@ POST /v1/projects/{id}/scans ─┐          weekly scheduler ─┐
 - `llm_call` (shared, not tenant-owned; the cache): `id`, `cache_key unique`, `engine`, `model`,
   `model_version`, `locale`, `country`, `region`, `prompt_sha256`, `answer_text`, `search_queries jsonb`,
   `search_count`, `input_tokens`, `output_tokens`, `cost_chf`, `price_version`, `search_suggestions_html`,
-  `latency_ms`, `created_at`.
+  `latency_ms`, `created_at`. `cache_key` = prompt hash | engine | model | locale | country | region | UTC
+  day, plus `|s<n>` for sample n ≥ 2, so the baseline's second sample (REQ-4) is a fresh answer and
+  each sample is still shared across accounts (fixed 2026-11-29; before, sample 2 copied sample 1).
 - `llm_call_citation`: `llm_call_id`, `position`, `url`, `title`, `domain`.
 - Tenant view: `scan_unit.llm_call_id` links an account's unit to the (possibly shared) call; the
   cost an account is charged is the cost of calls its units caused (cache hit → 0).

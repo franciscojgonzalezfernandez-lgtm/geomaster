@@ -164,6 +164,21 @@ class ScanQueueTest {
     }
 
     @Test
+    void baselineSamplesAreSeparateCallsButEachIsSharedAcrossAccounts() {
+        Fixture a = fixture("Snowboardschule für Anfänger?");
+        Fixture b = fixture("Snowboardschule für Anfänger?");
+        unit(a, Engine.OPENAI, 1);
+        unit(a, Engine.OPENAI, 2);
+        unit(b, Engine.OPENAI, 1);
+        unit(b, Engine.OPENAI, 2);
+        drainUntilIdle();
+
+        assertEquals(2, CALLS.get(Engine.OPENAI).get(), "sample 2 is a new answer (REQ-4), not a copy of sample 1");
+        int hits = db.sql("SELECT count(*) FROM scan_unit WHERE cache_hit AND cost_chf = 0").query(Integer.class).single();
+        assertEquals(2, hits, "account b reuses both samples (FR-SCN-04)");
+    }
+
+    @Test
     void retryableErrorsRetryThenSucceedWithoutRepeatingDoneUnits() {
         Fixture f = fixture("Q retry");
         unit(f, Engine.OPENAI, 1);

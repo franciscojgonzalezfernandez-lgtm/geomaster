@@ -50,9 +50,9 @@ public class ScanQueueRepository {
                         attempts = u.attempts + 1
                     FROM claimable c
                     WHERE u.id = c.id
-                    RETURNING u.id, u.account_id, u.scan_id, u.prompt_id, u.prompt_version, u.engine, u.locale, u.attempts
+                    RETURNING u.id, u.account_id, u.scan_id, u.prompt_id, u.prompt_version, u.engine, u.locale, u.sample, u.attempts
                 )
-                SELECT c.id, c.account_id, c.scan_id, c.engine, c.locale, c.attempts AS attempt,
+                SELECT c.id, c.account_id, c.scan_id, c.engine, c.locale, c.sample, c.attempts AS attempt,
                        v.text AS prompt_text, p.country, p.region
                 FROM claimed c
                 JOIN prompt_version v ON v.prompt_id = c.prompt_id AND v.version = c.prompt_version
@@ -69,6 +69,7 @@ public class ScanQueueRepository {
                         rs.getObject("scan_id", UUID.class),
                         Engine.fromId(rs.getString("engine")),
                         rs.getString("locale"),
+                        rs.getInt("sample"),
                         rs.getInt("attempt"),
                         rs.getString("prompt_text"),
                         rs.getString("country"),
