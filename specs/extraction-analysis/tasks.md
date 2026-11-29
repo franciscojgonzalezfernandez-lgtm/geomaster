@@ -16,7 +16,7 @@
       totals and versions; `ReResolveJob` after brand edits. (REQ-12..REQ-15, REQ-18)
 - [x] T7 — Mentions API `GET /v1/scans/{id}/mentions`; contract regenerated. (REQ-24)
 - [x] T8 — Eval dataset v1: ≥ 30 labelled answers per language from real scans (owner reviews labels). (REQ-20)
-- [ ] T9 — 🔑 `:core:extractorEval` scoring and report + `extractor-eval` CI job (path-gated, weekly) as a
+- [x] T9 — 🔑 `:core:extractorEval` scoring and report + `extractor-eval` CI job (path-gated, weekly) as a
       required check. (REQ-21, REQ-22)
 - [ ] T10 — Web project page: brands editor (own brand name and aliases, competitors with plan limit,
       localized EN/DE/FR/ES) and per-answer mentions under the scan. (REQ-1..REQ-3, REQ-23, REQ-24)

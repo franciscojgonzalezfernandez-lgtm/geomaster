@@ -212,18 +212,33 @@ limit.
     valid sentiments, and `reviewed: true` on every line.
   - Each label lists the brands (canonical name plus accepted variants), their sentiment and their
     order.
-  - Scoring:
-    - Micro precision and recall on (answer, brand) after resolution, overall and per language.
-    - Position exact-match.
-    - Sentiment accuracy.
+  - Scoring (`EvalScorer`, pure, unit-tested in `EvalScorerTest`):
+    - Micro precision and recall on (answer, brand) after resolution, overall and per language. Each
+      gold brand becomes a tracked brand whose name and variants are its aliases (domain-like variants
+      are domain aliases); the production `GroundingCheck` and `MentionResolver` then run on the model
+      output. A mention resolved to a gold brand is a true positive; an untracked one is a false
+      positive; a gold brand nothing resolves to is a false negative. A failed extraction makes all its
+      gold brands false negatives.
+    - Position exact-match, as rank among the true positives (gold order vs predicted order), so one
+      extra or missing brand does not shift every later position.
+    - Sentiment and recommended accuracy over true positives.
+  - Runner `ExtractorEval`, run only by `./gradlew :core:extractorEval` (it sets
+    `-DextractorEval=true`). It binds the production `geomaster.extractor.*` config from
+    `application.properties`, so env overrides such as `EXTRACTOR_MODEL` are evaluated exactly as
+    they would run.
   - Gate: precision ≥ 0.95 and recall ≥ 0.90 overall. Per-language figures and position and
     sentiment accuracy are reported and tracked, not gating, until a beta baseline exists.
-  - The report (JSON + Markdown) is uploaded as a CI artifact. It records the dataset hash,
+  - The report (`build/eval/extractor-report.json` and `.md`, also the job summary) is uploaded as
+    a CI artifact. It lists the worst answers with missed and extra brands. It records the dataset hash,
     extractor version, cost and duration.
   - Cost per run ≈ 120 × USD 0.0005 ≈ USD 0.06.
 - **CI:**
-  - The `extractor-eval` job in `ci-core.yml` runs when paths under `extractor/`, the eval dataset,
-    or `geomaster.extractor.*` config change, and weekly on a schedule.
+  - The `extractor-eval` job in `ci-core.yml` runs the paid eval when a pull request touches the
+    `extraction` package (extractor, prompt, grounding, resolver), `resources/extractor/`, the Claude
+    adapter, `BrandNormalizer`, `src/eval/`, the eval runner or scorer, the workflow itself,
+    `geomaster.extractor.*` or `usd-to-chf` in `application.properties`, or the `anthropic-java`
+    version. It also runs weekly (Monday 05:00 UTC, catches provider drift) and by hand. Pushes to
+    `main` skip it.
   - It needs the `ANTHROPIC_API_KEY` repo secret.
   - It is a required check (REQ-22). The job always starts so the check never hangs as "expected";
     a `git diff` step against the base decides whether the paid eval runs or the job passes as
