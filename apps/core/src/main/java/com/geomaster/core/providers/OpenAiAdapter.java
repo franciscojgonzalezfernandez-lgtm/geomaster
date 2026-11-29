@@ -115,7 +115,9 @@ public final class OpenAiAdapter implements ProviderAdapter {
                 }
             } else if (item.isWebSearchCall()) {
                 ResponseFunctionWebSearch call = item.asWebSearchCall();
-                var search = call.action().search();
+                // The action can be absent (seen live on a call that only opened a page); the strict
+                // accessor would throw, so read it leniently and skip calls without a search action.
+                var search = call._action().asKnown().flatMap(ResponseFunctionWebSearch.Action::search);
                 if (search.isPresent()) {
                     searchCalls++;
                     search.get().queries().ifPresentOrElse(queries::addAll,

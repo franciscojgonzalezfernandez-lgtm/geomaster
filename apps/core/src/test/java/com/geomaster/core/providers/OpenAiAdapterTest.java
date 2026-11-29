@@ -48,6 +48,19 @@ class OpenAiAdapterTest {
     }
 
     @Test
+    void toleratesWebSearchCallWithoutAction() throws IOException {
+        String json = new String(OpenAiAdapterTest.class
+                .getResourceAsStream("/providers/openai/web-search-answer.json").readAllBytes())
+                .replaceAll(",\\s*\"action\": \\{\\s*\"type\": \"open_page\",\\s*\"url\": \"[^\"]*\"\\s*\\}", "");
+        assertThat(json).doesNotContain("open_page");
+        Response r = ObjectMappers.jsonMapper().readValue(json, Response.class);
+
+        ProviderAnswer a = OpenAiAdapter.toAnswer(r, "chat-latest", Duration.ZERO);
+        assertThat(a.text()).startsWith("Am Flumserberg ist Ride Flumserberg");
+        assertThat(a.searchQueries()).containsExactly("Snowboardschule Flumserberg", "Flumserberg snowboard lessons");
+    }
+
+    @Test
     void failedResponseIsPermanent() throws IOException {
         String json = new String(OpenAiAdapterTest.class
                 .getResourceAsStream("/providers/openai/web-search-answer.json").readAllBytes())
