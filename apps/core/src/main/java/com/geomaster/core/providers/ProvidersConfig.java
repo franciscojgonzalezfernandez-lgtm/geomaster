@@ -1,5 +1,7 @@
 package com.geomaster.core.providers;
 
+import com.geomaster.core.providers.claude.AnthropicClients;
+import com.geomaster.core.providers.claude.ClaudeAdapter;
 import com.geomaster.core.providers.gemini.GeminiAdapter;
 import com.geomaster.core.providers.gemini.RedirectResolver;
 import com.google.genai.Client;
@@ -72,6 +74,17 @@ public class ProvidersConfig {
         GeminiAdapter geminiAdapter(Client geminiClient, ProvidersProperties props) {
             return new GeminiAdapter(geminiClient, props.engine(Engine.GEMINI).model(),
                     RedirectResolver.http(Duration.ofSeconds(5)));
+        }
+    
+        /** Claude engine (scan-engine T9); registered only when enabled, and then a key is mandatory. */
+        @Bean
+        @ConditionalOnProperty(prefix = "geomaster.providers.engines.claude", name = "enabled", havingValue = "true")
+        ClaudeAdapter claudeAdapter(ProvidersProperties props) {
+            ProvidersProperties.EngineProperties p = props.engine(Engine.CLAUDE);
+            if (!p.hasApiKey()) {
+                throw new IllegalStateException("geomaster.providers.engines.claude is enabled but ANTHROPIC_API_KEY is not set");
+            }
+            return new ClaudeAdapter(AnthropicClients.create(p.apiKey(), p.timeout()), p.model());
         }
     }
 }
