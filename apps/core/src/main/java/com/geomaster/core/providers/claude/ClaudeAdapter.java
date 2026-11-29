@@ -20,7 +20,7 @@ import com.anthropic.models.messages.TextBlockParam;
 import com.anthropic.models.messages.ThinkingConfigAdaptive;
 import com.anthropic.models.messages.ThinkingConfigDisabled;
 import com.anthropic.models.messages.UserLocation;
-import com.anthropic.models.messages.WebSearchTool20260209;
+import com.anthropic.models.messages.WebSearchTool20250305;
 import com.geomaster.core.providers.AnswerRequest;
 import com.geomaster.core.providers.Engine;
 import com.geomaster.core.providers.ProviderAdapter;
@@ -38,9 +38,13 @@ import java.util.Optional;
 
 /**
  * Claude over the official Anthropic Java SDK (ADR-0007). It is both the Claude engine of a scan
- * (scan-engine T9: Messages API with the {@code web_search} server tool, an approximate user location
+ * (scan-engine T9: Messages API with the basic {@code web_search_20250305} server tool, an approximate user location
  * and {@code max_uses} as the per-call search cap, FR-SCN-01, FR-OPS-03) and the structured extractor
  * (extraction-analysis T4).
+ *
+ * <p>Not {@code web_search_20260209}: its dynamic filtering runs the searches inside generated code, so
+ * the answer carries no citations, and in a live probe (2026-11-29) it cost 2–3× more input tokens and
+ * wasted searches on failing scripts.
  *
  * <p>Like the other engines, the prompt is sent as-is with no system prompt, so the answer resembles
  * what a user of the consumer app would get. The SDK's own retries are off: the scan queue owns
@@ -100,7 +104,7 @@ public final class ClaudeAdapter implements ProviderAdapter {
      * {@code pause_turn}; they are sent back as assistant content so the server resumes the turn.
      */
     static MessageCreateParams answerParams(String model, AnswerRequest request, List<Message> paused) {
-        WebSearchTool20260209.Builder search = WebSearchTool20260209.builder().maxUses((long) request.maxSearches());
+        WebSearchTool20250305.Builder search = WebSearchTool20250305.builder().maxUses((long) request.maxSearches());
         if (request.country() != null) {
             UserLocation.Builder location = UserLocation.builder().country(request.country());
             if (request.region() != null && !request.region().isBlank()) {

@@ -49,7 +49,7 @@ class ClaudeEngineTest {
         assertThat(b.at("/messages").size()).isEqualTo(1);
 
         JsonNode tool = b.at("/tools/0");
-        assertThat(tool.get("type").asText()).isEqualTo("web_search_20260209");
+        assertThat(tool.get("type").asText()).isEqualTo("web_search_20250305");
         assertThat(tool.get("name").asText()).isEqualTo("web_search");
         assertThat(tool.get("max_uses").asLong()).as("FR-OPS-03").isEqualTo(2);
         assertThat(tool.at("/user_location/type").asText()).isEqualTo("approximate");
