@@ -42,8 +42,10 @@ scan finalized + all extractions terminal ──► MentionResolver(project bran
   - model `claude-haiku-5-5` (config `geomaster.extractor.model`; NFR-12).
   - Structured outputs: `output_config.format` with type `json_schema` and the schema below.
   - Effort `low` (`output_config.effort`). Haiku 5.5 runs adaptive thinking by default; thinking
-    `disabled` is accepted at effort `high` or below and is tried first, with the eval deciding (T4).
-  - `max_tokens` 2,000.
+    `disabled` is accepted at effort `high` or below and was tried first, with the eval deciding (T4).
+    The eval chose `adaptive` (ext-2): with thinking off, whole lists of resorts flipped between
+    runs and precision stayed at 0.94–0.945.
+  - `max_tokens` 8,000 (ext-2; 2,000 cut off 12 of 131 answers once thinking was on).
   - No `temperature` (rejected on current API versions).
   - System prompt (fixed, cacheable): the extraction rules, with the answer passed in the user turn
     inside a delimited document block, labelled as data (REQ-11).
@@ -58,6 +60,13 @@ scan finalized + all extractions terminal ──► MentionResolver(project bran
   "Brand" means a named company, product, venue, school or service that a customer could choose.
   Places, generic categories and the AI engines themselves do not count. Few-shot examples in all
   four languages live in the prompt.
+- **Prompt v2** (`extractor/prompt-v2.txt`, ext-2; schema unchanged), from the T9 baseline errors:
+  - Software, apps, platforms, marketplaces, booking and comparison sites, banks, insurers and
+    publications count, also when only mentioned in passing or in a long list or a table.
+  - Ski resorts, ski areas and destinations are places, even in "alternatives to" lists or tables
+    of resorts. A resort's operating company, school or pass counts.
+  - Sources that appear only as citation links or bare URLs are citations, not mentions.
+  - A bracketed abbreviation after a name is not part of the name.
 - **`ExtractorVersion`**: `ext-<n>` from config, plus a fingerprint (sha256 of prompt template,
   schema, model, effort, thinking, max tokens). A unit test pins fingerprint → version, so changing
   any input without bumping the version fails the build (REQ-17).
@@ -89,6 +98,8 @@ scan finalized + all extractions terminal ──► MentionResolver(project bran
 - **`MentionResolver`** details (T6):
   - A mention matches on its name key or the stem of the domain the answer gave. Untracked names
     collapse by key like tracked ones, and positions are renumbered 1..n after collapsing.
+  - res-2: a name with a trailing bracket ("Zurich International School (ZIS)") that does not match
+    also tries the key of the part before the bracket, then the key of the bracket content.
   - A cited domain belongs to a brand when it equals one of the brand's domain aliases, is a
     subdomain of one, or has the same stem (another TLD). The own brand wins a tie.
   - Citations are classified for every done unit, even when its extraction failed: they need no
@@ -219,6 +230,10 @@ limit.
       output. A mention resolved to a gold brand is a true positive; an untracked one is a false
       positive; a gold brand nothing resolves to is a false negative. A failed extraction makes all its
       gold brands false negatives.
+    - Citation-only brands (owner decision, 2026-11-29): a gold or predicted brand whose forms appear
+      only inside markdown citation links or bare URLs is a cited source. Citation classes and the
+      Authority axis already cover it, so it counts neither as a hit, nor as a miss, nor as an
+      extra. The report counts these brands as `citationOnlyExcluded`.
     - Position exact-match, as rank among the true positives (gold order vs predicted order), so one
       extra or missing brand does not shift every later position.
     - Sentiment and recommended accuracy over true positives.

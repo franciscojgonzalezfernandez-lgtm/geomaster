@@ -20,7 +20,8 @@ import java.util.UUID;
  * <ul>
  *   <li>A mention resolves when its name key, or the stem of the domain the answer gave, is one of a
  *       brand's keys (its name key plus every alias key, {@link BrandNormalizer}). Keys are unique per
- *       project, so the match is never ambiguous.</li>
+ *       project, so the match is never ambiguous. A name with a trailing bracket ("Zurich International
+ *       School (ZIS)") also tries the name without it, then the bracket content (res-2).</li>
  *   <li>Two names of one brand in one answer count once at the earliest position; untracked names
  *       collapse by key the same way. Positions are then renumbered 1..n (REQ-8, REQ-13).</li>
  *   <li>A cited domain is own or competitor when it is one of the brand's domain aliases or a
@@ -30,7 +31,7 @@ import java.util.UUID;
  */
 public final class MentionResolver {
 
-    public static final String VERSION = "res-1";
+    public static final String VERSION = "res-2";
     public static final String OWN = "own";
     public static final String COMPETITOR = "competitor";
     public static final String THIRD_PARTY = "third_party";
@@ -68,6 +69,11 @@ public final class MentionResolver {
         List<Mention> out = new ArrayList<>();
         for (Extracted e : sorted) {
             BrandKeys brand = byKey.get(e.normalized());
+            for (String alt : bracketKeys(e.name())) {
+                if (brand == null) {
+                    brand = byKey.get(alt);
+                }
+            }
             if (brand == null && e.domain() != null && !e.domain().isBlank()) {
                 brand = byKey.get(BrandNormalizer.domain(e.domain()));
             }
@@ -78,6 +84,24 @@ public final class MentionResolver {
             }
         }
         return List.copyOf(out);
+    }
+
+    private static final java.util.regex.Pattern TRAILING_BRACKET = java.util.regex.Pattern.compile("^(.+?)\\s*\\(([^()]+)\\)\\s*$");
+
+    /** "Geneva University Hospitals (HUG)" → keys of "Geneva University Hospitals" and "HUG"; else none. */
+    static List<String> bracketKeys(String name) {
+        java.util.regex.Matcher m = TRAILING_BRACKET.matcher(name == null ? "" : name.strip());
+        if (!m.matches()) {
+            return List.of();
+        }
+        List<String> keys = new ArrayList<>(2);
+        for (String part : List.of(m.group(1), m.group(2))) {
+            String k = BrandNormalizer.name(part);
+            if (!k.isEmpty()) {
+                keys.add(k);
+            }
+        }
+        return keys;
     }
 
     public List<Citation> citations(List<UrlScanner.Cited> cited) {

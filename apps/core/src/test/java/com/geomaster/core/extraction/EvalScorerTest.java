@@ -68,6 +68,23 @@ class EvalScorerTest {
     }
 
     @Test
+    void citationOnlyBrandsAreNeitherHitsNorMissesNorExtras() {
+        String answer = "Ride Flumserberg ist top. ([myswitzerland.com](https://www.myswitzerland.com/ski)) Mehr: https://elpais.com/x";
+        EvalScorer.Gold gold = new EvalScorer.Gold("de-y", "de", answer, List.of(
+                new EvalScorer.GoldBrand("Ride Flumserberg", List.of(), "positive", false, 1),
+                new EvalScorer.GoldBrand("myswitzerland.com", List.of(), "neutral", false, 2)));
+
+        EvalScorer.AnswerScore s = EvalScorer.score(gold, List.of(
+                brand(1, "Ride Flumserberg", null, "positive", false, "Ride Flumserberg ist top."),
+                brand(2, "elpais.com", null, "neutral", false, "https://elpais.com/x")), 0);
+        assertThat(s.tp()).isEqualTo(1);
+        assertThat(s.fp()).isZero();
+        assertThat(s.fn()).isZero();
+        assertThat(s.citationOnly()).isEqualTo(1);
+        assertThat(EvalScorer.failed(gold, "refusal").fn()).isEqualTo(1);
+    }
+
+    @Test
     void failedExtractionMissesEveryGoldBrandAndTotalsGate() {
         EvalScorer.AnswerScore failed = EvalScorer.failed(GOLD, "refusal");
         assertThat(failed.fn()).isEqualTo(3);

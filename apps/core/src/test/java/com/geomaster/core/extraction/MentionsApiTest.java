@@ -82,7 +82,7 @@ class MentionsApiTest extends ApiTestSupport {
         mvc.perform(get(url).header("Authorization", s.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.extractorVersion").value("ext-1"))
-                .andExpect(jsonPath("$.resolverVersion").value("res-1"))
+                .andExpect(jsonPath("$.resolverVersion").value("res-2"))
                 .andExpect(jsonPath("$.answersExtracted").value(1))
                 .andExpect(jsonPath("$.answers[0].unitId").value(seeded.unit().toString()))
                 .andExpect(jsonPath("$.answers[0].engine").value("openai"))

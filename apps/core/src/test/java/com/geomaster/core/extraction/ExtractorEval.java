@@ -59,7 +59,7 @@ class ExtractorEval {
         Binder binder = Binder.get(env);
         ExtractorProperties props = binder.bind("geomaster.extractor", ExtractorProperties.class).get();
         ProvidersProperties providers = binder.bind("geomaster.providers", ProvidersProperties.class).get();
-        ExtractorPrompt prompt = ExtractorPrompt.v1();
+        ExtractorPrompt prompt = ExtractorPrompt.current();
         Extractor extractor = new Extractor(new ClaudeAdapter(AnthropicClients.create(key, props.timeout())),
                 props, prompt, new CostCalculator(providers));
 
@@ -161,6 +161,7 @@ class ExtractorEval {
         m.put("sentimentAccuracy", round(t.sentimentAccuracy()));
         m.put("recommendedAccuracy", round(t.recommendedAccuracy()));
         m.put("groundingRejections", t.groundingRejections());
+        m.put("citationOnlyExcluded", t.citationOnly());
         return m;
     }
 

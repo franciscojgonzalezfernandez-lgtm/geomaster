@@ -18,5 +18,9 @@
 - [x] T8 — Eval dataset v1: ≥ 30 labelled answers per language from real scans (owner reviews labels). (REQ-20)
 - [x] T9 — 🔑 `:core:extractorEval` scoring and report + `extractor-eval` CI job (path-gated, weekly) as a
       required check. (REQ-21, REQ-22)
+- [x] T11 — 🔑 Extractor ext-2 to pass the T9 gate: prompt v2 (places and resorts, products and
+      platforms, citation-only sources, bracketed abbreviations), thinking adaptive with max tokens
+      8000, resolver res-2 (bracket keys), eval scores citation-only brands as citations. Then make
+      `extractor-eval` a required check. (REQ-5, REQ-12, REQ-21, REQ-22)
 - [ ] T10 — Web project page: brands editor (own brand name and aliases, competitors with plan limit,
       localized EN/DE/FR/ES) and per-answer mentions under the scan. (REQ-1..REQ-3, REQ-23, REQ-24)
