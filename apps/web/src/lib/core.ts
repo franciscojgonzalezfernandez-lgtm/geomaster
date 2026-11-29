@@ -4,6 +4,7 @@ import type { paths } from "@geomaster/api-contract";
 import createClient from "openapi-fetch";
 
 import { auth } from "./auth";
+import { coldStartFetch } from "./core-fetch";
 import { db } from "./db";
 import { serviceTokenClaims } from "./token-claims";
 
@@ -18,11 +19,15 @@ async function mintServiceToken(userId: string, account?: { id: string; planId: 
   return token;
 }
 
+/** Waits up to 45 s for a stopped core machine to boot instead of failing the request. */
+const coreFetch = coldStartFetch();
+
 /** A typed core client whose every request carries the given bearer token. */
 function clientWithToken(token: string) {
   return createClient<paths>({
     baseUrl: coreUrl(),
     headers: { Authorization: `Bearer ${token}` },
+    fetch: coreFetch,
   });
 }
 
