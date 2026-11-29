@@ -34,8 +34,11 @@ POST /v1/projects/{id}/scans ─┐          weekly scheduler ─┐
     (`google_search` grounding; stores `searchEntryPoint.renderedContent`; resolves the
     `vertexaisearch.cloud.google.com` redirect URIs of grounding chunks to the source URL so cited domains
     are real; Google exposes no per-call search cap, no user location for Search grounding and no billed
-    query count, so `searchCount` = `webSearchQueries` size), `ClaudeAdapter` (web search
-    server tool with `max_uses` and `user_location`). `FakeAdapter` for tests and local dev (no keys).
+    query count, so `searchCount` = `webSearchQueries` size), `ClaudeAdapter` (Messages API,
+    `web_search_20260209` server tool with `max_uses` as the search cap and an approximate `user_location`;
+    no system prompt; a `pause_turn` is resumed by re-sending the partial turn, at most 3 times; `searchCount`
+    = `usage.server_tool_use.web_search_requests`; citations from `web_search_result_location`; a `refusal`
+    stop fails the unit without retry). `FakeAdapter` for tests and local dev (no keys).
   - `ProviderErrors` classifies failures: retryable (timeout, 429, 5xx) vs permanent (4xx, refusal).
 - `ProviderConfig` (`geomaster.providers.<engine>.*`): enabled, model, api-key (env only), max concurrency,
   max searches per call, request timeout, prices (input/output per 1M tokens, per 1k searches) + `price-version`.
