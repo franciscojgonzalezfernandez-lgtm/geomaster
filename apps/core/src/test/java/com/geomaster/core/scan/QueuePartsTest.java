@@ -38,6 +38,9 @@ class QueuePartsTest {
         assertNotEquals(base, CacheKey.of("Beste Skischule?", Engine.OPENAI, "m", "en", "CH", "SG", day));
         assertNotEquals(base, CacheKey.of("Beste Skischule?", Engine.OPENAI, "m", "de", "AT", "SG", day));
         assertNotEquals(base, CacheKey.of("Beste Skischule?", Engine.OPENAI, "m", "de", "CH", "SG", day.plusDays(1)));
+        // Baseline sample 2 (REQ-4) is its own provider call; sample 1 keeps the old key format.
+        assertEquals(base, CacheKey.of("Beste Skischule?", Engine.OPENAI, "m", "de", "CH", "SG", day, 1));
+        assertNotEquals(base, CacheKey.of("Beste Skischule?", Engine.OPENAI, "m", "de", "CH", "SG", day, 2));
     }
 
     @Test

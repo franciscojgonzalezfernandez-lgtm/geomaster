@@ -75,7 +75,7 @@ public final class UnitExecutor {
     private Outcome runDeduplicated(ClaimedUnit u, ProviderAdapter adapter) {
         ProvidersProperties.EngineProperties engine = providers.engine(u.engine());
         String key = CacheKey.of(u.promptText(), u.engine(), engine.model(), u.locale(), u.country(), u.region(),
-                LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC));
+                LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC), u.sample());
 
         ReentrantLock lock = inFlight.computeIfAbsent(key, k -> new ReentrantLock());
         lock.lock();
