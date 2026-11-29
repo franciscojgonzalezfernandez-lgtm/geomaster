@@ -35,6 +35,7 @@ Context that is not fully captured in the PRD or the ADRs. Read after `docs/PRD.
 | Database | Neon Postgres (EU). Web uses the pooled URL; core uses the direct JDBC URL. Flyway migrates on core boot | — |
 
 - Fly org `personal` was still on the free trial with no card on 2026-11-29: Fly stops trial machines 5 minutes after each start, so core was down most of the time. Fix: add a card in Fly billing. `scripts/ensure-core-running.sh` runs after every deploy and every 3 hours (`core-uptime.yml`); it restarts a stopped core and fails the run so GitHub emails the owner.
+- While on the trial, web waits for a stopped core instead of failing: `apps/web/src/lib/core-fetch.ts` retries 502/503 and connection errors for up to 45 s (core boots in about 30 s), so the first page or action after a stop is slow, not broken.
 - Secrets live only in Vercel env (production) and `fly secrets`; names are listed in `apps/core/fly.toml`. Never in the repo.
 - Google OAuth client (project `geomaster-515216`) has redirect URIs for localhost:3000, geo-masterizer.com and geomaster-coral.vercel.app.
 - Traces go to Langfuse EU (project in the owner's Langfuse org; AI features off). Spans: `scan.plan`, `scan.unit`, `chat <model>`, `scan.finalize`; session = scan id; no prompt/answer text unless `geomaster.telemetry.capture-content=true`. Key rotation: `scripts/set-langfuse-secret.sh`, then redeploy.
