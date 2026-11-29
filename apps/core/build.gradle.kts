@@ -82,6 +82,20 @@ tasks.register<Test>("updateApiContract") {
 	outputs.upToDateWhen { false }
 }
 
+// Paid extractor eval (extraction-analysis T9, REQ-21): runs ExtractorEval against the eval dataset
+// with ANTHROPIC_API_KEY and fails below precision 0.95 or recall 0.90. Report in build/eval/.
+tasks.register<Test>("extractorEval") {
+	description = "Scores the production extractor on the eval dataset (billed, needs ANTHROPIC_API_KEY)."
+	group = "verification"
+	testClassesDirs = sourceSets["test"].output.classesDirs
+	classpath = sourceSets["test"].runtimeClasspath
+	useJUnitPlatform()
+	filter { includeTestsMatching("com.geomaster.core.extraction.ExtractorEval") }
+	systemProperty("extractorEval", "true")
+	testLogging { showStandardStreams = true }
+	outputs.upToDateWhen { false }
+}
+
 val copyOtelAgent by tasks.registering(Copy::class) {
 	description = "Copies the OpenTelemetry Java agent to build/otel/opentelemetry-javaagent.jar."
 	from(otelAgent)
