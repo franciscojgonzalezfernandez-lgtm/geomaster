@@ -30,7 +30,7 @@ Context that is not fully captured in the PRD or the ADRs. Read after `docs/PRD.
 
 | Piece | Where | Deploys |
 | --- | --- | --- |
-| Web | Vercel project `geomaster`, https://geomaster-coral.vercel.app, functions in `fra1` | Vercel GitHub integration on push to `main`; previews per PR |
+| Web | Vercel project `geomaster` (personal scope, not "Javi's team"), https://geo-masterizer.com (canonical; `www` 308 → apex; geomaster-coral.vercel.app still serves), functions in `fra1` | Vercel GitHub integration on push to `main`; previews per PR |
 | Core | Fly.io app `geomaster-core` (fra, shared-cpu-1x 1 GB, always on, ~USD 6/month), https://geomaster-core.fly.dev | `.github/workflows/deploy-core.yml` (`FLY_API_TOKEN` repo secret); manual: `gh workflow run deploy-core.yml` |
 | Database | Neon Postgres (EU). Web uses the pooled URL; core uses the direct JDBC URL. Flyway migrates on core boot | — |
 
@@ -38,14 +38,16 @@ Context that is not fully captured in the PRD or the ADRs. Read after `docs/PRD.
 - While on the trial, web waits for a stopped core instead of failing: `apps/web/src/lib/core-fetch.ts` retries 502/503 and connection errors for up to 45 s (core boots in about 30 s), so the first page or action after a stop is slow, not broken.
 - Secrets live only in Vercel env (production) and `fly secrets`; names are listed in `apps/core/fly.toml`. Never in the repo.
 - Google OAuth client (project `geomaster-515216`) has redirect URIs for localhost:3000, geo-masterizer.com and geomaster-coral.vercel.app.
+- Domain geo-masterizer.com bought through Vercel (2026-11-30); DNS on Vercel nameservers, managed with `vercel dns`. Production env: `BETTER_AUTH_URL` = `SITE_URL` = https://geo-masterizer.com, `EMAIL_FROM` = `GEOMASTER <hello@geo-masterizer.com>`. Core: `WEB_JWKS_URI` = https://geo-masterizer.com/api/auth/jwks, `SERVICE_TOKEN_ISSUER` = `SERVICE_TOKEN_AUDIENCE` = https://geo-masterizer.com.
+- Resend: geo-masterizer.com verified in eu-west-1 for sending and receiving (DKIM, `send`/`rsend` CNAMEs, DMARC `p=none`, apex MX). Inbound mail lands in the Resend inbox `javi@geo-masterizer.com`; Resend has no forwarding to Gmail. The owner sends as `javi@geo-masterizer.com` from Gmail through Resend SMTP (`smtp.resend.com`, user `resend`), reply-to set to the owner's Gmail.
 - Traces go to Langfuse EU (project in the owner's Langfuse org; AI features off). Spans: `scan.plan`, `scan.unit`, `chat <model>`, `scan.finalize`; session = scan id; no prompt/answer text unless `geomaster.telemetry.capture-content=true`. Key rotation: `scripts/set-langfuse-secret.sh`, then redeploy.
 - Core runs all three engines in production: `OPENAI_ENABLED`, `GEMINI_ENABLED` and `CLAUDE_ENABLED` are `true` (Fly secrets). Gemini (scan-engine T8, `gemini-3.8-flash`) runs on the prepaid balance of the Gemini API project; Google Cloud gift credits do not apply to it. `GeminiSmokeTest` passed live on 2026-11-29 (~CHF 0.027 per answer, citations resolved to source URLs). Claude (T9, model `claude-sonnet-5-5`) reuses `ANTHROPIC_API_KEY`. A `402 RESOURCE_EXHAUSTED` from Gemini means the prepaid credits ran out: top up in AI Studio billing.
 - Auto-merge (ADR-0019) enables merges with `AUTO_MERGE_TOKEN` (fine-grained PAT, this repo only, Contents + Pull requests read/write, expires 2027-11-24), so merges trigger `push` workflows on `main` (deploy-core, CI). Renew the token before it expires; without it, merges fall back to `GITHUB_TOKEN` and `gh workflow run deploy-core.yml` is needed by hand.
 
 ## Open items
 
-- [ ] Resend: verify a sending domain for geo-masterizer.com (magic links in production). Deferred by the owner.
-- [ ] Custom domain geo-masterizer.com on Vercel; then update `BETTER_AUTH_URL`, `SITE_URL`, core `WEB_JWKS_URI` / `SERVICE_TOKEN_*`.
+- [x] Resend: geo-masterizer.com verified (2026-11-30).
+- [x] Custom domain geo-masterizer.com on Vercel; auth URLs and core token settings switched (2026-11-30).
 - [ ] Vercel preview env vars (previews currently have no DB/auth config).
 
 - [ ] Export the living PRD to `docs/PRD.md` (link inside that file).
