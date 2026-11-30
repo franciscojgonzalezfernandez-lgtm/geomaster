@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ProjectRail } from "@/components/ui/project-rail";
+import { ScanStrip } from "@/components/ui/scan-strip";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
 import { coreFor } from "@/lib/core";
@@ -77,6 +78,7 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   const languages = (p.languages ?? []) as Lang[];
   const promptCap = getPlan((account.data?.planId ?? "free") as PlanId).prompts;
   const active = scans.data.some((s) => isActiveScan(s.status));
+  const live = scans.data.find((s) => isActiveScan(s.status));
   const byTopic = (topic: Topic) => prompts.data!.filter((q) => q.topic === topic);
 
   const languageNames = languages.map((l) => tLang(l)).join(", ");
@@ -99,6 +101,21 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
         <h1 className={ui.h1}>{p.domain}</h1>
         <p className={muted}>{languageNames}</p>
       </div>
+
+      {live && (
+        <ScanStrip
+          status={live.status === "running" ? "running" : "queued"}
+          done={live.unitsDone ?? 0}
+          total={live.unitsTotal ?? 0}
+          failed={live.unitsFailed ?? 0}
+          engines={(live.engines ?? []).map((e) => ({
+            label: tEngine((e.engine ?? "openai") as Engine),
+            done: e.done ?? 0,
+            total: e.total ?? 0,
+            failed: e.failed ?? 0,
+          }))}
+        />
+      )}
 
       <section aria-labelledby="scans-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-4">

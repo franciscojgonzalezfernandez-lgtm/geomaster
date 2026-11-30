@@ -124,6 +124,13 @@
       "label": "Projet",
       "overview": "Vue d’ensemble",
       "prompts": "Prompts"
+    },
+    "live": {
+      "title": "Scan en cours",
+      "radarLabel": "Radar des réponses : {progress}",
+      "legendDone": "Réponse reçue",
+      "legendFailed": "Échec",
+      "note": "Le tableau de bord se met à jour à la fin du scan."
     }
   },
   "Engines": {
