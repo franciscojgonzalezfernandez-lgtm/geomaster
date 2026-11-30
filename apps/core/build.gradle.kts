@@ -18,10 +18,6 @@ repositories {
 	mavenCentral()
 }
 
-// OpenTelemetry Java agent (ADR-0012), resolved from Maven Central like any dependency and copied
-// next to the boot jar; the Docker image runs core with -javaagent.
-val otelAgent: Configuration by configurations.creating { isTransitive = false }
-
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
@@ -43,9 +39,14 @@ dependencies {
 	implementation("com.google.genai:google-genai:2.3.0")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1")
 	implementation("org.flywaydb:flyway-database-postgresql")
-	// Custom spans per scan and per LLM call (T11); the agent supplies the SDK at runtime.
+	// Custom spans per scan and per LLM call (T11). SDK configured from OTEL_* env vars (ADR-0020),
+	// exporting over OTLP with the JDK HTTP client instead of OkHttp (fewer classes to load at boot).
 	implementation("io.opentelemetry:opentelemetry-api")
-	otelAgent("io.opentelemetry.javaagent:opentelemetry-javaagent:2.34.0")
+	implementation("io.opentelemetry:opentelemetry-sdk-extension-autoconfigure")
+	implementation("io.opentelemetry:opentelemetry-exporter-otlp") {
+		exclude(group = "io.opentelemetry", module = "opentelemetry-exporter-sender-okhttp")
+	}
+	implementation("io.opentelemetry:opentelemetry-exporter-sender-jdk")
 	runtimeOnly("org.postgresql:postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-flyway-test")
@@ -98,13 +99,3 @@ tasks.register<Test>("extractorEval") {
 	outputs.upToDateWhen { false }
 }
 
-val copyOtelAgent by tasks.registering(Copy::class) {
-	description = "Copies the OpenTelemetry Java agent to build/otel/opentelemetry-javaagent.jar."
-	from(otelAgent)
-	into(layout.buildDirectory.dir("otel"))
-	rename { "opentelemetry-javaagent.jar" }
-}
-
-tasks.bootJar {
-	finalizedBy(copyOtelAgent)
-}

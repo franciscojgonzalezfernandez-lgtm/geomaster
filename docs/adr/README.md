@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-ADR-0001..0016 were accepted on 2026-10-08; ADR-0017..0018 on 2026-10-09; ADR-0019 on 2026-11-19. A change of direction is a new ADR that supersedes the old one (see ADR-0009 → ADR-0017).
+ADR-0001..0016 were accepted on 2026-10-08; ADR-0017..0018 on 2026-10-09; ADR-0019 on 2026-11-19; ADR-0020 on 2026-11-30. A change of direction is a new ADR that supersedes the old one (see ADR-0009 → ADR-0017).
 
 | ID | Decision | Status |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ ADR-0001..0016 were accepted on 2026-10-08; ADR-0017..0018 on 2026-10-09; ADR-00
 | [ADR-0009](0009-auth-authjs-service-tokens-sso.md) | Authentication: Auth.js in web, service tokens to core, SSO later | Superseded by ADR-0017 |
 | [ADR-0010](0010-billing-stripe-plan-limits.md) | Billing with Stripe; plan limits in packages/plans | Accepted |
 | [ADR-0011](0011-blog-mdx-per-locale.md) | Blog as MDX in the repository, per locale | Accepted |
-| [ADR-0012](0012-observability-otel-langfuse-sentry.md) | Observability: OpenTelemetry, Langfuse and Sentry | Accepted |
+| [ADR-0012](0012-observability-otel-langfuse-sentry.md) | Observability: OpenTelemetry, Langfuse and Sentry | Accepted (agent part amended by ADR-0020) |
 | [ADR-0013](0013-ci-cd-lighthouse-evals-agent-review.md) | CI/CD: per-app pipelines, Lighthouse budgets, evals and agent PR review | Accepted |
 | [ADR-0014](0014-email-resend-react-email.md) | Email with Resend and React Email templates | Accepted |
 | [ADR-0015](0015-free-tool-abuse-protection.md) | Abuse protection for the free tool | Accepted |
@@ -23,3 +23,4 @@ ADR-0001..0016 were accepted on 2026-10-08; ADR-0017..0018 on 2026-10-09; ADR-00
 | [ADR-0017](0017-auth-better-auth-jwks.md) | Authentication with Better Auth; JWKS service token to core | Accepted (supersedes ADR-0009) |
 | [ADR-0018](0018-automated-pr-review-auto-approval.md) | Automated PR review and conditional auto-approval with Claude cloud agents | Superseded by ADR-0019 |
 | [ADR-0019](0019-merge-on-green-ci.md) | Merge on green CI, without agent review or human approval gates | Accepted (supersedes ADR-0018) |
+| [ADR-0020](0020-core-fast-boot-aot-cache-otel-sdk.md) | Fast core boot: JDK AOT cache and the OpenTelemetry SDK instead of the Java agent | Accepted (amends ADR-0012) |

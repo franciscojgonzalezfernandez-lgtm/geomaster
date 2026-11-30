@@ -13,8 +13,8 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Spans per scan and per LLM call (NFR-10, ADR-0012). In production the OpenTelemetry Java agent
- * supplies the SDK and exports to Langfuse over OTLP; without the agent every call is a no-op.
+ * Spans per scan and per LLM call (NFR-10, ADR-0012). In production {@link TelemetryConfig} builds the
+ * OpenTelemetry SDK and exports to Langfuse over OTLP; when telemetry is off every call is a no-op.
  *
  * <p>Attribute names follow the OpenTelemetry GenAI conventions ({@code gen_ai.*}) where they exist,
  * plus {@code langfuse.session.id} = scan id so Langfuse groups a scan's calls into one session.
