@@ -156,5 +156,36 @@
     "system": "Usar el tema del sistema",
     "light": "Tema claro",
     "dark": "Tema oscuro"
+  },
+  "Data": {
+    "ci": "IC 95 % {low}–{high}",
+    "range": "{low}–{high}",
+    "ofMax": "de {max}",
+    "ofAnswers": "{hits} de {total} respuestas te mencionan",
+    "namesYou": "Te menciona",
+    "namesOthers": "Menciona a otros",
+    "insufficient": "No hay datos suficientes.",
+    "insufficientDetail": "{count} respuestas por ahora; el número aparece a partir de {min}.",
+    "you": "Tú",
+    "points": "+{low} a +{high} pts",
+    "others": "Otros"
+  },
+  "Design": {
+    "title": "Sistema de diseño",
+    "demo": "Datos de demostración sintéticos para rideflumserberg.ch.",
+    "score": "GEO Score",
+    "axes": "Cinco ejes",
+    "engines": "Respuestas por motor",
+    "share": "Cuota de voz",
+    "actions": "Rangos de puntos de las acciones"
+  },
+  "Axes": {
+    "presence": "Presencia",
+    "prominence": "Prominencia",
+    "shareOfVoice": "Cuota de voz",
+    "authority": "Autoridad",
+    "technical": "Técnico",
+    "weight": "Peso {pct} %",
+    "checks": "{passed} de {total} comprobaciones"
   }
 }
