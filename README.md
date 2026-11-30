@@ -76,6 +76,8 @@ The rolling window is a deliberate cost trade-off: four weekly scans give repeat
 
 Two deployables in one monorepo. **`apps/web`** (Next.js) owns UI, auth, billing and content. **`apps/core`** (Java + Spring Boot) owns the domain: scans, extraction, scoring, agents and RAG. They share a Postgres database (schema owned by core), an OpenAPI contract and a single plan-limits file.
 
+> 📐 **[Full architecture report](docs/architecture-report.md):** system context, the scan pipeline end to end, the OpenAI, Gemini and Claude connectors side by side, reliability, cost, extraction and evals, data model and CI/CD, with a diagram for each.
+
 ```mermaid
 flowchart LR
   user([User]) --> web
@@ -90,8 +92,8 @@ flowchart LR
   web -- read --> db
   core -- "read/write<br/>job queue (SKIP LOCKED)" --> db
   core --> openai[OpenAI<br/>Responses + web_search]
-  core --> anthropic[Anthropic<br/>Claude Haiku 5.5 extractor]
-  core -. planned .-> gemini[Gemini<br/>Search grounding]
+  core --> gemini[Gemini<br/>Google Search grounding]
+  core --> anthropic[Anthropic<br/>Claude + web_search<br/>Haiku 5.5 extractor]
   core -. OTLP spans .-> langfuse[Langfuse EU]
 ```
 
@@ -163,12 +165,12 @@ Fixed infrastructure costs are about CHF 100/month, which is the point: break-ev
 | Integration | What it does | Status |
 | --- | --- | --- |
 | **OpenAI Responses API** + `web_search` | Measures ChatGPT answers with user location and a hard cap on searches per call | ✅ live in production |
-| **Anthropic — Claude Haiku 5.5** | Structured brand extraction (schema v1, version fingerprint pinned by a test, grounding check against the literal answer) | ✅ built |
+| **Gemini** + Google Search grounding | Measures Gemini answers; resolves grounding redirects to source URLs; stores the Google Search Suggestions Google requires | ✅ live in production |
+| **Claude** + web search tool | Measures Claude answers with `max_uses` and user location; resumes paused turns | ✅ live in production |
+| **Anthropic — Claude Haiku 5.5** | Structured brand extraction (version fingerprint pinned by a test, grounding check against the literal answer, eval gate in CI) | ✅ live |
 | **Better Auth** | Magic-link sign-in (via Resend) and Google OAuth, organizations, JWT plugin with JWKS endpoint | ✅ live |
 | **Langfuse / OpenTelemetry** | Per-scan and per-call traces with cost | ✅ live |
 | **Neon Postgres + pgvector** | Primary store and queue | ✅ live |
-| **Gemini** + Google Search grounding | Measures Gemini answers; shows the Google Search Suggestions Google requires | ⏳ next |
-| **Claude** + web search tool | Measures Claude answers | ⏳ next |
 | **Stripe** | Checkout, customer portal, CHF and EUR | 🗓 launch |
 | **Resend + React Email** | Scan-complete and weekly digest emails | 🗓 launch |
 
@@ -182,7 +184,7 @@ Fixed infrastructure costs are about CHF 100/month, which is the point: break-ev
 - **Weekly scheduler** with a Postgres advisory lock, so it is safe with more than one instance.
 - **Tenant isolation** through a `TenantContext` populated from the verified service token; every repository query is scoped by `account_id`.
 - **Tests:** JUnit + Testcontainers (real Postgres + pgvector) in core, Vitest and Playwright in web, plus a smoke job that boots core against an ephemeral database and runs Lighthouse on the web.
-- **Extractor evals as a CI gate** (planned): precision ≥ 95 %, recall ≥ 90 % on a labelled, versioned dataset in four languages.
+- **Extractor evals as a CI gate:** precision ≥ 95 %, recall ≥ 90 % on 131 labelled answers in four languages, plus a monthly fresh run against the live model.
 
 ## How it is built: AI-first, spec-driven
 
@@ -244,8 +246,9 @@ The first version of this process ([ADR-0018](docs/adr/0018-automated-pr-review-
 | Spec | Done | What's left |
 | --- | --- | --- |
 | [Accounts & projects](specs/accounts-projects/tasks.md) | 13 / 15 | Core integration tests for provisioning and tenant isolation; self-service account deletion (nDSG/GDPR) |
-| [Scan engine](specs/scan-engine/tasks.md) | 10 / 13 | Gemini adapter, Claude adapter, `providerSmoke` task against the real APIs |
-| [Extraction & analysis](specs/extraction-analysis/tasks.md) | 7 / 10 | Eval dataset v1, extractor eval in CI, brands editor in web |
+| [Scan engine](specs/scan-engine/tasks.md) | 12 / 13 | `providerSmoke` task against the real APIs |
+| [Extraction & analysis](specs/extraction-analysis/tasks.md) | 10 / 11 | Brands editor in web |
+| [Web design](specs/web-design/tasks.md) | 2 / 10 | Theme toggle, app shell, data components, charts, restyled pages |
 
 ### Closed beta (from 2026-12-14)
 
@@ -288,7 +291,7 @@ pnpm dev        # web and core in development mode
 
 Other commands: `pnpm lint` · `pnpm typecheck` · `pnpm test` · `./gradlew :core:build` · `./gradlew :core:bootRun`.
 
-LLM engines stay disabled locally until you set their key and enable flag (`OPENAI_ENABLED`, `EXTRACTOR_ENABLED`).
+LLM engines stay disabled locally until you set their key and enable flag (`OPENAI_ENABLED`, `GEMINI_ENABLED`, `CLAUDE_ENABLED`, `EXTRACTOR_ENABLED`).
 
 ## Repository map
 
