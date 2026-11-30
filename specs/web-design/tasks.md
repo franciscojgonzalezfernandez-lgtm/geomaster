@@ -11,7 +11,7 @@ One task ≈ one PR (< 400 changed lines where possible).
 - [x] T4 — Static data components: `Card`, `RangeStat`, `WhiskerRow`, `DotMatrix`, `InsufficientData`,
       `ShareBars`, `RangeBar` with unit tests on their text output. (REQ-4, REQ-6, REQ-7, REQ-8, REQ-12)
 - [x] T5 — `ScanStrip` + `ScanRadar` (client, dynamic import) on the project page for active scans. (REQ-10, REQ-15, REQ-16)
-- [ ] T6 — `OutlookChart` (client canvas plume) with version markers and reduced-motion path. (REQ-9, REQ-15, REQ-16, REQ-17)
+- [x] T6 — `OutlookChart` (client canvas plume) with version markers and reduced-motion path. (REQ-9, REQ-15, REQ-16, REQ-17)
 - [ ] T7 — `SearchSuggestions` container for Gemini answers. (REQ-11)
 - [ ] T8 — Landing hero, sign-in, projects list, new project restyled; Lighthouse ≥ 90 mobile and desktop. (REQ-17)
 - [ ] T9 — Finish review against the direction contract and `DESIGN.md` documenting the shipped system.

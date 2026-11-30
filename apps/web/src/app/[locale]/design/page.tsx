@@ -1,8 +1,9 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 import type { Metadata } from "next";
 
 import { DotMatrix, InsufficientData, RangeBar, RangeStat, ShareBars, WhiskerRow, WhiskerScale, type ShareRow } from "@/components/ui/data";
+import { Outlook } from "@/components/ui/outlook";
 import { ScanStrip } from "@/components/ui/scan-strip";
 import { ui } from "@/components/ui/styles";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -29,7 +30,16 @@ const SHARES: ShareRow[] = [
   { name: "Snowboardschule Walensee", share: 14, low: 10, high: 18, series: "rival-3" },
 ];
 
+// Twelve weekly scan windows; the extractor changed before the seventh.
+const TREND = [21, 22, 22, 24, 24, 26, 24, 26, 27, 29, 30, 32];
+const FIRST_SCAN = Date.UTC(2026, 8, 14);
+
 export default async function DesignGallery() {
+  const format = await getFormatter();
+  const outlook = TREND.map((value, i) => {
+    const half = Math.round(9 - i * 0.25);
+    return { label: format.dateTime(new Date(FIRST_SCAN + i * 7 * 86_400_000), { day: "numeric", month: "short", timeZone: "UTC" }), value, low: value - half, high: value + half };
+  });
   const [t, tAxes, tEngine, tData] = await Promise.all([getTranslations("Design"), getTranslations("Axes"), getTranslations("Engines"), getTranslations("Data")]);
   const shares: ShareRow[] = [...SHARES, { name: tData("others"), share: 12, series: "neutral" }];
   return (
@@ -56,6 +66,11 @@ export default async function DesignGallery() {
             ]}
           />
         </div>
+        <section className={`${ui.card} flex flex-col gap-4 lg:col-span-12`} aria-labelledby="g-outlook">
+          <h2 id="g-outlook" className={ui.h2}>{t("outlook")}</h2>
+          <Outlook points={outlook} markers={[{ at: 6, label: "extractor v1.1" }]} projection={{ steps: 4, low: 35, high: 41 }} />
+        </section>
+
         <section className={`${ui.card} lg:col-span-5`} aria-labelledby="g-score">
           <h2 id="g-score" className={`${ui.h2} mb-4`}>{t("score")}</h2>
           <RangeStat value={32} low={26} high={38} label={t("score")} />

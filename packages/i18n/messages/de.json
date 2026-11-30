@@ -184,7 +184,8 @@
     "axes": "Fünf Achsen",
     "engines": "Antworten pro Engine",
     "share": "Share of Voice",
-    "actions": "Punktespannen der Massnahmen"
+    "actions": "Punktespannen der Massnahmen",
+    "outlook": "GEO-Score-Ausblick"
   },
   "Axes": {
     "presence": "Präsenz",
@@ -194,5 +195,13 @@
     "technical": "Technik",
     "weight": "Gewicht {pct} %",
     "checks": "{passed} von {total} Prüfungen"
+  },
+  "Outlook": {
+    "score": "GEO Score",
+    "band": "95-%-Bereich",
+    "projection": "Prognose, wenn offene Maßnahmen greifen",
+    "versionChange": "Methodenwechsel",
+    "tableCaption": "GEO Score je Scan-Fenster mit 95-%-Bereich",
+    "period": "Zeitraum"
   }
 }

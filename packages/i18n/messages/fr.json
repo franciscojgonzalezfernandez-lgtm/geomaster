@@ -184,7 +184,8 @@
     "axes": "Cinq axes",
     "engines": "Réponses par moteur",
     "share": "Part de voix",
-    "actions": "Fourchettes de points des actions"
+    "actions": "Fourchettes de points des actions",
+    "outlook": "Perspectives du GEO Score"
   },
   "Axes": {
     "presence": "Présence",
@@ -194,5 +195,13 @@
     "technical": "Technique",
     "weight": "Poids {pct} %",
     "checks": "{passed} contrôles sur {total}"
+  },
+  "Outlook": {
+    "score": "GEO Score",
+    "band": "Plage à 95 %",
+    "projection": "Projection si les actions ouvertes aboutissent",
+    "versionChange": "Changement de méthode",
+    "tableCaption": "GEO Score par fenêtre de scan avec sa plage à 95 %",
+    "period": "Période"
   }
 }

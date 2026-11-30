@@ -184,7 +184,8 @@
     "axes": "Five axes",
     "engines": "Answers per engine",
     "share": "Share of voice",
-    "actions": "Action point ranges"
+    "actions": "Action point ranges",
+    "outlook": "GEO Score outlook"
   },
   "Axes": {
     "presence": "Presence",
@@ -194,5 +195,13 @@
     "technical": "Technical",
     "weight": "{pct}% weight",
     "checks": "{passed} of {total} checks"
+  },
+  "Outlook": {
+    "score": "GEO Score",
+    "band": "95% range",
+    "projection": "Projection if open actions land",
+    "versionChange": "Method change",
+    "tableCaption": "GEO Score per scan window with its 95% range",
+    "period": "Period"
   }
 }
