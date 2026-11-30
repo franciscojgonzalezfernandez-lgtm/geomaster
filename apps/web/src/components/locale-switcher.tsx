@@ -33,7 +33,7 @@ export function LocaleSwitcher() {
         value={locale}
         disabled={pending}
         onChange={(e) => onChange(e.target.value as AppLocale)}
-        className="rounded-md border border-neutral-300 bg-transparent px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-neutral-900 dark:border-neutral-700"
+        className="rounded-sm border border-line-2 bg-panel px-2 py-1.5 text-sm text-fg"
       >
         {routing.locales.map((l) => (
           <option key={l} value={l} lang={l}>

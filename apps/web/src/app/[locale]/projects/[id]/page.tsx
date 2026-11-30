@@ -3,6 +3,8 @@ import { getPlan, type PlanId } from "@geomaster/plans";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { ProjectRail } from "@/components/ui/project-rail";
+import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
 import { coreFor } from "@/lib/core";
 import { currentLocale } from "@/lib/locale";
@@ -19,8 +21,8 @@ type Lang = "en" | "de" | "fr" | "es";
 type Engine = "openai" | "gemini" | "claude";
 type ScanStatus = "queued" | "running" | "completed" | "partial" | "failed";
 
-const muted = "text-sm text-neutral-600 dark:text-neutral-400";
-const card = "rounded-lg border border-neutral-200 p-4 dark:border-neutral-800";
+const muted = ui.muted;
+const card = ui.card;
 
 export default function ProjectPage({ params }: PageProps<"/[locale]/projects/[id]">) {
   return (
@@ -58,14 +60,14 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   if (project.response.status === 404) {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold">{t("notFound")}</h1>
+        <h1 className={ui.h1}>{t("notFound")}</h1>
         <BackLink label={t("back")} />
       </div>
     );
   }
   if (!project.data || !prompts.data || !scans.data) {
     return (
-      <p role="alert" className="text-red-700 dark:text-red-400">
+      <p role="alert" className={ui.error}>
         {t("loadError")}
       </p>
     );
@@ -77,18 +79,30 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   const active = scans.data.some((s) => isActiveScan(s.status));
   const byTopic = (topic: Topic) => prompts.data!.filter((q) => q.topic === topic);
 
+  const languageNames = languages.map((l) => tLang(l)).join(", ");
+
   return (
-    <div className="flex flex-col gap-8">
+    <div className="grid gap-6 min-[860px]:grid-cols-[220px_minmax(0,1fr)]">
+      <ProjectRail
+        label={t("nav.label")}
+        title={p.domain ?? ""}
+        meta={languageNames}
+        items={[
+          { href: "#scans-heading", label: t("nav.overview"), current: true },
+          { href: "#prompts-heading", label: t("nav.prompts") },
+        ]}
+      />
+      <div className="flex min-w-0 flex-col gap-8">
       <AutoRefresh active={active} />
       <div className="flex flex-col gap-2">
         <BackLink label={t("back")} />
-        <h1 className="text-2xl font-semibold">{p.domain}</h1>
-        <p className={muted}>{languages.map((l) => tLang(l)).join(", ")}</p>
+        <h1 className={ui.h1}>{p.domain}</h1>
+        <p className={muted}>{languageNames}</p>
       </div>
 
       <section aria-labelledby="scans-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <h2 id="scans-heading" className="text-xl font-semibold">
+          <h2 id="scans-heading" className={`${ui.h2} scroll-mt-24`}>
             {t("scansTitle")}
           </h2>
           <ScanButton action={startScan.bind(null, locale, id)} active={active} />
@@ -100,10 +114,10 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
             {scans.data.map((s: Scan) => (
               <li key={s.id} className={card}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="font-medium">
+                  <span className="font-data text-sm font-medium">
                     {s.createdAt ? format.dateTime(new Date(s.createdAt), { dateStyle: "medium", timeStyle: "short" }) : null}
                   </span>
-                  <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs dark:bg-neutral-800">
+                  <span className={ui.chip}>
                     {t(`scanStatus.${(s.status ?? "queued") as ScanStatus}`)}
                   </span>
                 </div>
@@ -128,7 +142,7 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
                           value={finished}
                           max={Math.max(total, 1)}
                           aria-label={t("engineProgressLabel", { engine })}
-                          className="h-2 w-full accent-neutral-900 dark:accent-white"
+                          className="h-2 w-full accent-you"
                         />
                       </li>
                     );
@@ -142,7 +156,7 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
 
       <section aria-labelledby="prompts-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="prompts-heading" className="text-xl font-semibold">
+          <h2 id="prompts-heading" className={`${ui.h2} scroll-mt-24`}>
             {t("promptsTitle")}
           </h2>
           {promptCap !== null && <p className={muted}>{t("promptsUsage", { used: prompts.data.length, allowed: promptCap })}</p>}
@@ -157,7 +171,7 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
         ) : (
           TOPICS.filter((topic) => byTopic(topic).length > 0).map((topic) => (
             <div key={topic} className="flex flex-col gap-2">
-              <h3 className="font-medium">{t(`topics.${topic}`)}</h3>
+              <h3 className="text-sm font-semibold tracking-wide text-fg-2 uppercase">{t(`topics.${topic}`)}</h3>
               <ul className="grid gap-2">
                 {byTopic(topic).map((q: Prompt) => (
                   <li key={q.id} className={`${card} flex items-start justify-between gap-4`}>
@@ -169,7 +183,7 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
                       <button
                         type="submit"
                         aria-label={t("promptDeleteLabel", { text: q.text ?? "" })}
-                        className="text-sm underline underline-offset-4 hover:text-red-700 dark:hover:text-red-400"
+                        className="text-sm text-fg-2 underline underline-offset-4 hover:text-bad"
                       >
                         {t("promptDelete")}
                       </button>
@@ -181,13 +195,14 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
           ))
         )}
       </section>
+      </div>
     </div>
   );
 }
 
 function BackLink({ label }: { label: string }) {
   return (
-    <Link href="/projects" className="text-sm underline underline-offset-4">
+    <Link href="/projects" className={`text-sm text-fg-2 ${ui.link}`}>
       {label}
     </Link>
   );

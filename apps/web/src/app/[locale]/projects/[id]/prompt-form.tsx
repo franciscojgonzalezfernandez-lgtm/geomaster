@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
+import { ui } from "@/components/ui/styles";
 import { TOPICS, type AddPromptState } from "@/lib/scan-errors";
 
 type Props = {
@@ -11,8 +12,7 @@ type Props = {
   defaultLanguage: string;
 };
 
-const field =
-  "rounded-md border border-neutral-300 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:border-neutral-700";
+const field = ui.input;
 
 /** Add a prompt in one of the project's languages under one of the six topics (REQ-1). */
 export function PromptForm({ action, languages, defaultLanguage }: Props) {
@@ -23,11 +23,11 @@ export function PromptForm({ action, languages, defaultLanguage }: Props) {
   return (
     <form
       action={formAction}
-      className="flex flex-col gap-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800"
+      className={`flex flex-col gap-3 ${ui.card}`}
       aria-describedby={message ? "prompt-error" : undefined}
     >
       {message && (
-        <p id="prompt-error" role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+        <p id="prompt-error" role="alert" className="rounded-sm border border-bad p-3 text-sm text-bad">
           {message}
         </p>
       )}
@@ -76,7 +76,7 @@ export function PromptForm({ action, languages, defaultLanguage }: Props) {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md border border-neutral-900 px-4 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:opacity-60 dark:border-white dark:hover:bg-neutral-800"
+          className={ui.buttonSecondary}
         >
           {pending ? t("promptAdding") : t("promptAdd")}
         </button>

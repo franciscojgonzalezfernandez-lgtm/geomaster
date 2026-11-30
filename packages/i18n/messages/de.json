@@ -119,6 +119,11 @@
       "alternatives": "Alternativen",
       "how_to": "Anleitungen",
       "comparison": "Vergleich"
+    },
+    "nav": {
+      "label": "Projekt",
+      "overview": "Übersicht",
+      "prompts": "Prompts"
     }
   },
   "Engines": {

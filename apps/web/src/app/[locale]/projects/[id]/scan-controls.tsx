@@ -4,10 +4,10 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
 
+import { ui } from "@/components/ui/styles";
 import type { StartScanState } from "@/lib/scan-errors";
 
-const primaryButton =
-  "rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200";
+const primaryButton = ui.buttonPrimary;
 
 /** "Scan now" (REQ-16). Disabled while a scan is in progress; refusals are shown as an alert. */
 export function ScanButton({ action, active }: { action: (prev: StartScanState) => Promise<StartScanState>; active: boolean }) {
@@ -19,7 +19,7 @@ export function ScanButton({ action, active }: { action: (prev: StartScanState) 
         {pending ? t("scanStarting") : t("scanNow")}
       </button>
       {state.error && (
-        <p id="scan-error" role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p id="scan-error" role="alert" className={ui.error}>
           {t(`refusals.${state.error}`)}
         </p>
       )}

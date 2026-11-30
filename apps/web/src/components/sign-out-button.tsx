@@ -21,7 +21,7 @@ export function SignOutButton() {
           router.refresh();
         })
       }
-      className="rounded-md px-2 py-1 text-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-neutral-900"
+      className="rounded-sm px-2 py-1 text-sm font-medium text-fg-2 underline-offset-4 hover:text-fg hover:underline"
     >
       {t("signOut")}
     </button>
