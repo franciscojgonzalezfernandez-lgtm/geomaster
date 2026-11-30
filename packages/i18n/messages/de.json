@@ -145,5 +145,11 @@
     "magicLinkBody": "Klicken Sie auf die Schaltfläche, um sich anzumelden. Der Link ist 15 Minuten gültig und nur einmal verwendbar.",
     "magicLinkButton": "Anmelden",
     "magicLinkIgnore": "Wenn Sie keine Anmeldung angefordert haben, können Sie diese E-Mail ignorieren."
+  },
+  "Theme": {
+    "label": "Farbschema",
+    "system": "Systemeinstellung verwenden",
+    "light": "Helles Farbschema",
+    "dark": "Dunkles Farbschema"
   }
 }

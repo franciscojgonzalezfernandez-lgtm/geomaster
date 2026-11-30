@@ -145,5 +145,11 @@
     "magicLinkBody": "Cliquez sur le bouton pour vous connecter. Le lien expire dans 15 minutes et ne fonctionne qu’une fois.",
     "magicLinkButton": "Se connecter",
     "magicLinkIgnore": "Si vous n’avez pas demandé à vous connecter, ignorez cet e-mail."
+  },
+  "Theme": {
+    "label": "Thème",
+    "system": "Utiliser le thème du système",
+    "light": "Thème clair",
+    "dark": "Thème sombre"
   }
 }

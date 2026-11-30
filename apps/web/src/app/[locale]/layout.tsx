@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { isAppLocale, routing } from "@/i18n/routing";
+import { themeInitScript } from "@/lib/theme";
 
 import "../globals.css";
 
@@ -32,7 +33,13 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const locale = await rootLocale();
   if (!isAppLocale(locale)) notFound();
   return (
-    <html lang={locale} className={`${display.variable} ${body.variable} ${data.variable} h-full antialiased`}>
+    <html lang={locale} className={`${display.variable} ${body.variable} ${data.variable} h-full antialiased`}
+      // The head script may set data-theme before hydration (REQ-2).
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

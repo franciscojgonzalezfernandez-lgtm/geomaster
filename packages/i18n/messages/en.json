@@ -145,5 +145,11 @@
     "magicLinkBody": "Click the button to sign in. The link expires in 15 minutes and works once.",
     "magicLinkButton": "Sign in",
     "magicLinkIgnore": "If you did not ask to sign in, you can ignore this email."
+  },
+  "Theme": {
+    "label": "Theme",
+    "system": "Use system theme",
+    "light": "Light theme",
+    "dark": "Dark theme"
   }
 }

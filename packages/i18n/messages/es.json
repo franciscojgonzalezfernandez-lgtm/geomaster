@@ -145,5 +145,11 @@
     "magicLinkBody": "Pulsa el botón para iniciar sesión. El enlace caduca en 15 minutos y solo funciona una vez.",
     "magicLinkButton": "Iniciar sesión",
     "magicLinkIgnore": "Si no has pedido iniciar sesión, puedes ignorar este email."
+  },
+  "Theme": {
+    "label": "Tema",
+    "system": "Usar el tema del sistema",
+    "light": "Tema claro",
+    "dark": "Tema oscuro"
   }
 }
