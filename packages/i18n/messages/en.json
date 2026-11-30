@@ -185,7 +185,8 @@
     "engines": "Answers per engine",
     "share": "Share of voice",
     "actions": "Action point ranges",
-    "outlook": "GEO Score outlook"
+    "outlook": "GEO Score outlook",
+    "suggestions": "Gemini answer with search suggestions"
   },
   "Axes": {
     "presence": "Presence",
@@ -203,5 +204,8 @@
     "versionChange": "Method change",
     "tableCaption": "GEO Score per scan window with its 95% range",
     "period": "Period"
+  },
+  "SearchSuggestions": {
+    "label": "Google Search Suggestions"
   }
 }

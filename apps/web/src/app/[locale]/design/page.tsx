@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 
 import { DotMatrix, InsufficientData, RangeBar, RangeStat, ShareBars, WhiskerRow, WhiskerScale, type ShareRow } from "@/components/ui/data";
 import { Outlook } from "@/components/ui/outlook";
+import { SearchSuggestions } from "@/components/ui/search-suggestions";
 import { ScanStrip } from "@/components/ui/scan-strip";
 import { ui } from "@/components/ui/styles";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -33,6 +34,21 @@ const SHARES: ShareRow[] = [
 // Twelve weekly scan windows; the extractor changed before the seventh.
 const TREND = [21, 22, 22, 24, 24, 26, 24, 26, 27, 29, 30, 32];
 const FIRST_SCAN = Date.UTC(2026, 8, 14);
+
+// Stand-in for Gemini's search entry point HTML: same shape (own <style>, chips linking to Google
+// Search), not Google's markup. Real answers pass core's stored HTML through unchanged.
+const DEMO_ANSWER =
+  "Popular snowboard schools in Flumserberg include Swiss Ski School Flumserberg, Start Snowboarding and Ride Flumserberg, which offers small-group lessons for beginners.";
+const DEMO_SUGGESTIONS = [
+  "<style>.c{display:flex;gap:8px;overflow-x:auto;padding:4px 2px;font:14px/1.2 system-ui,sans-serif}",
+  ".c a{flex:none;padding:8px 14px;border-radius:18px;border:1px solid #d2d2d2;color:#1f1f1f;background:#fff;text-decoration:none}",
+  "@media (prefers-color-scheme:dark){.c a{border-color:#3c4043;color:#e3e3e3;background:#1f1f1f}}</style>",
+  '<div class="c">',
+  ...["snowboard school flumserberg", "snowboard lessons flumserberg beginners", "flumserberg snowboard kurs"].map(
+    (q) => `<a href="https://www.google.com/search?q=${encodeURIComponent(q)}">${q}</a>`,
+  ),
+  "</div>",
+].join("");
 
 export default async function DesignGallery() {
   const format = await getFormatter();
@@ -108,6 +124,12 @@ export default async function DesignGallery() {
           <RangeBar low={3} high={6} />
           <RangeBar low={2} high={5} />
           <RangeBar low={1} high={3} />
+        </section>
+
+        <section className={`${ui.card} flex flex-col gap-4 lg:col-span-12`} aria-labelledby="g-suggestions">
+          <h2 id="g-suggestions" className={ui.h2}>{t("suggestions")}</h2>
+          <p className="text-sm text-fg">{DEMO_ANSWER}</p>
+          <SearchSuggestions html={DEMO_SUGGESTIONS} />
         </section>
       </div>
     </main>

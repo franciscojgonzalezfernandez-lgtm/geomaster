@@ -185,7 +185,8 @@
     "engines": "Réponses par moteur",
     "share": "Part de voix",
     "actions": "Fourchettes de points des actions",
-    "outlook": "Perspectives du GEO Score"
+    "outlook": "Perspectives du GEO Score",
+    "suggestions": "Réponse de Gemini avec suggestions de recherche"
   },
   "Axes": {
     "presence": "Présence",
@@ -203,5 +204,8 @@
     "versionChange": "Changement de méthode",
     "tableCaption": "GEO Score par fenêtre de scan avec sa plage à 95 %",
     "period": "Période"
+  },
+  "SearchSuggestions": {
+    "label": "Suggestions de recherche Google"
   }
 }
