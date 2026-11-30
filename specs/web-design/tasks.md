@@ -3,7 +3,7 @@
 One task ≈ one PR (< 400 changed lines where possible).
 
 - [x] T0 — Spec, `apps/web/PRODUCT.md`, the three direction prototypes and the owner's pick (B · Prognose).
-- [ ] T1 — Tokens in `packages/ui/tokens.css`, Tailwind `@theme` mapping, `next/font` (Saira Condensed,
+- [x] T1 — Tokens in `packages/ui/tokens.css`, Tailwind `@theme` mapping, `next/font` (Saira Condensed,
       Barlow, Azeret Mono), base styles (selection, focus ring, scrollbar, tabular numerals), contrast
       unit test. (REQ-1, REQ-3, REQ-5)
 - [ ] T2 — Theme: no-flash head script, `ThemeToggle`, i18n strings; Playwright check. (REQ-2, REQ-18)
