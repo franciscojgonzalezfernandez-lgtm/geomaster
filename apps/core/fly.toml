@@ -12,8 +12,9 @@ primary_region = "fra"
   dockerfile = "Dockerfile"
 
 [env]
+  # Must match the AOT cache training flags in the Dockerfile, or the JVM ignores the cache.
   JAVA_TOOL_OPTIONS = "-XX:+UseSerialGC -Xss512k"
-  # OpenTelemetry agent → Langfuse EU over OTLP (scan-engine T11). Auth: OTEL_EXPORTER_OTLP_HEADERS secret, set with scripts/set-langfuse-secret.sh.
+  # OpenTelemetry SDK → Langfuse EU over OTLP (scan-engine T11, ADR-0020). Auth: OTEL_EXPORTER_OTLP_HEADERS secret, set with scripts/set-langfuse-secret.sh.
   OTEL_SDK_DISABLED = "false"
   OTEL_SERVICE_NAME = "geomaster-core"
   OTEL_TRACES_EXPORTER = "otlp"
@@ -21,11 +22,7 @@ primary_region = "fra"
   OTEL_LOGS_EXPORTER = "none"
   OTEL_EXPORTER_OTLP_PROTOCOL = "http/protobuf"
   OTEL_EXPORTER_OTLP_ENDPOINT = "https://cloud.langfuse.com/api/public/otel"
-  # Only our own spans (scan.plan, scan.unit, chat <model>, scan.finalize): the queue polls the
-  # database every second, and JDBC/HTTP auto-instrumentation would flood Langfuse.
-  OTEL_INSTRUMENTATION_COMMON_DEFAULT_ENABLED = "false"
-  OTEL_INSTRUMENTATION_OPENTELEMETRY_API_ENABLED = "true"
-  OTEL_INSTRUMENTATION_OPENTELEMETRY_INSTRUMENTATION_ANNOTATIONS_ENABLED = "true"
+  # Only our own spans (scan.plan, scan.unit, chat <model>, scan.finalize): no auto-instrumentation.
 
 [http_service]
   internal_port = 8080
