@@ -1,0 +1,87 @@
+/*
+ * GEOMASTER design tokens — direction "Prognose" (specs/web-design, REQ-1).
+ * Light (chart paper) on :root; dark (slate-teal forecast room) when the user picks it or,
+ * with no choice stored, when the system prefers dark. Keep the dark values identical in
+ * both dark blocks. apps/web maps these into Tailwind with @theme inline.
+ */
+:root {
+  /* ground and surfaces */
+  --gm-bg: #eef4f6;
+  --gm-rail: #e2ecf0;
+  --gm-panel: #ffffff;
+  --gm-panel-2: #f4f8fa;
+  --gm-line: rgb(10 50 70 / 0.12);
+  --gm-line-2: rgb(10 50 70 / 0.24);
+  --gm-grid: rgb(10 50 70 / 0.06);
+  /* text */
+  --gm-fg: #0a2430;
+  --gm-fg-2: #33515d;
+  --gm-fg-3: #4f6c78;
+  /* data series */
+  --gm-you: #0a6e99;
+  --gm-you-ink: #ffffff;
+  --gm-rival-1: #a35f00;
+  --gm-rival-2: #9b3fb0;
+  --gm-rival-3: #1e7a4a;
+  --gm-neutral: #6b8691;
+  /* semantic */
+  --gm-good: #0b7a43;
+  --gm-warn: #8a5a00;
+  --gm-bad: #b42318;
+  /* shape and motion */
+  --gm-radius-sm: 6px;
+  --gm-radius-md: 10px;
+  --gm-dur-fast: 160ms;
+  --gm-dur-base: 800ms;
+  --gm-dur-slow: 1500ms;
+  --gm-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --gm-bg: #06131a;
+    --gm-rail: #081b24;
+    --gm-panel: #0b202b;
+    --gm-panel-2: #0f2935;
+    --gm-line: rgb(120 205 235 / 0.13);
+    --gm-line-2: rgb(120 205 235 / 0.26);
+    --gm-grid: rgb(120 205 235 / 0.07);
+    --gm-fg: #e3f3f8;
+    --gm-fg-2: #a3c2cd;
+    --gm-fg-3: #7c9da9;
+    --gm-you: #5cd6ff;
+    --gm-you-ink: #03202b;
+    --gm-rival-1: #ffb64a;
+    --gm-rival-2: #e58af0;
+    --gm-rival-3: #8fe3b0;
+    --gm-neutral: #5e7f8b;
+    --gm-good: #53d68e;
+    --gm-warn: #ffc857;
+    --gm-bad: #ff7f7f;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --gm-bg: #06131a;
+  --gm-rail: #081b24;
+  --gm-panel: #0b202b;
+  --gm-panel-2: #0f2935;
+  --gm-line: rgb(120 205 235 / 0.13);
+  --gm-line-2: rgb(120 205 235 / 0.26);
+  --gm-grid: rgb(120 205 235 / 0.07);
+  --gm-fg: #e3f3f8;
+  --gm-fg-2: #a3c2cd;
+  --gm-fg-3: #7c9da9;
+  --gm-you: #5cd6ff;
+  --gm-you-ink: #03202b;
+  --gm-rival-1: #ffb64a;
+  --gm-rival-2: #e58af0;
+  --gm-rival-3: #8fe3b0;
+  --gm-neutral: #5e7f8b;
+  --gm-good: #53d68e;
+  --gm-warn: #ffc857;
+  --gm-bad: #ff7f7f;
+  color-scheme: dark;
+}

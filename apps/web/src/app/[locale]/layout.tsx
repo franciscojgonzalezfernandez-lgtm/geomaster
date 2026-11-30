@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Azeret_Mono, Barlow, Saira_Condensed } from "next/font/google";
 import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
 import { NextIntlClientProvider } from "next-intl";
@@ -9,8 +9,10 @@ import { isAppLocale, routing } from "@/i18n/routing";
 
 import "../globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Direction "Prognose" (specs/web-design REQ-5): self-hosted at build, latin-ext for DE and FR.
+const display = Saira_Condensed({ variable: "--font-saira-condensed", subsets: ["latin", "latin-ext"], weight: ["600", "700"] });
+const body = Barlow({ variable: "--font-barlow", subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"] });
+const data = Azeret_Mono({ variable: "--font-azeret-mono", subsets: ["latin", "latin-ext"] });
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -30,7 +32,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const locale = await rootLocale();
   if (!isAppLocale(locale)) notFound();
   return (
-    <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang={locale} className={`${display.variable} ${body.variable} ${data.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
