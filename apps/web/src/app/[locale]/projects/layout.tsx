@@ -9,7 +9,7 @@ export default function ProjectsLayout({ children }: LayoutProps<"/[locale]/proj
   return (
     <>
       <AppHeader />
-      <main id="main" className="mx-auto w-full max-w-4xl flex-1 p-4 sm:p-6">
+      <main id="main" className="mx-auto w-full max-w-[1320px] flex-1 px-4 pt-6 pb-16 sm:px-6">
         {children}
       </main>
     </>

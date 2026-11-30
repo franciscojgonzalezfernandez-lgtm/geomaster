@@ -15,7 +15,7 @@ const COUNTRIES = ["CH", "DE", "AT", "LI", "FR", "IT", "ES", "BE", "NL", "LU", "
 export default async function NewProjectPage() {
   const t = await getTranslations("NewProject");
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p className="text-neutral-600 dark:text-neutral-400">{t("intro")}</p>
