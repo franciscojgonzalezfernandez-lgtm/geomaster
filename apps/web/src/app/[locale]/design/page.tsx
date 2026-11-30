@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 
 import { DotMatrix, InsufficientData, RangeBar, RangeStat, ShareBars, WhiskerRow, WhiskerScale, type ShareRow } from "@/components/ui/data";
+import { ScanStrip } from "@/components/ui/scan-strip";
 import { ui } from "@/components/ui/styles";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
@@ -42,6 +43,19 @@ export default async function DesignGallery() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-12">
+          <ScanStrip
+            status="running"
+            done={47}
+            total={72}
+            failed={2}
+            engines={[
+              { label: tEngine("openai"), done: 20, total: 24, failed: 1 },
+              { label: tEngine("gemini"), done: 15, total: 24, failed: 1 },
+              { label: tEngine("claude"), done: 12, total: 24, failed: 0 },
+            ]}
+          />
+        </div>
         <section className={`${ui.card} lg:col-span-5`} aria-labelledby="g-score">
           <h2 id="g-score" className={`${ui.h2} mb-4`}>{t("score")}</h2>
           <RangeStat value={32} low={26} high={38} label={t("score")} />

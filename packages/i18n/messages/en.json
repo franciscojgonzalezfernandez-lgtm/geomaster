@@ -124,6 +124,13 @@
       "label": "Project",
       "overview": "Overview",
       "prompts": "Prompts"
+    },
+    "live": {
+      "title": "Scan in progress",
+      "radarLabel": "Answer radar: {progress}",
+      "legendDone": "Answer in",
+      "legendFailed": "Failed",
+      "note": "The dashboard updates when the scan finishes."
     }
   },
   "Engines": {

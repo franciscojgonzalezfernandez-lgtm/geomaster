@@ -124,6 +124,13 @@
       "label": "Proyecto",
       "overview": "Visión general",
       "prompts": "Prompts"
+    },
+    "live": {
+      "title": "Escaneo en curso",
+      "radarLabel": "Radar de respuestas: {progress}",
+      "legendDone": "Respuesta recibida",
+      "legendFailed": "Fallida",
+      "note": "El panel se actualiza cuando termina el escaneo."
     }
   },
   "Engines": {
