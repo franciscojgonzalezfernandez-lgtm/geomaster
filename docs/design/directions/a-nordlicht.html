@@ -1,0 +1,553 @@
+<title>GEOMASTER Nordlicht</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: night-sky aurora field behind frosted instrument panels; the 95% interval itself is the aurora. Dark-first. */
+:root{
+  --bg:#090E1D; --bg-2:#0E1530; --panel:rgba(150,170,255,.07); --panel-solid:#111936; --line:rgba(170,190,255,.15); --line-2:rgba(170,190,255,.28);
+  --fg:#EAF0FF; --fg-2:#AEB8DA; --fg-3:#8190BA;
+  --au-1:#3EE6C4; --au-2:#93F27C; --au-3:#A98BFF; --own:#3EE6C4; --own-ink:#06231D;
+  --good:#5BE3A0; --warn:#F6C75E; --bad:#FF8C96;
+  --chip:rgba(170,190,255,.10);
+  --sky-a:rgba(62,230,196,.30); --sky-b:rgba(169,139,255,.28); --sky-c:rgba(147,242,124,.16);
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif; --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --f-data:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:18px; --r-s:10px;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#EDF1FA; --bg-2:#FFFFFF; --panel:rgba(255,255,255,.66); --panel-solid:#FFFFFF; --line:rgba(30,50,110,.13); --line-2:rgba(30,50,110,.25);
+  --fg:#0D1430; --fg-2:#38446E; --fg-3:#566290;
+  --au-1:#0A8F78; --au-2:#3B8A22; --au-3:#6747D9; --own:#0A8F78; --own-ink:#FFFFFF;
+  --good:#0D7342; --warn:#8A5A00; --bad:#B3261E; --chip:rgba(30,50,110,.07);
+  --sky-a:rgba(62,230,196,.30); --sky-b:rgba(169,139,255,.26); --sky-c:rgba(147,242,124,.20);
+  color-scheme:light;}}
+:root[data-theme="light"]{
+  --bg:#EDF1FA; --bg-2:#FFFFFF; --panel:rgba(255,255,255,.66); --panel-solid:#FFFFFF; --line:rgba(30,50,110,.13); --line-2:rgba(30,50,110,.25);
+  --fg:#0D1430; --fg-2:#38446E; --fg-3:#566290;
+  --au-1:#0A8F78; --au-2:#3B8A22; --au-3:#6747D9; --own:#0A8F78; --own-ink:#FFFFFF;
+  --good:#0D7342; --warn:#8A5A00; --bad:#B3261E; --chip:rgba(30,50,110,.07);
+  --sky-a:rgba(62,230,196,.30); --sky-b:rgba(169,139,255,.26); --sky-c:rgba(147,242,124,.20);
+  color-scheme:light;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--au-3);color:#fff}
+:focus-visible{outline:2px solid var(--au-1);outline-offset:3px;border-radius:6px}
+a{color:inherit;text-underline-offset:3px}
+.num{font-family:var(--f-data);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* aurora sky */
+.sky{position:fixed;inset:-20vh -10vw auto;height:120vh;z-index:0;pointer-events:none;overflow:hidden}
+.sky i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+.sky i:nth-child(1){width:70vw;height:38vh;left:-5vw;top:6vh;background:var(--sky-a);animation:drift1 38s ease-in-out infinite alternate}
+.sky i:nth-child(2){width:60vw;height:34vh;right:-8vw;top:0;background:var(--sky-b);animation:drift2 46s ease-in-out infinite alternate}
+.sky i:nth-child(3){width:50vw;height:26vh;left:25vw;top:22vh;background:var(--sky-c);animation:drift1 52s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate3d(8vw,4vh,0) rotate(8deg) scaleX(1.15)}}
+@keyframes drift2{to{transform:translate3d(-10vw,6vh,0) rotate(-10deg) scaleX(1.2)}}
+.ridge{position:absolute;left:0;right:0;bottom:0;height:22vh;background:var(--bg);clip-path:polygon(0 70%,9% 52%,16% 61%,27% 30%,35% 48%,44% 22%,52% 40%,61% 18%,70% 44%,79% 33%,88% 55%,100% 38%,100% 100%,0 100%)}
+main,header,footer{position:relative;z-index:1}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);background:color-mix(in oklab,var(--bg) 70%,transparent);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font:700 15px/1 var(--f-display);letter-spacing:.06em;text-decoration:none}
+.logo svg{width:26px;height:26px}
+.top nav{display:flex;gap:4px;margin-left:auto}
+.top nav a{padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--fg-2);font-weight:500}
+.top nav a:hover{color:var(--fg);background:var(--chip)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 18px;font:600 15px/1 var(--f-body);cursor:pointer;text-decoration:none;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.btn-primary{background:linear-gradient(100deg,var(--au-1),var(--au-2));color:#062018;box-shadow:0 6px 24px -8px var(--au-1)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 30px -8px var(--au-1)}
+.btn-ghost{background:var(--chip);color:var(--fg);border:1px solid var(--line)}
+.theme-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--fg);cursor:pointer;display:grid;place-items:center}
+.theme-btn svg{width:18px;height:18px}
+
+/* hero */
+.hero{padding-block:72px 56px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero h1{font:600 clamp(34px,5.2vw,64px)/1.02 var(--f-display);letter-spacing:-.035em;margin:0 0 20px;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--au-1)}
+.hero p.lede{font-size:clamp(16px,1.6vw,19px);color:var(--fg-2);max-width:34em;margin:0 0 28px}
+.check{display:flex;gap:8px;max-width:520px;padding:6px;border-radius:999px;background:var(--panel);border:1px solid var(--line-2);backdrop-filter:blur(12px)}
+.check input{flex:1;min-width:0;background:transparent;border:0;color:var(--fg);font:500 16px var(--f-body);padding:0 14px}
+.check input:focus{outline:none}
+.check:focus-within{border-color:var(--au-1)}
+.engines-note{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;color:var(--fg-3);font-size:13px}
+.engines-note span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.e-gpt{background:var(--au-1)} .e-gem{background:var(--au-3)} .e-cla{background:var(--au-2)}
+
+.live{position:relative;padding:22px;border-radius:24px;background:var(--panel);border:1px solid var(--line-2);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 30px 80px -40px rgba(0,0,0,.55)}
+.live-q{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-bottom:14px}
+.live-q small{display:block;font-weight:500;color:var(--fg-3);font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.live-a{font-size:15px;color:var(--fg-2);min-height:7.8em}
+.mention{color:var(--fg);background:var(--chip);border-radius:6px;padding:0 5px;box-shadow:inset 0 -2px 0 var(--fg-3)}
+.mention.own{background:var(--own);color:var(--own-ink);box-shadow:none}
+.live-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--fg-3)}
+.caret{display:inline-block;width:.5em;height:1em;vertical-align:-2px;background:var(--au-1);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.synthetic{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--fg-3);border:1px dashed var(--line-2);border-radius:999px;padding:3px 10px}
+
+/* app shell */
+.app{padding-block:24px 80px}
+.app-frame{border-radius:28px;border:1px solid var(--line-2);background:color-mix(in oklab,var(--bg) 55%,transparent);backdrop-filter:blur(6px);padding:22px}
+.proj{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.proj h2{font:600 clamp(22px,2.6vw,30px)/1.1 var(--f-display);letter-spacing:-.02em;margin:0 0 6px}
+.proj p{margin:0;color:var(--fg-2);font-size:14px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px;scrollbar-width:none}
+.tabs a{white-space:nowrap;padding:10px 14px;text-decoration:none;color:var(--fg-2);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current]{color:var(--fg);border-color:var(--au-1)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filters label{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:999px;background:var(--chip);border:1px solid var(--line);font-size:13px;color:var(--fg-3)}
+.filters select{background:transparent;color:var(--fg);border:0;font:600 13px var(--f-body);padding:4px 6px;border-radius:999px}
+.filters select option{background:var(--panel-solid);color:var(--fg)}
+
+.scanbar{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);margin-bottom:16px;font-size:14px}
+.scanbar .pulse{width:10px;height:10px;border-radius:50%;background:var(--au-1);box-shadow:0 0 0 0 var(--au-1);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{to{box-shadow:0 0 0 12px transparent}}
+.scan-lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lane{display:grid;gap:4px;font-size:12px;color:var(--fg-3)}
+.lane .track{height:6px;border-radius:6px;background:var(--chip);overflow:hidden;position:relative}
+.lane .fill{height:100%;border-radius:6px;transform-origin:left;background:linear-gradient(90deg,var(--au-1),var(--au-3))}
+.lane .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:sheen 2.2s linear infinite}
+@keyframes sheen{to{transform:translateX(100%)}}
+
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.panel{grid-column:span 6;padding:20px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);min-width:0}
+.span-5{grid-column:span 5}.span-7{grid-column:span 7}.span-12{grid-column:span 12}
+.panel h3{font:600 15px/1.2 var(--f-body);margin:0 0 4px;letter-spacing:.01em}
+.panel .sub{color:var(--fg-3);font-size:13px;margin:0 0 16px}
+.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.link{font-size:13px;color:var(--fg-2);white-space:nowrap}
+
+/* score */
+.score{display:grid;grid-template-columns:1fr;gap:16px;justify-items:center}
+.gauge{position:relative;width:260px;max-width:100%;aspect-ratio:1}
+.gauge svg{width:100%;height:100%;overflow:visible}
+.gauge-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gauge-center .big{font:600 64px/1 var(--f-display);letter-spacing:-.04em}
+.gauge-center .of{font-size:13px;color:var(--fg-3)}
+.ci-label{font:500 13px var(--f-data);color:var(--fg-2);margin-top:6px}
+.band{filter:url(#glow)}
+.band-shimmer{animation:shimmer 6s ease-in-out infinite alternate;transform-origin:120px 120px}
+@keyframes shimmer{from{opacity:.75}to{opacity:1}}
+.score-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+.score-facts .trend{grid-column:1/-1}
+.fact{display:flex;flex-direction:column;gap:2px;font-size:14px;padding:10px 12px;border-radius:12px;background:var(--chip)}
+.fact span:last-child{font-size:18px;font-weight:600}
+.fact span:first-child{color:var(--fg-2)}
+.delta{display:inline-flex;align-items:center;gap:4px;color:var(--good);font-weight:600}
+.delta svg{width:12px;height:12px}
+.trend{margin-top:6px}
+.trend svg{width:100%;height:84px;display:block}
+.trend .lbl{font:500 10px var(--f-data);fill:var(--fg-3)}
+
+/* axes */
+.axes{display:grid;gap:14px}
+.axis{display:grid;grid-template-columns:150px 1fr 74px;gap:12px;align-items:center}
+.axis .name{font-weight:600;font-size:14px}
+.axis .name small{display:block;color:var(--fg-3);font-weight:500;font-size:12px}
+.rail{position:relative;height:14px;border-radius:8px;background:var(--chip)}
+.rail .ci{position:absolute;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--au-1),var(--au-3));opacity:.38;transform-origin:left}
+.rail .pt{position:absolute;top:-4px;width:3px;height:22px;border-radius:2px;background:var(--fg);transform:translateX(-1px)}
+.rail .val{position:absolute;top:0;bottom:0;left:0;border-radius:8px;background:linear-gradient(90deg,var(--au-1),var(--au-2));transform-origin:left;opacity:.9}
+.axis .v{text-align:right;font-size:14px}
+.axis .v small{display:block;color:var(--fg-3);font-size:11px}
+.scale{display:grid;grid-template-columns:150px 1fr 74px;gap:12px;font:500 10px var(--f-data);color:var(--fg-3)}
+.scale div:nth-child(2){display:flex;justify-content:space-between}
+
+/* engines */
+.engines{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.eng{padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--chip);display:grid;gap:8px;min-width:0}
+.eng .ename{display:flex;align-items:center;gap:8px;font-weight:600}
+.eng .pct{font:600 34px/1 var(--f-display);letter-spacing:-.03em}
+.eng .pct small{font-size:16px}
+.eng .whisk{position:relative;height:22px}
+.eng .whisk .axis-line{position:absolute;left:0;right:0;top:10px;height:2px;background:var(--line)}
+.eng .whisk .range{position:absolute;top:6px;height:10px;border-radius:5px;opacity:.5}
+.eng .whisk .p{position:absolute;top:3px;width:3px;height:16px;border-radius:2px;background:var(--fg)}
+.eng dl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:0;font-size:13px}
+.eng dt{color:var(--fg-3)} .eng dd{margin:0;text-align:right}
+
+/* matrix */
+.matrix{width:100%;border-collapse:separate;border-spacing:6px;font-size:13px;margin-top:4px}
+.matrix th{font-weight:500;color:var(--fg-3);text-align:left;padding:0 4px}
+.matrix td{border-radius:10px;padding:10px;text-align:center;font-family:var(--f-data);font-variant-numeric:tabular-nums;border:1px solid var(--line)}
+.matrix td small{display:block;color:var(--fg-3);font-size:10px}
+.matrix td.insuf{font-family:var(--f-body);color:var(--fg-2);background:repeating-linear-gradient(135deg,transparent 0 6px,var(--chip) 6px 12px);font-size:12px}
+
+/* competitors */
+.sov-bar{display:flex;height:42px;border-radius:12px;overflow:hidden;gap:3px;margin-bottom:16px}
+.sov-bar div{transform-origin:left;display:grid;place-items:center;font:600 12px var(--f-data);color:#071322;min-width:0}
+.sov-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sov-list li{display:grid;grid-template-columns:14px 1fr auto auto;gap:10px;align-items:center;font-size:14px}
+.sov-list .sw{width:12px;height:12px;border-radius:4px}
+.sov-list .own-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--own);color:var(--own-ink);margin-left:6px}
+.sov-list .mr{color:var(--fg-3);font-size:12px}
+
+/* cited pages */
+.cited{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cited li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}
+.cited .b{grid-column:1/-1;height:6px;border-radius:4px;background:var(--chip);overflow:hidden}
+.cited .b i{display:block;height:100%;border-radius:4px;background:var(--fg-3);transform-origin:left}
+.cited li.own .b i{background:var(--own)}
+.tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;border:1px solid var(--line-2);color:var(--fg-2);margin-left:6px}
+
+/* recommendations */
+.recs{display:grid;gap:12px}
+.rec{display:grid;grid-template-columns:1fr auto;gap:8px 16px;padding:16px;border-radius:14px;background:var(--chip);border:1px solid var(--line)}
+.rec h4{margin:0;font-size:15px;line-height:1.35}
+.rec .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--fg-3)}
+.rec .pts{text-align:right;font:600 20px/1 var(--f-display);color:var(--au-1);white-space:nowrap}
+.rec .pts small{display:block;font:500 11px var(--f-body);color:var(--fg-3);margin-top:4px}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid currentColor;width:max-content}
+.s-open{color:var(--au-3)} .s-prog{color:var(--warn)} .s-done{color:var(--good)}
+.meter{display:inline-flex;gap:3px;vertical-align:middle}
+.meter i{width:6px;height:6px;border-radius:50%;background:var(--line-2)}
+.meter i.on{background:var(--fg-2)}
+.evidence{grid-column:1/-1;margin:4px 0 0;padding:10px 12px;border-radius:10px;border:1px dashed var(--line-2);font-size:13px;color:var(--fg-2)}
+
+/* answer */
+.answer{display:grid;grid-template-columns:1fr 280px;gap:20px}
+.answer blockquote{margin:0;font-size:15px;color:var(--fg-2);line-height:1.7}
+.answer aside{display:grid;gap:10px;align-content:start;font-size:13px}
+.pos{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center}
+.pos b{font:600 12px var(--f-data);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-2)}
+.pos.own b{background:var(--own);color:var(--own-ink);border-color:transparent}
+.gss{margin-top:14px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel-solid)}
+.gss p{margin:0 0 8px;font-size:12px;color:var(--fg-3)}
+.gss a{display:inline-flex;align-items:center;gap:6px;margin:0 6px 6px 0;padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);font-size:13px;text-decoration:none;color:var(--fg)}
+.gss svg{width:14px;height:14px}
+
+footer{padding-block:24px 48px;color:var(--fg-3);font-size:13px}
+
+/* reveal: content is visible at rest; JS animates from a lifted state only when motion is allowed */
+@media (max-width:980px){
+  .hero .wrap{grid-template-columns:1fr}
+  .span-5,.span-7,.panel{grid-column:span 12}
+  .answer{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .top nav{display:none}
+  .score{grid-template-columns:1fr;justify-items:center}
+  .score-facts{width:100%}
+  .axis,.scale{grid-template-columns:1fr 64px}
+  .axis .name{grid-column:1/-1}
+  .scale div:first-child{display:none}
+  .engines{grid-template-columns:1fr}
+  .scanbar{grid-template-columns:auto 1fr}
+  .scan-lanes{grid-column:1/-1;grid-template-columns:1fr}
+  .app-frame{padding:14px;border-radius:20px}
+  .rec{grid-template-columns:1fr}
+  .rec .pts{text-align:left}
+}
+@media (prefers-reduced-motion: reduce){
+  .sky i,.caret,.scanbar .pulse,.lane .fill::after,.band-shimmer{animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i><div class="ridge"></div></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="GEOMASTER home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="var(--au-1)"/><stop offset="1" stop-color="var(--au-3)"/></linearGradient></defs><circle cx="16" cy="16" r="13" fill="none" stroke="url(#lg)" stroke-width="2.5"/><path d="M5 20 11 13l5 5 4-4 7 6" fill="none" stroke="var(--fg)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      GEOMASTER
+    </a>
+    <nav aria-label="Main"><a href="#app">Product</a><a href="#app">Pricing</a><a href="#app">Blog</a></nav>
+    <button class="theme-btn" id="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <a class="btn btn-ghost" href="#app">Sign in</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div>
+        <h1 id="hero-h">When people ask AI for a ski school in Flumserberg, <em>are you in the answer?</em></h1>
+        <p class="lede">GEOMASTER asks ChatGPT, Gemini and Claude the questions your customers ask, in German, French, English and Spanish, and shows how often they name you, with the margin of error on every number.</p>
+        <form class="check" onsubmit="event.preventDefault();replay()">
+          <label for="domain" class="sr" style="position:absolute;left:-9999px">Your website</label>
+          <input id="domain" value="rideflumserberg.ch" autocomplete="url" spellcheck="false">
+          <button class="btn btn-primary" type="submit">Check my brand</button>
+        </form>
+        <div class="engines-note"><span><i class="dot e-gpt"></i>ChatGPT</span><span><i class="dot e-gem"></i>Gemini</span><span><i class="dot e-cla"></i>Claude</span><span>Free, no sign-up</span></div>
+      </div>
+      <div class="live" aria-live="polite">
+        <div class="live-q"><div><small>Gemini · German · Flumserberg, CH</small>Welche Snowboardschule in Flumserberg ist gut für Anfänger?</div></div>
+        <div class="live-a" id="liveA"></div>
+        <div class="live-foot"><span>You appear <b class="num" style="color:var(--fg)">3rd</b> of 3 schools named</span><span class="synthetic">Demo data</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="app" id="app" aria-labelledby="proj-h">
+    <div class="wrap">
+      <div class="app-frame">
+        <div class="proj">
+          <div>
+            <h2 id="proj-h">rideflumserberg.ch</h2>
+            <p>German, English · Flumserberg, Switzerland · Starter plan · last full scan 30 Nov 2026</p>
+          </div>
+          <span class="synthetic">Synthetic demo data</span>
+        </div>
+        <nav class="tabs" aria-label="Project views"><a href="#app" aria-current="page">Overview</a><a href="#app">Prompts</a><a href="#app">Competitors</a><a href="#app">Cited pages</a><a href="#app">Recommendations</a></nav>
+        <div class="filters">
+          <label for="f-eng">Engine<select id="f-eng"><option>All engines</option><option>ChatGPT</option><option>Gemini</option><option>Claude</option></select></label>
+          <label for="f-lang">Language<select id="f-lang"><option>All languages</option><option>German</option><option>English</option></select></label>
+          <label for="f-topic">Topic<select id="f-topic"><option>All topics</option><option>Reviews</option><option>Pricing</option><option>Use cases</option><option>Alternatives</option><option>How-to</option><option>Comparison</option></select></label>
+          <label for="f-per">Period<select id="f-per"><option>Last 4 scans</option><option>Last 12 weeks</option></select></label>
+        </div>
+
+        <div class="scanbar" role="status">
+          <span class="pulse" aria-hidden="true"></span>
+          <span><b>New scan running</b> · <span class="num" id="scanDone">47</span> of 72 answers · results update when it finishes</span>
+          <div class="scan-lanes">
+            <div class="lane"><span>ChatGPT <span class="num">22/24</span></span><div class="track"><div class="fill" style="width:92%"></div></div></div>
+            <div class="lane"><span>Gemini <span class="num">16/24</span></span><div class="track"><div class="fill" style="width:67%"></div></div></div>
+            <div class="lane"><span>Claude <span class="num">9/24</span></span><div class="track"><div class="fill" style="width:37%"></div></div></div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <article class="panel span-5" aria-labelledby="h-score">
+            <div class="panel-head"><div><h3 id="h-score">GEO Score</h3><p class="sub">288 answers over the last 4 weekly scans</p></div><a class="link" href="#app">How it's calculated</a></div>
+            <div class="score">
+              <div class="gauge" role="img" aria-label="GEO Score 32 out of 100, 95 percent confidence interval 26 to 38">
+                <svg viewBox="0 0 240 240" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="aur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--au-1)"/><stop offset=".5" stop-color="var(--au-2)"/><stop offset="1" stop-color="var(--au-3)"/></linearGradient>
+                    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  </defs>
+                  <g transform="rotate(135 120 120)">
+                    <circle cx="120" cy="120" r="96" fill="none" stroke="var(--line)" stroke-width="10" pathLength="133.333" stroke-dasharray="100 33.333" stroke-linecap="round"/>
+                    <circle cx="120" cy="120" r="96" fill="none" stroke="var(--line-2)" stroke-width="2" pathLength="133.333" stroke-dasharray="0.25 9.75" stroke-dashoffset="0"/>
+                    <g class="band-shimmer"><circle class="band" id="band" cx="120" cy="120" r="96" fill="none" stroke="url(#aur)" stroke-width="22" pathLength="133.333" stroke-dasharray="12 121.333" stroke-dashoffset="-26" stroke-linecap="butt"/></g>
+                  </g>
+                  <g id="needle" style="transform-origin:120px 120px;transform:rotate(311.4deg)"><line x1="120" y1="12" x2="120" y2="40" stroke="var(--fg)" stroke-width="4" stroke-linecap="round"/></g>
+                  <text x="34" y="214" class="lbl" fill="var(--fg-3)" style="font:500 11px var(--f-data)">0</text>
+                  <text x="196" y="214" class="lbl" fill="var(--fg-3)" style="font:500 11px var(--f-data)">100</text>
+                </svg>
+                <div class="gauge-center"><div class="big num" data-count="32">32</div><div class="of">out of 100</div><div class="ci-label">95% CI 26–38</div></div>
+              </div>
+              <div class="score-facts">
+                <div class="fact"><span>Since last scan</span><span class="delta"><svg viewBox="0 0 12 12"><path d="M6 2 10 8H2z" fill="currentColor"/></svg>+2 pts</span></div>
+                <div class="fact"><span>Mentioned in</span><span class="num">20% <small style="color:var(--fg-3)">16–25</small></span></div>
+                <div class="fact"><span>Rank among 5 schools</span><span class="num">3rd</span></div>
+                <div class="trend"><svg viewBox="0 0 300 84" preserveAspectRatio="none" aria-label="GEO Score trend over 6 weeks, from 24 to 32">
+                  <path id="trendBand" d="M0 56 L60 52 L120 50 L180 44 L240 42 L300 36 L300 14 L240 22 L180 26 L120 32 L60 36 L0 40Z" fill="url(#aur)" opacity=".22"/>
+                  <polyline id="trendLine" points="0,48 60,44 120,41 180,35 240,32 300,25" fill="none" stroke="var(--au-1)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"/>
+                  <line x1="120" y1="4" x2="120" y2="70" stroke="var(--fg-3)" stroke-dasharray="3 3"/>
+                  <circle cx="300" cy="25" r="4.5" fill="var(--au-1)"/>
+                  <text x="124" y="12" class="lbl">extractor v1.1</text>
+                  <text x="0" y="82" class="lbl">W43</text><text x="270" y="82" class="lbl">W48</text>
+                </svg></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel span-7" aria-labelledby="h-axes">
+            <div class="panel-head"><div><h3 id="h-axes">What drives the score</h3><p class="sub">Five axes, each with its 95% interval. The weight shows how much each one counts.</p></div></div>
+            <div class="axes" id="axes">
+              <div class="axis"><div class="name">Presence<small>35% of score</small></div><div class="rail"><div class="ci" style="left:16%;width:9%"></div><div class="val" style="width:20%"></div><div class="pt" style="left:20%"></div></div><div class="v num">20<small>16–25</small></div></div>
+              <div class="axis"><div class="name">Prominence<small>20% of score</small></div><div class="rail"><div class="ci" style="left:38%;width:17%"></div><div class="val" style="width:46%"></div><div class="pt" style="left:46%"></div></div><div class="v num">46<small>38–55</small></div></div>
+              <div class="axis"><div class="name">Share of voice<small>20% of score</small></div><div class="rail"><div class="ci" style="left:14%;width:9%"></div><div class="val" style="width:18%"></div><div class="pt" style="left:18%"></div></div><div class="v num">18<small>14–23</small></div></div>
+              <div class="axis"><div class="name">Authority<small>15% of score</small></div><div class="rail"><div class="ci" style="left:17%;width:15%"></div><div class="val" style="width:24%"></div><div class="pt" style="left:24%"></div></div><div class="v num">24<small>17–32</small></div></div>
+              <div class="axis"><div class="name">Technical<small>10% of score</small></div><div class="rail"><div class="val" style="width:82%"></div><div class="pt" style="left:82%"></div></div><div class="v num">82<small>9/11 checks</small></div></div>
+              <div class="scale"><div></div><div><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><div></div></div>
+            </div>
+          </article>
+
+          <article class="panel span-7" aria-labelledby="h-eng">
+            <div class="panel-head"><div><h3 id="h-eng">How often each AI names you</h3><p class="sub">Share of answers that mention Ride Flumserberg · 96 answers per engine</p></div></div>
+            <div class="engines">
+              <div class="eng"><div class="ename"><i class="dot e-gpt"></i>ChatGPT</div><div class="pct num"><span data-count="26">26</span><small>%</small></div>
+                <div class="whisk" aria-label="Interval 18 to 36 percent"><div class="axis-line"></div><div class="range" style="left:18%;width:18%;background:var(--au-1)"></div><div class="p" style="left:26%"></div></div>
+                <dl><dt>95% CI</dt><dd class="num">18–36%</dd><dt>Avg. position</dt><dd class="num">2.4</dd></dl></div>
+              <div class="eng"><div class="ename"><i class="dot e-gem"></i>Gemini</div><div class="pct num"><span data-count="19">19</span><small>%</small></div>
+                <div class="whisk" aria-label="Interval 12 to 28 percent"><div class="axis-line"></div><div class="range" style="left:12%;width:16%;background:var(--au-3)"></div><div class="p" style="left:19%"></div></div>
+                <dl><dt>95% CI</dt><dd class="num">12–28%</dd><dt>Avg. position</dt><dd class="num">3.1</dd></dl></div>
+              <div class="eng"><div class="ename"><i class="dot e-cla"></i>Claude</div><div class="pct num"><span data-count="15">15</span><small>%</small></div>
+                <div class="whisk" aria-label="Interval 9 to 23 percent"><div class="axis-line"></div><div class="range" style="left:9%;width:14%;background:var(--au-2)"></div><div class="p" style="left:15%"></div></div>
+                <dl><dt>95% CI</dt><dd class="num">9–23%</dd><dt>Avg. position</dt><dd class="num">2.8</dd></dl></div>
+            </div>
+            <table class="matrix" aria-label="Mention rate by language and engine">
+              <thead><tr><th scope="col">Language</th><th scope="col">ChatGPT</th><th scope="col">Gemini</th><th scope="col">Claude</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">German</th><td>31%<small>n 48</small></td><td>22%<small>n 48</small></td><td>19%<small>n 48</small></td></tr>
+                <tr><th scope="row">English</th><td>21%<small>n 48</small></td><td>16%<small>n 48</small></td><td>11%<small>n 48</small></td></tr>
+                <tr><th scope="row">Spanish</th><td class="insuf" colspan="3">Not enough data yet: 12 answers per engine, 30 needed. Added this week.</td></tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="panel span-5" aria-labelledby="h-sov">
+            <div class="panel-head"><div><h3 id="h-sov">Share of voice</h3><p class="sub">Who the AIs name when they answer your prompts</p></div><a class="link" href="#app">Competitors</a></div>
+            <div class="sov-bar" id="sov" aria-hidden="true">
+              <div style="flex:34;background:var(--au-3)">34%</div><div style="flex:22;background:#7FA7FF">22%</div><div style="flex:18;background:var(--own)">18%</div><div style="flex:14;background:#C9B6FF">14%</div><div style="flex:12;background:var(--fg-3)"></div>
+            </div>
+            <ul class="sov-list">
+              <li><i class="sw" style="background:var(--au-3)"></i><span>Swiss Ski School Flumserberg</span><span class="mr">named in 41%</span><b class="num">34%</b></li>
+              <li><i class="sw" style="background:#7FA7FF"></i><span>Start Snowboarding</span><span class="mr">27%</span><b class="num">22%</b></li>
+              <li><i class="sw" style="background:var(--own)"></i><span>Ride Flumserberg<span class="own-tag">You</span></span><span class="mr">20%</span><b class="num">18%</b></li>
+              <li><i class="sw" style="background:#C9B6FF"></i><span>Snowboardschule Walensee</span><span class="mr">17%</span><b class="num">14%</b></li>
+              <li><i class="sw" style="background:var(--fg-3)"></i><span>Others</span><span class="mr"></span><b class="num">12%</b></li>
+            </ul>
+          </article>
+
+          <article class="panel span-7" aria-labelledby="h-recs">
+            <div class="panel-head"><div><h3 id="h-recs">Do this next</h3><p class="sub">Ranked by expected points for the effort. Each one is checked on the next scan.</p></div><a class="link" href="#app">All 9 actions</a></div>
+            <div class="recs">
+              <div class="rec"><div><span class="state s-open">Open · 2 scans</span><h4 style="margin-top:8px">Get listed on flumserberg.ch's snow-sports schools page</h4>
+                <div class="meta"><span>Impact <span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i></span></span><span>Effort <span class="meter"><i class="on"></i><i></i><i></i></span></span><span>Confidence <span class="meter"><i class="on"></i><i class="on"></i><i></i></span></span><span>11 prompts affected</span></div></div>
+                <div class="pts num">+3 to +6<small>points</small></div>
+                <p class="evidence">Gemini, 7 of 11 answers: "Laut der offiziellen Seite von Flumserberg bieten <b>Swiss Ski School Flumserberg</b> und <b>Start Snowboarding</b> Kurse für Anfänger an …" Source cited: flumserberg.ch/winter/schneesportschulen</p></div>
+              <div class="rec"><div><span class="state s-prog">In progress</span><h4 style="margin-top:8px">Publish a German page comparing private and group snowboard lessons</h4>
+                <div class="meta"><span>Comparison content</span><span>8 prompts affected</span><span>Winner today: Start Snowboarding</span></div></div>
+                <div class="pts num">+2 to +5<small>points</small></div></div>
+              <div class="rec"><div><span class="state s-done">Done · verifying on 7 Dec</span><h4 style="margin-top:8px">Add an FAQ block with prices, ages and meeting point (FAQPage schema)</h4>
+                <div class="meta"><span>Create FAQ</span><span>6 prompts affected</span><span>Before: 2 of 24 answers</span></div></div>
+                <div class="pts num">+1 to +3<small>points</small></div></div>
+            </div>
+          </article>
+
+          <article class="panel span-5" aria-labelledby="h-cited">
+            <div class="panel-head"><div><h3 id="h-cited">Pages the AIs cite</h3><p class="sub">Citations in answers to your prompts · your site is 7% of them</p></div><a class="link" href="#app">Cited pages</a></div>
+            <ul class="cited" id="cited">
+              <li><span>flumserberg.ch</span><span class="num">64</span><span class="b"><i style="width:100%"></i></span></li>
+              <li><span>tripadvisor.ch</span><span class="num">41</span><span class="b"><i style="width:64%"></i></span></li>
+              <li><span>swissskischool-flumserberg.ch<span class="tag">Competitor</span></span><span class="num">38</span><span class="b"><i style="width:59%"></i></span></li>
+              <li><span>myswitzerland.com</span><span class="num">22</span><span class="b"><i style="width:34%"></i></span></li>
+              <li class="own"><span>rideflumserberg.ch<span class="tag">Your site</span></span><span class="num">17</span><span class="b"><i style="width:27%"></i></span></li>
+              <li><span>google.com/maps</span><span class="num">12</span><span class="b"><i style="width:19%"></i></span></li>
+            </ul>
+          </article>
+
+          <article class="panel span-12" aria-labelledby="h-ans">
+            <div class="panel-head"><div><h3 id="h-ans">Latest answer behind the numbers</h3><p class="sub">Gemini · German · "Welche Snowboardschule in Flumserberg ist gut für Anfänger?" · 30 Nov 2026, 07:14</p></div><a class="link" href="#app">All 24 answers for this prompt</a></div>
+            <div class="answer">
+              <div>
+                <blockquote>Für Anfängerinnen und Anfänger in Flumserberg werden vor allem die <span class="mention">Swiss Ski School Flumserberg</span> und <span class="mention">Start Snowboarding</span> empfohlen. Beide bieten Gruppenkurse ab der Talstation Tannenboden an. Wer Privatunterricht in kleinen Gruppen sucht, findet bei <span class="mention own">Ride Flumserberg</span> Lektionen auf Deutsch und Englisch.</blockquote>
+                <div class="gss" aria-label="Google Search Suggestions">
+                  <p>Google Search Suggestions, shown as Google requires for grounded Gemini answers. The live product renders Google's own snippet here.</p>
+                  <a href="#app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>snowboardschule flumserberg anfänger</a>
+                  <a href="#app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>snowboard privatunterricht flumserberg</a>
+                </div>
+              </div>
+              <aside>
+                <div class="pos"><b>1</b><span>Swiss Ski School Flumserberg · positive</span></div>
+                <div class="pos"><b>2</b><span>Start Snowboarding · neutral</span></div>
+                <div class="pos own"><b>3</b><span>Ride Flumserberg · positive</span></div>
+                <div class="fact"><span>Citations</span><span class="num">flumserberg.ch, tripadvisor.ch</span></div>
+              </aside>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Direction A · Nordlicht. Prototype with synthetic data for rideflumserberg.ch. Strings in English only; the build ships EN, DE, FR, ES.</div></footer>
+
+<script>
+(()=>{
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  const tb = document.getElementById('theme');
+  try{ const t = localStorage.getItem('gm-theme'); if(t) root.dataset.theme = t; }catch(e){}
+  tb.addEventListener('click',()=>{
+    const dark = root.dataset.theme ? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches || !matchMedia('(prefers-color-scheme: light)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try{ localStorage.setItem('gm-theme', root.dataset.theme); }catch(e){}
+  });
+
+  // streaming answer in hero
+  const ans = 'Für Anfänger in Flumserberg werden vor allem die [Swiss Ski School Flumserberg] und [Start Snowboarding] empfohlen. Wer Privatunterricht sucht, findet bei {Ride Flumserberg} Lektionen auf Deutsch und Englisch.';
+  const out = document.getElementById('liveA');
+  const html = s => s.replace(/\[(.+?)\]/g,'<span class="mention">$1</span>').replace(/\{(.+?)\}/g,'<span class="mention own">$1</span>');
+  let timer;
+  window.replay = function(){
+    clearTimeout(timer);
+    if(reduce){ out.innerHTML = html(ans); return; }
+    const plain = ans; let i = 0;
+    const step = () => {
+      i = Math.min(plain.length, i + 3);
+      let part = plain.slice(0,i);
+      const opens = (part.match(/\[/g)||[]).length - (part.match(/\]/g)||[]).length;
+      const opens2 = (part.match(/\{/g)||[]).length - (part.match(/\}/g)||[]).length;
+      if(opens>0) part += ']'; if(opens2>0) part += '}';
+      out.innerHTML = html(part) + (i<plain.length ? '<span class="caret"></span>' : '');
+      if(i<plain.length) timer = setTimeout(step, 28);
+    };
+    step();
+  };
+  out.innerHTML = html(ans);
+
+  if(reduce) return;
+
+  // arm-then-play: elements are visible at rest; they are only set back just before they scroll in
+  const ease = 'cubic-bezier(.16,1,.3,1)';
+  function onView(el, play){
+    let armed=false, done=false, arm;
+    const io = new IntersectionObserver(es=>es.forEach(e=>{
+      if(done) return;
+      if(e.isIntersecting && e.intersectionRatio>0.18){ done=true; io.disconnect(); play(arm); }
+    }),{threshold:[0,0.18]});
+    io.observe(el);
+  }
+  function count(el, to, dur=1200){
+    const t0 = performance.now();
+    const f = t => { const p = Math.min(1,(t-t0)/dur); const v = Math.round(to*(1-Math.pow(1-p,4))); el.textContent = v; if(p<1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
+
+  // GEO gauge: band grows, needle swings, number counts
+  const gauge = document.querySelector('.gauge');
+  onView(gauge, ()=>{
+    document.getElementById('band').animate([{strokeDasharray:'0 133.333',strokeDashoffset:'-32'},{strokeDasharray:'12 121.333',strokeDashoffset:'-26'}],{duration:1400,delay:500,easing:ease,fill:'backwards'});
+    document.getElementById('needle').animate([{transform:"rotate(225deg)"},{transform:"rotate(311.4deg)"}],{duration:1300,easing:ease,fill:'backwards'});
+    count(gauge.querySelector('[data-count]'),32,1300);
+    document.getElementById('trendLine').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:1600,delay:300,easing:ease,fill:'backwards'});
+    document.getElementById('trendBand').animate([{opacity:0},{opacity:.22}],{duration:900,delay:1100,fill:'backwards'});
+  });
+  // axes
+  const axes = document.getElementById('axes');
+  onView(axes, ()=>{
+    axes.querySelectorAll('.axis').forEach((a,i)=>{
+      a.querySelector('.val').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:1000,delay:80*i,easing:ease,fill:'backwards'});
+      const ci=a.querySelector('.ci'); if(ci) ci.animate([{opacity:0,transform:'scaleX(.2)'},{opacity:.38,transform:'scaleX(1)'}],{duration:900,delay:500+80*i,easing:ease,fill:'backwards'});
+      a.querySelector('.pt').animate([{opacity:0},{opacity:1}],{duration:300,delay:700+80*i,fill:'backwards'});
+    });
+  });
+  // engines
+  document.querySelectorAll('.eng').forEach((e,i)=>onView(e,()=>{
+    e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:700,delay:90*i,easing:ease,fill:'backwards'});
+    const c=e.querySelector('[data-count]'); setTimeout(()=>count(c,+c.dataset.count,1000),90*i);
+    e.querySelector('.range').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:900,delay:300+90*i,easing:ease,fill:'backwards'});
+  }));
+  // share of voice
+  const sov = document.getElementById('sov');
+  onView(sov,()=>sov.querySelectorAll('div').forEach((d,i)=>d.animate([{transform:'scaleX(0)',opacity:0},{transform:'scaleX(1)',opacity:1}],{duration:800,delay:110*i,easing:ease,fill:'backwards'})));
+  // cited
+  const cited = document.getElementById('cited');
+  onView(cited,()=>cited.querySelectorAll('.b i').forEach((b,i)=>b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:800,delay:70*i,easing:ease,fill:'backwards'})));
+  // recs stagger
+  document.querySelectorAll('.rec').forEach((r,i)=>onView(r,()=>r.animate([{opacity:0,transform:'translateY(16px)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:700,delay:90*i,easing:ease,fill:'backwards'})));
+
+  // live scan counter
+  const sd = document.getElementById('scanDone'); let n=47;
+  const lanes=[...document.querySelectorAll('.lane')]; const st=[[22,24],[16,24],[9,24]];
+  setInterval(()=>{ if(n>=72) return; const k=st.findIndex(s=>s[0]<s[1]&&Math.random()<.6); const j=k<0?st.findIndex(s=>s[0]<s[1]):k; if(j<0) return; st[j][0]++; n++; sd.textContent=n;
+    lanes[j].querySelector('.num').textContent=st[j][0]+'/24'; lanes[j].querySelector('.fill').style.width=(st[j][0]/24*100)+'%'; },1400);
+  document.querySelectorAll('.lane .fill').forEach(f=>f.style.transition='width .6s cubic-bezier(.16,1,.3,1)');
+
+  // hero entrance
+  document.querySelectorAll('.hero h1, .hero .lede, .check, .engines-note, .live').forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:900,delay:80*i,easing:ease,fill:'backwards'}));
+  setTimeout(replay, 700);
+})();
+</script>

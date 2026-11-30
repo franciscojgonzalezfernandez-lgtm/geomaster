@@ -1,0 +1,532 @@
+<title>GEOMASTER Prognose</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Azeret+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a forecast room. Side rail + one wide outlook chart (ensemble plume) that leads; every answer is a dot you can count. Dark-first. */
+:root{
+  --bg:#06131A; --rail:#081B24; --panel:#0B202B; --panel-2:#0F2935; --line:rgba(120,205,235,.13); --line-2:rgba(120,205,235,.26);
+  --fg:#E3F3F8; --fg-2:#A3C2CD; --fg-3:#7C9DA9;
+  --you:#5CD6FF; --you-ink:#03202B; --rival:#FFB64A; --rival-2:#E58AF0; --rival-3:#8FE3B0; --neutral:#4C6B77;
+  --good:#53D68E; --warn:#FFC857; --bad:#FF7F7F;
+  --grid:rgba(120,205,235,.07);
+  --f-display:"Saira Condensed","Arial Narrow",system-ui,sans-serif; --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif; --f-data:"Azeret Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#EEF4F6; --rail:#E2ECF0; --panel:#FFFFFF; --panel-2:#F4F8FA; --line:rgba(10,50,70,.12); --line-2:rgba(10,50,70,.24);
+  --fg:#0A2430; --fg-2:#33515D; --fg-3:#4F6C78;
+  --you:#0A6E99; --you-ink:#FFFFFF; --rival:#A35F00; --rival-2:#9B3FB0; --rival-3:#1E7A4A; --neutral:#8AA2AC;
+  --good:#0B7A43; --warn:#8A5A00; --bad:#B42318; --grid:rgba(10,50,70,.06);
+  color-scheme:light;}}
+:root[data-theme="light"]{
+  --bg:#EEF4F6; --rail:#E2ECF0; --panel:#FFFFFF; --panel-2:#F4F8FA; --line:rgba(10,50,70,.12); --line-2:rgba(10,50,70,.24);
+  --fg:#0A2430; --fg-2:#33515D; --fg-3:#4F6C78;
+  --you:#0A6E99; --you-ink:#FFFFFF; --rival:#A35F00; --rival-2:#9B3FB0; --rival-3:#1E7A4A; --neutral:#8AA2AC;
+  --good:#0B7A43; --warn:#8A5A00; --bad:#B42318; --grid:rgba(10,50,70,.06);
+  color-scheme:light;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--you);color:var(--you-ink)}
+:focus-visible{outline:2px solid var(--you);outline-offset:3px}
+a{color:inherit;text-underline-offset:3px}
+.num{font-family:var(--f-data);font-variant-numeric:tabular-nums}
+.disp{font-family:var(--f-display);letter-spacing:.01em}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.synthetic{display:inline-flex;font-size:12px;color:var(--fg-3);border:1px dashed var(--line-2);padding:2px 10px;border-radius:4px}
+
+/* landing */
+.site{border-bottom:1px solid var(--line)}
+.site .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px/1 var(--f-display);letter-spacing:.08em;text-decoration:none}
+.logo svg{width:24px;height:24px}
+.site nav{margin-left:auto;display:flex;gap:22px;color:var(--fg-2)}
+.site nav a{text-decoration:none}
+.site nav a:hover{color:var(--fg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:6px;padding:11px 18px;font:600 15px/1 var(--f-body);cursor:pointer;text-decoration:none}
+.btn-primary{background:var(--you);color:var(--you-ink)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-line{border-color:var(--line-2);background:transparent;color:var(--fg)}
+.theme-btn{width:38px;height:38px;border-radius:6px;border:1px solid var(--line-2);background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.theme-btn svg{width:18px;height:18px}
+
+.hero{padding-block:64px 48px;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.hero h1{font:700 clamp(40px,6vw,78px)/.95 var(--f-display);letter-spacing:-.01em;text-transform:uppercase;margin:0 0 18px;text-wrap:balance}
+.hero h1 span{color:var(--you)}
+.lede{font-size:clamp(16px,1.5vw,19px);color:var(--fg-2);max-width:32em;margin:0 0 26px}
+.check{display:flex;gap:0;max-width:500px;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:var(--panel)}
+.check input{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font:500 16px var(--f-data);padding:0 14px}
+.check input:focus{outline:none}
+.check:focus-within{border-color:var(--you)}
+.check .btn{border-radius:0}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:13px;color:var(--fg-3)}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.d-fill{width:10px;height:10px;border-radius:50%;background:var(--you)}
+.d-hollow{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--fg-3)}
+.radar-box{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center}
+.radar-box canvas{width:100%;height:100%;display:block}
+.radar-read{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.radar-read .big{font:700 64px/1 var(--f-display)}
+.radar-read small{display:block;color:var(--fg-2);font-size:13px}
+
+/* app */
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh;border-top:1px solid var(--line);margin-top:24px}
+.rail{background:var(--rail);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:env(safe-area-inset-top,0px);height:100vh}
+.rail .proj{padding:10px 12px 18px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.rail .proj b{display:block;font:700 18px/1.1 var(--f-display);letter-spacing:.02em}
+.rail .proj span{font-size:12px;color:var(--fg-3)}
+.rail a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;text-decoration:none;color:var(--fg-2);font-weight:500}
+.rail a svg{width:18px;height:18px;flex:none}
+.rail a:hover{background:var(--panel-2);color:var(--fg)}
+.rail a[aria-current]{background:var(--panel-2);color:var(--fg);box-shadow:inset 2px 0 0 var(--you)}
+.rail .spacer{flex:1}
+.main{min-width:0;padding:22px max(16px,env(safe-area-inset-right,0px)) 64px 24px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.bar h2{font:700 30px/1 var(--f-display);margin:0;letter-spacing:.01em}
+.bar p{margin:4px 0 0;color:var(--fg-3);font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:6px;overflow:hidden}
+.seg button{background:transparent;border:0;color:var(--fg-2);font:600 13px var(--f-body);padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--panel-2);color:var(--fg);box-shadow:inset 0 -2px 0 var(--you)}
+.filters select{background:var(--panel);color:var(--fg);border:1px solid var(--line-2);border-radius:6px;font:600 13px var(--f-body);padding:7px 10px}
+
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.card{grid-column:span 6;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.c-12{grid-column:span 12}.c-4{grid-column:span 4}.c-8{grid-column:span 8}.c-5{grid-column:span 5}.c-7{grid-column:span 7}
+.card h3{font:700 19px/1.1 var(--f-display);letter-spacing:.02em;margin:0}
+.card .sub{margin:4px 0 14px;color:var(--fg-3);font-size:13px}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.more{font-size:13px;color:var(--fg-2);white-space:nowrap}
+
+/* outlook */
+.outlook{display:grid;grid-template-columns:260px 1fr;gap:20px}
+.readout{display:grid;gap:14px;align-content:start}
+.readout .score{font:700 104px/.85 var(--f-display);letter-spacing:-.02em}
+.readout .score small{font-size:24px;color:var(--fg-3);letter-spacing:0}
+.ci{font:500 14px var(--f-data);color:var(--fg-2)}
+.ci-strip{position:relative;height:28px;border-bottom:1px solid var(--line-2)}
+.ci-strip .band{position:absolute;top:6px;height:16px;background:color-mix(in oklab,var(--you) 30%,transparent);border-left:2px solid var(--you);border-right:2px solid var(--you)}
+.ci-strip .pt{position:absolute;top:2px;width:2px;height:24px;background:var(--fg)}
+.ci-strip .tk{position:absolute;bottom:-18px;font:500 10px var(--f-data);color:var(--fg-3);transform:translateX(-50%)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:14px;margin-top:14px}
+.kv dt{color:var(--fg-3)} .kv dd{margin:0;text-align:right}
+.up{color:var(--good);font-weight:600}
+.plume-wrap{position:relative;min-height:300px}
+.plume-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.plume-key{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--fg-3);margin-top:8px}
+.plume-key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+
+/* axes */
+.axes{display:grid;gap:12px}
+.ax{display:grid;grid-template-columns:130px 1fr 92px;gap:12px;align-items:center;font-size:14px}
+.ax b{font-weight:600}
+.ax small{color:var(--fg-3);font-size:12px;display:block}
+.wk{position:relative;height:20px;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/25% 100%;border-left:1px solid var(--line-2)}
+.wk .r{position:absolute;top:9px;height:2px;background:var(--you)}
+.wk .r::before,.wk .r::after{content:"";position:absolute;top:-5px;width:2px;height:12px;background:var(--you)}
+.wk .r::before{left:0}.wk .r::after{right:0}
+.wk .m{position:absolute;top:4px;width:12px;height:12px;border-radius:50%;background:var(--you);transform:translateX(-6px);box-shadow:0 0 0 3px var(--panel)}
+.ax .v{text-align:right}
+.ticks{display:grid;grid-template-columns:130px 1fr 92px;gap:12px;font:500 10px var(--f-data);color:var(--fg-3)}
+.ticks div:nth-child(2){display:flex;justify-content:space-between}
+
+/* engines as countable answers */
+.engs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.eng h4{margin:0;font:700 17px var(--f-display);letter-spacing:.03em;display:flex;justify-content:space-between;align-items:baseline}
+.eng h4 .num{font:600 26px var(--f-display)}
+.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:10px 0}
+.dots i{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--neutral)}
+.dots i.y{background:var(--you);border-color:var(--you)}
+.eng p{margin:0;font-size:12px;color:var(--fg-3)}
+
+.matrix{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.matrix th,.matrix td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+.matrix thead th{color:var(--fg-3);font-weight:500}
+.matrix td{font-family:var(--f-data);font-variant-numeric:tabular-nums}
+.matrix td.insuf{text-align:left;font-family:var(--f-body);color:var(--fg-2)}
+.insuf-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--warn)}
+.insuf-badge svg{width:14px;height:14px}
+
+/* competitors */
+.comp{display:grid;gap:12px}
+.cp{display:grid;grid-template-columns:1fr 56px;gap:4px 12px;font-size:14px}
+.cp .name{display:flex;gap:8px;align-items:center}
+.you-tag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:3px;background:var(--you);color:var(--you-ink)}
+.cp .track{grid-column:1/-1;position:relative;height:10px;background:var(--grid);border-radius:2px}
+.cp .fill{position:absolute;left:0;top:0;bottom:0;border-radius:2px;transform-origin:left}
+.cp .whisk{position:absolute;top:-3px;height:16px;border-left:1.5px solid var(--fg-2);border-right:1.5px solid var(--fg-2)}
+.cp .whisk::after{content:"";position:absolute;left:0;right:0;top:7px;height:1.5px;background:var(--fg-2)}
+.cp .v{text-align:right}
+
+/* recommendations as outlook ranges */
+.recs{display:grid;gap:0}
+.rc{display:grid;grid-template-columns:1fr 260px;gap:12px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.rc:last-child{border-bottom:0}
+.rc h4{margin:4px 0 4px;font-size:15px;line-height:1.35;font-weight:600}
+.rc .meta{font-size:12px;color:var(--fg-3);display:flex;flex-wrap:wrap;gap:4px 14px}
+.st{font:600 11px var(--f-data);text-transform:uppercase;letter-spacing:.06em}
+.st.open{color:var(--you)} .st.prog{color:var(--warn)} .st.done{color:var(--good)}
+.range{position:relative;height:30px;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/12.5% 100%;border-left:1px solid var(--line-2)}
+.range .r{position:absolute;top:10px;height:10px;border-radius:5px;background:var(--you);transform-origin:left}
+.range .lbl{position:absolute;top:-1px;font:600 11px var(--f-data);color:var(--fg)}
+.range-scale{display:flex;justify-content:space-between;font:500 10px var(--f-data);color:var(--fg-3);margin-left:calc(100% - 260px)}
+
+/* cited */
+.cited{width:100%;border-collapse:collapse;font-size:14px}
+.cited td{padding:8px 0;border-bottom:1px solid var(--line)}
+.cited td:last-child{text-align:right;width:120px}
+.mini{display:inline-block;height:6px;background:var(--neutral);border-radius:3px;vertical-align:middle;margin-right:8px;transform-origin:left}
+.cited tr.own .mini{background:var(--you)}
+.tag{font-size:11px;padding:1px 6px;border:1px solid var(--line-2);border-radius:3px;color:var(--fg-2);margin-left:6px}
+
+/* answer */
+.ans{display:grid;grid-template-columns:1fr 300px;gap:24px}
+.ans blockquote{margin:0;font-size:16px;line-height:1.7;color:var(--fg-2)}
+mark{background:transparent;color:var(--fg);border-bottom:2px solid var(--rival);padding:0 1px}
+mark.you{background:var(--you);color:var(--you-ink);border:0;padding:0 4px;border-radius:2px}
+.rank{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14px}
+.rank li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center}
+.rank b{font:600 12px var(--f-data);display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--line-2);border-radius:3px}
+.rank li.you b{background:var(--you);color:var(--you-ink);border-color:var(--you)}
+.gss{margin-top:16px;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel-2)}
+.gss p{margin:0 0 8px;font-size:12px;color:var(--fg-3)}
+.gss a{display:inline-flex;gap:6px;align-items:center;margin:0 6px 6px 0;padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;text-decoration:none;font-size:13px}
+.gss svg{width:14px;height:14px}
+
+/* live scan strip */
+.live{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px;padding:10px 14px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);font-size:14px}
+.live canvas{width:34px;height:34px}
+.live .eta{color:var(--fg-3)}
+.pip{display:inline-flex;gap:6px;align-items:center;font:500 12px var(--f-data);color:var(--fg-2)}
+
+footer{padding-block:24px 48px;color:var(--fg-3);font-size:13px}
+
+@media (max-width:1100px){
+  .outlook{grid-template-columns:1fr}
+  .c-4,.c-5,.c-7,.c-8,.card{grid-column:span 12}
+}
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr}
+  .app{grid-template-columns:1fr}
+  .rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;height:auto;flex-direction:row;overflow-x:auto;padding:8px;gap:2px;border-right:0;border-bottom:1px solid var(--line)}
+  .rail .proj,.rail .spacer{display:none}
+  .rail a{white-space:nowrap}
+  .rail a[aria-current]{box-shadow:inset 0 -2px 0 var(--you)}
+  .main{padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .site nav{display:none}
+}
+@media (max-width:620px){
+  .engs{grid-template-columns:1fr}
+  .ax,.ticks{grid-template-columns:1fr 80px}
+  .ax>div:first-child{grid-column:1/-1}
+  .ticks div:first-child{display:none}
+  .rc{grid-template-columns:1fr}
+  .range-scale{margin-left:0}
+  .ans{grid-template-columns:1fr}
+  .readout .score{font-size:84px}
+  .rail a span{display:none}
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+</style>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="GEOMASTER home"><svg viewBox="0 0 24 24" fill="none" stroke="var(--you)" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5" stroke-opacity=".5"/><path d="M12 12 19 5" stroke="var(--fg)"/></svg>GEOMASTER</a>
+    <nav aria-label="Main"><a href="#app">Product</a><a href="#app">Pricing</a><a href="#app">Method</a><a href="#app">Blog</a></nav>
+    <button class="theme-btn" id="theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+    <a class="btn btn-line" href="#app">Sign in</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div>
+        <h1 id="hero-h">AI gives a different answer every time. <span>We measure your odds.</span></h1>
+        <p class="lede">GEOMASTER asks ChatGPT, Gemini and Claude your customers' questions every week, in four languages, and counts how often you are named. Like a forecast, every number comes with its range.</p>
+        <form class="check" onsubmit="event.preventDefault()">
+          <label for="domain" style="position:absolute;left:-9999px">Your website</label>
+          <input id="domain" value="rideflumserberg.ch" spellcheck="false">
+          <button class="btn btn-primary" type="submit">Measure my odds</button>
+        </form>
+        <div class="legend"><span><i class="d-fill"></i>Answer names you</span><span><i class="d-hollow"></i>Answer names others</span><span class="synthetic">Demo data</span></div>
+      </div>
+      <div class="radar-box" role="img" aria-label="Live sample: answers arriving from three engines; 5 of 24 name Ride Flumserberg, about 20 percent">
+        <canvas id="radar"></canvas>
+        <div class="radar-read"><div class="big num" id="radarPct">20%</div><small id="radarN">5 of 24 answers</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="app" id="app">
+    <nav class="rail" aria-label="Project">
+      <div class="proj"><b>rideflumserberg.ch</b><span>German, English · Flumserberg, CH</span></div>
+      <a href="#app" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-6 4 4 8-9"/><path d="M3 21h18"/></svg><span>Overview</span></a>
+      <a href="#app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span>Prompts</span></a>
+      <a href="#app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><path d="M2 20c1-4 4-5 6-5s5 1 6 5M13 15c3 0 6 1 7 5"/></svg><span>Competitors</span></a>
+      <a href="#app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg><span>Cited pages</span></a>
+      <a href="#app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span>Recommendations</span></a>
+      <div class="spacer"></div>
+      <a href="#app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg><span>Settings</span></a>
+    </nav>
+
+    <div class="main">
+      <div class="bar">
+        <div><h2>Overview</h2><p>Starter plan · 24 prompts × 3 engines · last full scan 30 Nov 2026</p></div>
+        <div class="filters">
+          <div class="seg" role="group" aria-label="Engine"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">ChatGPT</button><button type="button" aria-pressed="false">Gemini</button><button type="button" aria-pressed="false">Claude</button></div>
+          <label for="f-lang" style="position:absolute;left:-9999px">Language</label><select id="f-lang"><option>All languages</option><option>German</option><option>English</option></select>
+          <label for="f-topic" style="position:absolute;left:-9999px">Topic</label><select id="f-topic"><option>All topics</option><option>Reviews</option><option>Pricing</option><option>Use cases</option><option>Alternatives</option><option>How-to</option><option>Comparison</option></select>
+          <label for="f-per" style="position:absolute;left:-9999px">Period</label><select id="f-per"><option>Last 4 scans</option><option>Last 12 weeks</option></select>
+        </div>
+      </div>
+
+      <div class="live" role="status">
+        <canvas id="miniRadar" width="68" height="68" aria-hidden="true"></canvas>
+        <b>Scan in progress</b>
+        <span class="pip num" id="liveCount">47 / 72 answers</span>
+        <span class="pip"><i class="d-fill"></i><span class="num" id="liveYou">9</span> name you so far</span>
+        <span class="eta">About 6 minutes left. These results update when it finishes.</span>
+        <span class="synthetic" style="margin-left:auto">Synthetic demo data</span>
+      </div>
+
+      <div class="grid">
+        <section class="card c-12" aria-labelledby="h-out">
+          <div class="head"><div><h3 id="h-out">GEO Score outlook</h3><p class="sub">Rolling window of 4 scans, 288 answers. The shaded plume is the 95% range; the dashed fan shows where the open actions could take you.</p></div><a class="more" href="#app">Method</a></div>
+          <div class="outlook">
+            <div class="readout">
+              <div class="score num" id="scoreNum">32<small>/100</small></div>
+              <div>
+                <div class="ci">95% CI 26–38</div>
+                <div class="ci-strip" aria-hidden="true">
+                  <div class="band" style="left:26%;width:12%"></div><div class="pt" style="left:32%"></div>
+                  <span class="tk" style="left:0">0</span><span class="tk" style="left:50%">50</span><span class="tk" style="left:100%">100</span>
+                </div>
+              </div>
+              <dl class="kv"><dt>Since last scan</dt><dd class="up num">+2</dd><dt>Mentioned in</dt><dd class="num">20% (16–25)</dd><dt>Rank among 5 schools</dt><dd class="num">3rd</dd><dt>If open actions land</dt><dd class="num">35–41</dd></dl>
+            </div>
+            <div>
+              <div class="plume-wrap"><canvas id="plume" aria-label="GEO Score from week 37 to 48 rising from 21 to 32, with 95 percent range; projection to week 52 between 35 and 41" role="img"></canvas></div>
+              <div class="plume-key"><span><i style="background:var(--you)"></i>GEO Score</span><span><i style="background:color-mix(in oklab,var(--you) 35%,transparent);height:8px"></i>95% range</span><span><i style="background:repeating-linear-gradient(90deg,var(--fg-2) 0 4px,transparent 4px 7px)"></i>Projection if actions land</span><span><i style="background:var(--fg-3);width:2px;height:12px"></i>Method change</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card c-7" aria-labelledby="h-ax">
+          <div class="head"><div><h3 id="h-ax">The five axes</h3><p class="sub">Dot = estimate, whiskers = 95% range, on the same 0–100 scale.</p></div></div>
+          <div class="axes" id="axes">
+            <div class="ax"><div><b>Presence</b><small>35% weight</small></div><div class="wk"><span class="r" style="left:16%;width:9%"></span><span class="m" style="left:20%"></span></div><div class="v num">20 <small>16–25</small></div></div>
+            <div class="ax"><div><b>Prominence</b><small>20% weight</small></div><div class="wk"><span class="r" style="left:38%;width:17%"></span><span class="m" style="left:46%"></span></div><div class="v num">46 <small>38–55</small></div></div>
+            <div class="ax"><div><b>Share of voice</b><small>20% weight</small></div><div class="wk"><span class="r" style="left:14%;width:9%"></span><span class="m" style="left:18%"></span></div><div class="v num">18 <small>14–23</small></div></div>
+            <div class="ax"><div><b>Authority</b><small>15% weight</small></div><div class="wk"><span class="r" style="left:17%;width:15%"></span><span class="m" style="left:24%"></span></div><div class="v num">24 <small>17–32</small></div></div>
+            <div class="ax"><div><b>Technical</b><small>10% weight</small></div><div class="wk"><span class="m" style="left:82%"></span></div><div class="v num">82 <small>9 of 11 checks</small></div></div>
+            <div class="ticks"><div></div><div><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><div></div></div>
+          </div>
+        </section>
+
+        <section class="card c-5" aria-labelledby="h-cp">
+          <div class="head"><div><h3 id="h-cp">Share of voice</h3><p class="sub">Of all school names in the answers, with 95% range</p></div><a class="more" href="#app">Competitors</a></div>
+          <div class="comp" id="comp">
+            <div class="cp"><span class="name">Swiss Ski School Flumserberg</span><span class="v num">34%</span><div class="track"><span class="fill" style="width:34%;background:var(--rival)"></span><span class="whisk" style="left:29%;width:10%"></span></div></div>
+            <div class="cp"><span class="name">Start Snowboarding</span><span class="v num">22%</span><div class="track"><span class="fill" style="width:22%;background:var(--rival-2)"></span><span class="whisk" style="left:18%;width:9%"></span></div></div>
+            <div class="cp"><span class="name">Ride Flumserberg <span class="you-tag">You</span></span><span class="v num">18%</span><div class="track"><span class="fill" style="width:18%;background:var(--you)"></span><span class="whisk" style="left:14%;width:9%"></span></div></div>
+            <div class="cp"><span class="name">Snowboardschule Walensee</span><span class="v num">14%</span><div class="track"><span class="fill" style="width:14%;background:var(--rival-3)"></span><span class="whisk" style="left:10%;width:8%"></span></div></div>
+            <div class="cp"><span class="name">Others</span><span class="v num">12%</span><div class="track"><span class="fill" style="width:12%;background:var(--neutral)"></span></div></div>
+          </div>
+        </section>
+
+        <section class="card c-12" aria-labelledby="h-en">
+          <div class="head"><div><h3 id="h-en">Every answer, counted</h3><p class="sub">Each dot is one answer from the last 4 scans. Filled dots name Ride Flumserberg.</p></div></div>
+          <div class="engs">
+            <div class="eng"><h4>ChatGPT <span class="num">26%</span></h4><div class="dots" data-n="96" data-y="25"></div><p class="num">25 of 96 · 95% CI 18–36% · avg. position 2.4</p></div>
+            <div class="eng"><h4>Gemini <span class="num">19%</span></h4><div class="dots" data-n="96" data-y="18"></div><p class="num">18 of 96 · 95% CI 12–28% · avg. position 3.1</p></div>
+            <div class="eng"><h4>Claude <span class="num">15%</span></h4><div class="dots" data-n="96" data-y="14"></div><p class="num">14 of 96 · 95% CI 9–23% · avg. position 2.8</p></div>
+          </div>
+          <table class="matrix" aria-label="Mention rate by language and engine">
+            <thead><tr><th scope="col">Language</th><th scope="col">ChatGPT</th><th scope="col">Gemini</th><th scope="col">Claude</th><th scope="col">Answers</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">German</th><td>31%</td><td>22%</td><td>19%</td><td>144</td></tr>
+              <tr><th scope="row">English</th><td>21%</td><td>16%</td><td>11%</td><td>144</td></tr>
+              <tr><th scope="row">Spanish</th><td class="insuf" colspan="3"><span class="insuf-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.5"/></svg>Not enough data</span> 12 answers per engine so far; we show a number from 30.</td><td>36</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card c-7" aria-labelledby="h-rc">
+          <div class="head"><div><h3 id="h-rc">Actions, by expected gain</h3><p class="sub">Range of GEO points each action could add, measured again on the next scan.</p></div><a class="more" href="#app">All 9</a></div>
+          <div class="recs" id="recs">
+            <div class="rc"><div><span class="st open">Open · 2 scans</span><h4>Get listed on flumserberg.ch's snow-sports schools page</h4><div class="meta"><span>Enter cited sources</span><span>High impact · low effort</span><span>11 prompts · Gemini, ChatGPT</span></div></div>
+              <div class="range"><span class="r" style="left:37.5%;width:37.5%"></span><span class="lbl" style="left:37.5%">+3 to +6</span></div></div>
+            <div class="rc"><div><span class="st prog">In progress</span><h4>Publish a German page comparing private and group snowboard lessons</h4><div class="meta"><span>Comparison content</span><span>8 prompts · winner today: Start Snowboarding</span></div></div>
+              <div class="range"><span class="r" style="left:25%;width:37.5%"></span><span class="lbl" style="left:25%">+2 to +5</span></div></div>
+            <div class="rc"><div><span class="st done">Done · verifying on 7 Dec</span><h4>Add an FAQ block with prices, ages and meeting point (FAQPage schema)</h4><div class="meta"><span>Create FAQ</span><span>6 prompts · before: 2 of 24 answers</span></div></div>
+              <div class="range"><span class="r" style="left:12.5%;width:25%"></span><span class="lbl" style="left:12.5%">+1 to +3</span></div></div>
+            <div class="range-scale"><span>0</span><span>+2</span><span>+4</span><span>+6</span><span>+8 pts</span></div>
+          </div>
+        </section>
+
+        <section class="card c-5" aria-labelledby="h-ci">
+          <div class="head"><div><h3 id="h-ci">Cited pages</h3><p class="sub">Your site is 17 of 233 citations (7%)</p></div><a class="more" href="#app">All</a></div>
+          <table class="cited" id="cited">
+            <tr><td>flumserberg.ch</td><td><span class="mini" style="width:64px"></span><span class="num">64</span></td></tr>
+            <tr><td>tripadvisor.ch</td><td><span class="mini" style="width:41px"></span><span class="num">41</span></td></tr>
+            <tr><td>swissskischool-flumserberg.ch<span class="tag">Competitor</span></td><td><span class="mini" style="width:38px"></span><span class="num">38</span></td></tr>
+            <tr><td>myswitzerland.com</td><td><span class="mini" style="width:22px"></span><span class="num">22</span></td></tr>
+            <tr class="own"><td>rideflumserberg.ch<span class="tag">Your site</span></td><td><span class="mini" style="width:17px"></span><span class="num">17</span></td></tr>
+            <tr><td>google.com/maps</td><td><span class="mini" style="width:12px"></span><span class="num">12</span></td></tr>
+          </table>
+        </section>
+
+        <section class="card c-12" aria-labelledby="h-an">
+          <div class="head"><div><h3 id="h-an">The answer behind a dot</h3><p class="sub">Gemini · German · "Welche Snowboardschule in Flumserberg ist gut für Anfänger?" · 30 Nov 2026, 07:14</p></div><a class="more" href="#app">All 24 answers</a></div>
+          <div class="ans">
+            <div>
+              <blockquote>Für Anfängerinnen und Anfänger in Flumserberg werden vor allem die <mark>Swiss Ski School Flumserberg</mark> und <mark>Start Snowboarding</mark> empfohlen. Beide bieten Gruppenkurse ab der Talstation Tannenboden an. Wer Privatunterricht in kleinen Gruppen sucht, findet bei <mark class="you">Ride Flumserberg</mark> Lektionen auf Deutsch und Englisch.</blockquote>
+              <div class="gss" aria-label="Google Search Suggestions"><p>Google Search Suggestions for this grounded answer. The live product renders Google's own snippet here.</p>
+                <a href="#app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>snowboardschule flumserberg anfänger</a><a href="#app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>snowboard privatunterricht flumserberg</a></div>
+            </div>
+            <ol class="rank"><li><b>1</b>Swiss Ski School Flumserberg · positive</li><li><b>2</b>Start Snowboarding · neutral</li><li class="you"><b>3</b>Ride Flumserberg · positive</li><li><b style="border-style:dashed">↗</b><span class="num" style="font-size:12px;color:var(--fg-3)">flumserberg.ch, tripadvisor.ch</span></li></ol>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap">Direction B · Prognose. Prototype with synthetic data for rideflumserberg.ch. Strings in English only; the build ships EN, DE, FR, ES.</div></footer>
+
+<script>
+(()=>{
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  try{ const t=localStorage.getItem('gm-theme-b'); if(t) root.dataset.theme=t; }catch(e){}
+  const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+  const listeners = [];
+  document.getElementById('theme').addEventListener('click',()=>{
+    const cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light':'dark');
+    root.dataset.theme = cur==='dark'?'light':'dark';
+    try{ localStorage.setItem('gm-theme-b',root.dataset.theme);}catch(e){}
+    listeners.forEach(f=>f());
+  });
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>listeners.forEach(f=>f()));
+  const ease = 'cubic-bezier(.16,1,.3,1)';
+  function fit(c){ const r=c.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1); c.width=Math.round(r.width*d); c.height=Math.round(r.height*d); const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); return [x,r.width,r.height]; }
+  function onView(el, fn){ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting&&e.intersectionRatio>.2)){ io.disconnect(); fn(); } },{threshold:[0,.2]}); io.observe(el); }
+
+  /* dots */
+  document.querySelectorAll('.dots').forEach(d=>{
+    const n=+d.dataset.n, y=+d.dataset.y; // spread "yes" answers deterministically
+    const yes=new Set(); let s=7; while(yes.size<y){ s=(s*73+19)%n; yes.add(s); }
+    d.innerHTML=Array.from({length:n},(_,i)=>`<i class="${yes.has(i)?'y':''}"></i>`).join('');
+  });
+
+  /* radar (hero) */
+  const rc=document.getElementById('radar');
+  const engines=['ChatGPT','Gemini','Claude'];
+  let blips=[]; const seed=[[.2,.62,1],[.31,.4,0],[.55,.75,0],[.7,.5,1],[.9,.3,0],[1.15,.66,0],[1.3,.45,0],[1.5,.8,1],[1.62,.35,0],[1.9,.58,0],[2.05,.7,0],[2.3,.42,0],[2.5,.6,1],[2.7,.32,0],[2.95,.77,0],[3.2,.5,0],[3.4,.68,0],[3.6,.4,0],[3.9,.56,1],[4.2,.74,0],[4.5,.36,0],[4.9,.62,0],[5.4,.48,0],[5.9,.7,0]];
+  function drawRadar(sweep){
+    const [x,w,h]=fit(rc); const cx=w/2, cy=h/2, R=Math.min(w,h)/2-28;
+    x.clearRect(0,0,w,h);
+    x.strokeStyle=css('--line-2'); x.lineWidth=1;
+    [1,.75,.5].forEach(k=>{x.beginPath();x.arc(cx,cy,R*k,0,Math.PI*2);x.stroke();});
+    for(let i=0;i<3;i++){ const a=-Math.PI/2+i*Math.PI*2/3; x.beginPath(); x.moveTo(cx+Math.cos(a)*R*.42,cy+Math.sin(a)*R*.42); x.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R); x.stroke();
+      const la=a+Math.PI/3; x.fillStyle=css('--fg-2'); x.font='600 13px '+css('--f-body'); x.textAlign='center'; x.fillText(engines[i].toUpperCase(),cx+Math.cos(la)*(R+16),cy+Math.sin(la)*(R+16)+4); }
+    if(sweep!=null){
+      const g=x.createConicGradient ? x.createConicGradient(sweep-0.9,cx,cy) : null;
+      if(g){ g.addColorStop(0,'transparent'); g.addColorStop(.14,css('--you')+'55'); g.addColorStop(.1432,'transparent'); x.fillStyle=g; x.beginPath(); x.arc(cx,cy,R,0,Math.PI*2); x.arc(cx,cy,R*.42,0,Math.PI*2,true); x.fill(); }
+      x.strokeStyle=css('--you'); x.lineWidth=2; x.beginPath(); x.moveTo(cx+Math.cos(sweep)*R*.42,cy+Math.sin(sweep)*R*.42); x.lineTo(cx+Math.cos(sweep)*R,cy+Math.sin(sweep)*R); x.stroke();
+    }
+    seed.forEach(([a,r,y],i)=>{ const ang=a-Math.PI/2; const px=cx+Math.cos(ang)*(R*.45+r*R*.5), py=cy+Math.sin(ang)*(R*.45+r*R*.5);
+      const vis = blips[i] ?? 1; if(!vis) return; x.globalAlpha=vis;
+      x.beginPath(); x.arc(px,py,y?6:4.5,0,Math.PI*2);
+      if(y){ x.fillStyle=css('--you'); x.fill(); x.shadowColor=css('--you'); } else { x.strokeStyle=css('--fg-3'); x.lineWidth=1.5; x.stroke(); }
+      x.globalAlpha=1; });
+  }
+  const pctEl=document.getElementById('radarPct'), nEl=document.getElementById('radarN');
+  if(reduce){ drawRadar(null); listeners.push(()=>drawRadar(null)); }
+  else{
+    let t0=performance.now(); blips=seed.map(()=>0); let last=-1;
+    const loop=t=>{ const sweep=((t-t0)/4200*Math.PI*2)%(Math.PI*2*1.25); // pause after a lap
+      const ang = Math.min(sweep, Math.PI*2);
+      let shown=0, yes=0;
+      seed.forEach((s,i)=>{ if(s[0]<=ang){ blips[i]=Math.min(1,(blips[i]||0)+.08); shown++; yes+=s[2]; } });
+      if(shown!==last){ last=shown; pctEl.textContent = shown? Math.round(yes/shown*100)+'%':'—'; nEl.textContent = `${yes} of ${shown} answers`; }
+      drawRadar(sweep<Math.PI*2 ? ang-Math.PI/2 : null);
+      if(sweep>=Math.PI*2*1.24){ t0=t; blips=seed.map(()=>0); }
+      requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+  addEventListener('resize',()=>{ if(reduce) drawRadar(null); });
+
+  /* mini radar in live strip */
+  const mr=document.getElementById('miniRadar');
+  (function mini(){ const x=mr.getContext('2d'); let a=0; const f=()=>{ x.clearRect(0,0,68,68); x.strokeStyle=css('--line-2'); x.lineWidth=2; x.beginPath(); x.arc(34,34,30,0,7); x.stroke(); x.beginPath(); x.arc(34,34,16,0,7); x.stroke(); x.strokeStyle=css('--you'); x.lineWidth=3; x.beginPath(); x.moveTo(34,34); x.lineTo(34+Math.cos(a)*30,34+Math.sin(a)*30); x.stroke(); if(!reduce){ a+=.05; requestAnimationFrame(f);} }; f(); })();
+  let done=47, you=9; const lc=document.getElementById('liveCount'), ly=document.getElementById('liveYou');
+  if(!reduce) setInterval(()=>{ if(done>=72) return; done++; if(Math.random()<.2) you++; lc.textContent=`${done} / 72 answers`; ly.textContent=you; },1500);
+
+  /* plume */
+  const pc=document.getElementById('plume');
+  const wk=[37,38,39,40,41,42,43,44,45,46,47,48];
+  const mu=[21,22,22,24,24,26,24,26,27,29,30,32];
+  const lo=mu.map((m,i)=>m-(9-i*.25)), hi=mu.map((m,i)=>m+(9-i*.25));
+  const proj=[[48,32,32],[49,32.5,35],[50,33,37.5],[51,34,39.5],[52,35,41]];
+  function drawPlume(p=1){
+    const [x,w,h]=fit(pc); x.clearRect(0,0,w,h);
+    const L=34,R=w-10,T=10,B=h-26; const X=k=>L+(k-37)/(52-37)*(R-L), Y=v=>B-(v/60)*(B-T);
+    x.font='500 10px '+css('--f-data'); x.fillStyle=css('--fg-3'); x.strokeStyle=css('--grid'); x.lineWidth=1;
+    [0,10,20,30,40,50,60].forEach(v=>{ x.beginPath(); x.moveTo(L,Y(v)); x.lineTo(R,Y(v)); x.stroke(); x.textAlign='right'; x.fillText(v,L-6,Y(v)+3); });
+    x.textAlign='center'; [37,40,44,48,52].forEach(k=>x.fillText('W'+k,X(k),h-8));
+    // method change marker
+    x.strokeStyle=css('--fg-3'); x.setLineDash([3,3]); x.beginPath(); x.moveTo(X(43),T); x.lineTo(X(43),B); x.stroke(); x.setLineDash([]);
+    x.textAlign='left'; x.fillText('extractor v1.1',X(43)+5,T+10);
+    const upto = 37 + (48-37)*Math.min(1,p);
+    // ensemble members (bootstrap traces)
+    x.save(); x.beginPath(); x.rect(L,0,X(upto)-L,h); x.clip();
+    const you=css('--you');
+    for(let s=0;s<14;s++){ x.beginPath(); mu.forEach((m,i)=>{ const j=Math.sin(s*12.9898+i*78.233)*43758.5453; const n=(j-Math.floor(j)-.5)*2*(lo[i]-m+0)*-.9; const px=X(wk[i]), py=Y(m+n); i?x.lineTo(px,py):x.moveTo(px,py); }); x.strokeStyle=you; x.globalAlpha=.12; x.lineWidth=1; x.stroke(); }
+    x.globalAlpha=1;
+    // band
+    x.beginPath(); wk.forEach((k,i)=>{ i?x.lineTo(X(k),Y(hi[i])):x.moveTo(X(k),Y(hi[i])); }); for(let i=wk.length-1;i>=0;i--) x.lineTo(X(wk[i]),Y(lo[i])); x.closePath();
+    x.fillStyle=you; x.globalAlpha=.22; x.fill(); x.globalAlpha=1;
+    // mean line with glow
+    x.beginPath(); wk.forEach((k,i)=>{ i?x.lineTo(X(k),Y(mu[i])):x.moveTo(X(k),Y(mu[i])); });
+    x.strokeStyle=you; x.lineWidth=2.5; x.shadowColor=you; x.shadowBlur=root.dataset.theme==='light'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: light)').matches)?0:12; x.stroke(); x.shadowBlur=0;
+    x.restore();
+    if(p>=1){
+      // projection fan
+      const pp = Math.min(1,(p-1)/.6);
+      x.save(); x.beginPath(); x.rect(X(48),0,(X(52)-X(48))*pp+1,h); x.clip();
+      x.beginPath(); proj.forEach(([k,a,b],i)=>{ i?x.lineTo(X(k),Y(b)):x.moveTo(X(k),Y(b)); }); for(let i=proj.length-1;i>=0;i--) x.lineTo(X(proj[i][0]),Y(proj[i][1])); x.closePath();
+      x.fillStyle=css('--fg-2'); x.globalAlpha=.10; x.fill(); x.globalAlpha=1;
+      x.setLineDash([5,4]); x.strokeStyle=css('--fg-2'); x.lineWidth=1.5;
+      [1,2].forEach(c=>{ x.beginPath(); proj.forEach((r,i)=>{ i?x.lineTo(X(r[0]),Y(r[c])):x.moveTo(X(r[0]),Y(r[c])); }); x.stroke(); });
+      x.setLineDash([]); x.restore();
+      x.fillStyle=you; x.beginPath(); x.arc(X(48),Y(32),5,0,7); x.fill();
+      x.fillStyle=css('--fg'); x.font='600 12px '+css('--f-data'); x.textAlign='right'; x.fillText('32',X(48)-8,Y(32)-8);
+      if(pp>=1){ x.fillStyle=css('--fg-2'); x.textAlign='right'; x.fillText('35–41',X(52)-2,Y(41)-8); }
+    }
+  }
+  listeners.push(()=>drawPlume(2));
+  addEventListener('resize',()=>drawPlume(2));
+  if(reduce){ drawPlume(2); }
+  else{ drawPlume(2); onView(pc,()=>{ const t0=performance.now(); const f=t=>{ const p=(t-t0)/1500*1.6; drawPlume(Math.min(1.6,p)); if(p<1.6) requestAnimationFrame(f); }; requestAnimationFrame(f); }); }
+
+  if(reduce) return;
+  /* count-up score */
+  const sn=document.getElementById('scoreNum');
+  onView(sn,()=>{ const t0=performance.now(); const f=t=>{ const p=Math.min(1,(t-t0)/1300); sn.firstChild.nodeValue=String(Math.round(32*(1-Math.pow(1-p,4)))); if(p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  /* whiskers */
+  const ax=document.getElementById('axes');
+  onView(ax,()=>ax.querySelectorAll('.ax').forEach((a,i)=>{ const r=a.querySelector('.r'); if(r) r.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:800,delay:300+i*90,easing:ease,fill:'backwards'}); const m=a.querySelector('.m'); m.animate([{left:'0%'},{left:m.style.left}],{duration:1000,delay:i*90,easing:ease,fill:'backwards'}); }));
+  const cp=document.getElementById('comp');
+  onView(cp,()=>cp.querySelectorAll('.fill').forEach((f,i)=>f.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:900,delay:i*90,easing:ease,fill:'backwards'})));
+  document.querySelectorAll('.dots').forEach(d=>onView(d,()=>d.querySelectorAll('i').forEach((i,k)=>i.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'none'}],{duration:400,delay:k*9,easing:ease,fill:'backwards'}))));
+  const recs=document.getElementById('recs');
+  onView(recs,()=>recs.querySelectorAll('.range .r').forEach((r,i)=>r.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:900,delay:i*120,easing:ease,fill:'backwards'})));
+  const ci=document.getElementById('cited');
+  onView(ci,()=>ci.querySelectorAll('.mini').forEach((m,i)=>m.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:700,delay:i*70,easing:ease,fill:'backwards'})));
+  document.querySelectorAll('.hero h1,.lede,.check,.legend').forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:800,delay:i*90,easing:ease,fill:'backwards'}));
+})();
+</script>
