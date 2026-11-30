@@ -185,7 +185,8 @@
     "engines": "Antworten pro Engine",
     "share": "Share of Voice",
     "actions": "Punktespannen der Massnahmen",
-    "outlook": "GEO-Score-Ausblick"
+    "outlook": "GEO-Score-Ausblick",
+    "suggestions": "Gemini-Antwort mit Suchvorschlägen"
   },
   "Axes": {
     "presence": "Präsenz",
@@ -203,5 +204,8 @@
     "versionChange": "Methodenwechsel",
     "tableCaption": "GEO Score je Scan-Fenster mit 95-%-Bereich",
     "period": "Zeitraum"
+  },
+  "SearchSuggestions": {
+    "label": "Google-Suchvorschläge"
   }
 }
