@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- Source for docs/assets/social-preview.png (GitHub social preview, 1280×640).
+     Re-render: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+       --hide-scrollbars --window-size=1280,640 --screenshot=docs/assets/social-preview.png \
+       docs/assets/social-preview.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GEOMASTER social preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d10;
+    --panel: #12161b;
+    --line: #232a32;
+    --text: #eef1f4;
+    --muted: #8b96a3;
+    --accent: #5eead4;
+    --accent-dim: rgba(94, 234, 212, 0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Geist", system-ui, sans-serif;
+    padding: 72px 80px;
+    display: grid;
+    grid-template-columns: 1fr 470px;
+    gap: 64px;
+    align-items: center;
+    background-image:
+      radial-gradient(circle at 85% 20%, rgba(94, 234, 212, 0.08), transparent 45%),
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: auto, 64px 64px, 64px 64px;
+    background-position: 0 0, -1px -1px, -1px -1px;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background: linear-gradient(90deg, var(--bg) 35%, rgba(11, 13, 16, 0.55));
+    z-index: 0;
+  }
+  .left, .right { position: relative; z-index: 1; }
+  .wordmark {
+    font-weight: 700; font-size: 30px; letter-spacing: 0.14em;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    border: 2px solid var(--accent);
+    display: grid; place-items: center;
+  }
+  .mark::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  h1 {
+    margin-top: 40px;
+    font-size: 54px; line-height: 1.08; font-weight: 600; letter-spacing: -0.02em;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  .sub { margin-top: 22px; font-size: 22px; line-height: 1.45; color: var(--muted); max-width: 560px; }
+  .meta {
+    margin-top: 40px; display: flex; gap: 10px; flex-wrap: wrap;
+    font-family: "Geist Mono", monospace; font-size: 16px;
+  }
+  .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 14px; color: var(--text); }
+  .chip.lang { color: var(--accent); border-color: rgba(94, 234, 212, 0.35); }
+
+  .card {
+    background: rgba(18, 22, 27, 0.92);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 30px 32px 28px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .card-title { font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 500; }
+  .score { font-family: "Geist Mono", monospace; font-size: 15px; color: var(--muted); }
+  .big { margin-top: 14px; display: flex; align-items: baseline; gap: 12px; }
+  .big strong { font-size: 72px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+  .big span { font-family: "Geist Mono", monospace; font-size: 20px; color: var(--muted); }
+  .rows { margin-top: 28px; display: grid; gap: 20px; }
+  .row-label { display: flex; justify-content: space-between; font-size: 17px; margin-bottom: 9px; }
+  .row-label b { font-weight: 500; }
+  .row-label span { font-family: "Geist Mono", monospace; color: var(--muted); font-size: 15px; }
+  .track { position: relative; height: 10px; border-radius: 5px; background: #1b2128; }
+  .ci { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: var(--accent-dim); }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--accent); }
+  .tick { position: absolute; top: -4px; width: 2px; height: 18px; background: var(--text); border-radius: 1px; }
+  .foot { margin-top: 26px; font-family: "Geist Mono", monospace; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="wordmark"><span class="mark"></span>GEOMASTER</div>
+    <h1>Does <em>AI</em> recommend<br>your brand?</h1>
+    <p class="sub">Measures how ChatGPT, Gemini and Claude mention a brand, with confidence intervals and verified actions.</p>
+    <div class="meta">
+      <span class="chip lang">EN · DE · FR · ES</span>
+      <span class="chip">Java 25 · Spring Boot 4</span>
+      <span class="chip">Next.js 16</span>
+      <span class="chip">pgvector</span>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">GEO Score</span>
+        <span class="score">95 % CI</span>
+      </div>
+      <div class="big"><strong>62</strong><span>[57 – 67]</span></div>
+      <div class="rows">
+        <div>
+          <div class="row-label"><b>ChatGPT</b><span>68 %</span></div>
+          <div class="track"><div class="ci" style="left:60%;width:16%"></div><div class="fill" style="width:68%"></div><div class="tick" style="left:68%"></div></div>
+        </div>
+        <div>
+          <div class="row-label"><b>Gemini</b><span>54 %</span></div>
+          <div class="track"><div class="ci" style="left:45%;width:18%"></div><div class="fill" style="width:54%"></div><div class="tick" style="left:54%"></div></div>
+        </div>
+        <div>
+          <div class="row-label"><b>Claude</b><span>47 %</span></div>
+          <div class="track"><div class="ci" style="left:38%;width:18%"></div><div class="fill" style="width:47%"></div><div class="tick" style="left:47%"></div></div>
+        </div>
+      </div>
+      <div class="foot">Mention rate by engine · illustrative data</div>
+    </div>
+  </div>
+</body>
+</html>
