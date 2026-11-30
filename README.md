@@ -11,7 +11,7 @@ GEOMASTER is a GEO (Generative Engine Optimization) visibility SaaS for Swiss an
 
 | | |
 | --- | --- |
-| **Web** | https://geomaster-coral.vercel.app (custom domain geo-masterizer.com coming with the beta) |
+| **Web** | https://geo-masterizer.com |
 | **Core API** | https://geomaster-core.fly.dev/actuator/health |
 | **Status** | Pre-beta, in production since 2026-11-24 · closed beta 2026-12-14 · public launch 2027-02-15 |
 | **Repository** | Public · built in the open, one spec task per PR |
@@ -150,7 +150,7 @@ All decisions are recorded as ADRs in [`docs/adr/`](docs/adr/). The ones that sh
 
 | Piece | Where | How it deploys |
 | --- | --- | --- |
-| Web | Vercel, functions in `fra1` | Vercel GitHub integration on push to `main`; preview per PR |
+| Web | Vercel, https://geo-masterizer.com, functions in `fra1` | Vercel GitHub integration on push to `main`; preview per PR |
 | Core | Fly.io `geomaster-core`, Frankfurt, shared-cpu-1x 1 GB, always on (workers poll the queue in-process) | [`deploy-core.yml`](.github/workflows/deploy-core.yml) on push to `main` |
 | Database | Neon Postgres 17 (EU). Web uses the pooled URL; core uses direct JDBC. Flyway migrates on core boot | — |
 | Traces | Langfuse EU over OTLP. Spans: `scan.plan`, `scan.unit`, `chat <model>`, `scan.finalize` | — |
@@ -268,8 +268,8 @@ The first version of this process ([ADR-0018](docs/adr/0018-automated-pr-review-
 
 ### Operations
 
-- [ ] Custom domain geo-masterizer.com on Vercel
-- [ ] Verified sending domain on Resend for production magic links
+- [x] Custom domain geo-masterizer.com on Vercel
+- [x] Verified sending domain on Resend for production magic links
 - [ ] Environment configuration for Vercel preview deployments
 
 **Later (designed for, not scheduled):** Perplexity, Copilot and Google AI Overviews; "model memory" mode without search; misinformation detector; Italian; Slack and GA4 integrations; public API; Enterprise SSO.
