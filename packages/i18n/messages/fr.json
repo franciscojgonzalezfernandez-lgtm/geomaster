@@ -156,5 +156,36 @@
     "system": "Utiliser le thème du système",
     "light": "Thème clair",
     "dark": "Thème sombre"
+  },
+  "Data": {
+    "ci": "IC 95 % {low}–{high}",
+    "range": "{low}–{high}",
+    "ofMax": "sur {max}",
+    "ofAnswers": "{hits} réponses sur {total} vous citent",
+    "namesYou": "Vous cite",
+    "namesOthers": "Cite d’autres",
+    "insufficient": "Pas assez de données.",
+    "insufficientDetail": "{count} réponses pour l’instant ; un chiffre s’affiche à partir de {min}.",
+    "you": "Vous",
+    "points": "+{low} à +{high} pts",
+    "others": "Autres"
+  },
+  "Design": {
+    "title": "Système de design",
+    "demo": "Données de démonstration synthétiques pour rideflumserberg.ch.",
+    "score": "GEO Score",
+    "axes": "Cinq axes",
+    "engines": "Réponses par moteur",
+    "share": "Part de voix",
+    "actions": "Fourchettes de points des actions"
+  },
+  "Axes": {
+    "presence": "Présence",
+    "prominence": "Visibilité",
+    "shareOfVoice": "Part de voix",
+    "authority": "Autorité",
+    "technical": "Technique",
+    "weight": "Poids {pct} %",
+    "checks": "{passed} contrôles sur {total}"
   }
 }

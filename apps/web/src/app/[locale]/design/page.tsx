@@ -1,0 +1,86 @@
+import { getTranslations } from "next-intl/server";
+
+import type { Metadata } from "next";
+
+import { DotMatrix, InsufficientData, RangeBar, RangeStat, ShareBars, WhiskerRow, WhiskerScale, type ShareRow } from "@/components/ui/data";
+import { ui } from "@/components/ui/styles";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+
+/** Living gallery of the data components (specs/web-design T4) with synthetic demo data. Not indexed. */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
+// Synthetic demo data for rideflumserberg.ch, the dogfooding project. Brand names are data, not UI strings.
+const AXES = [
+  { key: "presence", weight: 35, value: 20, low: 16, high: 25 },
+  { key: "prominence", weight: 20, value: 46, low: 38, high: 55 },
+  { key: "shareOfVoice", weight: 20, value: 18, low: 14, high: 23 },
+  { key: "authority", weight: 15, value: 24, low: 17, high: 32 },
+] as const;
+const ENGINES = [
+  { key: "openai", hits: 25, total: 96 },
+  { key: "gemini", hits: 18, total: 96 },
+  { key: "claude", hits: 14, total: 96 },
+] as const;
+const SHARES: ShareRow[] = [
+  { name: "Swiss Ski School Flumserberg", share: 34, low: 29, high: 39, series: "rival-1" },
+  { name: "Start Snowboarding", share: 22, low: 18, high: 27, series: "rival-2" },
+  { name: "Ride Flumserberg", share: 18, low: 14, high: 23, series: "you" },
+  { name: "Snowboardschule Walensee", share: 14, low: 10, high: 18, series: "rival-3" },
+];
+
+export default async function DesignGallery() {
+  const [t, tAxes, tEngine, tData] = await Promise.all([getTranslations("Design"), getTranslations("Axes"), getTranslations("Engines"), getTranslations("Data")]);
+  const shares: ShareRow[] = [...SHARES, { name: tData("others"), share: 12, series: "neutral" }];
+  return (
+    <main id="main" className="mx-auto flex w-full max-w-[1320px] flex-col gap-6 px-4 py-8 sm:px-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className={ui.h1}>{t("title")}</h1>
+          <p className={ui.muted}>{t("demo")}</p>
+        </div>
+        <ThemeToggle />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-12">
+        <section className={`${ui.card} lg:col-span-5`} aria-labelledby="g-score">
+          <h2 id="g-score" className={`${ui.h2} mb-4`}>{t("score")}</h2>
+          <RangeStat value={32} low={26} high={38} label={t("score")} />
+        </section>
+
+        <section className={`${ui.card} flex flex-col gap-3 lg:col-span-7`} aria-labelledby="g-axes">
+          <h2 id="g-axes" className={ui.h2}>{t("axes")}</h2>
+          {AXES.map((a) => (
+            <WhiskerRow key={a.key} label={tAxes(a.key)} sub={tAxes("weight", { pct: a.weight })} value={a.value} low={a.low} high={a.high} />
+          ))}
+          <WhiskerRow label={tAxes("technical")} sub={tAxes("weight", { pct: 10 })} value={82} valueNote={tAxes("checks", { passed: 9, total: 11 })} />
+          <WhiskerScale />
+        </section>
+
+        <section className={`${ui.card} flex flex-col gap-4 lg:col-span-12`} aria-labelledby="g-engines">
+          <h2 id="g-engines" className={ui.h2}>{t("engines")}</h2>
+          <div className="grid gap-6 md:grid-cols-3">
+            {ENGINES.map((e) => (
+              <div key={e.key} className="flex flex-col gap-2">
+                <h3 className="font-display text-lg font-bold tracking-wide">{tEngine(e.key)}</h3>
+                <DotMatrix total={e.total} hits={e.hits} />
+              </div>
+            ))}
+          </div>
+          <InsufficientData count={12} />
+        </section>
+
+        <section className={`${ui.card} lg:col-span-6`} aria-labelledby="g-share">
+          <h2 id="g-share" className={`${ui.h2} mb-4`}>{t("share")}</h2>
+          <ShareBars rows={shares} />
+        </section>
+
+        <section className={`${ui.card} flex flex-col gap-4 lg:col-span-6`} aria-labelledby="g-actions">
+          <h2 id="g-actions" className={ui.h2}>{t("actions")}</h2>
+          <RangeBar low={3} high={6} />
+          <RangeBar low={2} high={5} />
+          <RangeBar low={1} high={3} />
+        </section>
+      </div>
+    </main>
+  );
+}

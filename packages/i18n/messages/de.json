@@ -156,5 +156,36 @@
     "system": "Systemeinstellung verwenden",
     "light": "Helles Farbschema",
     "dark": "Dunkles Farbschema"
+  },
+  "Data": {
+    "ci": "95%-KI {low}–{high}",
+    "range": "{low}–{high}",
+    "ofMax": "von {max}",
+    "ofAnswers": "{hits} von {total} Antworten nennen Sie",
+    "namesYou": "Nennt Sie",
+    "namesOthers": "Nennt andere",
+    "insufficient": "Zu wenig Daten.",
+    "insufficientDetail": "Bisher {count} Antworten; eine Zahl erscheint ab {min}.",
+    "you": "Sie",
+    "points": "+{low} bis +{high} Pkt.",
+    "others": "Andere"
+  },
+  "Design": {
+    "title": "Designsystem",
+    "demo": "Synthetische Demodaten für rideflumserberg.ch.",
+    "score": "GEO Score",
+    "axes": "Fünf Achsen",
+    "engines": "Antworten pro Engine",
+    "share": "Share of Voice",
+    "actions": "Punktespannen der Massnahmen"
+  },
+  "Axes": {
+    "presence": "Präsenz",
+    "prominence": "Prominenz",
+    "shareOfVoice": "Share of Voice",
+    "authority": "Autorität",
+    "technical": "Technik",
+    "weight": "Gewicht {pct} %",
+    "checks": "{passed} von {total} Prüfungen"
   }
 }
