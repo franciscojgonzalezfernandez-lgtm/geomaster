@@ -1,6 +1,18 @@
 @import "tailwindcss";
 @import "@geomaster/ui/tokens.css";
 
+/* `dark:` follows an explicit choice (data-theme) and otherwise the system (REQ-2). */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
 /* Design tokens from packages/ui mapped into Tailwind utilities (specs/web-design REQ-1):
    bg-panel, text-fg-2, border-line, text-you, font-display, font-data, rounded-md, ease-out-expo… */
 @theme inline {

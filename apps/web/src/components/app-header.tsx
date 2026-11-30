@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 
 import { LocaleSwitcher } from "./locale-switcher";
 import { SignOutButton } from "./sign-out-button";
+import { ThemeToggle } from "./ui/theme-toggle";
 
 /** Header of the signed-in app. Static: it reads no session, so it stays in the prerendered shell. */
 export async function AppHeader() {
@@ -26,6 +27,7 @@ export async function AppHeader() {
           <Suspense fallback={<span className="w-24" aria-hidden />}>
             <LocaleSwitcher />
           </Suspense>
+          <ThemeToggle />
           <SignOutButton />
         </div>
       </nav>
