@@ -4,8 +4,11 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { Logo } from "@/components/ui/logo";
+import { ui } from "@/components/ui/styles";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { localeAlternates } from "@/i18n/alternates";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { isAppLocale, routing } from "@/i18n/routing";
 import { currentLocale } from "@/lib/locale";
 import { getSession } from "@/lib/session";
@@ -31,19 +34,28 @@ export default async function SignInPage() {
   const t = await getTranslations("SignIn");
   const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
   return (
-    <main id="main" className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center gap-6 p-6">
+    <main id="main" className={`flex flex-1 items-center justify-center px-4 py-10 ${ui.paper}`}>
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
-      <div className="flex items-center justify-between">
-        <span className="font-semibold">GEOMASTER</span>
-        <LocaleSwitcher />
+      <div className="flex w-full max-w-sm flex-col gap-6">
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/" className="text-fg">
+            <Logo />
+          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LocaleSwitcher />
+          </div>
+        </div>
+        <div className={`${ui.card} flex flex-col gap-6 p-6`}>
+          <div className="flex flex-col gap-2">
+            <h1 className={ui.h1}>{t("title")}</h1>
+            <p className="text-fg-2">{t("subtitle")}</p>
+          </div>
+          <SignInForm googleEnabled={googleEnabled} />
+        </div>
       </div>
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        <p className="text-neutral-600 dark:text-neutral-400">{t("subtitle")}</p>
-      </div>
-      <SignInForm googleEnabled={googleEnabled} />
     </main>
   );
 }

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
+import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 
@@ -15,9 +16,8 @@ type Props = {
   countries: { code: string; name: string }[];
 };
 
-const field =
-  "rounded-md border border-neutral-300 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:border-neutral-700";
-const hint = "text-sm text-neutral-600 dark:text-neutral-400";
+const field = ui.input;
+const hint = ui.muted;
 
 export function ProjectForm({ action, maxLanguages, defaultLanguage, countries }: Props) {
   const t = useTranslations("NewProject");
@@ -35,15 +35,15 @@ export function ProjectForm({ action, maxLanguages, defaultLanguage, countries }
   }
 
   return (
-    <form action={formAction} className="flex max-w-lg flex-col gap-6" aria-describedby={message ? "form-error" : undefined}>
+    <form action={formAction} className={`${ui.card} flex max-w-lg flex-col gap-6 p-6`} aria-describedby={message ? "form-error" : undefined}>
       {message && (
-        <p id="form-error" role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+        <p id="form-error" role="alert" className="rounded-sm border border-bad/40 bg-bad/10 p-3 text-sm text-fg">
           {message}
         </p>
       )}
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="domain" className="font-medium">
+        <label htmlFor="domain" className="font-medium text-fg">
           {t("domain")}
         </label>
         <input
@@ -63,7 +63,7 @@ export function ProjectForm({ action, maxLanguages, defaultLanguage, countries }
       </div>
 
       <fieldset className="flex flex-col gap-2" aria-describedby="languages-hint">
-        <legend className="font-medium">{t("languages")}</legend>
+        <legend className="font-medium text-fg">{t("languages")}</legend>
         <p id="languages-hint" className={hint}>
           {t("languagesHint", { max: maxLanguages })}
         </p>
@@ -80,7 +80,7 @@ export function ProjectForm({ action, maxLanguages, defaultLanguage, countries }
                   checked={checked}
                   disabled={!single && !checked && languages.length >= maxLanguages}
                   onChange={(e) => (single ? setLanguages([l]) : toggle(l, e.target.checked))}
-                  className="size-4"
+                  className="size-4 accent-you"
                 />
                 {tLang(l)}
               </label>
@@ -90,7 +90,7 @@ export function ProjectForm({ action, maxLanguages, defaultLanguage, countries }
       </fieldset>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="country" className="font-medium">
+        <label htmlFor="country" className="font-medium text-fg">
           {t("country")}
         </label>
         <select
@@ -113,7 +113,7 @@ export function ProjectForm({ action, maxLanguages, defaultLanguage, countries }
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="region" className="font-medium">
+        <label htmlFor="region" className="font-medium text-fg">
           {t("region")}
         </label>
         <input
@@ -134,11 +134,11 @@ export function ProjectForm({ action, maxLanguages, defaultLanguage, countries }
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-neutral-900 px-4 py-2 font-medium text-white hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+          className={ui.buttonPrimary}
         >
           {pending ? t("submitting") : t("submit")}
         </button>
-        <Link href="/projects" className="text-sm underline underline-offset-4">
+        <Link href="/projects" className="text-sm text-fg-2 underline underline-offset-4 hover:text-fg">
           {t("cancel")}
         </Link>
       </div>
