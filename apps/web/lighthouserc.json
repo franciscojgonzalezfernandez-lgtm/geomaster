@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "url": ["http://localhost:3000/en/signin", "http://localhost:3000/de/signin"],
+      "url": ["http://localhost:3000/en", "http://localhost:3000/fr", "http://localhost:3000/en/signin", "http://localhost:3000/de/signin"],
       "numberOfRuns": 3,
       "settings": { "chromeFlags": "--no-sandbox --headless=new" }
     },

@@ -4,9 +4,17 @@
     "description": "Messen und verbessern Sie, wie ChatGPT, Gemini und Claude Ihre Marke erwähnen – auf Englisch, Deutsch, Französisch und Spanisch."
   },
   "Home": {
-    "tagline": "Sehen Sie, wie ChatGPT, Gemini und Claude über Ihre Marke sprechen – auf Englisch, Deutsch, Französisch und Spanisch.",
     "beta": "Geschlossene Beta ab Dezember 2026 · {count} Self-Service-Pläne",
-    "cta": "Anmelden"
+    "cta": "Anmelden",
+    "headline": "KI antwortet jedes Mal anders.",
+    "headlineAccent": "Wir messen Ihre Chancen.",
+    "lede": "GEOMASTER stellt ChatGPT, Gemini und Claude jede Woche die Fragen Ihrer Kundschaft, in vier Sprachen, und zählt, wie oft Sie genannt werden. Wie bei einer Prognose kommt jede Zahl mit ihrer Bandbreite.",
+    "domainLabel": "Ihre Website",
+    "domainPlaceholder": "ihremarke.ch",
+    "check": "Meine Chancen messen",
+    "haveAccount": "Schon dabei?",
+    "radarLabel": "Demo-Scan: Antworten von ChatGPT, Gemini und Claude treffen ein, {progress}",
+    "demo": "Demodaten"
   },
   "Nav": {
     "projects": "Projekte",

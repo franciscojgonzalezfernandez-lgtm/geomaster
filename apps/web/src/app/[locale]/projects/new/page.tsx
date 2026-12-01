@@ -2,6 +2,7 @@ import { getPlan, type PlanId } from "@geomaster/plans";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { ui } from "@/components/ui/styles";
 import { coreFor } from "@/lib/core";
 import { currentLocale } from "@/lib/locale";
 import { requireSession } from "@/lib/session";
@@ -17,8 +18,8 @@ export default async function NewProjectPage() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        <p className="text-neutral-600 dark:text-neutral-400">{t("intro")}</p>
+        <h1 className={ui.h1}>{t("title")}</h1>
+        <p className="text-fg-2">{t("intro")}</p>
       </div>
       <Suspense fallback={null}>
         <NewProjectForm />
