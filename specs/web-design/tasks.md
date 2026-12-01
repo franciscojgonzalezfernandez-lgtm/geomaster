@@ -14,4 +14,4 @@ One task ≈ one PR (< 400 changed lines where possible).
 - [x] T6 — `OutlookChart` (client canvas plume) with version markers and reduced-motion path. (REQ-9, REQ-15, REQ-16, REQ-17)
 - [x] T7 — `SearchSuggestions` container for Gemini answers. (REQ-11)
 - [x] T8 — Landing hero, sign-in, projects list, new project restyled; Lighthouse ≥ 90 mobile and desktop. (REQ-17)
-- [ ] T9 — Finish review against the direction contract and `DESIGN.md` documenting the shipped system.
+- [x] T9 — Finish review against the direction contract and `DESIGN.md` documenting the shipped system.

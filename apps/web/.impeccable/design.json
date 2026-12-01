@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T13:00:00Z",
+  "title": "Design System: GEOMASTER",
+  "extensions": {
+    "colorMeta": {
+      "you": {
+        "role": "primary",
+        "displayName": "Deep Sea Blue (light) / Forecast Cyan (dark)"
+      },
+      "rival-1": {
+        "role": "secondary",
+        "displayName": "Amber"
+      },
+      "rival-2": {
+        "role": "secondary",
+        "displayName": "Orchid"
+      },
+      "rival-3": {
+        "role": "secondary",
+        "displayName": "Mint"
+      },
+      "neutral-series": {
+        "role": "neutral",
+        "displayName": "Slate"
+      },
+      "chart-paper": {
+        "role": "neutral",
+        "displayName": "Chart Paper"
+      },
+      "forecast-room": {
+        "role": "neutral",
+        "displayName": "Forecast Room"
+      },
+      "good": {
+        "role": "semantic",
+        "displayName": "Good"
+      },
+      "warn": {
+        "role": "semantic",
+        "displayName": "Warn"
+      },
+      "bad": {
+        "role": "semantic",
+        "displayName": "Bad"
+      }
+    },
+    "typographyMeta": {
+      "display-hero": {
+        "displayName": "Display hero",
+        "purpose": "Landing headline only, uppercase."
+      },
+      "display-numeral": {
+        "displayName": "Display numeral",
+        "purpose": "The one big estimate on a card."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and section titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose and ledes."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, rail items, form labels."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Counts, ranges, ticks, chips; tabular numerals."
+      }
+    },
+    "shadows": [
+      {
+        "name": "data-glow",
+        "value": "canvas shadowBlur 10-14px in --gm-you",
+        "purpose": "Score line and radar sweep on dark ground only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrances and reveals."
+      },
+      {
+        "name": "dur-fast",
+        "value": "160ms",
+        "purpose": "Hover and state colour changes."
+      },
+      {
+        "name": "dur-base",
+        "value": "800ms",
+        "purpose": "Entrances."
+      },
+      {
+        "name": "dur-slow",
+        "value": "1500ms",
+        "purpose": "Outlook reveal."
+      },
+      {
+        "name": "radar-lap",
+        "value": "4200ms",
+        "purpose": "Scan radar sweep while a scan runs."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "rail",
+        "value": "860px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action; the only non-data use of you.",
+      "html": "<button class=\"ds-btn-primary\">Measure my odds</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--gm-radius-sm);background:var(--gm-you);color:var(--gm-you-ink);padding:8px 16px;font-size:14px;font-weight:600;transition:filter 150ms}.ds-btn-primary:hover{filter:brightness(1.1)}.ds-btn-primary:focus-visible{outline:2px solid var(--gm-you);outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary actions such as Sign in in the bar.",
+      "html": "<button class=\"ds-btn-secondary\">Sign in</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gm-line-2);border-radius:var(--gm-radius-sm);background:transparent;color:var(--gm-fg);padding:8px 16px;font-size:14px;font-weight:600;transition:background-color 150ms}.ds-btn-secondary:hover{background:var(--gm-panel-2)}.ds-btn-secondary:focus-visible{outline:2px solid var(--gm-you);outline-offset:3px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field; the stroke turns you on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"yourbrand.ch\">",
+      "css": ".ds-input{border:1px solid var(--gm-line-2);border-radius:var(--gm-radius-sm);background:var(--gm-panel);color:var(--gm-fg);padding:8px 12px;font-size:16px}.ds-input::placeholder{color:var(--gm-fg-3)}.ds-input:focus-visible{outline:none;border-color:var(--gm-you)}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Status and notices in data type.",
+      "html": "<span class=\"ds-chip\">Running</span>",
+      "css": ".ds-chip{display:inline-block;border:1px solid var(--gm-line-2);border-radius:var(--gm-radius-sm);padding:2px 8px;color:var(--gm-fg-2);font-family:ui-monospace,monospace;font-size:12px}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat panel with a hairline border.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Five axes</h3><p>Presence 20 · 95% CI 16–25</p></div>",
+      "css": ".ds-card{border:1px solid var(--gm-line);border-radius:var(--gm-radius-md);background:var(--gm-panel);padding:16px;color:var(--gm-fg)}.ds-card-title{margin:0 0 8px;font-weight:700;font-size:20px;letter-spacing:.025em}"
+    },
+    {
+      "name": "Rail Item",
+      "kind": "nav",
+      "refersTo": "rail-item-active",
+      "description": "Project rail link; current page has a you inset marker.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-item\" aria-current=\"page\">Overview</a><a class=\"ds-rail-item\">Prompts</a></nav>",
+      "css": ".ds-rail{display:flex;flex-direction:column;gap:4px;background:var(--gm-rail);border:1px solid var(--gm-line);border-radius:var(--gm-radius-md);padding:12px;width:200px}.ds-rail-item{border-radius:var(--gm-radius-sm);padding:8px 12px;font-size:14px;font-weight:500;color:var(--gm-fg-2);text-decoration:none;cursor:pointer}.ds-rail-item:hover{background:var(--gm-panel-2);color:var(--gm-fg)}.ds-rail-item[aria-current=page]{background:var(--gm-panel-2);color:var(--gm-fg);box-shadow:inset 2px 0 0 var(--gm-you)}"
+    },
+    {
+      "name": "Range Stat",
+      "kind": "custom",
+      "description": "Signature: big estimate, its 95% CI and the interval on a ruler.",
+      "html": "<div class=\"ds-range\"><p class=\"ds-range-num\">32 <small>GEO Score · of 100</small></p><p class=\"ds-range-ci\">95% CI 26–38</p><div class=\"ds-range-ruler\"><span class=\"ds-range-box\"></span><span class=\"ds-range-tick\"></span></div></div>",
+      "css": ".ds-range{color:var(--gm-fg);width:280px}.ds-range-num{margin:0;font-weight:700;font-size:72px;line-height:1}.ds-range-num small{font-size:14px;font-weight:400;color:var(--gm-fg-3)}.ds-range-ci{font-family:ui-monospace,monospace;font-size:14px;color:var(--gm-fg-2)}.ds-range-ruler{position:relative;height:28px;border-bottom:1px solid var(--gm-line-2)}.ds-range-box{position:absolute;top:6px;left:26%;width:12%;height:16px;border-left:2px solid var(--gm-you);border-right:2px solid var(--gm-you);background:color-mix(in srgb,var(--gm-you) 30%,transparent)}.ds-range-tick{position:absolute;top:2px;left:32%;width:2px;height:24px;background:var(--gm-fg)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Forecast Room",
+    "overview": "AI answers behave like weather: ask twice, get two answers. GEOMASTER reads them the way a\nmeteorological service reads an ensemble. Every estimate is shown with its 95% range, every answer is\na countable dot, and trends are plumes, not single lines. The room has two lights: chart paper by day\n(cool white-blue ground, ink-teal text) and a deep slate-teal room at night, where the \"you\" series\nglows cyan.\n\nDensity is calm, not sparse. A non-expert SME owner should get the verdict in seconds (big numeral,\nrange bar, dots), and a marketing lead should find the exact counts printed next to every graphic.\nGraphics never stand alone: each one has the same numbers as text, a key, or a screen-reader table.\nThe system refuses the SaaS default of a row of KPI tiles over a grey card grid.",
+    "keyCharacteristics": [
+      "One data colour for the brand being measured (\"you\"); rivals get amber, orchid and mint.",
+      "Condensed display face for numerals and headings, plain humanist sans for reading, monospace for data.",
+      "Hairline grids and rulers instead of shadows; depth comes from panel tone.",
+      "Intervals everywhere: whiskers, shaded bands, range bars, the projection fan.",
+      "Motion only where data arrives or is revealed, drawn on canvas or with opacity, and never needed to read it."
+    ],
+    "rules": [
+      {
+        "name": "The One Voice Rule",
+        "body": "Cyan means \"you\". Never use `you` for decoration, links or rivals; a chart has",
+        "section": "colors"
+      },
+      {
+        "name": "The Never Colour Alone Rule",
+        "body": "Filled vs hollow dots, a \"You\" tag on the own bar, failure counts as",
+        "section": "colors"
+      },
+      {
+        "name": "The Readout Rule",
+        "body": "Numbers that are data use `font-data` or the display numeral, never body text, so",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Separate with a 1px `line` border or a ruler, never with a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** print every estimate with its 95% range (\"95% CI 26–38\") and show \"Not enough data\" under 30",
+      "**Do** take every colour from a token (`bg-panel`, `text-fg-3`, `--gm-you` on canvas via",
+      "**Do** load canvas components with `next/dynamic` (`ssr: false`) from a `*-lazy.tsx` wrapper whose",
+      "**Do** draw the final state first and animate only `transform`, `opacity` or canvas, once, when in",
+      "**Do** keep `aria-hidden` on canvases and put the label, live counts or a table in the DOM.",
+      "**Do** keep public pages at Lighthouse ≥ 90 in all four categories, mobile and desktop."
+    ],
+    "donts": [
+      "**Don't** use raw Tailwind palette colours (`neutral-*`, `red-*`, `white`) or hex values in components.",
+      "**Don't** add drop shadows or gradients to panels; depth is tonal plus hairlines.",
+      "**Don't** use `you` for anything other than the measured brand and the primary action.",
+      "**Don't** build a row of KPI tiles over a grey card grid; lead with one estimate and its range.",
+      "**Don't** rely on colour alone: pair it with fill vs hollow, a tag, an icon or a printed number.",
+      "**Don't** restyle Google's search suggestion markup or put it outside its sandboxed frame."
+    ]
+  }
+}

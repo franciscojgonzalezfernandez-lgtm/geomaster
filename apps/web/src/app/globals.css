@@ -35,9 +35,6 @@
   --color-good: var(--gm-good);
   --color-warn: var(--gm-warn);
   --color-bad: var(--gm-bad);
-  /* Legacy names used by the scaffold pages until they are restyled (T3, T8). */
-  --color-background: var(--gm-bg);
-  --color-foreground: var(--gm-fg);
 
   --font-display: var(--font-saira-condensed), "Arial Narrow", system-ui, sans-serif;
   --font-sans: var(--font-barlow), system-ui, -apple-system, "Segoe UI", sans-serif;
