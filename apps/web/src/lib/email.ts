@@ -28,11 +28,16 @@ export async function magicLinkEmail(url: string, locale: AppLocale) {
   // Route handlers have no [locale] segment, so build the translator from the messages directly.
   const t = createTranslator({ locale, messages: await loadMessages(locale), namespace: "Email" });
   const href = escapeHtml(url);
-  const html = `<!doctype html><html lang="${locale}"><body style="font-family:Arial,Helvetica,sans-serif;color:#171717;max-width:480px;margin:0 auto;padding:24px">
-<h1 style="font-size:20px">${escapeHtml(t("magicLinkHeading"))}</h1>
-<p>${escapeHtml(t("magicLinkBody"))}</p>
-<p><a href="${href}" style="display:inline-block;background:#171717;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none">${escapeHtml(t("magicLinkButton"))}</a></p>
-<p style="font-size:13px;color:#525252">${escapeHtml(t("magicLinkIgnore"))}</p>
+  // Light "Prognose" palette (packages/ui/tokens.css) as literal values: mail clients ignore CSS
+  // variables and web fonts, so the display face falls back to a narrow system sans.
+  const html = `<!doctype html><html lang="${locale}"><body style="margin:0;background:#eef4f6;padding:24px 12px">
+<div style="font-family:Arial,Helvetica,sans-serif;color:#0a2430;max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #d3dfe4;border-radius:10px;padding:28px 24px">
+<p style="margin:0 0 20px;font-family:'Arial Narrow',Arial,sans-serif;font-weight:700;font-size:16px;letter-spacing:.08em;color:#0a6e99">GEOMASTER</p>
+<h1 style="margin:0 0 12px;font-size:22px;line-height:1.2">${escapeHtml(t("magicLinkHeading"))}</h1>
+<p style="margin:0 0 20px;line-height:1.5;color:#33515d">${escapeHtml(t("magicLinkBody"))}</p>
+<p style="margin:0 0 20px"><a href="${href}" style="display:inline-block;background:#0a6e99;color:#ffffff;font-weight:600;padding:12px 20px;border-radius:6px;text-decoration:none">${escapeHtml(t("magicLinkButton"))}</a></p>
+<p style="margin:0;font-size:13px;line-height:1.5;color:#4f6c78">${escapeHtml(t("magicLinkIgnore"))}</p>
+</div>
 </body></html>`;
   const text = `${t("magicLinkHeading")}\n\n${t("magicLinkBody")}\n\n${url}\n\n${t("magicLinkIgnore")}`;
   return { subject: t("magicLinkSubject"), html, text };
