@@ -39,6 +39,7 @@ Postgres with `account_id` tenant isolation.
 - REQ-12: IF creating a project would exceed the account plan's `domains` limit, THEN THE SYSTEM SHALL reject the create with 422 and a message naming the limit.
 - REQ-13: IF a project's selected measurement languages exceed the plan's `languages` limit, THEN THE SYSTEM SHALL reject the create with 422.
 - REQ-14 (L): IF inviting a member would exceed the plan's `seats` limit, THEN THE SYSTEM SHALL reject the invite with 422.
+- REQ-19: WHERE an operator has granted a plan to an email address in core's configuration, WHEN a user with that email is provisioned or signs in again, THE SYSTEM SHALL set their personal account to the granted plan (owner and beta testers before billing exists). Removing a grant SHALL NOT downgrade an account. An unknown plan id in a grant SHALL stop core from starting.
 
 ### Interface language (FR-ACC-04)
 - REQ-15: WHEN a user sets the interface language to one of EN/DE/FR/ES, THE SYSTEM SHALL persist it on `app_user` independently of any project's measurement languages.

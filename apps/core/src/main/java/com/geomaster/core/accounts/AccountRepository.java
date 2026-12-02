@@ -46,6 +46,15 @@ public class AccountRepository {
                 .optional();
     }
 
+    /** Move the account to {@code planId} (operator plan grants, REQ-19). */
+    public Account updatePlan(UUID accountId, String planId) {
+        return db.sql("UPDATE account SET plan_id = :planId WHERE id = :id RETURNING id, name, plan_id, created_at")
+                .param("planId", planId)
+                .param("id", accountId)
+                .query(Account.class)
+                .single();
+    }
+
     public void addOwner(UUID accountId, UUID userId) {
         db.sql("INSERT INTO account_member (account_id, user_id, role) VALUES (:accountId, :userId, 'owner')")
                 .param("accountId", accountId)
