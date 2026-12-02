@@ -28,6 +28,13 @@ endpoints. Web wiring lives in `specs/dashboard`.
   - T Technical diagnosis = weighted audit checks passed (`web-audit`).
 - **GEO Score** = 0.35 P + 0.20 R + 0.20 V + 0.15 A + 0.10 T, formula version `geo-1`.
 
+## Decisions (confirmed by the owner, 2026-12-02)
+
+1. Before `web-audit`, the composite uses P, R, V and A with weights rescaled to sum to 1; T shows `pending`; formula version `geo-1-noT`, so the trend marks the switch to `geo-1` (REQ-5).
+2. An axis with a zero denominator counts as 0 in the composite and is insufficient on its own (REQ-6).
+3. Filtered views are computed on read; only the unfiltered snapshot is stored (REQ-11).
+4. `projection` is defined now and stays null until `recommendations` (REQ-15).
+
 ## User stories
 
 - As an SME owner, I want one GEO Score with its range so that I know in seconds whether AIs name my brand and how sure the number is.
