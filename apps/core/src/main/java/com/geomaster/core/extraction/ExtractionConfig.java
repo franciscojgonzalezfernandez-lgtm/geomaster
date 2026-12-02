@@ -5,6 +5,8 @@ import com.geomaster.core.providers.CostCalculator;
 import com.geomaster.core.providers.claude.AnthropicClients;
 import com.geomaster.core.providers.claude.ClaudeAdapter;
 import com.geomaster.core.scan.ScanWorkerProperties;
+import com.geomaster.core.score.ScoreSnapshotJob;
+import com.geomaster.core.score.ScoreSnapshotRepository;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -35,13 +37,14 @@ public class ExtractionConfig {
     @Bean
     ExtractionWorker extractionWorker(ExtractionQueueRepository queue, ObjectProvider<Extractor> extractor,
                                       ExtractorProperties props, ScanWorkerProperties worker, ScanTelemetry telemetry,
-                                      ScanAnalyser analyser) {
+                                      ScanAnalyser analyser, ScoreSnapshotJob scores) {
         return new ExtractionWorker(queue, extractor.getIfAvailable(), props.concurrency(), worker, telemetry,
-                analyser, Clock.systemUTC());
+                analyser, scores, Clock.systemUTC());
     }
 
     @Bean
-    ScanAnalyser scanAnalyser(AnalysisRepository repo, PlatformTransactionManager txManager) {
-        return new ScanAnalyser(repo, new TransactionTemplate(txManager));
+    ScanAnalyser scanAnalyser(AnalysisRepository repo, ScoreSnapshotRepository snapshots,
+                              PlatformTransactionManager txManager) {
+        return new ScanAnalyser(repo, snapshots, new TransactionTemplate(txManager));
     }
 }
