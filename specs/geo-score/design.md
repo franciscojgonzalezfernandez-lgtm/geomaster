@@ -91,9 +91,11 @@ Package `com.geomaster.core.score`.
   Estimate { value?, low?, high?, n, sufficient }   // value/low/high absent when !sufficient
 
   ScoreHistoryView {
-    points:  [{ scanId, finishedAt, value?, low?, high?, n, sufficient }]
+    points:  [{ scanId, finishedAt, formulaVersion, value?, low?, high?, n, sufficient }]
     markers: [{ at (point index), changes: [{ kind: formula|extractor|resolver|model,
                 engine?, from, to }] }]
+    historyMonths        // the plan's limit: null = unlimited, 0 = latest point only
+    limitedByPlan        // older snapshots exist that the limit hides (upgrade prompt, FR-DSH-06)
     projection: { steps, low, high } | null
   }
   ```
@@ -156,7 +158,9 @@ History reads use the latest formula version per scan.
 - No model calls: computation is SQL plus in-memory math. Premium window ≈ 250 × 3 × 4 = 3,000
   answers; 2,000 bootstrap resamples over ≤ 1,000 clusters ≈ 6 M additions, well under 100 ms.
 - History length comes from `plans.json` `historyMonths` (`null` = unlimited, `0` = latest point
-  only) (ADR-0010).
+  only) (ADR-0010), read from the account's plan in the database. The cut-off is `now − historyMonths`
+  on the window end scan's `finished_at`; `from` (a UTC date) can only narrow it. Markers compare
+  consecutive returned points.
 
 ## Testing strategy (tests, evals, Lighthouse where relevant)
 

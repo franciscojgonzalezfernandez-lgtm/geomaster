@@ -12,6 +12,6 @@ One task ≈ one PR, < 400 changed lines. No task needs a provider API key.
 - [x] T4 — `GET /v1/projects/{projectId}/score` with engine/locale/topic filters (on-read calculation,
       same seed as the stored snapshot), states `no_data`/`scanning`/`ready`; contract
       regenerated. (REQ-11..REQ-13, REQ-16, REQ-17)
-- [ ] T5 — `GET /v1/projects/{projectId}/score/history` with version markers, `historyMonths`
+- [x] T5 — `GET /v1/projects/{projectId}/score/history` with version markers, `historyMonths`
       cut-off, `from`, `projection: null`; contract regenerated; p95 check on a Premium-sized
       fixture. (REQ-14, REQ-15, REQ-17, REQ-18)
