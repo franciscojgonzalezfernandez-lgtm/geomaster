@@ -29,11 +29,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({TestcontainersConfiguration.class, ApiTestSupport.Keys.class})
 @SpringBootTest(properties = {
         "geomaster.auth.issuer=" + TestTokens.ISSUER,
-        "geomaster.auth.audience=" + TestTokens.AUDIENCE})
+        "geomaster.auth.audience=" + TestTokens.AUDIENCE,
+        "geomaster.accounts.plan-grants=" + ApiTestSupport.GRANTED_EMAIL + "=premium"})
 @AutoConfigureMockMvc
 public abstract class ApiTestSupport {
 
     protected static final TestTokens TOKENS = new TestTokens("test-key");
+
+    /** Email granted the premium plan in every API test context (accounts-projects REQ-19). */
+    protected static final String GRANTED_EMAIL = "Granted.Owner@example.com";
 
     @TestConfiguration
     public static class Keys {

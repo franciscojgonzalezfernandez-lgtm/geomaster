@@ -39,6 +39,26 @@ class AccountsApiTest extends ApiTestSupport {
     }
 
     @Test
+    void grantedEmailGetsItsPlanAtSignUpAndAgainAtNextSignIn() throws Exception {
+        UUID user = db.sql("INSERT INTO app_user (email, name) VALUES (:email, 'Owner') RETURNING id")
+                .param("email", GRANTED_EMAIL.toLowerCase())
+                .query(UUID.class).single();
+        Session provisioning = new Session(user, null, null);
+
+        mvc.perform(post("/v1/users/me").header("Authorization", provisioning.token()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.account.planId").value("premium"));
+
+        // An account created before the grant (here: reset by hand) moves at the next sign-in.
+        db.sql("UPDATE account SET plan_id = 'free' WHERE id IN "
+                        + "(SELECT account_id FROM account_member WHERE user_id = :u)")
+                .param("u", user).update();
+        mvc.perform(post("/v1/users/me").header("Authorization", provisioning.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.account.planId").value("premium"));
+    }
+
+    @Test
     void accountLessTokenCannotReadBusinessData() throws Exception {
         Session provisioning = new Session(newUser(), null, null);
         mvc.perform(get("/v1/projects").header("Authorization", provisioning.token()))

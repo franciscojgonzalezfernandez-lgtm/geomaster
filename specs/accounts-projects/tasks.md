@@ -35,3 +35,5 @@ Ordered so the slice is demonstrable end-to-end as early as possible.
       once the sign-in route lands. (ADR-0013 smoke gate)
 - [x] T15 — Contract-drift CI: gradle task exports springdoc OpenAPI, CI regenerates and
       `git diff --exit-code` against `packages/api-contract/openapi.yaml`. (ADR-0016)
+- [x] T16 — Plan grants: `PLAN_GRANTS` (`email=planId,…`) applied at provisioning and every
+      sign-in; unknown plan id fails boot; no downgrade on removal. (REQ-19, REQ-11; ADR-0010)

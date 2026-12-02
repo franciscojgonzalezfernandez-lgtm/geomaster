@@ -46,6 +46,12 @@ Browser → apps/web (Better Auth: magic link / Google; organization + JWT plugi
   Cross-account lookups return empty → controller maps to 404 (REQ-7).
 - Plan limits read from `packages/plans/plans.json` at startup into a `Plans` component (Java reads
   the JSON directly, ADR-0010); never hard-coded (REQ-11).
+- Plan grants (REQ-19): `PLAN_GRANTS` env var → `geomaster.accounts.plan-grants`, a comma-separated
+  list of `email=planId` (emails case-insensitive). `PlanGrants` parses it at startup and validates
+  each plan id against `Plans` (unknown id fails boot). `AccountService.provisionCurrentUser()`
+  (called on every web sign-in) creates the account on the granted plan, or moves an existing
+  personal account to it. Emails live only in the Fly secret, never in the repo. Until billing
+  exists this is the only way to change a plan; billing must treat a grant as an override.
 - springdoc emits `packages/api-contract/openapi.yaml`; `openapi-typescript` regenerates web types in
   the same PR (ADR-0016); CI fails on drift.
 
