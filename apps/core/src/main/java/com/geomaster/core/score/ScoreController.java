@@ -13,14 +13,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
-/** GEO Score read endpoints for the Overview (geo-score REQ-12, REQ-13, REQ-16), account-scoped. */
+/** GEO Score read endpoints for the Overview (geo-score REQ-12..REQ-16), account-scoped. */
 @RestController
 public class ScoreController {
 
     private final ScoreSummaryService summaries;
+    private final ScoreHistoryService histories;
 
-    public ScoreController(ScoreSummaryService summaries) {
+    public ScoreController(ScoreSummaryService summaries, ScoreHistoryService histories) {
         this.summaries = summaries;
+        this.histories = histories;
     }
 
     @Operation(operationId = "getScoreSummary",
@@ -39,5 +41,20 @@ public class ScoreController {
             @Parameter(schema = @Schema(allowableValues = {"reviews", "pricing", "use_cases", "alternatives", "how_to", "comparison"}))
             @RequestParam(required = false) String topic) {
         return summaries.summary(projectId, engine, locale, topic);
+    }
+
+    @Operation(operationId = "getScoreHistory",
+            summary = "GEO Score per stored snapshot in time order, with markers where a formula, extractor, resolver or model version changed; bounded by the plan's history months")
+    @ApiResponse(responseCode = "200", description = "History; empty points until a snapshot exists. projection is null until recommendations supplies it")
+    @ApiResponse(responseCode = "401", description = "Missing or invalid service token", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "No such project in this account", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "422", description = "from is not a date", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @GetMapping("/v1/projects/{projectId}/score/history")
+    public ScoreHistoryView history(
+            @PathVariable UUID projectId,
+            @Parameter(description = "Earliest window end date (YYYY-MM-DD, UTC); the plan's history limit still applies",
+                    schema = @Schema(type = "string", format = "date"))
+            @RequestParam(required = false) String from) {
+        return histories.history(projectId, from);
     }
 }

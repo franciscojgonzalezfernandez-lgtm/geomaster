@@ -717,6 +717,55 @@ paths:
         \ and share of voice over the latest window, optionally filtered"
       tags:
       - score-controller
+  /v1/projects/{projectId}/score/history:
+    get:
+      operationId: getScoreHistory
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - description: "Earliest window end date (YYYY-MM-DD, UTC); the plan's history\
+          \ limit still applies"
+        in: query
+        name: from
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoreHistoryView"
+          description: History; empty points until a snapshot exists. projection is
+            null until recommendations supplies it
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project in this account
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: from is not a date
+      summary: "GEO Score per stored snapshot in time order, with markers where a\
+        \ formula, extractor, resolver or model version changed; bounded by the plan's\
+        \ history months"
+      tags:
+      - score-controller
   /v1/scans/{scanId}:
     get:
       operationId: getScan
@@ -961,6 +1010,27 @@ components:
             $ref: "#/components/schemas/BrandResponse"
         own:
           $ref: "#/components/schemas/BrandResponse"
+    Change:
+      type: object
+      properties:
+        engine:
+          type: string
+          description: Set for kind model
+          enum:
+          - openai
+          - gemini
+          - claude
+        from:
+          type: string
+        kind:
+          type: string
+          enum:
+          - formula
+          - extractor
+          - resolver
+          - model
+        to:
+          type: string
     Citation:
       type: object
       properties:
@@ -1079,6 +1149,16 @@ components:
           type: string
         topic:
           type: string
+    Marker:
+      type: object
+      properties:
+        at:
+          type: integer
+          format: int32
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Change"
     Mention:
       type: object
       properties:
@@ -1100,6 +1180,31 @@ components:
           type: boolean
         sentiment:
           type: string
+    Point:
+      type: object
+      properties:
+        finishedAt:
+          type: string
+          format: date-time
+        formulaVersion:
+          type: string
+        high:
+          type: number
+          format: double
+        low:
+          type: number
+          format: double
+        "n":
+          type: integer
+          format: int32
+        scanId:
+          type: string
+          format: uuid
+        sufficient:
+          type: boolean
+        value:
+          type: number
+          format: double
     ProblemDetail:
       type: object
       properties:
@@ -1140,6 +1245,18 @@ components:
           type: string
         status:
           type: string
+    Projection:
+      type: object
+      properties:
+        high:
+          type: number
+          format: double
+        low:
+          type: number
+          format: double
+        steps:
+          type: integer
+          format: int32
     PromptResponse:
       type: object
       properties:
@@ -1236,6 +1353,30 @@ components:
         unitsTotal:
           type: integer
           format: int32
+    ScoreHistoryView:
+      type: object
+      properties:
+        historyMonths:
+          type: integer
+          format: int32
+          description: "Months of history the plan allows; null = unlimited, 0 = latest\
+            \ point only"
+        limitedByPlan:
+          type: boolean
+          description: True when older snapshots exist that the plan's history limit
+            hides
+        markers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Marker"
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/Point"
+        projection:
+          $ref: "#/components/schemas/Projection"
+          description: Expected range if open recommendations are done; null until
+            recommendations supplies it
     ScoreSummaryView:
       type: object
       properties:
