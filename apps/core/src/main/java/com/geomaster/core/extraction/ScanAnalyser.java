@@ -1,5 +1,6 @@
 package com.geomaster.core.extraction;
 
+import com.geomaster.core.score.ScoreSnapshotRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -27,11 +28,13 @@ public class ScanAnalyser {
     private static final Logger log = LoggerFactory.getLogger(ScanAnalyser.class);
 
     private final AnalysisRepository repo;
+    private final ScoreSnapshotRepository snapshots;
     private final TransactionTemplate tx;
     private final JsonMapper json = JsonMapper.builder().build();
 
-    public ScanAnalyser(AnalysisRepository repo, TransactionTemplate tx) {
+    public ScanAnalyser(AnalysisRepository repo, ScoreSnapshotRepository snapshots, TransactionTemplate tx) {
         this.repo = repo;
+        this.snapshots = snapshots;
         this.tx = tx;
     }
 
@@ -104,6 +107,8 @@ public class ScanAnalyser {
             resolve(s, locked.get().projectId(), repo.doneUnits(s.scanId(), s.accountId(), version));
         }
         repo.markReResolved(s.scanId(), s.accountId(), locked.get().brandsVersion());
+        // GEO Score snapshots whose window holds this scan are stale; the score sweep recomputes them (geo-score REQ-9).
+        snapshots.invalidateWindowsContaining(s.scanId(), s.accountId());
         return true;
     }
 

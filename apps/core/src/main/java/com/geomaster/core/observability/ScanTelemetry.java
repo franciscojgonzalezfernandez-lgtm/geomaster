@@ -51,6 +51,9 @@ public final class ScanTelemetry {
     static final AttributeKey<Long> GROUNDING_REJECTIONS = AttributeKey.longKey("geomaster.extraction.grounding_rejections");
     static final AttributeKey<Long> BRANDS = AttributeKey.longKey("geomaster.extraction.brands");
     static final AttributeKey<String> EXTRACTION_REASON = AttributeKey.stringKey("geomaster.extraction.reason");
+    static final AttributeKey<String> FORMULA_VERSION = AttributeKey.stringKey("geomaster.score.formula_version");
+    static final AttributeKey<Long> WINDOW_SCANS = AttributeKey.longKey("geomaster.score.window_scans");
+    static final AttributeKey<Long> ANSWERS = AttributeKey.longKey("geomaster.score.answers");
     static final AttributeKey<String> INPUT = AttributeKey.stringKey("langfuse.observation.input");
     static final AttributeKey<String> OUTPUT = AttributeKey.stringKey("langfuse.observation.output");
 
@@ -205,6 +208,29 @@ public final class ScanTelemetry {
         span.setAttribute(EXTRACTION_REASON, reason);
         span.recordException(error);
         span.setStatus(StatusCode.ERROR, reason);
+        span.end();
+    }
+
+    /** A span around computing one GEO Score snapshot (geo-score REQ-19); the session is the window end scan. */
+    public Span startScoreSnapshot(UUID scanId, UUID accountId) {
+        return tracer.spanBuilder("score.snapshot").setSpanKind(SpanKind.INTERNAL)
+                .setAttribute(SCAN_ID, scanId.toString())
+                .setAttribute(SESSION, scanId.toString())
+                .setAttribute(ACCOUNT_ID, accountId.toString())
+                .startSpan();
+    }
+
+    public void scoreSnapshotDone(Span span, UUID projectId, String formulaVersion, int windowScans, int answers) {
+        span.setAttribute(PROJECT_ID, projectId.toString());
+        span.setAttribute(FORMULA_VERSION, formulaVersion);
+        span.setAttribute(WINDOW_SCANS, (long) windowScans);
+        span.setAttribute(ANSWERS, (long) answers);
+        span.end();
+    }
+
+    public void scoreSnapshotFailed(Span span, Throwable error) {
+        span.recordException(error);
+        span.setStatus(StatusCode.ERROR, error.getClass().getSimpleName());
         span.end();
     }
 }
