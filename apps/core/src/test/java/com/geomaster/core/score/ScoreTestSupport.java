@@ -9,7 +9,7 @@ import java.util.UUID;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Seeds analysed scans, answers, extractions, mentions and citations for the GEO Score tests. */
-abstract class ScoreTestSupport extends ApiTestSupport {
+public abstract class ScoreTestSupport extends ApiTestSupport {
 
     static final String VERSIONS = """
             {"engines": {"openai": {"model": "gpt-x", "priceVersion": "t"}, "gemini": {"model": "gem-x", "priceVersion": "t"}},
@@ -22,9 +22,9 @@ abstract class ScoreTestSupport extends ApiTestSupport {
     AnswerFactRepository facts;
 
     protected Session s;
-    UUID project;
-    UUID own;
-    UUID prompt;
+    protected UUID project;
+    protected UUID own;
+    protected UUID prompt;
     int minute;
 
     @BeforeEach
@@ -40,7 +40,7 @@ abstract class ScoreTestSupport extends ApiTestSupport {
     }
 
     /** A finished scan, {@code minute} minutes after an anchor so the order is fixed. */
-    UUID scan(String status, boolean analysed) {
+    protected UUID scan(String status, boolean analysed) {
         minute++;
         return db.sql("""
                 INSERT INTO scan (account_id, project_id, status, trigger, samples, versions, finished_at, analysed_at)
@@ -51,10 +51,10 @@ abstract class ScoreTestSupport extends ApiTestSupport {
                 .param("m", minute).param("an", analysed).query(UUID.class).single();
     }
 
-    record Unit(UUID id, UUID extraction) {}
+    protected record Unit(UUID id, UUID extraction) {}
 
     /** A done unit with its answer and, unless {@code extraction} is null, an extraction in that state and version. */
-    Unit unit(UUID scan, String engine, int sample, String extractionStatus, String extractorVersion) {
+    protected Unit unit(UUID scan, String engine, int sample, String extractionStatus, String extractorVersion) {
         UUID call = db.sql("""
                 INSERT INTO llm_call (cache_key, engine, model, model_version, locale, prompt_sha256, answer_text, cost_chf, price_version, latency_ms)
                 VALUES (:k, :e, 'm', 'm-2026', 'de', repeat('a', 64), 'answer', 0.01, 't', 5) RETURNING id
@@ -71,7 +71,7 @@ abstract class ScoreTestSupport extends ApiTestSupport {
         return new Unit(unit, ext);
     }
 
-    void mention(UUID scan, Unit u, int ordinal, UUID brand, int position) {
+    protected void mention(UUID scan, Unit u, int ordinal, UUID brand, int position) {
         db.sql("""
                 INSERT INTO answer_brand (extraction_id, ordinal, name, normalized, sentiment, recommended, evidence, position)
                 VALUES (:e, :o, 'n', 'n', 'neutral', false, 'n', :pos)
@@ -84,7 +84,7 @@ abstract class ScoreTestSupport extends ApiTestSupport {
                 .param("o", ordinal).param("b", brand).param("pos", position).update();
     }
 
-    void citation(UUID scan, Unit u, String url, String cls, UUID brand) {
+    protected void citation(UUID scan, Unit u, String url, String cls, UUID brand) {
         db.sql("""
                 INSERT INTO scan_citation (account_id, scan_id, scan_unit_id, url, domain, source, class, brand_id, resolver_version)
                 VALUES (:a, :s, :u, :url, 'd.ch', 'provider', :c, :b, 'res-2')
@@ -92,7 +92,7 @@ abstract class ScoreTestSupport extends ApiTestSupport {
                 .param("b", brand).update();
     }
 
-    UUID competitor(String name, boolean deleted) {
+    protected UUID competitor(String name, boolean deleted) {
         return db.sql("""
                 INSERT INTO brand (account_id, project_id, kind, name, deleted_at)
                 VALUES (:a, :p, 'competitor', :n, CASE WHEN :d THEN now() END) RETURNING id

@@ -31,16 +31,19 @@ display rounding.
 - **`AnswersController`** `GET /v1/projects/{projectId}/answers`
   - Query: `scanId?`, `engine?`, `locale?`, `topic?`, `promptId?`, `mentioned?` (bool), `brandId?`,
     `cursor?`, `limit?` (1–100, default 20).
-  - Without `scanId` the window is the latest snapshot's `window_scan_ids`.
+  - Without `scanId` the scans are the window of the project's latest analysed scan (`WindowLoader`,
+    the same window the score summary reads); before any analysed scan the page is empty.
   - SQL: `scan_unit` (account-filtered, `done`) ⋈ `llm_call` ⋈ `prompt_version` (text asked)
     ⋈ `prompt` (topic), left join `answer_extraction` (status), then a second query for the page's
-    `scan_mention` and `scan_citation` rows (no N+1). Keyset cursor on `(scan.finished_at, unit.id)`.
+    `scan_mention` and `scan_citation` rows (no N+1). Keyset cursor on `(scan.created_at, unit.id)`
+    descending (`created_at` is never null, so a running scan's done answers page too), opaque
+    base64url; extraction status is the one for the scan's extractor version (`pending` when none).
   - `searchSuggestionsHtml`: set only when `engine = 'gemini'` and the column is not null (REQ-2);
     `searchSuggestionsMissing = engine = 'gemini' AND search_count > 0 AND html IS NULL` (REQ-3).
   - `AnswerView { unitId, scanId, promptId, promptText, topic, engine, model, modelVersion, locale,
     sample, answerText, answeredAt, cacheHit, extraction: done|failed|pending,
     mentions: [{ brandId?, name, kind: own|competitor|untracked, position, sentiment, recommended,
-    evidence }], citations: [{ url, title?, domain, class }], searchSuggestionsHtml?,
+    evidence }], citations: [{ url, title?, domain, kind: own|competitor|third_party }], searchSuggestionsHtml?,
     searchSuggestionsMissing }`; `AnswerPage { items, nextCursor? }`.
   - `GET /v1/projects/{projectId}/answers/{unitId}` returns one `AnswerView` (deep links).
 - **`PromptsViewController`** `GET /v1/projects/{projectId}/score/prompts?engine=&locale=&topic=` →
@@ -95,8 +98,8 @@ No schema change. Reads `scan_unit`, `llm_call` (including `search_suggestions_h
 
 ## Error handling and idempotency
 
-- All endpoints are read-only and account-scoped; unknown filter values → 400; another account's
-  ids → 404.
+- All endpoints are read-only and account-scoped; unknown filter values, a bad cursor or a limit
+  outside 1–100 → 422 with the field (like every other core endpoint); another account's ids → 404.
 - Web treats core 5xx with the existing `core-fetch` retry (stopped Fly machine) and then shows the
   localized load error; a missing history does not hide the score card.
 - Provider HTML never reaches the page DOM: answer text is escaped by React; search suggestions

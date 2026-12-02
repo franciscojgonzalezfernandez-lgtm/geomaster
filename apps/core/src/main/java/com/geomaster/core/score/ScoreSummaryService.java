@@ -28,9 +28,9 @@ import java.util.stream.Stream;
 @Service
 public class ScoreSummaryService {
 
-    static final Set<String> ENGINES = Set.of("openai", "gemini", "claude");
-    static final Set<String> LOCALES = Set.of("en", "de", "fr", "es");
-    static final Set<String> TOPICS = Set.of("reviews", "pricing", "use_cases", "alternatives", "how_to", "comparison");
+    public static final Set<String> ENGINES = Set.of("openai", "gemini", "claude");
+    public static final Set<String> LOCALES = Set.of("en", "de", "fr", "es");
+    public static final Set<String> TOPICS = Set.of("reviews", "pricing", "use_cases", "alternatives", "how_to", "comparison");
 
     private final AccountRepository accounts;
     private final ScoreReadRepository reads;

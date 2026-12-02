@@ -157,6 +157,155 @@ paths:
       summary: Get one of the account's projects
       tags:
       - projects-controller
+  /v1/projects/{projectId}/answers:
+    get:
+      operationId: listAnswers
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - description: One scan instead of the score window
+        in: query
+        name: scanId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: engine
+        required: false
+        schema:
+          type: string
+          enum:
+          - openai
+          - gemini
+          - claude
+      - in: query
+        name: locale
+        required: false
+        schema:
+          type: string
+          enum:
+          - en
+          - de
+          - fr
+          - es
+      - in: query
+        name: topic
+        required: false
+        schema:
+          type: string
+          enum:
+          - reviews
+          - pricing
+          - use_cases
+          - alternatives
+          - how_to
+          - comparison
+      - in: query
+        name: promptId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - description: Only answers that do (true) or do not (false) mention the own
+          brand
+        in: query
+        name: mentioned
+        required: false
+        schema:
+          type: boolean
+      - description: Only answers that mention this brand
+        in: query
+        name: brandId
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - description: nextCursor from the previous page
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: string
+          default: "20"
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+          description: A page of answers; nextCursor is null on the last page
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project or scan in this account
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: "Unknown filter value, bad cursor or limit out of range"
+      summary: "Literal answers with mentions and citations, newest scan first; defaults\
+        \ to the score window's scans"
+      tags:
+      - answers-controller
+  /v1/projects/{projectId}/answers/{unitId}:
+    get:
+      operationId: getAnswer
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: unitId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnswerView"
+          description: The answer
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project or answer in this account
+      summary: One literal answer with mentions and citations (deep links)
+      tags:
+      - answers-controller
   /v1/projects/{projectId}/brands:
     get:
       operationId: list_2
@@ -944,6 +1093,78 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Untracked"
+    AnswerView:
+      type: object
+      properties:
+        answerText:
+          type: string
+        answeredAt:
+          type: string
+          format: date-time
+        cacheHit:
+          type: boolean
+        citations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Citation"
+        engine:
+          type: string
+          enum:
+          - openai
+          - gemini
+          - claude
+        extraction:
+          type: string
+          enum:
+          - done
+          - failed
+          - pending
+        locale:
+          type: string
+          enum:
+          - en
+          - de
+          - fr
+          - es
+        mentions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Mention"
+        model:
+          type: string
+        modelVersion:
+          type: string
+        promptId:
+          type: string
+          format: uuid
+        promptText:
+          type: string
+          description: The prompt text exactly as asked (its version at scan time)
+        sample:
+          type: integer
+          format: int32
+        scanId:
+          type: string
+          format: uuid
+        searchSuggestionsHtml:
+          type: string
+          description: Google Search Suggestions HTML; only on Gemini answers that
+            have it (FR-SCN-07). Render only in a sandboxed iframe
+        searchSuggestionsMissing:
+          type: boolean
+          description: A Gemini answer used search but no suggestions were stored
+        topic:
+          type: string
+          enum:
+          - reviews
+          - pricing
+          - use_cases
+          - alternatives
+          - how_to
+          - comparison
+        unitId:
+          type: string
+          format: uuid
     AxisView:
       type: object
       properties:
@@ -1179,6 +1400,15 @@ components:
         recommended:
           type: boolean
         sentiment:
+          type: string
+    Page:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnswerView"
+        nextCursor:
           type: string
     Point:
       type: object
