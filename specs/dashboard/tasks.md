@@ -3,7 +3,7 @@
 One task ≈ one PR, < 400 changed lines. Core tasks after `geo-score` T2 (fact repository); web
 tasks after the core endpoint they read. No task needs a provider API key.
 
-- [ ] T1 — Core `GET /v1/projects/{projectId}/answers` (+ `/answers/{unitId}`): filters, keyset
+- [x] T1 — Core `GET /v1/projects/{projectId}/answers` (+ `/answers/{unitId}`): filters, keyset
       cursor, mentions and citations, `searchSuggestionsHtml` for Gemini, `searchSuggestionsMissing`;
       contract regenerated. (REQ-1..REQ-3, REQ-8)
 - [ ] T2 — Web Overview, outlook card: `RangeStat` + `Outlook` from `geo-score` summary and
