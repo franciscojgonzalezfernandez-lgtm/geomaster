@@ -2,7 +2,7 @@
 
 One task ≈ one PR, < 400 changed lines. No task needs a provider API key.
 
-- [ ] T1 — `ScoreCalculator` + `Wilson` + cluster bootstrap + `Weights` with formula-version pin
+- [x] T1 — `ScoreCalculator` + `Wilson` + cluster bootstrap + `Weights` with formula-version pin
       (pure Java, unit tests only; no schema, no endpoints). (REQ-2..REQ-6, REQ-11)
 - [ ] T2 — Flyway `V9__geo_score.sql` (`score_snapshot`, `score_snapshot_engine`,
       `score_snapshot_brand`), `AnswerFactRepository` and `WindowLoader` with integration tests on
