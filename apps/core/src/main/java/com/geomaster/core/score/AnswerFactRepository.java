@@ -66,18 +66,30 @@ public class AnswerFactRepository {
                 .list();
     }
 
+    /** Done units without data in one engine × language × topic cell of the window. */
+    public record WithoutData(String engine, String locale, String topic, int count) {
+    }
+
     /** Done units of the window whose answer has no done extraction for its scan's extractor version. */
     public int answersWithoutData(ScoreWindow w) {
+        return withoutData(w).stream().mapToInt(WithoutData::count).sum();
+    }
+
+    /** {@link #answersWithoutData} per engine, language and topic, so filtered views can count them. */
+    public List<WithoutData> withoutData(ScoreWindow w) {
         return db.sql("""
-                SELECT count(*) FROM scan_unit u
+                SELECT u.engine, u.locale, p.topic, count(*) AS n FROM scan_unit u
                 JOIN scan s ON s.id = u.scan_id AND s.account_id = u.account_id
+                JOIN prompt p ON p.id = u.prompt_id AND p.account_id = u.account_id
                 WHERE u.account_id = :a AND u.scan_id = ANY(CAST(:ids AS uuid[])) AND u.status = 'done'
                   AND NOT EXISTS (SELECT 1 FROM answer_extraction e
                                   WHERE e.llm_call_id = u.llm_call_id AND e.status = 'done'
                                     AND e.extractor_version = s.versions -> 'extractor' ->> 'version')
+                GROUP BY u.engine, u.locale, p.topic
                 """)
                 .param("a", w.accountId()).param("ids", w.scanIds())
-                .query(Integer.class).single();
+                .query((rs, i) -> new WithoutData(rs.getString(1), rs.getString(2), rs.getString(3), rs.getInt(4)))
+                .list();
     }
 
     /**

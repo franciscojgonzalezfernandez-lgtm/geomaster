@@ -16,14 +16,14 @@ ScanAnalyser marks scan analysed ──► ScoreSnapshotJob (sweep on the extrac
                      score_snapshot + score_snapshot_engine + score_snapshot_brand
 ReResolveJob re-resolves a scan ──► deletes snapshots whose window holds it ──► sweep recomputes
 
-GET /v1/projects/{id}/score          latest snapshot (unfiltered) or on-read calculation (filtered)
+GET /v1/projects/{id}/score          on-read calculation over the latest window (same seed as the snapshot)
 GET /v1/projects/{id}/score/history  stored snapshots → points + version markers (+ projection: null)
 ```
 
-Stored snapshots back the unfiltered Overview and the history, so the trend never shifts when
-filters change and every point is reproducible. Filtered views (engine, language, topic) are
-computed on read from the same answer facts; they are cheap (a few thousand rows) and storing every
-filter combination is not worth it.
+Stored snapshots back the history, so every trend point is reproducible. The summary (T4) is
+computed on read from the same answer facts: unfiltered, it uses the snapshot's seed and inputs and so
+returns the same numbers (a test pins this); filtered views (engine, language, topic) run the same
+calculator on the matching answers. It is cheap (a few thousand rows), and one code path serves both.
 
 ## Components and interfaces
 
@@ -68,14 +68,15 @@ Package `com.geomaster.core.score`.
 - **`ScoreController`**:
   - `GET /v1/projects/{projectId}/score?engine=&locale=&topic=` → `ScoreSummaryView`.
   - `GET /v1/projects/{projectId}/score/history?from=` → `ScoreHistoryView`.
-  - Unknown filter values → 400. Filters outside the project's engines or languages return
-    insufficient figures with `n = 0`, not an error.
+  - Unknown filter values → 422 with the field name (`InvalidInputException`, like every other core
+    endpoint). Filters outside the project's engines or languages return insufficient figures with
+    `n = 0`, not an error.
 - **DTOs** (records, OpenAPI via springdoc, contract regenerated):
 
   ```text
   ScoreSummaryView {
     state: no_data | scanning | ready
-    windowEndScanId, computedAt, formulaVersion
+    windowEndScanId, formulaVersion
     window: [{ scanId, finishedAt, status }]
     filters: { engine?, locale?, topic? }
     answers, answersWithoutData, minAnswers (30)

@@ -1,0 +1,43 @@
+package com.geomaster.core.score;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
+
+/** GEO Score read endpoints for the Overview (geo-score REQ-12, REQ-13, REQ-16), account-scoped. */
+@RestController
+public class ScoreController {
+
+    private final ScoreSummaryService summaries;
+
+    public ScoreController(ScoreSummaryService summaries) {
+        this.summaries = summaries;
+    }
+
+    @Operation(operationId = "getScoreSummary",
+            summary = "GEO Score with its 95 % interval, the five axes, per-engine answers and share of voice over the latest window, optionally filtered")
+    @ApiResponse(responseCode = "200", description = "Summary; state no_data or scanning with empty figures until a scan is analysed")
+    @ApiResponse(responseCode = "401", description = "Missing or invalid service token", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "No such project in this account", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "422", description = "Unknown engine, locale or topic", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @GetMapping("/v1/projects/{projectId}/score")
+    public ScoreSummaryView summary(
+            @PathVariable UUID projectId,
+            @Parameter(schema = @Schema(allowableValues = {"openai", "gemini", "claude"}))
+            @RequestParam(required = false) String engine,
+            @Parameter(schema = @Schema(allowableValues = {"en", "de", "fr", "es"}))
+            @RequestParam(required = false) String locale,
+            @Parameter(schema = @Schema(allowableValues = {"reviews", "pricing", "use_cases", "alternatives", "how_to", "comparison"}))
+            @RequestParam(required = false) String topic) {
+        return summaries.summary(projectId, engine, locale, topic);
+    }
+}
