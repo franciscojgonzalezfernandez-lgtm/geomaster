@@ -139,6 +139,35 @@
       "legendDone": "Respuesta recibida",
       "legendFailed": "Fallida",
       "note": "El panel se actualiza cuando termina el escaneo."
+    },
+    "suggestions": {
+      "title": "Prompts sugeridos",
+      "intro": "GEOMASTER lee tu web y propone las preguntas que tus clientes hacen a los asistentes de IA, en cada idioma que mides y en los seis temas. Revísalas y edítalas antes de añadirlas; puedes seguir escribiendo las tuyas abajo.",
+      "suggest": "Sugerir prompts",
+      "again": "Sugerir de nuevo",
+      "suggesting": "Sugiriendo…",
+      "progress": "Estamos leyendo tu web y redactando preguntas. Tarda hasta un minuto.",
+      "basedOn": "Basado en: {brand} · {category} · {location}",
+      "siteNotRead": "No se pudo leer tu página de inicio, así que estas sugerencias se basan solo en tu dominio y ubicación.",
+      "selectedCount": "{selected} de {total} seleccionados",
+      "selectAll": "Seleccionar todo",
+      "selectNone": "No seleccionar ninguno",
+      "includeLabel": "Incluir: {text}",
+      "editLabel": "Editar prompt sugerido",
+      "accept": "Añadir {count, plural, one {# prompt} other {# prompts}}",
+      "accepting": "Añadiendo…",
+      "discard": "Descartar",
+      "accepted": "{created, plural, one {# prompt añadido} other {# prompts añadidos}}.{skipped, plural, =0 {} one { # ya estaba en seguimiento.} other { # ya estaban en seguimiento.}}",
+      "errors": {
+        "promptsLimit": "Tu plan permite {allowed, plural, one {# prompt} other {# prompts}} y todos están en uso. Borra algunos o mejora tu plan para recibir sugerencias.",
+        "unavailable": "Las sugerencias no están disponibles ahora mismo. Inténtalo de nuevo en un momento o añade prompts a mano.",
+        "generic": "No se pudieron cargar las sugerencias. Inténtalo de nuevo en un momento."
+      },
+      "acceptErrors": {
+        "promptsLimit": "Tu plan permite {allowed, plural, one {# prompt} other {# prompts}}. Desmarca algunas sugerencias o borra prompts primero.",
+        "invalid": "Un prompt seleccionado está vacío o es demasiado largo. Corrígelo e inténtalo de nuevo.",
+        "generic": "No se pudieron añadir los prompts. Inténtalo de nuevo en un momento."
+      }
     }
   },
   "Engines": {

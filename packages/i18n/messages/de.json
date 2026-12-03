@@ -139,6 +139,35 @@
       "legendDone": "Antwort erhalten",
       "legendFailed": "Fehlgeschlagen",
       "note": "Das Dashboard wird aktualisiert, sobald der Scan fertig ist."
+    },
+    "suggestions": {
+      "title": "Vorgeschlagene Prompts",
+      "intro": "GEOMASTER liest Ihre Website und schlägt die Fragen vor, die Ihre Kundschaft KI-Assistenten stellt – in jeder gemessenen Sprache und über alle sechs Themen. Prüfen und bearbeiten Sie sie vor dem Hinzufügen; eigene Prompts können Sie weiterhin unten erfassen.",
+      "suggest": "Prompts vorschlagen",
+      "again": "Neu vorschlagen",
+      "suggesting": "Vorschläge werden erstellt…",
+      "progress": "Wir lesen Ihre Website und formulieren Fragen. Das dauert bis zu einer Minute.",
+      "basedOn": "Grundlage: {brand} · {category} · {location}",
+      "siteNotRead": "Ihre Startseite konnte nicht gelesen werden. Die Vorschläge beruhen daher nur auf Domain und Standort.",
+      "selectedCount": "{selected} von {total} ausgewählt",
+      "selectAll": "Alle auswählen",
+      "selectNone": "Keine auswählen",
+      "includeLabel": "Übernehmen: {text}",
+      "editLabel": "Vorgeschlagenen Prompt bearbeiten",
+      "accept": "{count, plural, one {# Prompt} other {# Prompts}} hinzufügen",
+      "accepting": "Wird hinzugefügt…",
+      "discard": "Verwerfen",
+      "accepted": "{created, plural, one {# Prompt} other {# Prompts}} hinzugefügt.{skipped, plural, =0 {} one { # war bereits erfasst.} other { # waren bereits erfasst.}}",
+      "errors": {
+        "promptsLimit": "Ihr Plan erlaubt {allowed, plural, one {# Prompt} other {# Prompts}}, und alle sind belegt. Löschen Sie einige oder wechseln Sie den Plan, um Vorschläge zu erhalten.",
+        "unavailable": "Vorschläge sind gerade nicht verfügbar. Versuchen Sie es gleich nochmals oder erfassen Sie Prompts von Hand.",
+        "generic": "Die Vorschläge konnten nicht geladen werden. Versuchen Sie es gleich nochmals."
+      },
+      "acceptErrors": {
+        "promptsLimit": "Ihr Plan erlaubt {allowed, plural, one {# Prompt} other {# Prompts}}. Wählen Sie einige Vorschläge ab oder löschen Sie zuerst Prompts.",
+        "invalid": "Ein ausgewählter Prompt ist leer oder zu lang. Korrigieren Sie ihn und versuchen Sie es erneut.",
+        "generic": "Die Prompts konnten nicht hinzugefügt werden. Versuchen Sie es gleich nochmals."
+      }
     }
   },
   "Engines": {
