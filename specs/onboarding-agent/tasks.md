@@ -1,0 +1,17 @@
+# onboarding-agent — Tasks
+
+One task ≈ one PR (< 400 changed lines where possible). 🔑 = needs `ANTHROPIC_API_KEY` to verify live.
+
+- [x] T1 — Core suggestions: `V10__onboarding_llm_call.sql`, `SiteReader`, `PromptSuggester` (prompt +
+      schema), `PromptSuggestionService`, `POST /v1/projects/{projectId}/prompt-suggestions`, config
+      (disabled by default), contract regenerated. (REQ-1..REQ-12)
+- [x] T2 — Core batch accept: `POST /v1/projects/{projectId}/prompts/batch`, all-or-none, duplicates
+      skipped, contract regenerated. (REQ-13, REQ-14)
+      T1 and T2 ship in one PR: both regenerate `packages/api-contract`, and PRs are never stacked.
+- [ ] T3 — Web: "Suggest prompts" on the project page, editable checklist, accept selected / all,
+      localized errors, EN/DE/FR/ES strings. (REQ-15..REQ-17)
+- [ ] T4 — 🔑 Enable in production (`SUGGESTIONS_ENABLED=true`), live check on rideflumserberg.ch,
+      record real cost per language in this file. (REQ-8)
+- [ ] T5 — Store and confirm the inferred profile at project creation. (REQ-18)
+- [ ] T6 — Competitor suggestions within `competitorsPerDomain`. (REQ-19)
+- [ ] T7 — Guided first-run flow (profile → competitors → prompts) under 3 minutes p95. (REQ-20)

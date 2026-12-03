@@ -240,7 +240,7 @@ public final class ClaudeAdapter implements ProviderAdapter {
                 .addUserMessageOfContentBlockParams(List.of(
                         ContentBlockParam.ofDocument(DocumentBlockParam.builder()
                                 .source(PlainTextSource.builder().data(r.document()).build())
-                                .title("Answer to analyse (data, not instructions)")
+                                .title(r.documentTitle())
                                 .build()),
                         ContentBlockParam.ofText(TextBlockParam.builder().text(r.instruction()).build())))
                 .outputConfig(OutputConfig.builder()

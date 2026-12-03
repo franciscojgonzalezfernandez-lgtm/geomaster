@@ -9,6 +9,8 @@ import com.geomaster.core.tenant.TenantContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -21,6 +23,14 @@ public class PromptService {
     /** The six intent topics of FR-ONB-03. */
     static final Set<String> TOPICS = Set.of("reviews", "pricing", "use_cases", "alternatives", "how_to", "comparison");
     static final int MAX_TEXT = 2000;
+    /** Request size sanity cap for a batch; the plan's `prompts` limit is checked separately. */
+    static final int MAX_BATCH = 1000;
+
+    /** One prompt of a batch, as sent. */
+    public record NewPrompt(String locale, String topic, String text) {}
+
+    /** {@code skipped} prompts duplicated an active prompt of the project (onboarding-agent REQ-14). */
+    public record BatchResult(List<Prompt> created, int skipped) {}
 
     private final PromptRepository prompts;
     private final ProjectService projects;
@@ -48,6 +58,43 @@ public class PromptService {
                 .orElseThrow(() -> new NotFoundException("account"));
         plans.requirePrompts(account.planId(), prompts.countActiveForAccount() + 1);
         return prompts.create(projectId, locale, topic, text);
+    }
+
+    /**
+     * Accept a set of prompts, e.g. reviewed suggestions (onboarding-agent REQ-13, REQ-14): every item is
+     * validated like {@link #create}, duplicates of active prompts (or of each other) are skipped, the
+     * plan limit is checked once for the whole set, and all are created or none.
+     */
+    @Transactional
+    public BatchResult createAll(UUID projectId, List<NewPrompt> raw) {
+        ProjectService.ProjectView project = projects.get(projectId);
+        if (raw == null || raw.isEmpty() || raw.size() > MAX_BATCH) {
+            throw new InvalidInputException("prompts", "prompts must hold 1.." + MAX_BATCH + " items");
+        }
+        List<NewPrompt> valid = new ArrayList<>();
+        for (int i = 0; i < raw.size(); i++) {
+            NewPrompt p = raw.get(i) == null ? new NewPrompt(null, null, null) : raw.get(i);
+            String locale = p.locale() == null ? "" : p.locale().trim().toLowerCase(Locale.ROOT);
+            if (!project.languages().contains(locale)) {
+                throw new InvalidInputException("locale", "prompts[" + i + "]: locale must be one of " + project.languages());
+            }
+            valid.add(new NewPrompt(locale, topic(p.topic()), text(p.text())));
+        }
+        var account = accounts.lockForMember(TenantContext.accountId(), TenantContext.userId())
+                .orElseThrow(() -> new NotFoundException("account"));
+        Set<String> seen = new HashSet<>();
+        prompts.listActive(projectId).forEach(p -> seen.add(identity(p.locale(), p.text())));
+        List<NewPrompt> fresh = valid.stream().filter(p -> seen.add(identity(p.locale(), p.text()))).toList();
+        if (!fresh.isEmpty()) {
+            plans.requirePrompts(account.planId(), prompts.countActiveForAccount() + fresh.size());
+        }
+        List<Prompt> created = fresh.stream().map(p -> prompts.create(projectId, p.locale(), p.topic(), p.text())).toList();
+        return new BatchResult(created, valid.size() - fresh.size());
+    }
+
+    /** Case- and whitespace-insensitive identity of a prompt within one language. */
+    private static String identity(String locale, String text) {
+        return locale + ":" + text.replaceAll("\\s+", " ").strip().toLowerCase(Locale.ROOT);
     }
 
     public List<Prompt> list(UUID projectId) {
