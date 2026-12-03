@@ -1,0 +1,34 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "prompts"],
+  "properties": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["brand", "category", "offering", "location"],
+      "properties": {
+        "brand": { "type": "string", "description": "The business or brand name as the site presents it." },
+        "category": { "type": "string", "description": "What kind of business it is, in a few words." },
+        "offering": { "type": "string", "description": "Its main products or services, one short sentence." },
+        "location": { "type": "string", "description": "Where it operates (place, region, country), or an empty string if unknown." }
+      }
+    },
+    "prompts": {
+      "type": "array",
+      "description": "The suggested questions, in the requested language.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["topic", "text"],
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": ["reviews", "pricing", "use_cases", "alternatives", "how_to", "comparison"]
+          },
+          "text": { "type": "string", "description": "One question a real customer would ask an AI assistant, at most 300 characters." }
+        }
+      }
+    }
+  }
+}

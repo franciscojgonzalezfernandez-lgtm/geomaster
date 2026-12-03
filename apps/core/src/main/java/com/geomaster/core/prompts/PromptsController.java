@@ -36,6 +36,11 @@ public class PromptsController {
         }
     }
 
+    public record CreatePromptsRequest(List<CreatePromptRequest> prompts) {}
+
+    /** {@code skipped} items duplicated an active prompt and were not created. */
+    public record CreatePromptsResponse(List<PromptResponse> created, int skipped) {}
+
     private final PromptService service;
 
     public PromptsController(PromptService service) {
@@ -52,6 +57,20 @@ public class PromptsController {
         CreatePromptRequest b = body == null ? new CreatePromptRequest(null, null, null) : body;
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(PromptResponse.of(service.create(projectId, b.locale(), b.topic(), b.text())));
+    }
+
+    @Operation(summary = "Add several prompts at once (e.g. accepted suggestions): all or none, duplicates skipped, plan limit checked once")
+    @ApiResponse(responseCode = "201", description = "Prompts created")
+    @ApiResponse(responseCode = "401", description = "Missing or invalid service token", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "No such project in this account", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "422", description = "Invalid input (field) or plan limit exceeded (limit, allowed)", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @PostMapping("/batch")
+    public ResponseEntity<CreatePromptsResponse> createAll(@PathVariable UUID projectId, @RequestBody CreatePromptsRequest body) {
+        List<PromptService.NewPrompt> items = body == null || body.prompts() == null ? List.of()
+                : body.prompts().stream().map(p -> p == null ? null : new PromptService.NewPrompt(p.locale(), p.topic(), p.text())).toList();
+        PromptService.BatchResult r = service.createAll(projectId, items);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new CreatePromptsResponse(r.created().stream().map(PromptResponse::of).toList(), r.skipped()));
     }
 
     @Operation(summary = "List the project's active prompts")

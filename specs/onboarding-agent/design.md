@@ -1,0 +1,108 @@
+# onboarding-agent — Design
+
+Implements: REQ-1..REQ-17 (T1–T4)  ·  Constrained by: ADR-0005, ADR-0007, ADR-0010, ADR-0016
+
+## Overview
+
+```
+web project page ── POST /v1/projects/{id}/prompt-suggestions ──▶ core PromptSuggestionService
+                                                                   1. slots = plan.prompts − active prompts (REQ-2, REQ-3)
+                                                                   2. SiteReader: GET https://{domain}/ → visible text (REQ-6, REQ-10)
+                                                                   3. one Claude call per language, in parallel (virtual threads)
+                                                                      StructuredRequest → ProviderAdapter.extractStructured
+                                                                   4. validate, dedupe, cut to quota (REQ-4, REQ-5, REQ-9)
+                                                                   5. record each call in onboarding_llm_call (REQ-8)
+                ◀── { profile, siteRead, suggestions[] } ─────────
+user edits / unticks ─ POST /v1/projects/{id}/prompts/batch ─────▶ PromptService.createAll (REQ-13, REQ-14)
+```
+
+One call per language rather than one big call: each language is written natively, calls run in
+parallel, and a Pro project with 4 languages × 25 prompts answers in about the time of one
+25-prompt call (≈ 15 s) instead of one 100-prompt call. The profile (brand, category, offering,
+location) is part of each call's output; the response uses the first language's profile, in that
+language. A separate profile call would add a round trip for little gain at this stage; it comes
+with REQ-18, when the profile is stored and confirmed.
+
+## Components and interfaces
+
+### Core (`com.geomaster.core.onboarding`)
+
+| Component | Role |
+| --- | --- |
+| `SuggestionsProperties` | `geomaster.suggestions.*`: enabled, model (default `claude-sonnet-5-5`), effort, max tokens, timeout, `max-per-language` (generation size cap, not a plan limit), prices |
+| `SiteReader` | Guarded home-page fetch → visible text, max 8 000 chars (REQ-6, REQ-10) |
+| `SuggestionPrompt` | System prompt + JSON schema from `classpath:onboarding/` |
+| `PromptSuggester` | One structured call for one language; strict parsing (REQ-9) |
+| `PromptSuggestionService` | Plan slots, quotas per language/topic, parallel calls, dedupe, cost recording |
+| `PromptSuggestionsController` | `POST /v1/projects/{projectId}/prompt-suggestions` |
+| `PromptsController` (+) | `POST /v1/projects/{projectId}/prompts/batch` |
+
+`SuggestionsConfig` wires a `ClaudeAdapter` (extraction-only constructor; the request names the
+model) when `geomaster.suggestions.enabled=true`, with the shared `ANTHROPIC_API_KEY`. Without it
+the endpoint answers 503 `suggestions_unavailable`. Tests plug a scripted `ProviderAdapter`.
+
+### API
+
+`POST /v1/projects/{projectId}/prompt-suggestions` (no body) →
+```json
+{ "siteRead": true,
+  "profile": { "brand": "Ride Flumserberg", "category": "Snowboard school", "offering": "…", "location": "Flumserberg, CH" },
+  "suggestions": [ { "locale": "de", "topic": "reviews", "text": "Wie gut ist Ride Flumserberg?" } ] }
+```
+Errors: 404 (project), 422 `limit=prompts` (no slot), 503 `reason=suggestions_unavailable`.
+
+`POST /v1/projects/{projectId}/prompts/batch` `{ "prompts": [ {locale, topic, text} ] }` (1..250 items) →
+`201 { "created": [PromptResponse], "skipped": n }`. 422 with `field` (+ `index`) or `limit=prompts`.
+
+### Quotas (REQ-2, REQ-4)
+
+`slots = plan.prompts − activeForAccount` (`null` limit = unlimited → `max-per-language × languages`).
+Per language `n_l = min(max-per-language, ⌊slots / L⌋ + (l < slots mod L ? 1 : 0))`; languages with
+`n_l = 0` are skipped. The model is asked for exactly `n_l` items with a per-topic quota
+`⌊n_l / 6⌋ (+1 for the first n_l mod 6 topics)`; the service keeps at most the quota per topic.
+
+### Web
+
+`PromptSuggestions` client component in the prompts section of `projects/[id]`: a button calls the
+`suggestPrompts` server action; the result renders as an editable checklist grouped by language and
+topic; "Accept selected" sends the edited, ticked items to `acceptPrompts` (batch endpoint), then
+`refresh()`. State lives in the component only. Pure helpers (`groupSuggestions`, `selectedPayload`,
+problem mapping) live in `lib/prompt-suggestions.ts` and are unit-tested.
+
+## Data model
+
+Flyway `V10__onboarding_llm_call.sql` — tenant-owned cost record (REQ-8):
+
+```sql
+onboarding_llm_call(id, account_id, project_id, purpose ('prompt_suggestions'), locale,
+  requested_model, model, input_tokens, output_tokens, cost_chf numeric(12,6), price_version,
+  latency_ms, outcome ('ok' | 'refusal' | 'max_tokens' | 'invalid' | 'error'), created_at)
+```
+`FOREIGN KEY (project_id, account_id) → project`. The backoffice (FR-OPS-01) sums it with
+`llm_call` and `answer_extraction` costs.
+
+## Error handling and idempotency
+
+- Suggesting is read-only: retrying is safe and costs one more call set.
+- A language whose call fails is dropped; if every language fails or all output is invalid → 503.
+- Accepting is all-or-none in one transaction under the account lock (same lock as scan-engine REQ-1);
+  duplicates are skipped (REQ-14), so a double submit creates nothing twice.
+- Provider error bodies are never propagated (ClaudeAdapter already strips them).
+
+## Cost and limits
+
+Sonnet 5.5 at $2 / $10 per M tokens: ~3k input (system + site text) and ~1.5k output for 25
+prompts ≈ USD 0.021 ≈ CHF 0.017 per language; a Pro project with 4 languages ≈ CHF 0.07. No web
+search. The plan's `prompts` limit bounds output; `max-per-language` bounds latency and cost for
+unlimited plans.
+
+## Testing strategy
+
+- `SiteReaderTest`: HTML → text, private-address refusal, redirect cap (local HTTP server).
+- `PromptSuggesterTest`: strict parsing, invalid items dropped, topic quotas.
+- `PromptSuggestionsApiTest` (Testcontainers + scripted adapter): sizes from `plans.json`, 422 without
+  slots and no LLM call, dedupe against existing prompts, cost row written, 404 across accounts, 503.
+- `PromptsApiTest` (+): batch all-or-none, limit checked once, duplicates skipped.
+- `OpenApiContractTest`: contract regenerated in the same PR.
+- Web unit (`vitest`): grouping, payload of edited/selected items, problem mapping; `messages.test.ts`
+  keeps EN/DE/FR/ES keys aligned.

@@ -1,5 +1,6 @@
 package com.geomaster.core.api;
 
+import com.geomaster.core.onboarding.SuggestionsUnavailableException;
 import com.geomaster.core.plans.PlanLimitExceededException;
 import com.geomaster.core.scan.ScanRefusedException;
 import org.springframework.http.HttpStatus;
@@ -45,6 +46,15 @@ public class ApiExceptionHandler {
         ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
         p.setTitle("Scan not started");
         p.setProperty("reason", e.reason().name().toLowerCase(java.util.Locale.ROOT));
+        return p;
+    }
+
+    /** onboarding-agent REQ-11: no suggestion could be produced; nothing was stored. */
+    @ExceptionHandler(SuggestionsUnavailableException.class)
+    ProblemDetail suggestionsUnavailable(SuggestionsUnavailableException e) {
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "Prompt suggestions are unavailable right now");
+        p.setTitle("Suggestions unavailable");
+        p.setProperty("reason", "suggestions_unavailable");
         return p;
     }
 }
