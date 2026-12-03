@@ -141,6 +141,28 @@
       "note": "El panel se actualiza cuando termina el escaneo."
     }
   },
+  "Overview": {
+    "loading": "Cargando puntuación…",
+    "loadError": "No se pudo cargar la puntuación. Inténtalo de nuevo en un momento.",
+    "scoreTitle": "GEO Score",
+    "basis": "Basado en {answers, plural, one {# respuesta} other {# respuestas}} de {scans, plural, one {# escaneo} other {# escaneos}}.",
+    "partialScans": "{count, plural, one {# escaneo de este periodo terminó solo parcialmente.} other {# escaneos de este periodo terminaron solo parcialmente.}}",
+    "withoutData": "{count, plural, one {# respuesta aún no tiene datos extraídos.} other {# respuestas aún no tienen datos extraídos.}}",
+    "trendTitle": "Tendencia",
+    "trendEmpty": "La tendencia aparece tras tu segundo escaneo analizado.",
+    "historyLimited": "Los escaneos más antiguos están ocultos en tu plan.",
+    "emptyTitle": "Aún no hay resultados",
+    "emptyScan": "Inicia un escaneo para medir cómo te mencionan ChatGPT, Gemini y Claude.",
+    "emptyPrompts": "Añade primero prompts y luego inicia un escaneo.",
+    "emptyScanning": "Tus resultados aparecerán aquí cuando se haya analizado el escaneo en curso.",
+    "goToPrompts": "Ir a los prompts",
+    "change": {
+      "formula": "Fórmula {to}",
+      "extractor": "Extractor {to}",
+      "resolver": "Resolución de marcas {to}",
+      "model": "Modelo de {engine} {to}"
+    }
+  },
   "Engines": {
     "openai": "ChatGPT",
     "gemini": "Gemini",

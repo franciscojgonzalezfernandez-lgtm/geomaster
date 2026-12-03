@@ -81,3 +81,6 @@ export async function coreFor(s: CoreSession) {
   }
   return clientWithToken(await mintServiceToken(s.user.id, account));
 }
+
+/** The typed core client returned by `coreFor`, for components that receive it as a prop. */
+export type CoreClient = Awaited<ReturnType<typeof coreFor>>;

@@ -141,6 +141,28 @@
       "note": "The dashboard updates when the scan finishes."
     }
   },
+  "Overview": {
+    "loading": "Loading score…",
+    "loadError": "The score could not be loaded. Try again in a moment.",
+    "scoreTitle": "GEO Score",
+    "basis": "Based on {answers, plural, one {# answer} other {# answers}} from {scans, plural, one {# scan} other {# scans}}.",
+    "partialScans": "{count, plural, one {# scan in this window finished only partially.} other {# scans in this window finished only partially.}}",
+    "withoutData": "{count, plural, one {# answer has no extracted data yet.} other {# answers have no extracted data yet.}}",
+    "trendTitle": "Trend",
+    "trendEmpty": "The trend appears after your second analysed scan.",
+    "historyLimited": "Older scans are hidden on your plan.",
+    "emptyTitle": "No results yet",
+    "emptyScan": "Start a scan to measure how ChatGPT, Gemini and Claude mention your brand.",
+    "emptyPrompts": "Add prompts first, then start a scan.",
+    "emptyScanning": "Your results appear here when the current scan has been analysed.",
+    "goToPrompts": "Go to prompts",
+    "change": {
+      "formula": "Formula {to}",
+      "extractor": "Extractor {to}",
+      "resolver": "Brand resolver {to}",
+      "model": "{engine} model {to}"
+    }
+  },
   "Engines": {
     "openai": "ChatGPT",
     "gemini": "Gemini",

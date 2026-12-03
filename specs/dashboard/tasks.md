@@ -6,7 +6,7 @@ tasks after the core endpoint they read. No task needs a provider API key.
 - [x] T1 — Core `GET /v1/projects/{projectId}/answers` (+ `/answers/{unitId}`): filters, keyset
       cursor, mentions and citations, `searchSuggestionsHtml` for Gemini, `searchSuggestionsMissing`;
       contract regenerated. (REQ-1..REQ-3, REQ-8)
-- [ ] T2 — Web Overview, outlook card: `RangeStat` + `Outlook` from `geo-score` summary and
+- [x] T2 — Web Overview, outlook card: `RangeStat` + `Outlook` from `geo-score` summary and
       history, empty state with "Scan now" / `ScanStrip`, partial-scan note; prompts list moves to a
       Prompts route stub. Needs `geo-score` T4, T5. (REQ-9, REQ-12..REQ-14, REQ-20, REQ-21)
 - [ ] T3 — Web Overview, axes, engines and share of voice: `WhiskerRow`s, `DotMatrix`es,

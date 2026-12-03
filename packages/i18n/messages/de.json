@@ -141,6 +141,28 @@
       "note": "Das Dashboard wird aktualisiert, sobald der Scan fertig ist."
     }
   },
+  "Overview": {
+    "loading": "Score wird geladen…",
+    "loadError": "Der Score konnte nicht geladen werden. Versuche es gleich noch einmal.",
+    "scoreTitle": "GEO Score",
+    "basis": "Basierend auf {answers, plural, one {# Antwort} other {# Antworten}} aus {scans, plural, one {# Scan} other {# Scans}}.",
+    "partialScans": "{count, plural, one {# Scan in diesem Zeitraum wurde nur teilweise abgeschlossen.} other {# Scans in diesem Zeitraum wurden nur teilweise abgeschlossen.}}",
+    "withoutData": "{count, plural, one {# Antwort hat noch keine extrahierten Daten.} other {# Antworten haben noch keine extrahierten Daten.}}",
+    "trendTitle": "Verlauf",
+    "trendEmpty": "Der Verlauf erscheint nach deinem zweiten ausgewerteten Scan.",
+    "historyLimited": "Ältere Scans sind in deinem Plan ausgeblendet.",
+    "emptyTitle": "Noch keine Ergebnisse",
+    "emptyScan": "Starte einen Scan, um zu messen, wie ChatGPT, Gemini und Claude deine Marke erwähnen.",
+    "emptyPrompts": "Füge zuerst Prompts hinzu und starte dann einen Scan.",
+    "emptyScanning": "Deine Ergebnisse erscheinen hier, sobald der laufende Scan ausgewertet ist.",
+    "goToPrompts": "Zu den Prompts",
+    "change": {
+      "formula": "Formel {to}",
+      "extractor": "Extraktor {to}",
+      "resolver": "Markenabgleich {to}",
+      "model": "{engine}-Modell {to}"
+    }
+  },
   "Engines": {
     "openai": "ChatGPT",
     "gemini": "Gemini",
