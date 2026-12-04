@@ -131,7 +131,8 @@
     "nav": {
       "label": "Projet",
       "overview": "Vue d’ensemble",
-      "prompts": "Prompts"
+      "prompts": "Prompts",
+      "answers": "Réponses"
     },
     "live": {
       "title": "Scan en cours",
@@ -139,6 +140,35 @@
       "legendDone": "Réponse reçue",
       "legendFailed": "Échec",
       "note": "Le tableau de bord se met à jour à la fin du scan."
+    },
+    "suggestions": {
+      "title": "Prompts suggérés",
+      "intro": "GEOMASTER lit votre site et propose les questions que vos clients posent aux assistants IA, dans chaque langue mesurée et sur les six thèmes. Relisez-les et modifiez-les avant de les ajouter ; vous pouvez toujours écrire les vôtres ci-dessous.",
+      "suggest": "Suggérer des prompts",
+      "again": "Suggérer à nouveau",
+      "suggesting": "Suggestion en cours…",
+      "progress": "Nous lisons votre site et rédigeons les questions. Cela prend jusqu’à une minute.",
+      "basedOn": "Sur la base de : {brand} · {category} · {location}",
+      "siteNotRead": "Votre page d’accueil n’a pas pu être lue : ces suggestions reposent uniquement sur votre domaine et votre localisation.",
+      "selectedCount": "{selected} sur {total} sélectionnés",
+      "selectAll": "Tout sélectionner",
+      "selectNone": "Ne rien sélectionner",
+      "includeLabel": "Inclure : {text}",
+      "editLabel": "Modifier le prompt suggéré",
+      "accept": "Ajouter {count, plural, one {# prompt} other {# prompts}}",
+      "accepting": "Ajout en cours…",
+      "discard": "Ignorer",
+      "accepted": "{created, plural, one {# prompt ajouté} other {# prompts ajoutés}}.{skipped, plural, =0 {} one { # était déjà suivi.} other { # étaient déjà suivis.}}",
+      "errors": {
+        "promptsLimit": "Votre forfait permet {allowed, plural, one {# prompt} other {# prompts}} et tous sont utilisés. Supprimez-en ou changez de forfait pour obtenir des suggestions.",
+        "unavailable": "Les suggestions ne sont pas disponibles pour le moment. Réessayez dans un instant ou ajoutez des prompts à la main.",
+        "generic": "Les suggestions n’ont pas pu être chargées. Réessayez dans un instant."
+      },
+      "acceptErrors": {
+        "promptsLimit": "Votre forfait permet {allowed, plural, one {# prompt} other {# prompts}}. Décochez des suggestions ou supprimez d’abord des prompts.",
+        "invalid": "Un prompt sélectionné est vide ou trop long. Corrigez-le et réessayez.",
+        "generic": "Les prompts n’ont pas pu être ajoutés. Réessayez dans un instant."
+      }
     }
   },
   "Overview": {
@@ -176,7 +206,11 @@
     "enginesTitle": "Par moteur",
     "noEngines": "Aucune réponse de moteur dans cette sélection.",
     "shareTitle": "Part de voix",
-    "untracked": "{count, plural, one {# mention d’une marque que vous ne suivez pas.} other {# mentions de marques que vous ne suivez pas.}}"
+    "untracked": "{count, plural, one {# mention d’une marque que vous ne suivez pas.} other {# mentions de marques que vous ne suivez pas.}}",
+    "answersNamingYou": "Réponses qui vous citent",
+    "allAnswers": "Toutes les réponses",
+    "engineAnswers": "Voir les réponses de {engine}",
+    "brandAnswers": "Réponses citant {brand}"
   },
   "Filters": {
     "label": "Filtres",
@@ -266,5 +300,32 @@
   },
   "SearchSuggestions": {
     "label": "Suggestions de recherche Google"
+  },
+  "Answers": {
+    "loading": "Chargement des réponses…",
+    "title": "Réponses",
+    "filteredBy": "Filtré par",
+    "clear": "Effacer les filtres",
+    "filterMentioned": "Vous cite",
+    "filterNotMentioned": "Ne vous cite pas",
+    "filterBrand": "Une marque",
+    "filterPrompt": "Un prompt",
+    "badFilter": "Ces filtres ne sont pas valides. Effacez-les et réessayez.",
+    "empty": "Aucune réponse ne correspond encore à ces filtres.",
+    "pages": "Pages de réponses",
+    "firstPage": "Première page",
+    "loadMore": "Charger plus",
+    "cached": "cache partagé",
+    "citations": "Sources citées",
+    "suggestionsMissing": "Les suggestions de recherche Google n'ont pas été enregistrées pour cette réponse.",
+    "kind": {
+      "own": "votre marque",
+      "competitor": "concurrent",
+      "untracked": "marque non suivie"
+    },
+    "extraction": {
+      "pending": "Les mentions sont encore en cours d'analyse.",
+      "failed": "Les mentions de cette réponse n'ont pas pu être analysées."
+    }
   }
 }

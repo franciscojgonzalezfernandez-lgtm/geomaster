@@ -12,7 +12,7 @@ tasks after the core endpoint they read. No task needs a provider API key.
 - [x] T3 — Web Overview, axes, engines and share of voice: `WhiskerRow`s, `DotMatrix`es,
       `ShareBars`, `FilterBar` with engine/language/topic/period in the URL. (REQ-10..REQ-12, REQ-15, REQ-20)
 - [x] T4 — Core `GET /v1/projects/{projectId}/score/prompts`; contract regenerated. (REQ-4, REQ-7, REQ-8)
-- [ ] T5 — Web answer list `/answers`: filters from the link, load more, mention highlights,
+- [x] T5 — Web answer list `/answers`: filters from the link, load more, mention highlights,
       citations, `SearchSuggestions` under Gemini answers; drill-down links from every Overview
       figure. (REQ-17..REQ-20)
 - [ ] T6 — Core `GET /v1/projects/{projectId}/score/competitors`; contract regenerated. (REQ-5, REQ-7, REQ-8)

@@ -5,6 +5,14 @@ import { refresh } from "next/cache";
 import { redirect } from "@/i18n/navigation";
 import { isAppLocale, routing } from "@/i18n/routing";
 import { coreFor } from "@/lib/core";
+import {
+  acceptProblem,
+  cleanSuggestions,
+  suggestionProblem,
+  type AcceptState,
+  type Suggestion,
+  type SuggestState,
+} from "@/lib/prompt-suggestions";
 import { promptProblem, scanRefusal, type AddPromptState, type StartScanState } from "@/lib/scan-errors";
 import { getSession } from "@/lib/session";
 
@@ -56,4 +64,34 @@ export async function startScan(locale: string, projectId: string, _prev: StartS
   if (!data) return { error: scanRefusal(error) };
   refresh();
   return {};
+}
+
+/** Ask core for an AI-suggested prompt set (onboarding-agent REQ-1); nothing is stored yet. */
+export async function suggestPrompts(locale: string, projectId: string): Promise<SuggestState> {
+  const core = await coreOrSignIn(locale);
+  const { data, error } = await core.POST("/v1/projects/{projectId}/prompt-suggestions", {
+    params: { path: { projectId } },
+  });
+  if (!data) return suggestionProblem(error);
+  const p = data.profile;
+  return {
+    siteRead: data.siteRead ?? false,
+    profile: p
+      ? { brand: p.brand ?? "", category: p.category ?? "", offering: p.offering ?? "", location: p.location ?? "" }
+      : null,
+    suggestions: cleanSuggestions(data.suggestions ?? []),
+  };
+}
+
+/** Accept reviewed suggestions in one batch: all or none, duplicates skipped (REQ-13, REQ-14). */
+export async function acceptPrompts(locale: string, projectId: string, prompts: Suggestion[]): Promise<AcceptState> {
+  if (prompts.length === 0) return {};
+  const core = await coreOrSignIn(locale);
+  const { data, error } = await core.POST("/v1/projects/{projectId}/prompts/batch", {
+    params: { path: { projectId } },
+    body: { prompts },
+  });
+  if (!data) return acceptProblem(error);
+  refresh();
+  return { created: data.created?.length ?? 0, skipped: data.skipped ?? 0 };
 }

@@ -131,7 +131,8 @@
     "nav": {
       "label": "Project",
       "overview": "Overview",
-      "prompts": "Prompts"
+      "prompts": "Prompts",
+      "answers": "Answers"
     },
     "live": {
       "title": "Scan in progress",
@@ -139,6 +140,35 @@
       "legendDone": "Answer in",
       "legendFailed": "Failed",
       "note": "The dashboard updates when the scan finishes."
+    },
+    "suggestions": {
+      "title": "Suggested prompts",
+      "intro": "Let GEOMASTER read your site and propose the questions your customers ask AI assistants, in every language you measure and across all six topics. Review and edit them before adding; you can still write your own below.",
+      "suggest": "Suggest prompts",
+      "again": "Suggest again",
+      "suggesting": "Suggesting…",
+      "progress": "Reading your site and writing questions. This takes up to a minute.",
+      "basedOn": "Based on: {brand} · {category} · {location}",
+      "siteNotRead": "Your home page could not be read, so these suggestions rely on your domain and location only.",
+      "selectedCount": "{selected} of {total} selected",
+      "selectAll": "Select all",
+      "selectNone": "Select none",
+      "includeLabel": "Include: {text}",
+      "editLabel": "Edit suggested prompt",
+      "accept": "Add {count, plural, one {# prompt} other {# prompts}}",
+      "accepting": "Adding…",
+      "discard": "Discard",
+      "accepted": "Added {created, plural, one {# prompt} other {# prompts}}.{skipped, plural, =0 {} one { # was already tracked.} other { # were already tracked.}}",
+      "errors": {
+        "promptsLimit": "Your plan allows {allowed, plural, one {# prompt} other {# prompts}} and all are in use. Delete some or upgrade to get suggestions.",
+        "unavailable": "Suggestions are not available right now. Try again in a moment, or add prompts by hand.",
+        "generic": "Suggestions could not be loaded. Try again in a moment."
+      },
+      "acceptErrors": {
+        "promptsLimit": "Your plan allows {allowed, plural, one {# prompt} other {# prompts}}. Untick some suggestions or delete prompts first.",
+        "invalid": "A selected prompt is empty or too long. Fix it and try again.",
+        "generic": "The prompts could not be added. Try again in a moment."
+      }
     }
   },
   "Overview": {
@@ -176,7 +206,11 @@
     "enginesTitle": "By engine",
     "noEngines": "No engine answers in this selection.",
     "shareTitle": "Share of voice",
-    "untracked": "{count, plural, one {# mention of a brand you do not track.} other {# mentions of brands you do not track.}}"
+    "untracked": "{count, plural, one {# mention of a brand you do not track.} other {# mentions of brands you do not track.}}",
+    "answersNamingYou": "Answers that name you",
+    "allAnswers": "All answers",
+    "engineAnswers": "See {engine} answers",
+    "brandAnswers": "Answers naming {brand}"
   },
   "Filters": {
     "label": "Filters",
@@ -266,5 +300,32 @@
   },
   "SearchSuggestions": {
     "label": "Google Search Suggestions"
+  },
+  "Answers": {
+    "loading": "Loading answers…",
+    "title": "Answers",
+    "filteredBy": "Filtered by",
+    "clear": "Clear filters",
+    "filterMentioned": "Names you",
+    "filterNotMentioned": "Does not name you",
+    "filterBrand": "One brand",
+    "filterPrompt": "One prompt",
+    "badFilter": "These filters are not valid. Clear them and try again.",
+    "empty": "No answers match these filters yet.",
+    "pages": "Answer pages",
+    "firstPage": "First page",
+    "loadMore": "Load more",
+    "cached": "shared cache",
+    "citations": "Cited sources",
+    "suggestionsMissing": "Google Search Suggestions were not stored for this answer.",
+    "kind": {
+      "own": "your brand",
+      "competitor": "competitor",
+      "untracked": "untracked brand"
+    },
+    "extraction": {
+      "pending": "Mentions are still being analysed.",
+      "failed": "Mentions could not be analysed for this answer."
+    }
   }
 }

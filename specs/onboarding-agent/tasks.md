@@ -8,7 +8,7 @@ One task ≈ one PR (< 400 changed lines where possible). 🔑 = needs `ANTHROPI
 - [x] T2 — Core batch accept: `POST /v1/projects/{projectId}/prompts/batch`, all-or-none, duplicates
       skipped, contract regenerated. (REQ-13, REQ-14)
       T1 and T2 ship in one PR: both regenerate `packages/api-contract`, and PRs are never stacked.
-- [ ] T3 — Web: "Suggest prompts" on the project page, editable checklist, accept selected / all,
+- [x] T3 — Web: "Suggest prompts" on the project page, editable checklist, accept selected / all,
       localized errors, EN/DE/FR/ES strings. (REQ-15..REQ-17)
 - [ ] T4 — 🔑 Enable in production (`SUGGESTIONS_ENABLED=true`), live check on rideflumserberg.ch,
       record real cost per language in this file. (REQ-8)

@@ -131,7 +131,8 @@
     "nav": {
       "label": "Projekt",
       "overview": "Übersicht",
-      "prompts": "Prompts"
+      "prompts": "Prompts",
+      "answers": "Antworten"
     },
     "live": {
       "title": "Scan läuft",
@@ -139,6 +140,35 @@
       "legendDone": "Antwort erhalten",
       "legendFailed": "Fehlgeschlagen",
       "note": "Das Dashboard wird aktualisiert, sobald der Scan fertig ist."
+    },
+    "suggestions": {
+      "title": "Vorgeschlagene Prompts",
+      "intro": "GEOMASTER liest Ihre Website und schlägt die Fragen vor, die Ihre Kundschaft KI-Assistenten stellt – in jeder gemessenen Sprache und über alle sechs Themen. Prüfen und bearbeiten Sie sie vor dem Hinzufügen; eigene Prompts können Sie weiterhin unten erfassen.",
+      "suggest": "Prompts vorschlagen",
+      "again": "Neu vorschlagen",
+      "suggesting": "Vorschläge werden erstellt…",
+      "progress": "Wir lesen Ihre Website und formulieren Fragen. Das dauert bis zu einer Minute.",
+      "basedOn": "Grundlage: {brand} · {category} · {location}",
+      "siteNotRead": "Ihre Startseite konnte nicht gelesen werden. Die Vorschläge beruhen daher nur auf Domain und Standort.",
+      "selectedCount": "{selected} von {total} ausgewählt",
+      "selectAll": "Alle auswählen",
+      "selectNone": "Keine auswählen",
+      "includeLabel": "Übernehmen: {text}",
+      "editLabel": "Vorgeschlagenen Prompt bearbeiten",
+      "accept": "{count, plural, one {# Prompt} other {# Prompts}} hinzufügen",
+      "accepting": "Wird hinzugefügt…",
+      "discard": "Verwerfen",
+      "accepted": "{created, plural, one {# Prompt} other {# Prompts}} hinzugefügt.{skipped, plural, =0 {} one { # war bereits erfasst.} other { # waren bereits erfasst.}}",
+      "errors": {
+        "promptsLimit": "Ihr Plan erlaubt {allowed, plural, one {# Prompt} other {# Prompts}}, und alle sind belegt. Löschen Sie einige oder wechseln Sie den Plan, um Vorschläge zu erhalten.",
+        "unavailable": "Vorschläge sind gerade nicht verfügbar. Versuchen Sie es gleich nochmals oder erfassen Sie Prompts von Hand.",
+        "generic": "Die Vorschläge konnten nicht geladen werden. Versuchen Sie es gleich nochmals."
+      },
+      "acceptErrors": {
+        "promptsLimit": "Ihr Plan erlaubt {allowed, plural, one {# Prompt} other {# Prompts}}. Wählen Sie einige Vorschläge ab oder löschen Sie zuerst Prompts.",
+        "invalid": "Ein ausgewählter Prompt ist leer oder zu lang. Korrigieren Sie ihn und versuchen Sie es erneut.",
+        "generic": "Die Prompts konnten nicht hinzugefügt werden. Versuchen Sie es gleich nochmals."
+      }
     }
   },
   "Overview": {
@@ -176,7 +206,11 @@
     "enginesTitle": "Nach Engine",
     "noEngines": "Keine Antworten von Engines in dieser Auswahl.",
     "shareTitle": "Share of Voice",
-    "untracked": "{count, plural, one {# Erwähnung einer Marke, die du nicht verfolgst.} other {# Erwähnungen von Marken, die du nicht verfolgst.}}"
+    "untracked": "{count, plural, one {# Erwähnung einer Marke, die du nicht verfolgst.} other {# Erwähnungen von Marken, die du nicht verfolgst.}}",
+    "answersNamingYou": "Antworten, die Sie nennen",
+    "allAnswers": "Alle Antworten",
+    "engineAnswers": "Antworten von {engine} ansehen",
+    "brandAnswers": "Antworten mit {brand}"
   },
   "Filters": {
     "label": "Filter",
@@ -266,5 +300,32 @@
   },
   "SearchSuggestions": {
     "label": "Google-Suchvorschläge"
+  },
+  "Answers": {
+    "loading": "Antworten werden geladen…",
+    "title": "Antworten",
+    "filteredBy": "Gefiltert nach",
+    "clear": "Filter zurücksetzen",
+    "filterMentioned": "Nennt Sie",
+    "filterNotMentioned": "Nennt Sie nicht",
+    "filterBrand": "Eine Marke",
+    "filterPrompt": "Ein Prompt",
+    "badFilter": "Diese Filter sind ungültig. Setzen Sie sie zurück und versuchen Sie es erneut.",
+    "empty": "Noch keine Antworten zu diesen Filtern.",
+    "pages": "Antwortseiten",
+    "firstPage": "Erste Seite",
+    "loadMore": "Mehr laden",
+    "cached": "geteilter Cache",
+    "citations": "Zitierte Quellen",
+    "suggestionsMissing": "Für diese Antwort wurden keine Google-Suchvorschläge gespeichert.",
+    "kind": {
+      "own": "Ihre Marke",
+      "competitor": "Mitbewerber",
+      "untracked": "nicht verfolgte Marke"
+    },
+    "extraction": {
+      "pending": "Die Nennungen werden noch analysiert.",
+      "failed": "Die Nennungen dieser Antwort konnten nicht analysiert werden."
+    }
   }
 }
