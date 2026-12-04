@@ -132,7 +132,8 @@
       "label": "Project",
       "overview": "Overview",
       "prompts": "Prompts",
-      "answers": "Answers"
+      "answers": "Answers",
+      "competitors": "Competitors"
     },
     "live": {
       "title": "Scan in progress",
@@ -327,5 +328,34 @@
       "pending": "Mentions are still being analysed.",
       "failed": "Mentions could not be analysed for this answer."
     }
+  },
+  "PromptsView": {
+    "loadError": "The prompt results could not be loaded. Try again in a moment.",
+    "scanning": "Results appear here once the first scan is analysed.",
+    "noData": "No results yet. Run a scan to see how each prompt does.",
+    "topicsTitle": "Presence by topic",
+    "sentiment": "Sentiment: {positive} positive, {neutral} neutral, {negative} negative",
+    "promptsTitle": "Results by prompt",
+    "hits": "names you in {hits} of {answers}",
+    "first": "{brand} named first most often",
+    "firstYou": "You ({brand}) named first most often",
+    "noBrand": "No brand named"
+  },
+  "CompetitorsView": {
+    "loadError": "The competitor figures could not be loaded. Try again in a moment.",
+    "scanning": "Figures appear here once the first scan is analysed.",
+    "noData": "No figures yet. Run a scan to compare brands.",
+    "insufficientCell": "Not enough data ({count})",
+    "you": "{brand} (you)",
+    "meanPosition": "average position {position}",
+    "mentionRate": "Mention rate",
+    "mentions": "{count, plural, one {# answer names it} other {# answers name it}}",
+    "share": "Share of voice",
+    "byEngine": "By engine",
+    "byLocale": "By language",
+    "engine": "Engine",
+    "language": "Language",
+    "position": "Avg. position",
+    "answers": "Answers naming {brand}"
   }
 }

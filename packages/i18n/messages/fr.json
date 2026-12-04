@@ -132,7 +132,8 @@
       "label": "Projet",
       "overview": "Vue d’ensemble",
       "prompts": "Prompts",
-      "answers": "Réponses"
+      "answers": "Réponses",
+      "competitors": "Concurrents"
     },
     "live": {
       "title": "Scan en cours",
@@ -327,5 +328,34 @@
       "pending": "Les mentions sont encore en cours d'analyse.",
       "failed": "Les mentions de cette réponse n'ont pas pu être analysées."
     }
+  },
+  "PromptsView": {
+    "loadError": "Les résultats des prompts n'ont pas pu être chargés. Réessayez dans un instant.",
+    "scanning": "Les résultats apparaîtront ici dès que le premier scan sera analysé.",
+    "noData": "Pas encore de résultats. Lancez un scan pour voir chaque prompt.",
+    "topicsTitle": "Présence par thème",
+    "sentiment": "Tonalité : {positive} positive(s), {neutral} neutre(s), {negative} négative(s)",
+    "promptsTitle": "Résultats par prompt",
+    "hits": "vous cite dans {hits} sur {answers}",
+    "first": "{brand} cité en premier le plus souvent",
+    "firstYou": "Vous ({brand}) cité en premier le plus souvent",
+    "noBrand": "Aucune marque citée"
+  },
+  "CompetitorsView": {
+    "loadError": "Les chiffres des concurrents n'ont pas pu être chargés. Réessayez dans un instant.",
+    "scanning": "Les chiffres apparaîtront ici dès que le premier scan sera analysé.",
+    "noData": "Pas encore de chiffres. Lancez un scan pour comparer les marques.",
+    "insufficientCell": "Données insuffisantes ({count})",
+    "you": "{brand} (vous)",
+    "meanPosition": "position moyenne {position}",
+    "mentionRate": "Taux de mention",
+    "mentions": "{count, plural, one {# réponse la cite} other {# réponses la citent}}",
+    "share": "Part de voix",
+    "byEngine": "Par moteur",
+    "byLocale": "Par langue",
+    "engine": "Moteur",
+    "language": "Langue",
+    "position": "Position moy.",
+    "answers": "Réponses citant {brand}"
   }
 }
