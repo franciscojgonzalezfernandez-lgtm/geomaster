@@ -131,7 +131,8 @@
     "nav": {
       "label": "Projekt",
       "overview": "Übersicht",
-      "prompts": "Prompts"
+      "prompts": "Prompts",
+      "answers": "Antworten"
     },
     "live": {
       "title": "Scan läuft",
@@ -205,7 +206,11 @@
     "enginesTitle": "Nach Engine",
     "noEngines": "Keine Antworten von Engines in dieser Auswahl.",
     "shareTitle": "Share of Voice",
-    "untracked": "{count, plural, one {# Erwähnung einer Marke, die du nicht verfolgst.} other {# Erwähnungen von Marken, die du nicht verfolgst.}}"
+    "untracked": "{count, plural, one {# Erwähnung einer Marke, die du nicht verfolgst.} other {# Erwähnungen von Marken, die du nicht verfolgst.}}",
+    "answersNamingYou": "Antworten, die Sie nennen",
+    "allAnswers": "Alle Antworten",
+    "engineAnswers": "Antworten von {engine} ansehen",
+    "brandAnswers": "Antworten mit {brand}"
   },
   "Filters": {
     "label": "Filter",
@@ -295,5 +300,32 @@
   },
   "SearchSuggestions": {
     "label": "Google-Suchvorschläge"
+  },
+  "Answers": {
+    "loading": "Antworten werden geladen…",
+    "title": "Antworten",
+    "filteredBy": "Gefiltert nach",
+    "clear": "Filter zurücksetzen",
+    "filterMentioned": "Nennt Sie",
+    "filterNotMentioned": "Nennt Sie nicht",
+    "filterBrand": "Eine Marke",
+    "filterPrompt": "Ein Prompt",
+    "badFilter": "Diese Filter sind ungültig. Setzen Sie sie zurück und versuchen Sie es erneut.",
+    "empty": "Noch keine Antworten zu diesen Filtern.",
+    "pages": "Antwortseiten",
+    "firstPage": "Erste Seite",
+    "loadMore": "Mehr laden",
+    "cached": "geteilter Cache",
+    "citations": "Zitierte Quellen",
+    "suggestionsMissing": "Für diese Antwort wurden keine Google-Suchvorschläge gespeichert.",
+    "kind": {
+      "own": "Ihre Marke",
+      "competitor": "Mitbewerber",
+      "untracked": "nicht verfolgte Marke"
+    },
+    "extraction": {
+      "pending": "Die Nennungen werden noch analysiert.",
+      "failed": "Die Nennungen dieser Antwort konnten nicht analysiert werden."
+    }
   }
 }

@@ -26,7 +26,7 @@ export async function ProjectFrame({
   locale: string;
   project: Project;
   scans: Scan[];
-  current: "overview" | "prompts";
+  current: "overview" | "prompts" | "answers";
   children: ReactNode;
 }) {
   const [t, tLang, tEngine] = await Promise.all([
@@ -47,6 +47,7 @@ export async function ProjectFrame({
         items={[
           { href: base, label: t("nav.overview"), current: current === "overview" },
           { href: `${base}/prompts`, label: t("nav.prompts"), current: current === "prompts" },
+          { href: `${base}/answers`, label: t("nav.answers"), current: current === "answers" },
         ]}
       />
       <div className="flex min-w-0 flex-col gap-8">

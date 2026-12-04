@@ -131,7 +131,8 @@
     "nav": {
       "label": "Projet",
       "overview": "Vue d’ensemble",
-      "prompts": "Prompts"
+      "prompts": "Prompts",
+      "answers": "Réponses"
     },
     "live": {
       "title": "Scan en cours",
@@ -205,7 +206,11 @@
     "enginesTitle": "Par moteur",
     "noEngines": "Aucune réponse de moteur dans cette sélection.",
     "shareTitle": "Part de voix",
-    "untracked": "{count, plural, one {# mention d’une marque que vous ne suivez pas.} other {# mentions de marques que vous ne suivez pas.}}"
+    "untracked": "{count, plural, one {# mention d’une marque que vous ne suivez pas.} other {# mentions de marques que vous ne suivez pas.}}",
+    "answersNamingYou": "Réponses qui vous citent",
+    "allAnswers": "Toutes les réponses",
+    "engineAnswers": "Voir les réponses de {engine}",
+    "brandAnswers": "Réponses citant {brand}"
   },
   "Filters": {
     "label": "Filtres",
@@ -295,5 +300,32 @@
   },
   "SearchSuggestions": {
     "label": "Suggestions de recherche Google"
+  },
+  "Answers": {
+    "loading": "Chargement des réponses…",
+    "title": "Réponses",
+    "filteredBy": "Filtré par",
+    "clear": "Effacer les filtres",
+    "filterMentioned": "Vous cite",
+    "filterNotMentioned": "Ne vous cite pas",
+    "filterBrand": "Une marque",
+    "filterPrompt": "Un prompt",
+    "badFilter": "Ces filtres ne sont pas valides. Effacez-les et réessayez.",
+    "empty": "Aucune réponse ne correspond encore à ces filtres.",
+    "pages": "Pages de réponses",
+    "firstPage": "Première page",
+    "loadMore": "Charger plus",
+    "cached": "cache partagé",
+    "citations": "Sources citées",
+    "suggestionsMissing": "Les suggestions de recherche Google n'ont pas été enregistrées pour cette réponse.",
+    "kind": {
+      "own": "votre marque",
+      "competitor": "concurrent",
+      "untracked": "marque non suivie"
+    },
+    "extraction": {
+      "pending": "Les mentions sont encore en cours d'analyse.",
+      "failed": "Les mentions de cette réponse n'ont pas pu être analysées."
+    }
   }
 }

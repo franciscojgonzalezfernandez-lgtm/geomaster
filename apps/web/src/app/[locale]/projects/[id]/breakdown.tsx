@@ -3,6 +3,8 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { DotMatrix, InsufficientData, ShareBars, WhiskerRow, WhiskerScale } from "@/components/ui/data";
 import { ui } from "@/components/ui/styles";
+import { Link } from "@/i18n/navigation";
+import { answersHref, type AnswerFilters } from "@/lib/answers";
 import { shareRows } from "@/lib/overview";
 
 type Summary = components["schemas"]["ScoreSummaryView"];
@@ -18,7 +20,7 @@ const sufficient = (e: Estimate | undefined): e is Estimate & { value: number; l
  * engine's answers as a DotMatrix with its presence range, and share of voice as ShareBars (REQ-11).
  * Insufficient figures show InsufficientData with the count (REQ-12).
  */
-export async function Breakdown({ summary }: { summary: Summary }) {
+export async function Breakdown({ summary, base, scope }: { summary: Summary; base: string; scope: AnswerFilters }) {
   const [t, tEngine, format] = await Promise.all([getTranslations("Overview"), getTranslations("Engines"), getFormatter()]);
   const min = summary.minAnswers ?? undefined;
   const pct = (w: number) => format.number(w, { style: "percent", maximumFractionDigits: 0 });
@@ -50,6 +52,14 @@ export async function Breakdown({ summary }: { summary: Summary }) {
           })}
           <WhiskerScale />
         </div>
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <Link href={answersHref(base, { ...scope, mentioned: true })} className={`text-fg-2 ${ui.link}`}>
+            {t("answersNamingYou")}
+          </Link>
+          <Link href={answersHref(base, scope)} className={`text-fg-2 ${ui.link}`}>
+            {t("allAnswers")}
+          </Link>
+        </p>
       </section>
 
       <div className="grid gap-6 min-[1100px]:grid-cols-2">
@@ -74,6 +84,9 @@ export async function Breakdown({ summary }: { summary: Summary }) {
                   ) : (
                     <InsufficientData count={e.presence?.n ?? e.answers ?? 0} min={min} />
                   )}
+                  <Link href={answersHref(base, { ...scope, engine: e.engine })} className={`text-sm text-fg-2 ${ui.link}`}>
+                    {t("engineAnswers", { engine: name })}
+                  </Link>
                 </div>
               );
             })
@@ -88,6 +101,19 @@ export async function Breakdown({ summary }: { summary: Summary }) {
             <InsufficientData count={own?.share?.n ?? mentions} min={min} />
           ) : (
             <ShareBars rows={shares} />
+          )}
+          {shares.some((r) => r.brandId) && (
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              {shares
+                .filter((r) => r.brandId)
+                .map((r) => (
+                  <li key={r.brandId}>
+                    <Link href={answersHref(base, { ...scope, brandId: r.brandId })} className={`text-fg-2 ${ui.link}`}>
+                      {t("brandAnswers", { brand: r.name })}
+                    </Link>
+                  </li>
+                ))}
+            </ul>
           )}
           {(summary.untrackedMentions ?? 0) > 0 && (
             <p className={ui.muted}>{t("untracked", { count: summary.untrackedMentions ?? 0 })}</p>
