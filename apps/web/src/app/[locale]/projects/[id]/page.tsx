@@ -6,12 +6,15 @@ import { InsufficientData, RangeStat } from "@/components/ui/data";
 import { Outlook } from "@/components/ui/outlook";
 import { ui } from "@/components/ui/styles";
 import { coreFor } from "@/lib/core";
+import { parseFilters, periodFrom, scoreQuery, type Filters } from "@/lib/filters";
 import { currentLocale } from "@/lib/locale";
 import { outlookSeries, windowNotes } from "@/lib/overview";
 import { isActiveScan } from "@/lib/scan-errors";
 import { requireSession } from "@/lib/session";
 
 import { startScan } from "./actions";
+import { Breakdown } from "./breakdown";
+import { FilterBar } from "./filter-bar";
 import { BackLink, ProjectFrame } from "./project-frame";
 import { ScanButton } from "./scan-controls";
 
@@ -19,10 +22,10 @@ type Change = components["schemas"]["Change"];
 type Engine = "openai" | "gemini" | "claude";
 type Core = Awaited<ReturnType<typeof coreFor>>;
 
-export default function OverviewPage({ params }: PageProps<"/[locale]/projects/[id]">) {
+export default function OverviewPage({ params, searchParams }: PageProps<"/[locale]/projects/[id]">) {
   return (
     <Suspense fallback={<Loading />}>
-      <Overview params={params} />
+      <Overview params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -33,11 +36,17 @@ async function Loading() {
 }
 
 /** Overview (dashboard T2): rail and title paint first, the outlook card streams in (REQ-21). */
-async function Overview({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+async function Overview({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const locale = await currentLocale();
   const session = await requireSession(locale, `/projects/${id}`);
-  const t = await getTranslations("Project");
+  const [t, tLang, tEngine] = await Promise.all([getTranslations("Project"), getTranslations("Languages"), getTranslations("Engines")]);
   const core = await coreFor(session);
   const [project, scans] = await Promise.all([
     core.GET("/v1/projects/{id}", { params: { path: { id } } }),
@@ -60,11 +69,18 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
     );
   }
   const active = scans.data.some((s) => isActiveScan(s.status));
+  const languages = (project.data.languages ?? []) as ("en" | "de" | "fr" | "es")[];
+  const filters = parseFilters(query, languages);
 
   return (
     <ProjectFrame locale={locale} project={project.data} scans={scans.data} current="overview">
-      <Suspense fallback={<CardLoading />}>
-        <OutlookCard core={core} locale={locale} projectId={id} active={active} />
+      <FilterBar
+        filters={filters}
+        languages={languages.map((l) => ({ value: l, label: tLang(l) }))}
+        engineNames={{ openai: tEngine("openai"), gemini: tEngine("gemini"), claude: tEngine("claude") }}
+      />
+      <Suspense key={JSON.stringify(filters)} fallback={<CardLoading />}>
+        <OutlookCard core={core} locale={locale} projectId={id} active={active} filters={filters} />
       </Suspense>
     </ProjectFrame>
   );
@@ -80,14 +96,26 @@ async function CardLoading() {
 }
 
 /** GEO Score with its range (REQ-9, REQ-12), the outlook plume, the empty state (REQ-13) and window notes (REQ-14). */
-async function OutlookCard({ core, locale, projectId, active }: { core: Core; locale: string; projectId: string; active: boolean }) {
-  const path = { params: { path: { projectId } } };
+async function OutlookCard({
+  core,
+  locale,
+  projectId,
+  active,
+  filters,
+}: {
+  core: Core;
+  locale: string;
+  projectId: string;
+  active: boolean;
+  filters: Filters;
+}) {
+  const from = periodFrom(filters.period, new Date());
   const [t, tEngine, format, summary, history] = await Promise.all([
     getTranslations("Overview"),
     getTranslations("Engines"),
     getFormatter(),
-    core.GET("/v1/projects/{projectId}/score", path),
-    core.GET("/v1/projects/{projectId}/score/history", path),
+    core.GET("/v1/projects/{projectId}/score", { params: { path: { projectId }, query: scoreQuery(filters) } }),
+    core.GET("/v1/projects/{projectId}/score/history", { params: { path: { projectId }, query: from ? { from } : {} } }),
   ]);
 
   if (!summary.data) {
@@ -127,6 +155,7 @@ async function OutlookCard({ core, locale, projectId, active }: { core: Core; lo
     : undefined;
 
   return (
+    <>
     <section aria-labelledby="outlook-heading" className={`${ui.card} grid gap-8 min-[1100px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]`}>
       <div className="flex flex-col gap-4">
         <h2 id="outlook-heading" className={ui.h2}>
@@ -158,5 +187,7 @@ async function OutlookCard({ core, locale, projectId, active }: { core: Core; lo
         {history.data?.limitedByPlan && <p className={ui.muted}>{t("limitedByPlan")}</p>}
       </div>
     </section>
+    <Breakdown summary={s} />
+    </>
   );
 }
