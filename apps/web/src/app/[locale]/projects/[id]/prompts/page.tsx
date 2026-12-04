@@ -5,15 +5,19 @@ import { Suspense } from "react";
 
 import { ui } from "@/components/ui/styles";
 import { coreFor } from "@/lib/core";
+import { parseFilters, scoreQuery } from "@/lib/filters";
 import { currentLocale } from "@/lib/locale";
 import { isActiveScan, TOPICS, type Topic } from "@/lib/scan-errors";
 import { requireSession } from "@/lib/session";
 
 import { acceptPrompts, addPrompt, deletePrompt, startScan, suggestPrompts } from "../actions";
+import { FilterBar } from "../filter-bar";
 import { BackLink, ProjectFrame } from "../project-frame";
 import { PromptForm } from "../prompt-form";
 import { PromptSuggestions } from "../prompt-suggestions";
 import { ScanButton } from "../scan-controls";
+
+import { PromptResults } from "./prompt-results";
 
 type Scan = components["schemas"]["ScanView"];
 type Prompt = components["schemas"]["PromptResponse"];
@@ -24,10 +28,10 @@ type ScanStatus = "queued" | "running" | "completed" | "partial" | "failed";
 const muted = ui.muted;
 const card = ui.card;
 
-export default function PromptsPage({ params }: PageProps<"/[locale]/projects/[id]/prompts">) {
+export default function PromptsPage({ params, searchParams }: PageProps<"/[locale]/projects/[id]/prompts">) {
   return (
     <Suspense fallback={<ProjectLoading />}>
-      <PromptsDetail params={params} />
+      <PromptsDetail params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -38,8 +42,14 @@ async function ProjectLoading() {
 }
 
 /** Prompts view: prompts (scan-engine REQ-1, REQ-2), "Scan now" (REQ-16) and scans per engine (REQ-17). */
-async function PromptsDetail({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+async function PromptsDetail({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const locale = await currentLocale();
   const session = await requireSession(locale, `/projects/${id}/prompts`);
   const [t, tLang, tEngine, format] = await Promise.all([
@@ -78,9 +88,19 @@ async function PromptsDetail({ params }: { params: Promise<{ id: string }> }) {
   const promptCap = getPlan((account.data?.planId ?? "free") as PlanId).prompts;
   const active = scans.data.some((s) => isActiveScan(s.status));
   const byTopic = (topic: Topic) => prompts.data!.filter((q) => q.topic === topic);
+  const filters = parseFilters(query, languages);
 
   return (
     <ProjectFrame locale={locale} project={p} scans={scans.data} current="prompts">
+      <FilterBar
+        filters={filters}
+        languages={languages.map((l) => ({ value: l, label: tLang(l) }))}
+        engineNames={{ openai: tEngine("openai"), gemini: tEngine("gemini"), claude: tEngine("claude") }}
+        showPeriod={false}
+      />
+      <Suspense key={JSON.stringify(filters)} fallback={<p role="status" className={`${ui.card} ${muted}`}>{t("loading")}</p>}>
+        <PromptResults core={core} projectId={id} base={`/projects/${id}`} scope={scoreQuery(filters)} />
+      </Suspense>
       <section aria-labelledby="scans-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <h2 id="scans-heading" className={`${ui.h2} scroll-mt-24`}>

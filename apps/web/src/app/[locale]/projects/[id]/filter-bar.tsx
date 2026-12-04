@@ -14,7 +14,7 @@ type Option = { value: string; label: string };
  * Result filters (dashboard REQ-15): engine as a segmented control, language, topic and period as
  * selects. Every change rewrites the URL, so a filtered view can be shared and reloaded.
  */
-export function FilterBar({ filters, languages, engineNames }: { filters: Filters; languages: Option[]; engineNames: Record<string, string> }) {
+export function FilterBar({ filters, languages, engineNames, showPeriod = true }: { filters: Filters; languages: Option[]; engineNames: Record<string, string>; showPeriod?: boolean }) {
   const t = useTranslations("Filters");
   const tTopic = useTranslations("Project.topics");
   const router = useRouter();
@@ -70,13 +70,15 @@ export function FilterBar({ filters, languages, engineNames }: { filters: Filter
         options={[{ value: "", label: t("all") }, ...TOPICS.map((x) => ({ value: x, label: tTopic(x) }))]}
         onChange={(v) => apply({ topic: opt(v) as Filters["topic"] })}
       />
-      <Select
-        id="filter-period"
-        label={t("period")}
-        value={filters.period}
-        options={PERIODS.map((p) => ({ value: p, label: t(`periods.${p}`) }))}
-        onChange={(v) => apply({ period: v as Filters["period"] })}
-      />
+      {showPeriod && (
+        <Select
+          id="filter-period"
+          label={t("period")}
+          value={filters.period}
+          options={PERIODS.map((p) => ({ value: p, label: t(`periods.${p}`) }))}
+          onChange={(v) => apply({ period: v as Filters["period"] })}
+        />
+      )}
     </form>
   );
 }

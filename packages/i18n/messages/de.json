@@ -132,7 +132,8 @@
       "label": "Projekt",
       "overview": "Übersicht",
       "prompts": "Prompts",
-      "answers": "Antworten"
+      "answers": "Antworten",
+      "competitors": "Mitbewerber"
     },
     "live": {
       "title": "Scan läuft",
@@ -327,5 +328,34 @@
       "pending": "Die Nennungen werden noch analysiert.",
       "failed": "Die Nennungen dieser Antwort konnten nicht analysiert werden."
     }
+  },
+  "PromptsView": {
+    "loadError": "Die Prompt-Ergebnisse konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+    "scanning": "Ergebnisse erscheinen hier, sobald der erste Scan analysiert ist.",
+    "noData": "Noch keine Ergebnisse. Starten Sie einen Scan, um jeden Prompt zu sehen.",
+    "topicsTitle": "Präsenz nach Thema",
+    "sentiment": "Stimmung: {positive} positiv, {neutral} neutral, {negative} negativ",
+    "promptsTitle": "Ergebnisse nach Prompt",
+    "hits": "nennt Sie in {hits} von {answers}",
+    "first": "{brand} am häufigsten zuerst genannt",
+    "firstYou": "Sie ({brand}) am häufigsten zuerst genannt",
+    "noBrand": "Keine Marke genannt"
+  },
+  "CompetitorsView": {
+    "loadError": "Die Mitbewerber-Zahlen konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+    "scanning": "Zahlen erscheinen hier, sobald der erste Scan analysiert ist.",
+    "noData": "Noch keine Zahlen. Starten Sie einen Scan, um Marken zu vergleichen.",
+    "insufficientCell": "Zu wenig Daten ({count})",
+    "you": "{brand} (Sie)",
+    "meanPosition": "durchschnittliche Position {position}",
+    "mentionRate": "Nennungsrate",
+    "mentions": "{count, plural, one {# Antwort nennt sie} other {# Antworten nennen sie}}",
+    "share": "Share of Voice",
+    "byEngine": "Nach KI",
+    "byLocale": "Nach Sprache",
+    "engine": "KI",
+    "language": "Sprache",
+    "position": "Ø Position",
+    "answers": "Antworten mit {brand}"
   }
 }
