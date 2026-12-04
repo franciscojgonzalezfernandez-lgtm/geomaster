@@ -15,7 +15,7 @@ tasks after the core endpoint they read. No task needs a provider API key.
 - [x] T5 — Web answer list `/answers`: filters from the link, load more, mention highlights,
       citations, `SearchSuggestions` under Gemini answers; drill-down links from every Overview
       figure. (REQ-17..REQ-20)
-- [ ] T6 — Core `GET /v1/projects/{projectId}/score/competitors`; contract regenerated. (REQ-5, REQ-7, REQ-8)
+- [x] T6 — Core `GET /v1/projects/{projectId}/score/competitors`; contract regenerated. (REQ-5, REQ-7, REQ-8)
 - [ ] T7 — Web Prompts and Competitors views in the rail. (REQ-15, REQ-16, REQ-20)
 - [ ] T8 — Core `GET /v1/projects/{projectId}/citations` (+ index if needed); contract regenerated. (REQ-6, REQ-8)
 - [ ] T9 — Web Cited pages view. (REQ-15, REQ-16, REQ-20)
