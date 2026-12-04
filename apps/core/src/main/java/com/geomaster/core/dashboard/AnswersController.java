@@ -30,7 +30,7 @@ public class AnswersController {
     @ApiResponse(responseCode = "404", description = "No such project or scan in this account", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "422", description = "Unknown filter value, bad cursor or limit out of range", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping("/v1/projects/{projectId}/answers")
-    public AnswerView.Page list(
+    public AnswerView.AnswerPage list(
             @PathVariable UUID projectId,
             @Parameter(description = "One scan instead of the score window") @RequestParam(required = false) UUID scanId,
             @Parameter(schema = @Schema(allowableValues = {"openai", "gemini", "claude"}))

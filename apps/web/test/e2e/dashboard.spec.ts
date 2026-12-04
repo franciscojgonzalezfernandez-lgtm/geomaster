@@ -1,0 +1,74 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+import { signIn, uniqueEmail } from "./auth";
+import { closeDb, seedScoredProject } from "./db";
+
+test.afterAll(closeDb);
+
+/** Serious or critical WCAG 2.1 A/AA violations; Google's suggestions iframe is third-party content. */
+async function axeViolations(page: Page) {
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .exclude('iframe[title="Google Search Suggestions"]')
+    .analyze();
+  return result.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+async function checkA11y(page: Page) {
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    // Colours transition on theme change; measure contrast once they settle.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished.catch(() => undefined))));
+    expect(await axeViolations(page), `axe (${scheme})`).toEqual([]);
+  }
+}
+
+test("seeded Overview, drill-down to a Gemini answer with search suggestions, axe (dashboard T10)", async ({ page }) => {
+  const domain = `dash-${Date.now()}-${Math.floor(Math.random() * 1e4)}.ch`;
+  await signIn(page, "en", uniqueEmail("dash"));
+  await page.getByRole("link", { name: "New project" }).click();
+  await page.getByLabel("Domain").fill(domain);
+  await page.getByRole("button", { name: "Create project" }).click();
+  await expect(page).toHaveURL(/\/en\/projects$/);
+
+  const seeded = await seedScoredProject(domain);
+
+  // Overview: score with its range, the five axes, engines and share of voice (REQ-9..REQ-11).
+  await page.goto(`/en/projects/${seeded.projectId}`);
+  await expect(page.getByText("GEO Score", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Five axes" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "By engine" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Share of voice" })).toBeVisible();
+  await checkA11y(page);
+
+  // Drill-down from the Gemini engine to its answers (REQ-17).
+  await page.getByRole("link", { name: "See Gemini answers" }).click();
+  await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/answers\?engine=gemini$/);
+  await expect(page.getByRole("heading", { level: 2, name: "Answers" })).toBeVisible();
+  const answer = page.getByRole("listitem").filter({ hasText: "is the best choice" }).first();
+  await expect(answer.locator("mark").filter({ hasText: seeded.ownName })).toContainText("your brand");
+  await expect(answer.locator("mark").filter({ hasText: seeded.rivalName })).toContainText("competitor");
+
+  // Gemini answers show Google Search Suggestions in their sandboxed iframe (REQ-18, FR-SCN-07).
+  const suggestions = answer.locator('iframe[title="Google Search Suggestions"]');
+  await expect(suggestions).toHaveAttribute("sandbox", /allow-popups/);
+  await expect(suggestions.contentFrame().getByRole("link", { name: "snowboard school flumserberg" })).toBeVisible();
+  await checkA11y(page);
+
+  // Prompts, Competitors and Cited pages render their figures from the same window (REQ-16).
+  await page.getByRole("link", { name: "Prompts", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Presence by topic" })).toBeVisible();
+  await expect(page.getByText("Best snowboard school in Flumserberg?").first()).toBeVisible();
+  await page.getByRole("link", { name: "Competitors", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: seeded.rivalName })).toBeVisible();
+  await checkA11y(page);
+
+  // Cited pages: the own site, cited by every answer that names the brand (REQ-6, REQ-16).
+  await page.getByRole("link", { name: "Cited pages", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Sources the AIs cite" })).toBeVisible();
+  await expect(page.getByText("20 of 40 answers cite at least one source.")).toBeVisible();
+  await checkA11y(page);
+});

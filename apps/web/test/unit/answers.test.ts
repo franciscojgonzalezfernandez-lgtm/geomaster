@@ -28,8 +28,8 @@ describe("answer filters (dashboard T5, REQ-17)", () => {
 describe("mention highlighting (REQ-17, REQ-19)", () => {
   it("marks every occurrence, case-insensitively, with the brand label and kind", () => {
     const segments = highlight("Ride Flumserberg is great. Try ride flumserberg or Snowboard Heroes.", [
-      { brandName: "Ride Flumserberg", brandKind: "own", extractedName: "Ride Flumserberg" },
-      { brandName: "Snowboard Heroes", brandKind: "competitor", extractedName: "Snowboard Heroes" },
+      { name: "Ride Flumserberg", kind: "own" },
+      { name: "Snowboard Heroes", kind: "competitor" },
     ]);
     expect(segments).toEqual([
       { text: "Ride Flumserberg", mark: { label: "Ride Flumserberg", kind: "own" } },
@@ -43,8 +43,8 @@ describe("mention highlighting (REQ-17, REQ-19)", () => {
 
   it("prefers the longer match and treats unresolved brands as untracked", () => {
     const segments = highlight("Visit Ride Flumserberg School", [
-      { brandKind: "own", brandName: "Ride", extractedName: "Ride" },
-      { extractedName: "Ride Flumserberg School" },
+      { kind: "own", name: "Ride" },
+      { kind: "untracked", name: "Ride Flumserberg School" },
     ]);
     expect(segments).toEqual([
       { text: "Visit " },

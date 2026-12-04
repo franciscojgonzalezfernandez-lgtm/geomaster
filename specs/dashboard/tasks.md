@@ -19,5 +19,5 @@ tasks after the core endpoint they read. No task needs a provider API key.
 - [x] T7 — Web Prompts and Competitors views in the rail. (REQ-15, REQ-16, REQ-20)
 - [x] T8 — Core `GET /v1/projects/{projectId}/citations` (+ index if needed); contract regenerated. (REQ-6, REQ-8)
 - [x] T9 — Web Cited pages view. (REQ-15, REQ-16, REQ-20)
-- [ ] T10 — Playwright e2e + axe on the seeded Overview, drill-down and a Gemini answer with
+- [x] T10 — Playwright e2e + axe on the seeded Overview, drill-down and a Gemini answer with
       suggestions. (REQ-9, REQ-17, REQ-18, REQ-20)

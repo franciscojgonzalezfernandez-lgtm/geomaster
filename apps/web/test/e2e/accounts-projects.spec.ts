@@ -1,21 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { closeDb, interfaceLocale, magicLinkFromLog } from "./db";
+import { signIn, uniqueEmail } from "./auth";
+import { closeDb, interfaceLocale } from "./db";
 
 test.afterAll(closeDb);
-
-const uniqueEmail = (tag: string) => `e2e-${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
-
-async function signIn(page: Page, locale: string, email: string) {
-  await page.goto(`/${locale}/signin`);
-  await page.locator('input[type="email"]').fill(email);
-  await page.locator('form button[type="submit"]').click();
-  await expect(page.getByRole("status")).toContainText(email);
-  const link = await magicLinkFromLog(email);
-  expect(link).toContain(`callbackURL=${encodeURIComponent(`/${locale}/projects`)}`);
-  await page.goto(link);
-  await expect(page).toHaveURL(new RegExp(`/${locale}/projects$`));
-}
 
 test("sign in → create project → list (EN)", async ({ page }) => {
   const email = uniqueEmail("en");

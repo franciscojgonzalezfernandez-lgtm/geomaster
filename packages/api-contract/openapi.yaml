@@ -244,7 +244,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Page"
+                $ref: "#/components/schemas/AnswerPage"
           description: A page of answers; nextCursor is null on the last page
         "401":
           content:
@@ -1409,6 +1409,58 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Untracked"
+    AnswerCitation:
+      type: object
+      properties:
+        domain:
+          type: string
+        kind:
+          type: string
+          enum:
+          - own
+          - competitor
+          - third_party
+        title:
+          type: string
+        url:
+          type: string
+    AnswerMention:
+      type: object
+      properties:
+        brandId:
+          type: string
+          format: uuid
+          description: Null for an untracked brand
+        evidence:
+          type: string
+        kind:
+          type: string
+          enum:
+          - own
+          - competitor
+          - untracked
+        name:
+          type: string
+        position:
+          type: integer
+          format: int32
+        recommended:
+          type: boolean
+        sentiment:
+          type: string
+          enum:
+          - positive
+          - neutral
+          - negative
+    AnswerPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnswerView"
+        nextCursor:
+          type: string
     AnswerView:
       type: object
       properties:
@@ -1422,7 +1474,7 @@ components:
         citations:
           type: array
           items:
-            $ref: "#/components/schemas/Citation"
+            $ref: "#/components/schemas/AnswerCitation"
         engine:
           type: string
           enum:
@@ -1445,7 +1497,7 @@ components:
         mentions:
           type: array
           items:
-            $ref: "#/components/schemas/Mention"
+            $ref: "#/components/schemas/AnswerMention"
         model:
           type: string
         modelVersion:
@@ -1877,15 +1929,6 @@ components:
         recommended:
           type: boolean
         sentiment:
-          type: string
-    Page:
-      type: object
-      properties:
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/AnswerView"
-        nextCursor:
           type: string
     Point:
       type: object
