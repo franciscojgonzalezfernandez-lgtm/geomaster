@@ -9,9 +9,10 @@ import { currentLocale } from "@/lib/locale";
 import { isActiveScan, TOPICS, type Topic } from "@/lib/scan-errors";
 import { requireSession } from "@/lib/session";
 
-import { addPrompt, deletePrompt, startScan } from "../actions";
+import { acceptPrompts, addPrompt, deletePrompt, startScan, suggestPrompts } from "../actions";
 import { BackLink, ProjectFrame } from "../project-frame";
 import { PromptForm } from "../prompt-form";
+import { PromptSuggestions } from "../prompt-suggestions";
 import { ScanButton } from "../scan-controls";
 
 type Scan = components["schemas"]["ScanView"];
@@ -141,6 +142,11 @@ async function PromptsDetail({ params }: { params: Promise<{ id: string }> }) {
           </h2>
           {promptCap !== null && <p className={muted}>{t("promptsUsage", { used: prompts.data.length, allowed: promptCap })}</p>}
         </div>
+        <PromptSuggestions
+          suggest={suggestPrompts.bind(null, locale, id)}
+          accept={acceptPrompts.bind(null, locale, id)}
+          languages={languages.map((l) => ({ code: l, name: tLang(l) }))}
+        />
         <PromptForm
           action={addPrompt.bind(null, locale, id)}
           languages={languages.map((l) => ({ code: l, name: tLang(l) }))}
