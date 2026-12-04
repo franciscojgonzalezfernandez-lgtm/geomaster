@@ -187,7 +187,7 @@ async function OutlookCard({
         {history.data?.limitedByPlan && <p className={ui.muted}>{t("limitedByPlan")}</p>}
       </div>
     </section>
-    <Breakdown summary={s} />
+    <Breakdown summary={s} base={`/projects/${projectId}`} scope={scoreQuery(filters)} />
     </>
   );
 }

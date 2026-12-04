@@ -131,7 +131,8 @@
     "nav": {
       "label": "Proyecto",
       "overview": "Visión general",
-      "prompts": "Prompts"
+      "prompts": "Prompts",
+      "answers": "Respuestas"
     },
     "live": {
       "title": "Escaneo en curso",
@@ -205,7 +206,11 @@
     "enginesTitle": "Por motor",
     "noEngines": "No hay respuestas de motores en esta selección.",
     "shareTitle": "Cuota de voz",
-    "untracked": "{count, plural, one {# mención de una marca que no sigues.} other {# menciones de marcas que no sigues.}}"
+    "untracked": "{count, plural, one {# mención de una marca que no sigues.} other {# menciones de marcas que no sigues.}}",
+    "answersNamingYou": "Respuestas que te nombran",
+    "allAnswers": "Todas las respuestas",
+    "engineAnswers": "Ver respuestas de {engine}",
+    "brandAnswers": "Respuestas que nombran a {brand}"
   },
   "Filters": {
     "label": "Filtros",
@@ -295,5 +300,32 @@
   },
   "SearchSuggestions": {
     "label": "Sugerencias de búsqueda de Google"
+  },
+  "Answers": {
+    "loading": "Cargando respuestas…",
+    "title": "Respuestas",
+    "filteredBy": "Filtrado por",
+    "clear": "Quitar filtros",
+    "filterMentioned": "Te nombra",
+    "filterNotMentioned": "No te nombra",
+    "filterBrand": "Una marca",
+    "filterPrompt": "Un prompt",
+    "badFilter": "Estos filtros no son válidos. Quítalos y vuelve a intentarlo.",
+    "empty": "Aún no hay respuestas con estos filtros.",
+    "pages": "Páginas de respuestas",
+    "firstPage": "Primera página",
+    "loadMore": "Cargar más",
+    "cached": "caché compartida",
+    "citations": "Fuentes citadas",
+    "suggestionsMissing": "No se guardaron las sugerencias de búsqueda de Google para esta respuesta.",
+    "kind": {
+      "own": "tu marca",
+      "competitor": "competidor",
+      "untracked": "marca no seguida"
+    },
+    "extraction": {
+      "pending": "Las menciones aún se están analizando.",
+      "failed": "No se pudieron analizar las menciones de esta respuesta."
+    }
   }
 }
