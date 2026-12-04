@@ -141,6 +141,29 @@
       "note": "Das Dashboard wird aktualisiert, sobald der Scan fertig ist."
     }
   },
+  "Overview": {
+    "title": "GEO Score",
+    "scoreLabel": "GEO Score",
+    "outlookTitle": "Verlauf",
+    "loading": "Score wird geladen …",
+    "loadError": "Der Score konnte nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+    "historyError": "Der Verlauf konnte nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+    "emptyTitle": "Noch keine Ergebnisse",
+    "emptyBody": "Starten Sie Ihren ersten Scan, um zu messen, wie ChatGPT, Gemini und Claude Ihre Marke nennen.",
+    "emptyScanning": "Ihr erster Scan läuft. Der Score erscheint hier, sobald er fertig ist.",
+    "basedOn": "Basierend auf {answers, plural, one {# Antwort} other {# Antworten}} aus {scans, plural, one {dem letzten Scan} other {den letzten # Scans}}.",
+    "partialScans": "{count, plural, one {# Scan in diesem Zeitraum wurde nur teilweise abgeschlossen.} other {# Scans in diesem Zeitraum wurden nur teilweise abgeschlossen.}}",
+    "withoutData": "{count, plural, one {# Antwort hat noch keine Daten.} other {# Antworten haben noch keine Daten.}}",
+    "trendAfterSecond": "Der Verlauf erscheint nach Ihrem zweiten Scan.",
+    "latestOnly": "Ihr Plan zeigt nur das neueste Ergebnis. Wechseln Sie den Plan, um den Verlauf zu sehen.",
+    "limitedByPlan": "Ältere Ergebnisse sind in Ihrem Plan ausgeblendet.",
+    "markers": {
+      "formula": "Score-Formel {from} → {to}",
+      "extractor": "Antwortauswertung {from} → {to}",
+      "resolver": "Markenabgleich {from} → {to}",
+      "model": "{engine}-Modell {from} → {to}"
+    }
+  },
   "Engines": {
     "openai": "ChatGPT",
     "gemini": "Gemini",

@@ -57,6 +57,12 @@ test("project page: add and delete prompts, scan refusal is localized (scan-engi
   await page.getByRole("link", { name: "scan-e2e.ch" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "scan-e2e.ch" })).toBeVisible();
+  // Overview before any scan: the empty state leads to "Scan now" (dashboard REQ-13).
+  await expect(page.getByRole("heading", { level: 2, name: "No results yet" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Scan now" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Prompts" }).click();
+  await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/prompts$/);
   await expect(page.getByText("No scans yet")).toBeVisible();
   await expect(page.getByText("0 of 12 prompts on your plan")).toBeVisible();
 
