@@ -170,6 +170,29 @@
       }
     }
   },
+  "Overview": {
+    "title": "GEO Score",
+    "scoreLabel": "GEO Score",
+    "outlookTitle": "Evolución",
+    "loading": "Cargando la puntuación…",
+    "loadError": "No se pudo cargar la puntuación. Inténtalo de nuevo en un momento.",
+    "historyError": "No se pudo cargar la evolución. Inténtalo de nuevo en un momento.",
+    "emptyTitle": "Aún no hay resultados",
+    "emptyBody": "Lanza tu primer escaneo para medir cómo te mencionan ChatGPT, Gemini y Claude.",
+    "emptyScanning": "Tu primer escaneo está en marcha. La puntuación aparecerá aquí cuando termine.",
+    "basedOn": "Basado en {answers, plural, one {# respuesta} other {# respuestas}} {scans, plural, one {del último escaneo} other {de los últimos # escaneos}}.",
+    "partialScans": "{count, plural, one {# escaneo de este periodo terminó de forma parcial.} other {# escaneos de este periodo terminaron de forma parcial.}}",
+    "withoutData": "{count, plural, one {# respuesta aún no tiene datos.} other {# respuestas aún no tienen datos.}}",
+    "trendAfterSecond": "La evolución aparece tras tu segundo escaneo.",
+    "latestOnly": "Tu plan solo muestra el último resultado. Mejora tu plan para ver la evolución.",
+    "limitedByPlan": "Los resultados más antiguos están ocultos en tu plan.",
+    "markers": {
+      "formula": "Fórmula de puntuación {from} → {to}",
+      "extractor": "Lectura de respuestas {from} → {to}",
+      "resolver": "Identificación de marcas {from} → {to}",
+      "model": "Modelo de {engine} {from} → {to}"
+    }
+  },
   "Engines": {
     "openai": "ChatGPT",
     "gemini": "Gemini",

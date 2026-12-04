@@ -170,6 +170,29 @@
       }
     }
   },
+  "Overview": {
+    "title": "GEO Score",
+    "scoreLabel": "GEO Score",
+    "outlookTitle": "Évolution",
+    "loading": "Chargement du score…",
+    "loadError": "Le score n’a pas pu être chargé. Réessayez dans un instant.",
+    "historyError": "L’évolution n’a pas pu être chargée. Réessayez dans un instant.",
+    "emptyTitle": "Pas encore de résultats",
+    "emptyBody": "Lancez votre premier scan pour mesurer comment ChatGPT, Gemini et Claude citent votre marque.",
+    "emptyScanning": "Votre premier scan est en cours. Le score s’affichera ici une fois terminé.",
+    "basedOn": "Sur la base de {answers, plural, one {# réponse} other {# réponses}} {scans, plural, one {du dernier scan} other {des # derniers scans}}.",
+    "partialScans": "{count, plural, one {# scan de cette période s’est terminé partiellement.} other {# scans de cette période se sont terminés partiellement.}}",
+    "withoutData": "{count, plural, one {# réponse n’a pas encore de données.} other {# réponses n’ont pas encore de données.}}",
+    "trendAfterSecond": "L’évolution s’affiche après votre deuxième scan.",
+    "latestOnly": "Votre plan n’affiche que le dernier résultat. Passez à un plan supérieur pour voir l’évolution.",
+    "limitedByPlan": "Les résultats plus anciens sont masqués dans votre plan.",
+    "markers": {
+      "formula": "Formule du score {from} → {to}",
+      "extractor": "Lecture des réponses {from} → {to}",
+      "resolver": "Rapprochement des marques {from} → {to}",
+      "model": "Modèle {engine} {from} → {to}"
+    }
+  },
   "Engines": {
     "openai": "ChatGPT",
     "gemini": "Gemini",
