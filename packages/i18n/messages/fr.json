@@ -191,6 +191,34 @@
       "extractor": "Lecture des réponses {from} → {to}",
       "resolver": "Rapprochement des marques {from} → {to}",
       "model": "Modèle {engine} {from} → {to}"
+    },
+    "axesTitle": "Cinq axes",
+    "axes": {
+      "presence": "Présence",
+      "prominence": "Visibilité",
+      "share_of_voice": "Part de voix",
+      "authority": "Autorité",
+      "technical": "Technique"
+    },
+    "weight": "Poids {weight}",
+    "pendingAudit": "Audit du site en attente",
+    "enginesTitle": "Par moteur",
+    "noEngines": "Aucune réponse de moteur dans cette sélection.",
+    "shareTitle": "Part de voix",
+    "untracked": "{count, plural, one {# mention d’une marque que vous ne suivez pas.} other {# mentions de marques que vous ne suivez pas.}}"
+  },
+  "Filters": {
+    "label": "Filtres",
+    "engine": "Moteur",
+    "language": "Langue",
+    "topic": "Thème",
+    "period": "Période",
+    "all": "Tous",
+    "periods": {
+      "4w": "4 dernières semaines",
+      "12w": "12 dernières semaines",
+      "26w": "26 dernières semaines",
+      "all": "Depuis le début"
     }
   },
   "Engines": {

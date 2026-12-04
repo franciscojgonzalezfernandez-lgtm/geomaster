@@ -191,6 +191,34 @@
       "extractor": "Lectura de respuestas {from} → {to}",
       "resolver": "Identificación de marcas {from} → {to}",
       "model": "Modelo de {engine} {from} → {to}"
+    },
+    "axesTitle": "Cinco ejes",
+    "axes": {
+      "presence": "Presencia",
+      "prominence": "Prominencia",
+      "share_of_voice": "Cuota de voz",
+      "authority": "Autoridad",
+      "technical": "Diagnóstico técnico"
+    },
+    "weight": "Peso {weight}",
+    "pendingAudit": "Auditoría web pendiente",
+    "enginesTitle": "Por motor",
+    "noEngines": "No hay respuestas de motores en esta selección.",
+    "shareTitle": "Cuota de voz",
+    "untracked": "{count, plural, one {# mención de una marca que no sigues.} other {# menciones de marcas que no sigues.}}"
+  },
+  "Filters": {
+    "label": "Filtros",
+    "engine": "Motor",
+    "language": "Idioma",
+    "topic": "Tema",
+    "period": "Periodo",
+    "all": "Todos",
+    "periods": {
+      "4w": "Últimas 4 semanas",
+      "12w": "Últimas 12 semanas",
+      "26w": "Últimas 26 semanas",
+      "all": "Todo el periodo"
     }
   },
   "Engines": {

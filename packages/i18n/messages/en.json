@@ -191,6 +191,34 @@
       "extractor": "Answer reader {from} → {to}",
       "resolver": "Brand matching {from} → {to}",
       "model": "{engine} model {from} → {to}"
+    },
+    "axesTitle": "Five axes",
+    "axes": {
+      "presence": "Presence",
+      "prominence": "Prominence",
+      "share_of_voice": "Share of voice",
+      "authority": "Authority",
+      "technical": "Technical"
+    },
+    "weight": "Weight {weight}",
+    "pendingAudit": "Pending site audit",
+    "enginesTitle": "By engine",
+    "noEngines": "No engine answers in this selection.",
+    "shareTitle": "Share of voice",
+    "untracked": "{count, plural, one {# mention of a brand you do not track.} other {# mentions of brands you do not track.}}"
+  },
+  "Filters": {
+    "label": "Filters",
+    "engine": "Engine",
+    "language": "Language",
+    "topic": "Topic",
+    "period": "Period",
+    "all": "All",
+    "periods": {
+      "4w": "Last 4 weeks",
+      "12w": "Last 12 weeks",
+      "26w": "Last 26 weeks",
+      "all": "All time"
     }
   },
   "Engines": {
