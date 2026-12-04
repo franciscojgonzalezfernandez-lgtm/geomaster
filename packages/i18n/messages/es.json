@@ -132,7 +132,8 @@
       "label": "Proyecto",
       "overview": "Visión general",
       "prompts": "Prompts",
-      "answers": "Respuestas"
+      "answers": "Respuestas",
+      "competitors": "Competidores"
     },
     "live": {
       "title": "Escaneo en curso",
@@ -327,5 +328,34 @@
       "pending": "Las menciones aún se están analizando.",
       "failed": "No se pudieron analizar las menciones de esta respuesta."
     }
+  },
+  "PromptsView": {
+    "loadError": "No se pudieron cargar los resultados de los prompts. Inténtalo de nuevo en un momento.",
+    "scanning": "Los resultados aparecerán aquí cuando se analice el primer escaneo.",
+    "noData": "Aún no hay resultados. Lanza un escaneo para ver cada prompt.",
+    "topicsTitle": "Presencia por tema",
+    "sentiment": "Sentimiento: {positive} positivas, {neutral} neutras, {negative} negativas",
+    "promptsTitle": "Resultados por prompt",
+    "hits": "te nombra en {hits} de {answers}",
+    "first": "{brand} es la más nombrada en primer lugar",
+    "firstYou": "Tú ({brand}) eres la más nombrada en primer lugar",
+    "noBrand": "Ninguna marca nombrada"
+  },
+  "CompetitorsView": {
+    "loadError": "No se pudieron cargar las cifras de competidores. Inténtalo de nuevo en un momento.",
+    "scanning": "Las cifras aparecerán aquí cuando se analice el primer escaneo.",
+    "noData": "Aún no hay cifras. Lanza un escaneo para comparar marcas.",
+    "insufficientCell": "Datos insuficientes ({count})",
+    "you": "{brand} (tú)",
+    "meanPosition": "posición media {position}",
+    "mentionRate": "Tasa de mención",
+    "mentions": "{count, plural, one {# respuesta la nombra} other {# respuestas la nombran}}",
+    "share": "Cuota de voz",
+    "byEngine": "Por motor",
+    "byLocale": "Por idioma",
+    "engine": "Motor",
+    "language": "Idioma",
+    "position": "Posición media",
+    "answers": "Respuestas que nombran a {brand}"
   }
 }

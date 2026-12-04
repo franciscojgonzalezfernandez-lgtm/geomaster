@@ -67,7 +67,8 @@ test("project page: add and delete prompts, scan refusal is localized (scan-engi
   await expect(page.getByText("0 of 12 prompts on your plan")).toBeVisible();
 
   await page.getByLabel("Prompt", { exact: true }).fill("Best snowboard school in Flumserberg?");
-  await page.getByLabel("Topic").selectOption("comparison");
+  // The filter bar above also has a "Topic" select; target the prompt form's own.
+  await page.locator("#prompt-topic").selectOption("comparison");
   await page.getByRole("button", { name: "Add prompt" }).click();
   await expect(page.getByRole("heading", { level: 3, name: "Comparison" })).toBeVisible();
   await expect(page.getByText("Best snowboard school in Flumserberg?")).toBeVisible();
