@@ -86,13 +86,13 @@ public class ScoreSummaryService {
                 + ";topic=" + Objects.toString(f.topic(), "");
     }
 
-    private static boolean matches(ScoreSummaryView.Filters f, String engine, String locale, String topic) {
+    static boolean matches(ScoreSummaryView.Filters f, String engine, String locale, String topic) {
         return (f.engine() == null || f.engine().equals(engine))
                 && (f.locale() == null || f.locale().equals(locale))
                 && (f.topic() == null || f.topic().equals(topic));
     }
 
-    private static String check(String field, String value, Set<String> allowed) {
+    static String check(String field, String value, Set<String> allowed) {
         if (value == null || value.isBlank()) {
             return null;
         }

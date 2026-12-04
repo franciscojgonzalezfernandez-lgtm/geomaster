@@ -19,10 +19,12 @@ public class ScoreController {
 
     private final ScoreSummaryService summaries;
     private final ScoreHistoryService histories;
+    private final PromptsViewService prompts;
 
-    public ScoreController(ScoreSummaryService summaries, ScoreHistoryService histories) {
+    public ScoreController(ScoreSummaryService summaries, ScoreHistoryService histories, PromptsViewService prompts) {
         this.summaries = summaries;
         this.histories = histories;
+        this.prompts = prompts;
     }
 
     @Operation(operationId = "getScoreSummary",
@@ -56,5 +58,23 @@ public class ScoreController {
                     schema = @Schema(type = "string", format = "date"))
             @RequestParam(required = false) String from) {
         return histories.history(projectId, from);
+    }
+
+    @Operation(operationId = "getPromptsView",
+            summary = "Prompts view over the latest window, optionally filtered: per topic the own brand's presence with its 95 % interval and mention sentiment; per prompt and engine the answers, hits and the brand named first most often")
+    @ApiResponse(responseCode = "200", description = "Prompts view; state no_data or scanning with empty lists until a scan is analysed")
+    @ApiResponse(responseCode = "401", description = "Missing or invalid service token", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "No such project in this account", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "422", description = "Unknown engine, locale or topic", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @GetMapping("/v1/projects/{projectId}/score/prompts")
+    public PromptsView promptsView(
+            @PathVariable UUID projectId,
+            @Parameter(schema = @Schema(allowableValues = {"openai", "gemini", "claude"}))
+            @RequestParam(required = false) String engine,
+            @Parameter(schema = @Schema(allowableValues = {"en", "de", "fr", "es"}))
+            @RequestParam(required = false) String locale,
+            @Parameter(schema = @Schema(allowableValues = {"reviews", "pricing", "use_cases", "alternatives", "how_to", "comparison"}))
+            @RequestParam(required = false) String topic) {
+        return prompts.view(projectId, engine, locale, topic);
     }
 }

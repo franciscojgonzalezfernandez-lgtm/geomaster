@@ -72,6 +72,10 @@ public abstract class ScoreTestSupport extends ApiTestSupport {
     }
 
     protected void mention(UUID scan, Unit u, int ordinal, UUID brand, int position) {
+        mention(scan, u, ordinal, brand, position, "neutral");
+    }
+
+    protected void mention(UUID scan, Unit u, int ordinal, UUID brand, int position, String sentiment) {
         db.sql("""
                 INSERT INTO answer_brand (extraction_id, ordinal, name, normalized, sentiment, recommended, evidence, position)
                 VALUES (:e, :o, 'n', 'n', 'neutral', false, 'n', :pos)
@@ -79,9 +83,9 @@ public abstract class ScoreTestSupport extends ApiTestSupport {
         db.sql("""
                 INSERT INTO scan_mention (account_id, scan_id, scan_unit_id, extraction_id, ordinal, brand_id, extracted_name,
                                           position, sentiment, recommended, resolver_version)
-                VALUES (:a, :s, :u, :e, :o, :b, 'n', :pos, 'neutral', false, 'res-2')
+                VALUES (:a, :s, :u, :e, :o, :b, 'n', :pos, :sent, false, 'res-2')
                 """).param("a", s.accountId()).param("s", scan).param("u", u.id()).param("e", u.extraction())
-                .param("o", ordinal).param("b", brand).param("pos", position).update();
+                .param("o", ordinal).param("b", brand).param("pos", position).param("sent", sentiment).update();
     }
 
     protected void citation(UUID scan, Unit u, String url, String cls, UUID brand) {
