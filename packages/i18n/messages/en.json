@@ -133,7 +133,8 @@
       "overview": "Overview",
       "prompts": "Prompts",
       "answers": "Answers",
-      "competitors": "Competitors"
+      "competitors": "Competitors",
+      "cited": "Cited pages"
     },
     "live": {
       "title": "Scan in progress",
@@ -357,5 +358,22 @@
     "language": "Language",
     "position": "Avg. position",
     "answers": "Answers naming {brand}"
+  },
+  "CitedPages": {
+    "loadError": "The cited pages could not be loaded. Try again in a moment.",
+    "scanning": "Cited pages appear here once the first scan is analysed.",
+    "noData": "No cited pages yet. Run a scan to see which sources the AIs cite.",
+    "title": "Sources the AIs cite",
+    "summary": "{cited} of {answers} answers cite at least one source.",
+    "classLabel": "Source type",
+    "class": {
+      "all": "All",
+      "own": "Your site",
+      "competitor": "Competitors",
+      "third_party": "Third parties"
+    },
+    "empty": "No sources of this type are cited yet.",
+    "answers": "{count, plural, one {cited in # answer} other {cited in # answers}}",
+    "brandAnswers": "Answers that name this brand"
   }
 }

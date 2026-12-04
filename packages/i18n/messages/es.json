@@ -133,7 +133,8 @@
       "overview": "Visión general",
       "prompts": "Prompts",
       "answers": "Respuestas",
-      "competitors": "Competidores"
+      "competitors": "Competidores",
+      "cited": "Páginas citadas"
     },
     "live": {
       "title": "Escaneo en curso",
@@ -357,5 +358,22 @@
     "language": "Idioma",
     "position": "Posición media",
     "answers": "Respuestas que nombran a {brand}"
+  },
+  "CitedPages": {
+    "loadError": "No se pudieron cargar las páginas citadas. Inténtalo de nuevo en un momento.",
+    "scanning": "Las páginas citadas aparecerán aquí cuando se analice el primer escaneo.",
+    "noData": "Aún no hay páginas citadas. Lanza un escaneo para ver qué fuentes citan las IA.",
+    "title": "Fuentes que citan las IA",
+    "summary": "{cited} de {answers} respuestas citan al menos una fuente.",
+    "classLabel": "Tipo de fuente",
+    "class": {
+      "all": "Todas",
+      "own": "Tu web",
+      "competitor": "Competidores",
+      "third_party": "Terceros"
+    },
+    "empty": "Aún no se cita ninguna fuente de este tipo.",
+    "answers": "{count, plural, one {citada en # respuesta} other {citada en # respuestas}}",
+    "brandAnswers": "Respuestas que nombran esta marca"
   }
 }

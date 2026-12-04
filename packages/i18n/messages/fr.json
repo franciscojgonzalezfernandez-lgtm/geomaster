@@ -133,7 +133,8 @@
       "overview": "Vue d’ensemble",
       "prompts": "Prompts",
       "answers": "Réponses",
-      "competitors": "Concurrents"
+      "competitors": "Concurrents",
+      "cited": "Pages citées"
     },
     "live": {
       "title": "Scan en cours",
@@ -357,5 +358,22 @@
     "language": "Langue",
     "position": "Position moy.",
     "answers": "Réponses citant {brand}"
+  },
+  "CitedPages": {
+    "loadError": "Les pages citées n'ont pas pu être chargées. Réessayez dans un instant.",
+    "scanning": "Les pages citées apparaîtront ici dès que le premier scan sera analysé.",
+    "noData": "Pas encore de pages citées. Lancez un scan pour voir quelles sources les IA citent.",
+    "title": "Sources citées par les IA",
+    "summary": "{cited} réponses sur {answers} citent au moins une source.",
+    "classLabel": "Type de source",
+    "class": {
+      "all": "Toutes",
+      "own": "Votre site",
+      "competitor": "Concurrents",
+      "third_party": "Tiers"
+    },
+    "empty": "Aucune source de ce type n'est encore citée.",
+    "answers": "{count, plural, one {citée dans # réponse} other {citée dans # réponses}}",
+    "brandAnswers": "Réponses qui citent cette marque"
   }
 }

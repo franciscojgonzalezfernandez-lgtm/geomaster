@@ -60,7 +60,7 @@ public class CitationsViewService {
                 ScoreSummaryService.check("engine", engine, ScoreSummaryService.ENGINES),
                 ScoreSummaryService.check("locale", locale, ScoreSummaryService.LOCALES),
                 ScoreSummaryService.check("topic", topic, ScoreSummaryService.TOPICS));
-        var filters = new CitationsView.Filters(score.engine(), score.locale(), score.topic(),
+        var filters = new CitationsView.CitationFilters(score.engine(), score.locale(), score.topic(),
                 ScoreSummaryService.check("class", citationClass, CLASSES));
         if (!reads.projectInAccount(account, projectId)) {
             throw new NotFoundException("project");
