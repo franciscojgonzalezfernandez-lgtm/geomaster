@@ -89,11 +89,15 @@ public abstract class ScoreTestSupport extends ApiTestSupport {
     }
 
     protected void citation(UUID scan, Unit u, String url, String cls, UUID brand) {
+        citation(scan, u, url, "d.ch", cls, brand);
+    }
+
+    protected void citation(UUID scan, Unit u, String url, String domain, String cls, UUID brand) {
         db.sql("""
                 INSERT INTO scan_citation (account_id, scan_id, scan_unit_id, url, domain, source, class, brand_id, resolver_version)
-                VALUES (:a, :s, :u, :url, 'd.ch', 'provider', :c, :b, 'res-2')
-                """).param("a", s.accountId()).param("s", scan).param("u", u.id()).param("url", url).param("c", cls)
-                .param("b", brand).update();
+                VALUES (:a, :s, :u, :url, :d, 'provider', :c, :b, 'res-2')
+                """).param("a", s.accountId()).param("s", scan).param("u", u.id()).param("url", url).param("d", domain)
+                .param("c", cls).param("b", brand).update();
     }
 
     protected UUID competitor(String name, boolean deleted) {

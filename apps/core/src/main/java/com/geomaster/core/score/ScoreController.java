@@ -21,13 +21,15 @@ public class ScoreController {
     private final ScoreHistoryService histories;
     private final PromptsViewService prompts;
     private final CompetitorsViewService competitors;
+    private final CitationsViewService citations;
 
     public ScoreController(ScoreSummaryService summaries, ScoreHistoryService histories, PromptsViewService prompts,
-                           CompetitorsViewService competitors) {
+                           CompetitorsViewService competitors, CitationsViewService citations) {
         this.summaries = summaries;
         this.histories = histories;
         this.prompts = prompts;
         this.competitors = competitors;
+        this.citations = citations;
     }
 
     @Operation(operationId = "getScoreSummary",
@@ -97,5 +99,25 @@ public class ScoreController {
             @Parameter(schema = @Schema(allowableValues = {"reviews", "pricing", "use_cases", "alternatives", "how_to", "comparison"}))
             @RequestParam(required = false) String topic) {
         return competitors.view(projectId, engine, locale, topic);
+    }
+
+    @Operation(operationId = "getCitationsView",
+            summary = "Cited pages over the latest window, optionally filtered: domains and URLs the answers cite, with class (own, competitor, third party), answers and engines citing each, ordered by answers (top 50 domains, top 10 URLs each)")
+    @ApiResponse(responseCode = "200", description = "Cited pages; state no_data or scanning with no domains until a scan is analysed")
+    @ApiResponse(responseCode = "401", description = "Missing or invalid service token", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "No such project in this account", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "422", description = "Unknown engine, locale, topic or class", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @GetMapping("/v1/projects/{projectId}/citations")
+    public CitationsView citationsView(
+            @PathVariable UUID projectId,
+            @Parameter(schema = @Schema(allowableValues = {"openai", "gemini", "claude"}))
+            @RequestParam(required = false) String engine,
+            @Parameter(schema = @Schema(allowableValues = {"en", "de", "fr", "es"}))
+            @RequestParam(required = false) String locale,
+            @Parameter(schema = @Schema(allowableValues = {"reviews", "pricing", "use_cases", "alternatives", "how_to", "comparison"}))
+            @RequestParam(required = false) String topic,
+            @Parameter(name = "class", schema = @Schema(allowableValues = {"own", "competitor", "third_party"}))
+            @RequestParam(name = "class", required = false) String citationClass) {
+        return citations.view(projectId, engine, locale, topic, citationClass);
     }
 }
