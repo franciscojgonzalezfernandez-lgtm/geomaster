@@ -4,8 +4,11 @@ name: Auto-merge
 # AUTO_MERGE_TOKEN (fine-grained PAT: this repo, Contents + Pull requests read/write) makes the merge count
 # as the owner's, so the push to main starts workflows (deploy-core, CI on main). Pushes made with
 # GITHUB_TOKEN start none; it stays as the fallback so auto-merge keeps working without the secret.
+# Trigger is pull_request, not pull_request_target: GitHub blocks pull_request_target on public repositories
+# unless an Actions policy allows it, and the job only acts on same-repository PRs, which get secrets and
+# the write permissions below under pull_request anyway. PRs from forks never run the job.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, ready_for_review]
 permissions:
   contents: write
