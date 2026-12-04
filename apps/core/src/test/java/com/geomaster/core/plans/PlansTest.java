@@ -18,7 +18,7 @@ class PlansTest {
     private static final String FREE = """
             {"id":"free","selfServe":true,"priceChfMonthly":0,"domains":1,"prompts":12,"engines":1,"languages":1,
              "scanFrequency":"once","competitorsPerDomain":3,"artifactsPerMonth":0,"seats":1,"historyMonths":0,
-             "consultingMinutesPerMonth":0}""";
+             "consultingMinutesPerMonth":0,"recommendationsVisible":3,"recommendationVerification":false}""";
 
     @Test
     void classpathCopyMatchesTheSourceOfTruth() throws Exception {

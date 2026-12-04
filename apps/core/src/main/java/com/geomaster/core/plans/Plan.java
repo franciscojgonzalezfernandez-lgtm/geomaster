@@ -17,7 +17,9 @@ public record Plan(
         Integer artifactsPerMonth,
         Integer seats,
         Integer historyMonths,
-        Integer consultingMinutesPerMonth) {
+        Integer consultingMinutesPerMonth,
+        Integer recommendationsVisible,
+        boolean recommendationVerification) {
 
     /** True when {@code requested} units fit within {@code limit} ({@code null} = unlimited). */
     public static boolean within(Integer limit, int requested) {

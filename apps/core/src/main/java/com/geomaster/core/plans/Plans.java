@@ -29,7 +29,7 @@ public final class Plans {
     private static final Set<String> FIELDS = Set.of(
             "id", "selfServe", "priceChfMonthly", "domains", "prompts", "engines", "languages",
             "scanFrequency", "competitorsPerDomain", "artifactsPerMonth", "seats", "historyMonths",
-            "consultingMinutesPerMonth");
+            "consultingMinutesPerMonth", "recommendationsVisible", "recommendationVerification");
     private static final Set<String> SCAN_FREQUENCIES = Set.of("once", "weekly");
 
     private final Map<String, Plan> byId;
@@ -86,7 +86,8 @@ public final class Plans {
         }
         List<Integer> numbers = new ArrayList<>(List.of(p.engines(), p.languages()));
         for (Integer n : new Integer[] {p.priceChfMonthly(), p.domains(), p.prompts(), p.competitorsPerDomain(),
-                p.artifactsPerMonth(), p.seats(), p.historyMonths(), p.consultingMinutesPerMonth()}) {
+                p.artifactsPerMonth(), p.seats(), p.historyMonths(), p.consultingMinutesPerMonth(),
+                p.recommendationsVisible()}) {
             if (n != null) {
                 numbers.add(n);
             }
