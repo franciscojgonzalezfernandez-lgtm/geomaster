@@ -186,9 +186,9 @@ async function AnswerCard({ answer: a, engine, lang, topic }: { answer: Answer; 
             {(a.citations ?? []).map((c) => (
               <li key={c.url} className="flex flex-wrap items-baseline gap-2">
                 <a href={c.url} target="_blank" rel="noopener noreferrer nofollow" className={`break-all text-fg-2 ${ui.link}`}>
-                  {c.domain ?? c.url}
+                  {c.title ?? c.domain ?? c.url}
                 </a>
-                {c.domainClass === "own" && <span className={ui.chip}>{t("kind.own")}</span>}
+                {c.kind === "own" && <span className={ui.chip}>{t("kind.own")}</span>}
               </li>
             ))}
           </ul>

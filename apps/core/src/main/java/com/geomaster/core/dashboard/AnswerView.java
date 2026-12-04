@@ -26,8 +26,8 @@ public record AnswerView(
         OffsetDateTime answeredAt,
         boolean cacheHit,
         @Schema(allowableValues = {"done", "failed", "pending"}) String extraction,
-        List<Mention> mentions,
-        List<Citation> citations,
+        List<AnswerMention> mentions,
+        List<AnswerCitation> citations,
         @JsonInclude(JsonInclude.Include.NON_NULL)
         @Schema(description = "Google Search Suggestions HTML; only on Gemini answers that have it (FR-SCN-07). Render only in a sandboxed iframe",
                 requiredMode = Schema.RequiredMode.NOT_REQUIRED)
@@ -35,7 +35,7 @@ public record AnswerView(
         @Schema(description = "A Gemini answer used search but no suggestions were stored")
         boolean searchSuggestionsMissing) {
 
-    public record Mention(
+    public record AnswerMention(
             @Schema(description = "Null for an untracked brand") UUID brandId,
             String name,
             @Schema(allowableValues = {"own", "competitor", "untracked"}) String kind,
@@ -45,11 +45,11 @@ public record AnswerView(
             String evidence) {
     }
 
-    public record Citation(String url, String title, String domain,
+    public record AnswerCitation(String url, String title, String domain,
                            @Schema(allowableValues = {"own", "competitor", "third_party"}) String kind) {
     }
 
     /** A page of answers; {@code nextCursor} is null on the last page. */
-    public record Page(List<AnswerView> items, String nextCursor) {
+    public record AnswerPage(List<AnswerView> items, String nextCursor) {
     }
 }

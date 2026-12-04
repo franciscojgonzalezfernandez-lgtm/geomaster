@@ -51,7 +51,7 @@ public class AnswersService {
         this.answers = answers;
     }
 
-    public AnswerView.Page list(UUID projectId, Filters f) {
+    public AnswerView.AnswerPage list(UUID projectId, Filters f) {
         UUID account = member();
         String engine = check("engine", f.engine(), ScoreSummaryService.ENGINES);
         String locale = check("locale", f.locale(), ScoreSummaryService.LOCALES);
@@ -73,7 +73,7 @@ public class AnswersService {
             Optional<ScoreWindow> window = windows.latestAnalysedScan(account, projectId)
                     .flatMap(end -> windows.endingAt(account, end));
             if (window.isEmpty()) {
-                return new AnswerView.Page(List.of(), null);
+                return new AnswerView.AnswerPage(List.of(), null);
             }
             scans = window.get().scanIds();
         }
@@ -84,7 +84,7 @@ public class AnswersService {
         List<AnswersRepository.Row> page = more ? rows.subList(0, limit) : rows;
         page.forEach(AnswersService::warnIfSuggestionsMissing);
         String next = more ? encode(page.getLast()) : null;
-        return new AnswerView.Page(page.stream().map(AnswersRepository.Row::answer).toList(), next);
+        return new AnswerView.AnswerPage(page.stream().map(AnswersRepository.Row::answer).toList(), next);
     }
 
     public AnswerView one(UUID projectId, UUID unitId) {

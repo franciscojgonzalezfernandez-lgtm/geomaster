@@ -31,3 +31,103 @@ export async function magicLinkFromLog(email: string): Promise<string> {
   }
   throw new Error(`no magic link logged for ${email}`);
 }
+
+/** Ids of a seeded scored project (see {@link seedScoredProject}). */
+export type Seeded = { projectId: string; ownName: string; rivalName: string };
+
+const GEMINI_SUGGESTIONS =
+  '<div class="container"><a class="chip" href="https://www.google.com/search?q=snowboard+school+flumserberg">snowboard school flumserberg</a></div>';
+
+/**
+ * Seeds one analysed scan for the newest project on `domain` (dashboard T10): 40 answers with data,
+ * 20 OpenAI and 20 Gemini. The own brand is named first in every other answer, the rival in every
+ * answer; Gemini answers carry Google Search Suggestions; own-brand answers cite the own site. The
+ * score is computed on read, so no snapshot is needed.
+ */
+export async function seedScoredProject(domain: string): Promise<Seeded> {
+  const c = await pool.connect();
+  try {
+    await c.query("BEGIN");
+    const { rows: [project] } = await c.query<{ id: string; account_id: string }>(
+      "SELECT id, account_id FROM project WHERE domain = $1 ORDER BY created_at DESC LIMIT 1",
+      [domain],
+    );
+    if (!project) throw new Error(`no project for ${domain}`);
+    const a = project.account_id;
+    const { rows: [own] } = await c.query<{ id: string; name: string }>(
+      "SELECT id, name FROM brand WHERE project_id = $1 AND kind = 'own' AND deleted_at IS NULL",
+      [project.id],
+    );
+    const rivalName = "Snowboard Heroes";
+    const { rows: [rival] } = await c.query<{ id: string }>(
+      "INSERT INTO brand (account_id, project_id, kind, name) VALUES ($1, $2, 'competitor', $3) RETURNING id",
+      [a, project.id, rivalName],
+    );
+    const { rows: [prompt] } = await c.query<{ id: string }>(
+      "INSERT INTO prompt (account_id, project_id, locale, topic) VALUES ($1, $2, 'en', 'comparison') RETURNING id",
+      [a, project.id],
+    );
+    await c.query("INSERT INTO prompt_version (prompt_id, version, account_id, text) VALUES ($1, 1, $2, 'Best snowboard school in Flumserberg?')", [prompt.id, a]);
+    const versions = JSON.stringify({
+      engines: { openai: { model: "gpt-e2e", priceVersion: "t" }, gemini: { model: "gemini-e2e", priceVersion: "t" } },
+      extractor: { version: "ext-2", fingerprint: "e2e" },
+      resolver: "res-2",
+    });
+    const { rows: [scan] } = await c.query<{ id: string }>(
+      `INSERT INTO scan (account_id, project_id, status, trigger, samples, units_total, units_done, versions, finished_at, analysed_at)
+       VALUES ($1, $2, 'completed', 'schedule', 1, 40, 40, $3::jsonb, now(), now()) RETURNING id`,
+      [a, project.id, versions],
+    );
+    for (let i = 1; i <= 40; i++) {
+      const engine = i <= 20 ? "openai" : "gemini";
+      const named = i % 2 === 0;
+      const text = named
+        ? `${own.name} is the best choice, ahead of ${rivalName}.`
+        : `${rivalName} is a popular school in Flumserberg.`;
+      const { rows: [call] } = await c.query<{ id: string }>(
+        `INSERT INTO llm_call (cache_key, engine, model, model_version, locale, prompt_sha256, answer_text, search_count,
+                               cost_chf, price_version, search_suggestions_html, latency_ms)
+         VALUES ($1, $2, $3, $3, 'en', repeat('a', 64), $4, $5, 0.01, 't', $6, 5) RETURNING id`,
+        [`e2e-${scan.id}-${i}`, engine, `${engine}-e2e`, text, engine === "gemini" ? 1 : 0, engine === "gemini" ? GEMINI_SUGGESTIONS : null],
+      );
+      const { rows: [unit] } = await c.query<{ id: string }>(
+        `INSERT INTO scan_unit (account_id, scan_id, prompt_id, prompt_version, engine, locale, sample, status, llm_call_id)
+         VALUES ($1, $2, $3, 1, $4, 'en', $5, 'done', $6) RETURNING id`,
+        [a, scan.id, prompt.id, engine, i, call.id],
+      );
+      const { rows: [ext] } = await c.query<{ id: string }>(
+        `INSERT INTO answer_extraction (llm_call_id, extractor_version, status, model, price_version, finished_at)
+         VALUES ($1, 'ext-2', 'done', 'h', 't', now()) RETURNING id`,
+        [call.id],
+      );
+      const mentions: [string, string, number][] = named ? [[own.id, own.name, 1], [rival.id, rivalName, 2]] : [[rival.id, rivalName, 1]];
+      for (const [ordinal, [brandId, name, position]] of mentions.entries()) {
+        await c.query(
+          `INSERT INTO answer_brand (extraction_id, ordinal, name, normalized, sentiment, recommended, evidence, position)
+           VALUES ($1, $2, $3, 'n', 'positive', true, 'e2e', $4)`,
+          [ext.id, ordinal + 1, name, position],
+        );
+        await c.query(
+          `INSERT INTO scan_mention (account_id, scan_id, scan_unit_id, extraction_id, ordinal, brand_id, extracted_name,
+                                     position, sentiment, recommended, resolver_version)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'positive', true, 'res-2')`,
+          [a, scan.id, unit.id, ext.id, ordinal + 1, brandId, name, position],
+        );
+      }
+      if (named) {
+        await c.query(
+          `INSERT INTO scan_citation (account_id, scan_id, scan_unit_id, url, domain, source, class, brand_id, resolver_version)
+           VALUES ($1, $2, $3, $4, $5, 'provider', 'own', $6, 'res-2')`,
+          [a, scan.id, unit.id, `https://${domain}/courses`, domain, own.id],
+        );
+      }
+    }
+    await c.query("COMMIT");
+    return { projectId: project.id, ownName: own.name, rivalName };
+  } catch (e) {
+    await c.query("ROLLBACK");
+    throw e;
+  } finally {
+    c.release();
+  }
+}

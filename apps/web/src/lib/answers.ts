@@ -8,7 +8,7 @@ import { TOPICS, type Topic } from "@/lib/scan-errors";
  * mention spans of an answer. Pure functions; core does the filtering, web only renders.
  */
 
-type Mention = components["schemas"]["Mention"];
+type Mention = components["schemas"]["AnswerMention"];
 type Params = Record<string, string | string[] | undefined>;
 
 export type AnswerFilters = {
@@ -58,21 +58,20 @@ export type Kind = "own" | "competitor" | "untracked";
 export type Segment = { text: string; mark?: { label: string; kind: Kind } };
 
 /**
- * Splits `text` into plain runs and mention spans. Each mention's extracted name (and its resolved
- * brand name) is found case-insensitively; earlier and longer matches win, so spans never overlap.
+ * Splits `text` into plain runs and mention spans. Each mention's name (the resolved brand name, or the
+ * extracted name for an untracked brand) is found case-insensitively; earlier and longer matches win,
+ * so spans never overlap.
  */
 export function highlight(text: string, mentions: Mention[]): Segment[] {
   const lower = text.toLowerCase();
   const hits: { start: number; end: number; label: string; kind: Kind }[] = [];
   for (const m of mentions) {
-    const label = m.brandName ?? m.extractedName ?? "";
-    const kind: Kind = m.brandKind === "own" || m.brandKind === "competitor" ? m.brandKind : "untracked";
-    const names = [...new Set([m.extractedName, m.brandName].filter((n): n is string => !!n && n.trim().length > 1))];
-    for (const name of names) {
-      const needle = name.toLowerCase();
-      for (let i = lower.indexOf(needle); i !== -1; i = lower.indexOf(needle, i + needle.length)) {
-        hits.push({ start: i, end: i + needle.length, label, kind });
-      }
+    const label = m.name ?? "";
+    const kind: Kind = m.kind === "own" || m.kind === "competitor" ? m.kind : "untracked";
+    const needle = label.trim().toLowerCase();
+    if (needle.length < 2) continue;
+    for (let i = lower.indexOf(needle); i !== -1; i = lower.indexOf(needle, i + needle.length)) {
+      hits.push({ start: i, end: i + needle.length, label, kind });
     }
   }
   hits.sort((a, b) => a.start - b.start || b.end - a.end);

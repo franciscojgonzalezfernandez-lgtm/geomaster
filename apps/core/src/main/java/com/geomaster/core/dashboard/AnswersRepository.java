@@ -118,7 +118,7 @@ public class AnswersRepository {
                 ORDER BY m.scan_unit_id, m.position, m.ordinal
                 """)
                 .param("a", accountId).param("units", units)
-                .query((rs, i) -> byUnit.get(rs.getObject(1, UUID.class)).mentions().add(new AnswerView.Mention(
+                .query((rs, i) -> byUnit.get(rs.getObject(1, UUID.class)).mentions().add(new AnswerView.AnswerMention(
                         rs.getObject(2, UUID.class), rs.getString(3), rs.getString(4), rs.getInt(5), rs.getString(6),
                         rs.getBoolean(7), rs.getString(8))))
                 .list();
@@ -134,7 +134,7 @@ public class AnswersRepository {
                 ORDER BY sc.scan_unit_id, sc.url
                 """)
                 .param("a", accountId).param("units", units)
-                .query((rs, i) -> byUnit.get(rs.getObject(1, UUID.class)).citations().add(new AnswerView.Citation(
+                .query((rs, i) -> byUnit.get(rs.getObject(1, UUID.class)).citations().add(new AnswerView.AnswerCitation(
                         rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5))))
                 .list();
     }
