@@ -53,3 +53,31 @@ export function windowNotes(summary: Summary): { partialScans: number; withoutDa
     withoutData: summary.answersWithoutData ?? 0,
   };
 }
+
+type Share = components["schemas"]["BrandShareView"];
+type Series = "you" | "rival-1" | "rival-2" | "rival-3" | "neutral";
+export type ShareRowView = { name: string; share: number; low?: number; high?: number; series: Series; brandId?: string };
+
+const RIVALS: Series[] = ["rival-1", "rival-2", "rival-3"];
+
+/**
+ * Share-of-voice bars (REQ-11): the own brand first in the `you` series, then competitors by share
+ * in `rival-1..3`, the rest `neutral`. Brands without a value are left out; the range is drawn only
+ * when the estimate is sufficient.
+ */
+export function shareRows(shares: Share[]): ShareRowView[] {
+  const row = (s: Share, series: Series): ShareRowView => ({
+    name: s.name ?? "",
+    share: s.share?.value ?? 0,
+    ...(s.share?.sufficient && s.share.low != null && s.share.high != null && { low: s.share.low, high: s.share.high }),
+    series,
+    ...(s.brandId && { brandId: s.brandId }),
+  });
+  const withValue = shares.filter((s) => s.share?.value != null);
+  const own = withValue.filter((s) => s.kind === "own").map((s) => row(s, "you"));
+  const rivals = withValue
+    .filter((s) => s.kind !== "own")
+    .sort((a, b) => (b.share?.value ?? 0) - (a.share?.value ?? 0))
+    .map((s, i) => row(s, RIVALS[i] ?? "neutral"));
+  return [...own, ...rivals];
+}
