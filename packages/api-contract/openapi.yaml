@@ -956,6 +956,78 @@ paths:
         \ and share of voice over the latest window, optionally filtered"
       tags:
       - score-controller
+  /v1/projects/{projectId}/score/competitors:
+    get:
+      operationId: getCompetitorsView
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: engine
+        required: false
+        schema:
+          type: string
+          enum:
+          - openai
+          - gemini
+          - claude
+      - in: query
+        name: locale
+        required: false
+        schema:
+          type: string
+          enum:
+          - en
+          - de
+          - fr
+          - es
+      - in: query
+        name: topic
+        required: false
+        schema:
+          type: string
+          enum:
+          - reviews
+          - pricing
+          - use_cases
+          - alternatives
+          - how_to
+          - comparison
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompetitorsView"
+          description: Competitors view; state no_data or scanning with no brands
+            until a scan is analysed
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project in this account
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: "Unknown engine, locale or topic"
+      summary: "Competitors view over the latest window, optionally filtered: for\
+        \ the own brand and every tracked competitor, mention rate and share of voice\
+        \ with 95 % intervals and mean position, overall, per engine and per language"
+      tags:
+      - score-controller
   /v1/projects/{projectId}/score/history:
     get:
       operationId: getScoreHistory
@@ -1366,6 +1438,29 @@ components:
           type: string
         name:
           type: string
+    BrandRow:
+      type: object
+      properties:
+        brandId:
+          type: string
+          format: uuid
+        byEngine:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slice"
+        byLocale:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slice"
+        kind:
+          type: string
+          enum:
+          - own
+          - competitor
+        name:
+          type: string
+        overall:
+          $ref: "#/components/schemas/Figures"
     BrandShareView:
       type: object
       properties:
@@ -1428,6 +1523,30 @@ components:
           type: string
         url:
           type: string
+    CompetitorsView:
+      type: object
+      properties:
+        answers:
+          type: integer
+          format: int32
+        brands:
+          type: array
+          items:
+            $ref: "#/components/schemas/BrandRow"
+        filters:
+          $ref: "#/components/schemas/Filters"
+        minAnswers:
+          type: integer
+          format: int32
+        state:
+          type: string
+          enum:
+          - no_data
+          - scanning
+          - ready
+        windowEndScanId:
+          type: string
+          format: uuid
     CreateAliasRequest:
       type: object
       properties:
@@ -1557,6 +1676,22 @@ components:
         value:
           type: number
           format: double
+    Figures:
+      type: object
+      properties:
+        answers:
+          type: integer
+          format: int32
+        meanPosition:
+          type: number
+          format: double
+        mentionRate:
+          $ref: "#/components/schemas/EstimateView"
+        mentions:
+          type: integer
+          format: int32
+        share:
+          $ref: "#/components/schemas/EstimateView"
     Filters:
       type: object
       properties:
@@ -1938,6 +2073,13 @@ components:
         positive:
           type: integer
           format: int32
+    Slice:
+      type: object
+      properties:
+        figures:
+          $ref: "#/components/schemas/Figures"
+        key:
+          type: string
     SuggestionResponse:
       type: object
       properties:
