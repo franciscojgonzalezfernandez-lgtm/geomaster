@@ -1605,6 +1605,21 @@ components:
           type: string
         url:
           type: string
+    CitationFilters:
+      type: object
+      properties:
+        citationClass:
+          type: string
+          enum:
+          - own
+          - competitor
+          - third_party
+        engine:
+          type: string
+        locale:
+          type: string
+        topic:
+          type: string
     CitationsView:
       type: object
       properties:
@@ -1619,7 +1634,7 @@ components:
           items:
             $ref: "#/components/schemas/DomainRow"
         filters:
-          $ref: "#/components/schemas/Filters"
+          $ref: "#/components/schemas/CitationFilters"
         state:
           type: string
           enum:

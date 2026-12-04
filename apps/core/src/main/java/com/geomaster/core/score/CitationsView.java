@@ -13,12 +13,12 @@ import java.util.UUID;
 public record CitationsView(
         @Schema(allowableValues = {"no_data", "scanning", "ready"}) String state,
         UUID windowEndScanId,
-        Filters filters,
+        CitationFilters filters,
         int answers,
         int answersWithCitations,
         List<DomainRow> domains) {
 
-    public record Filters(String engine, String locale, String topic,
+    public record CitationFilters(String engine, String locale, String topic,
                           @Schema(allowableValues = {"own", "competitor", "third_party"}) String citationClass) {
     }
 
