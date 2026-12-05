@@ -231,6 +231,7 @@
   "Plans": {
     "free": "Free",
     "starter": "Starter",
+    "beta": "Beta",
     "pro": "Pro",
     "premium": "Premium",
     "enterprise": "Enterprise"

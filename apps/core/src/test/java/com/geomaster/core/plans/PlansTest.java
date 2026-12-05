@@ -29,7 +29,7 @@ class PlansTest {
             fromSource = Plans.parse(in);
         }
         Plans loaded = Plans.fromClasspath();
-        for (String id : new String[] {"free", "starter", "pro", "premium", "enterprise"}) {
+        for (String id : new String[] {"free", "starter", "beta", "pro", "premium", "enterprise"}) {
             assertEquals(fromSource.get(id), loaded.get(id));
         }
     }

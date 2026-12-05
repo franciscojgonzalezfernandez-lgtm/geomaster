@@ -1,6 +1,6 @@
 import data from "../plans.json";
 
-export type PlanId = "free" | "starter" | "pro" | "premium" | "enterprise";
+export type PlanId = "free" | "starter" | "beta" | "pro" | "premium" | "enterprise";
 
 /** `null` means "custom / unlimited" (enterprise or no cap). */
 export interface Plan {
