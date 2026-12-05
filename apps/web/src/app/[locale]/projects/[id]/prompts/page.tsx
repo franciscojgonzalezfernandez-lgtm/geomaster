@@ -7,14 +7,15 @@ import { ui } from "@/components/ui/styles";
 import { coreFor } from "@/lib/core";
 import { parseFilters, scoreQuery } from "@/lib/filters";
 import { currentLocale } from "@/lib/locale";
+import { packView } from "@/lib/prompt-pack";
 import { isActiveScan, TOPICS, type Topic } from "@/lib/scan-errors";
 import { requireSession } from "@/lib/session";
 
-import { acceptPrompts, addPrompt, deletePrompt, startScan, suggestPrompts } from "../actions";
+import { addPrompt, deletePrompt, startPromptPack, startScan } from "../actions";
 import { FilterBar } from "../filter-bar";
 import { BackLink, ProjectFrame } from "../project-frame";
 import { PromptForm } from "../prompt-form";
-import { PromptSuggestions } from "../prompt-suggestions";
+import { PromptPack } from "../prompt-pack";
 import { ScanButton } from "../scan-controls";
 
 import { PromptResults } from "./prompt-results";
@@ -60,11 +61,12 @@ async function PromptsDetail({
   ]);
   const core = await coreFor(session);
   const path = { params: { path: { projectId: id } } };
-  const [project, prompts, scans, account] = await Promise.all([
+  const [project, prompts, scans, account, pack] = await Promise.all([
     core.GET("/v1/projects/{id}", { params: { path: { id } } }),
     core.GET("/v1/projects/{projectId}/prompts", path),
     core.GET("/v1/projects/{projectId}/scans", path),
     core.GET("/v1/account"),
+    core.GET("/v1/projects/{projectId}/prompt-pack", path),
   ]);
 
   if (project.response.status === 404) {
@@ -162,11 +164,7 @@ async function PromptsDetail({
           </h2>
           {promptCap !== null && <p className={muted}>{t("promptsUsage", { used: prompts.data.length, allowed: promptCap })}</p>}
         </div>
-        <PromptSuggestions
-          suggest={suggestPrompts.bind(null, locale, id)}
-          accept={acceptPrompts.bind(null, locale, id)}
-          languages={languages.map((l) => ({ code: l, name: tLang(l) }))}
-        />
+        <PromptPack view={packView(pack.data?.pack)} start={startPromptPack.bind(null, locale, id)} />
         <PromptForm
           action={addPrompt.bind(null, locale, id)}
           languages={languages.map((l) => ({ code: l, name: tLang(l) }))}
