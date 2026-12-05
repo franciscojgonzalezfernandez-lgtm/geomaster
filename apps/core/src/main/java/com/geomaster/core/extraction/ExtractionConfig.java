@@ -5,6 +5,7 @@ import com.geomaster.core.providers.CostCalculator;
 import com.geomaster.core.providers.claude.AnthropicClients;
 import com.geomaster.core.providers.claude.ClaudeAdapter;
 import com.geomaster.core.scan.ScanWorkerProperties;
+import com.geomaster.core.recommendations.RecommendationJob;
 import com.geomaster.core.score.ScoreSnapshotJob;
 import com.geomaster.core.score.ScoreSnapshotRepository;
 import org.springframework.beans.factory.ObjectProvider;
@@ -37,9 +38,10 @@ public class ExtractionConfig {
     @Bean
     ExtractionWorker extractionWorker(ExtractionQueueRepository queue, ObjectProvider<Extractor> extractor,
                                       ExtractorProperties props, ScanWorkerProperties worker, ScanTelemetry telemetry,
-                                      ScanAnalyser analyser, ScoreSnapshotJob scores) {
+                                      ScanAnalyser analyser, ScoreSnapshotJob scores,
+                                      RecommendationJob recommendations) {
         return new ExtractionWorker(queue, extractor.getIfAvailable(), props.concurrency(), worker, telemetry,
-                analyser, scores, Clock.systemUTC());
+                analyser, scores, recommendations, Clock.systemUTC());
     }
 
     @Bean
