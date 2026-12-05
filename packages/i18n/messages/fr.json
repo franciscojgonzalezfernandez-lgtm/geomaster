@@ -136,7 +136,8 @@
       "prompts": "Prompts",
       "answers": "Réponses",
       "competitors": "Concurrents",
-      "cited": "Pages citées"
+      "cited": "Pages citées",
+      "recommendations": "Recommandations"
     },
     "live": {
       "title": "Scan en cours",
@@ -377,5 +378,122 @@
     "empty": "Aucune source de ce type n'est encore citée.",
     "answers": "{count, plural, one {citée dans # réponse} other {citée dans # réponses}}",
     "brandAnswers": "Réponses qui citent cette marque"
+  },
+  "Recommendations": {
+    "loadError": "Les recommandations n’ont pas pu être chargées. Réessayez dans un instant.",
+    "noData": "Pas encore de recommandations. Lancez un scan pour obtenir vos premières actions.",
+    "pending": "Vos recommandations sont en préparation à partir du dernier scan.",
+    "insufficientData": "Pas encore assez de réponses pour des recommandations : elles apparaissent à partir de 30 réponses.",
+    "title": "Actions recommandées",
+    "intro": "Classées selon les points qu’elles pourraient ajouter à votre GEO Score et notre degré de certitude.",
+    "empty": "Aucune recommandation ne correspond à ces filtres.",
+    "hiddenByPlan": "{count, plural, one {# recommandation de plus est disponible avec un plan payant.} other {# recommandations de plus sont disponibles avec un plan payant.}}",
+    "filterStatus": "Statut",
+    "filterAll": "Toutes les actives",
+    "apply": "Appliquer",
+    "status": {
+      "open": "Ouverte",
+      "in_progress": "En cours",
+      "done": "Faite",
+      "verified": "Vérifiée",
+      "no_impact": "Sans effet",
+      "dismissed": "Écartée"
+    },
+    "priority": {
+      "p1": "Priorité 1",
+      "p2": "Priorité 2",
+      "p3": "Priorité 3"
+    },
+    "impact": "Impact : {level}",
+    "effort": "Effort : {level}",
+    "confidence": "Confiance : {level}",
+    "level": {
+      "low": "faible",
+      "medium": "moyen",
+      "high": "élevé"
+    },
+    "measuredIn": "Mesuré en {language}",
+    "affected": "{count, plural, one {# réponse concernée} other {# réponses concernées}}",
+    "scansOpen": "{count, plural, one {ouverte depuis # scan} other {ouverte depuis # scans}}",
+    "details": "Détails",
+    "back": "Toutes les recommandations",
+    "notFound": "Cette recommandation n’existe pas.",
+    "whyItMatters": "Pourquoi c’est important",
+    "startHere": "Commencez ici",
+    "assumptions": "Hypothèses",
+    "evidence": "Ce que les IA ont répondu",
+    "evidenceFrom": "{engine} : « {text} »",
+    "affectedPrompts": "Prompts concernés",
+    "affectedRow": "vous cite dans {hits} sur {answers}",
+    "seeAnswers": "Voir les réponses",
+    "citedDomains": "Sources citées dans ces réponses",
+    "statusLabel": "Statut",
+    "save": "Mettre à jour le statut",
+    "saved": "Statut mis à jour.",
+    "errorTransition": "Ce changement de statut n’est plus possible. Rechargez la page.",
+    "errorPlan": "Marquer les actions comme faites et les vérifier fait partie des plans payants.",
+    "errorGeneric": "Le statut n’a pas pu être modifié. Réessayez dans un instant.",
+    "verification": "Avant et après",
+    "before": "Au moment où c’est fait",
+    "after": "Depuis",
+    "verificationNote": "{scans, plural, one {Mesuré sur # scan.} other {Mesuré sur # scans.}}",
+    "outcome": {
+      "waiting": "Nous attendons davantage de réponses avant de conclure.",
+      "verified": "Vérifié : les prompts concernés vous citent plus souvent.",
+      "no_impact": "Pas encore de changement net sur les prompts concernés."
+    },
+    "templateNote": "Texte suggéré ; une version rédigée suivra avec le prochain scan.",
+    "types": {
+      "enter_cited_sources": {
+        "title": "Soyez présent sur {domain}",
+        "why": "Les réponses des IA qui citent des concurrents mais pas vous s’appuient sur {domain}. Y être présent leur donne une source qui vous mentionne.",
+        "start": "Regardez comment les concurrents apparaissent sur {domain} et demandez ou créez votre fiche."
+      },
+      "close_competitor_gap": {
+        "title": "Rattrapez {competitor} sur {topic}",
+        "why": "Sur les questions de type {topic}, les IA citent souvent {competitor} en premier alors que vous êtes absent.",
+        "start": "Comparez votre page sur {topic} avec ce que publie {competitor} et complétez ce qui manque."
+      },
+      "create_faq": {
+        "title": "Répondez aux questions sur {topic} sur votre site",
+        "why": "Quand les clients posent des questions sur {topic}, les IA vous citent rarement. Des réponses claires sur votre site leur donnent de quoi vous citer.",
+        "start": "Rassemblez les questions sur {topic} que posent les clients et répondez à chacune dans une FAQ."
+      },
+      "comparison_content": {
+        "title": "Publiez une comparaison pour {topic}",
+        "why": "Quand les clients comparent les options ({topic}), les IA vous incluent rarement.",
+        "start": "Rédigez une page de comparaison honnête qui vous place à côté des alternatives citées par les clients."
+      },
+      "amplify_positive": {
+        "title": "Diffusez ce que l’on apprécie chez vous ({topic})",
+        "why": "Quand les IA vous citent sur {topic}, elles parlent surtout bien de vous, mais pas assez souvent.",
+        "start": "Rassemblez vos meilleurs avis et citations sur {topic} et publiez-les là où clients et IA les lisent."
+      },
+      "increase_prominence": {
+        "title": "Soyez cité plus tôt dans les réponses sur {topic}",
+        "why": "Les IA vous connaissent pour {topic}, mais vous citent après d’autres.",
+        "start": "Indiquez clairement sur vos pages principales ce que vous proposez pour {topic} et pour qui."
+      },
+      "increase_visibility": {
+        "title": "Améliorez votre visibilité sur {engine}",
+        "why": "{engine} vous cite beaucoup moins souvent que les autres IA.",
+        "start": "Regardez quelles sources {engine} cite dans ces réponses et assurez-vous d’y figurer."
+      },
+      "quote_block": {
+        "title": "Ajoutez des faits faciles à citer sur {domain}",
+        "why": "Les IA vous citent mais utilisent rarement votre propre site comme source.",
+        "start": "Ajoutez un court bloc avec les faits clés (offre, prix, lieu, contact) facile à citer."
+      },
+      "track_emerging_competitor": {
+        "title": "Suivez {brand} comme concurrent",
+        "why": "{brand} apparaît souvent dans les réponses des IA mais ne fait pas partie de vos concurrents suivis.",
+        "start": "Ajoutez {brand} à vos concurrents pour comparer votre visibilité à la sienne."
+      },
+      "technical": {
+        "title": "Corrigez les problèmes techniques de votre site",
+        "why": "Certaines vérifications techniques ont échoué, ce qui rend votre site plus difficile à lire pour les IA.",
+        "start": "Ouvrez les vérifications techniques et corrigez la première en échec."
+      }
+    }
   }
 }

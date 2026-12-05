@@ -136,7 +136,8 @@
       "prompts": "Prompts",
       "answers": "Respuestas",
       "competitors": "Competidores",
-      "cited": "Páginas citadas"
+      "cited": "Páginas citadas",
+      "recommendations": "Recomendaciones"
     },
     "live": {
       "title": "Escaneo en curso",
@@ -377,5 +378,122 @@
     "empty": "Aún no se cita ninguna fuente de este tipo.",
     "answers": "{count, plural, one {citada en # respuesta} other {citada en # respuestas}}",
     "brandAnswers": "Respuestas que nombran esta marca"
+  },
+  "Recommendations": {
+    "loadError": "No se pudieron cargar las recomendaciones. Vuelve a intentarlo en un momento.",
+    "noData": "Aún no hay recomendaciones. Lanza un escaneo para obtener tus primeras acciones.",
+    "pending": "Estamos preparando tus recomendaciones a partir del último escaneo.",
+    "insufficientData": "Aún no hay suficientes respuestas para recomendaciones: aparecen a partir de 30 respuestas.",
+    "title": "Acciones recomendadas",
+    "intro": "Ordenadas por los puntos que podrían sumar a tu GEO Score y por nuestra confianza.",
+    "empty": "Ninguna recomendación coincide con estos filtros.",
+    "hiddenByPlan": "{count, plural, one {# recomendación más está disponible en un plan de pago.} other {# recomendaciones más están disponibles en un plan de pago.}}",
+    "filterStatus": "Estado",
+    "filterAll": "Todas las activas",
+    "apply": "Aplicar",
+    "status": {
+      "open": "Abierta",
+      "in_progress": "En curso",
+      "done": "Hecha",
+      "verified": "Verificada",
+      "no_impact": "Sin impacto",
+      "dismissed": "Descartada"
+    },
+    "priority": {
+      "p1": "Prioridad 1",
+      "p2": "Prioridad 2",
+      "p3": "Prioridad 3"
+    },
+    "impact": "Impacto: {level}",
+    "effort": "Esfuerzo: {level}",
+    "confidence": "Confianza: {level}",
+    "level": {
+      "low": "bajo",
+      "medium": "medio",
+      "high": "alto"
+    },
+    "measuredIn": "Medido en {language}",
+    "affected": "{count, plural, one {# respuesta afectada} other {# respuestas afectadas}}",
+    "scansOpen": "{count, plural, one {abierta desde hace # escaneo} other {abierta desde hace # escaneos}}",
+    "details": "Detalles",
+    "back": "Todas las recomendaciones",
+    "notFound": "Esta recomendación no existe.",
+    "whyItMatters": "Por qué importa",
+    "startHere": "Empieza por aquí",
+    "assumptions": "Supuestos",
+    "evidence": "Lo que respondieron las IA",
+    "evidenceFrom": "{engine}: «{text}»",
+    "affectedPrompts": "Prompts afectados",
+    "affectedRow": "te nombra en {hits} de {answers}",
+    "seeAnswers": "Ver respuestas",
+    "citedDomains": "Fuentes citadas en estas respuestas",
+    "statusLabel": "Estado",
+    "save": "Actualizar estado",
+    "saved": "Estado actualizado.",
+    "errorTransition": "Este cambio de estado ya no es posible. Recarga la página.",
+    "errorPlan": "Marcar acciones como hechas y verificarlas forma parte de los planes de pago.",
+    "errorGeneric": "No se pudo cambiar el estado. Vuelve a intentarlo en un momento.",
+    "verification": "Antes y después",
+    "before": "Al marcarla como hecha",
+    "after": "Desde entonces",
+    "verificationNote": "{scans, plural, one {Medido sobre # escaneo.} other {Medido sobre # escaneos.}}",
+    "outcome": {
+      "waiting": "Esperamos más respuestas antes de decidir.",
+      "verified": "Verificada: los prompts afectados te nombran más a menudo.",
+      "no_impact": "Aún no hay un cambio claro en los prompts afectados."
+    },
+    "templateNote": "Texto sugerido; una versión redactada llega con el próximo escaneo.",
+    "types": {
+      "enter_cited_sources": {
+        "title": "Consigue aparecer en {domain}",
+        "why": "Las respuestas de las IA que nombran a competidores pero no a ti citan {domain}. Estar ahí les da una fuente que te menciona.",
+        "start": "Mira cómo aparecen los competidores en {domain} y solicita o crea tu ficha."
+      },
+      "close_competitor_gap": {
+        "title": "Cierra la brecha con {competitor} en {topic}",
+        "why": "En las preguntas de {topic}, las IA nombran a menudo primero a {competitor} mientras tú no apareces.",
+        "start": "Compara tu página sobre {topic} con lo que publica {competitor} y cubre lo que te falta."
+      },
+      "create_faq": {
+        "title": "Responde preguntas de {topic} en tu web",
+        "why": "Cuando los clientes preguntan por {topic}, las IA rara vez te nombran. Respuestas claras en tu web les dan algo que citar.",
+        "start": "Reúne las preguntas de {topic} que hacen los clientes y responde cada una en una página de FAQ."
+      },
+      "comparison_content": {
+        "title": "Publica una comparativa para {topic}",
+        "why": "Cuando los clientes comparan opciones ({topic}), las IA rara vez te incluyen.",
+        "start": "Escribe una comparativa honesta que te sitúe junto a las alternativas que nombran los clientes."
+      },
+      "amplify_positive": {
+        "title": "Difunde lo que gusta de ti en {topic}",
+        "why": "Cuando las IA te nombran en {topic}, suelen hablar bien de ti, pero no te nombran lo bastante.",
+        "start": "Reúne tus mejores reseñas y citas sobre {topic} y publícalas donde las leen clientes e IA."
+      },
+      "increase_prominence": {
+        "title": "Aparece antes en las respuestas de {topic}",
+        "why": "Las IA te conocen por {topic}, pero te nombran después de otros.",
+        "start": "Explica claramente en tus páginas principales qué ofreces para {topic} y para quién."
+      },
+      "increase_visibility": {
+        "title": "Mejora tu visibilidad en {engine}",
+        "why": "{engine} te nombra mucho menos que las otras IA.",
+        "start": "Revisa qué fuentes cita {engine} en estas respuestas y asegúrate de aparecer en ellas."
+      },
+      "quote_block": {
+        "title": "Añade datos fáciles de citar en {domain}",
+        "why": "Las IA te nombran, pero rara vez citan tu propia web como fuente.",
+        "start": "Añade un bloque breve con los datos clave (oferta, precios, ubicación, contacto) fácil de citar."
+      },
+      "track_emerging_competitor": {
+        "title": "Sigue a {brand} como competidor",
+        "why": "{brand} aparece a menudo en las respuestas de las IA, pero no está entre tus competidores seguidos.",
+        "start": "Añade {brand} a tus competidores para comparar tu visibilidad con la suya."
+      },
+      "technical": {
+        "title": "Corrige problemas técnicos de tu web",
+        "why": "Algunas comprobaciones técnicas fallaron, lo que hace tu web más difícil de leer para las IA.",
+        "start": "Abre las comprobaciones técnicas y corrige la primera que falla."
+      }
+    }
   }
 }

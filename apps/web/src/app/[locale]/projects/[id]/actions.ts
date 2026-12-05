@@ -13,6 +13,7 @@ import {
   type Suggestion,
   type SuggestState,
 } from "@/lib/prompt-suggestions";
+import { statusProblem } from "@/lib/recommendations";
 import { promptProblem, scanRefusal, type AddPromptState, type StartScanState } from "@/lib/scan-errors";
 import { getSession } from "@/lib/session";
 
@@ -94,4 +95,26 @@ export async function acceptPrompts(locale: string, projectId: string, prompts: 
   if (!data) return acceptProblem(error);
   refresh();
   return { created: data.created?.length ?? 0, skipped: data.skipped ?? 0 };
+}
+
+export type RecStatusState = { saved?: boolean; error?: "errorTransition" | "errorPlan" | "errorGeneric" };
+
+/** Move a recommendation along its lifecycle (recommendations REQ-21); core's 409/403 become messages. */
+export async function changeRecommendationStatus(
+  locale: string,
+  projectId: string,
+  recommendationId: string,
+  _prev: RecStatusState,
+  form: FormData,
+): Promise<RecStatusState> {
+  const status = String(form.get("status") ?? "");
+  if (!["open", "in_progress", "done", "dismissed"].includes(status)) return { error: "errorGeneric" };
+  const core = await coreOrSignIn(locale);
+  const { data, response } = await core.PATCH("/v1/projects/{projectId}/recommendations/{recommendationId}", {
+    params: { path: { projectId, recommendationId } },
+    body: { status: status as "open" | "in_progress" | "done" | "dismissed" },
+  });
+  if (!data) return { error: statusProblem(response.status) };
+  refresh();
+  return { saved: true };
 }
