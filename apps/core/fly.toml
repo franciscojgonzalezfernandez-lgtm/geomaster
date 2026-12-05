@@ -7,7 +7,7 @@
 # SUGGESTIONS_ENABLED (optional: AI prompt suggestions are on when ANTHROPIC_API_KEY is set; false turns them off),
 # RECOMMENDATIONS_WRITER_ENABLED (recommendations T4: agent-written text, uses ANTHROPIC_API_KEY),
 # OTEL_EXPORTER_OTLP_HEADERS (Langfuse auth; scripts/set-langfuse-secret.sh),
-# PLAN_GRANTS (optional email=planId list, accounts-projects T16).
+# PLAN_GRANTS (optional email=planId list, accounts-projects T16), SENTRY_DSN (optional, ADR-0012).
 app = "geomaster-core"
 primary_region = "fra"
 
