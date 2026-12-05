@@ -59,6 +59,18 @@ export async function startScan(locale: string, projectId: string, _prev: StartS
   return {};
 }
 
+/** Retry a finished scan's failed answers now (REQ-20); its report is rebuilt when they finish. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the previous state first
+export async function retryScan(locale: string, scanId: string, _prev: StartScanState): Promise<StartScanState> {
+  const core = await coreOrSignIn(locale);
+  const { data, error } = await core.POST("/v1/scans/{scanId}/retry", {
+    params: { path: { scanId } },
+  });
+  if (!data) return { error: scanRefusal(error) };
+  refresh();
+  return {};
+}
+
 /** Suggest, store and analyse in the background (onboarding-agent REQ-24); the page polls the pack. */
 export async function startPromptPack(locale: string, projectId: string): Promise<{ error?: "generic" }> {
   const core = await coreOrSignIn(locale);

@@ -6,7 +6,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 
 /**
- * Runs {@link WeeklyScanScheduler} on a cron (default: minute 7 of every hour, UTC). Off with
+ * Runs {@link WeeklyScanScheduler} on a cron (default: minute 7 of every hour, UTC) and the
+ * {@link ScanRepairer} sweep every 10 minutes. Off with
  * {@code geomaster.scan.scheduler.enabled=false}, as in tests, which call {@code runOnce()} themselves.
  */
 @Configuration
@@ -15,9 +16,18 @@ import org.springframework.scheduling.annotation.Scheduled;
 class ScanSchedulerConfig {
 
     private final WeeklyScanScheduler scheduler;
+    private final ScanRepairer repairer;
 
-    ScanSchedulerConfig(WeeklyScanScheduler scheduler) {
+    ScanSchedulerConfig(WeeklyScanScheduler scheduler, ScanRepairer repairer) {
         this.scheduler = scheduler;
+        this.repairer = repairer;
+    }
+
+    /** Reopen scans whose answers or extractions failed (REQ-19); soon after boot, then every 10 min. */
+    @Scheduled(initialDelayString = "${geomaster.scan.repair.initial-delay:60s}",
+               fixedDelayString = "${geomaster.scan.repair.interval:10m}")
+    void repair() {
+        repairer.repairDue();
     }
 
     @Scheduled(cron = "${geomaster.scan.scheduler.cron:0 7 * * * *}", zone = "UTC")

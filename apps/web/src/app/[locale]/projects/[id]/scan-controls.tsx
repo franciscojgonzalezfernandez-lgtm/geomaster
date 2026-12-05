@@ -43,6 +43,27 @@ export function ScanButton({
   );
 }
 
+/**
+ * "Retry failed answers" on a finished scan with failures (REQ-20). Core also retries them on its own
+ * (REQ-19); this is for a user who fixed the cause and does not want to wait.
+ */
+export function RetryButton({ action }: { action: (prev: StartScanState) => Promise<StartScanState> }) {
+  const t = useTranslations("Project");
+  const [state, formAction, pending] = useActionState(action, {});
+  return (
+    <form action={formAction} className="flex flex-col items-start gap-2">
+      <button type="submit" disabled={pending} className={ui.buttonSecondary}>
+        {pending ? t("retrying") : t("retryFailed")}
+      </button>
+      {state.error && (
+        <p role="alert" className={ui.error}>
+          {t(`refusals.${state.error}`)}
+        </p>
+      )}
+    </form>
+  );
+}
+
 /** Re-renders the server page every few seconds while a scan is queued or running (REQ-17 progress). */
 export function AutoRefresh({ active, intervalMs = 3000 }: { active: boolean; intervalMs?: number }) {
   const router = useRouter();

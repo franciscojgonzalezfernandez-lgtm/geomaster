@@ -95,9 +95,12 @@
       "queued": "Queued",
       "running": "Running",
       "completed": "Completed",
-      "partial": "Partially completed",
+      "partial": "Completed, some answers missing",
       "failed": "Failed"
     },
+    "retryFailed": "Retry missing answers",
+    "retrying": "Retrying…",
+    "retryHint": "{count, plural, one {# answer is missing. We retry it automatically over the next hours, or you can retry now.} other {# answers are missing. We retry them automatically over the next hours, or you can retry now.}}",
     "refusals": {
       "already_active": "A scan is already running for this project.",
       "frequency": "Your plan does not allow another scan yet.",
@@ -105,6 +108,7 @@
       "project_inactive": "This project is paused or archived.",
       "no_prompts": "We couldn't prepare prompts for this project. Add one, then scan again.",
       "no_engines": "No AI engine is available for your plan right now.",
+      "nothing_to_retry": "Nothing left to retry in this scan.",
       "generic": "The scan could not be started. Try again in a moment."
     },
     "promptsTitle": "Prompts",
@@ -175,7 +179,7 @@
     "emptyBody": "Run your first scan to measure how ChatGPT, Gemini and Claude mention your brand. No prompts yet? GEOMASTER suggests them for you.",
     "emptyScanning": "Your first scan is running. The score appears here when it finishes.",
     "basedOn": "Based on {answers, plural, one {# answer} other {# answers}} from the last {scans, plural, one {# scan} other {# scans}}.",
-    "partialScans": "{count, plural, one {# scan in this window finished partially.} other {# scans in this window finished partially.}}",
+    "partialScans": "{count, plural, one {# scan in this window is missing some answers; they are retried automatically.} other {# scans in this window are missing some answers; they are retried automatically.}}",
     "withoutData": "{count, plural, one {# answer has no data yet.} other {# answers have no data yet.}}",
     "trendAfterSecond": "The trend appears after your second scan.",
     "latestOnly": "Your plan shows the latest result only. Upgrade to see the trend.",

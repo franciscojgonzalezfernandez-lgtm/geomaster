@@ -1,6 +1,6 @@
 package com.geomaster.core.scan;
 
-/** A scan was not started; {@link #reason()} says why (mapped to HTTP by the scans API, T6). */
+/** A scan was not started or reopened; {@link #reason()} says why (mapped to HTTP by the scans API, T6). */
 public final class ScanRefusedException extends RuntimeException {
 
     public enum Reason {
@@ -15,7 +15,9 @@ public final class ScanRefusedException extends RuntimeException {
         /** Nothing to ask: no active prompts in the measured languages. */
         NO_PROMPTS,
         /** No engine the plan allows is enabled in configuration. */
-        NO_ENGINES
+        NO_ENGINES,
+        /** REQ-20: a retry was asked for a scan with no failed answer or extraction left to retry. */
+        NOTHING_TO_RETRY
     }
 
     private final Reason reason;

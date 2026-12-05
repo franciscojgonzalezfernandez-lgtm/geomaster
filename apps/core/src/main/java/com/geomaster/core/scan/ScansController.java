@@ -44,6 +44,16 @@ public class ScansController {
         return service.list(projectId);
     }
 
+    @Operation(operationId = "retryScan", summary = "Retry a finished scan's failed answers and extractions now; its report is rebuilt when they finish")
+    @ApiResponse(responseCode = "200", description = "Scan reopened")
+    @ApiResponse(responseCode = "401", description = "Missing or invalid service token", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "No such scan in this account", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Nothing reopened; `reason` is one of already_active, nothing_to_retry", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @PostMapping("/v1/scans/{scanId}/retry")
+    public ScanView retry(@PathVariable UUID scanId) {
+        return service.retry(scanId);
+    }
+
     @Operation(operationId = "getScan", summary = "A scan with its progress per engine and its cost")
     @ApiResponse(responseCode = "200", description = "Scan")
     @ApiResponse(responseCode = "401", description = "Missing or invalid service token", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
