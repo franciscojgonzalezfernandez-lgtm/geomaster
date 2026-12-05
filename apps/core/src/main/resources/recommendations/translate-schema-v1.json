@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "whyItMatters", "startHere", "assumptions"],
+  "properties": {
+    "title": { "type": "string" },
+    "whyItMatters": { "type": "string" },
+    "startHere": { "type": "string" },
+    "assumptions": { "type": "array", "items": { "type": "string" } }
+  }
+}

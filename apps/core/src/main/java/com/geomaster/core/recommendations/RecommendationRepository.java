@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -197,6 +198,29 @@ public class RecommendationRepository {
                 .param("out", Math.toIntExact(c.outputTokens())).param("cost", c.costChf() == null ? BigDecimal.ZERO : c.costChf())
                 .param("pv", c.priceVersion()).param("lat", Math.toIntExact(Math.min(c.latencyMs(), Integer.MAX_VALUE)))
                 .param("outcome", c.outcome()).update();
+    }
+
+    /** Cost record of a translation call, which belongs to no run (REQ-10). */
+    public void recordTranslation(UUID accountId, UUID projectId, Call c) {
+        recordCall(new Run(null, accountId, projectId, null, 0), c);
+    }
+
+    /** The stored text of a recommendation, as JSON. */
+    public Optional<String> text(UUID accountId, UUID id) {
+        return db.sql("SELECT text::text FROM recommendation WHERE account_id = :a AND id = :id")
+                .param("a", accountId).param("id", id).query(String.class).optional();
+    }
+
+    /**
+     * Caches a translation under {@code text.locales.<locale>} (REQ-9). Only model text is translated, and
+     * an existing entry is never overwritten, so a concurrent translation or a newer write wins.
+     */
+    public boolean addTranslation(UUID accountId, UUID id, String locale, String body) {
+        return db.sql("""
+                UPDATE recommendation SET text = jsonb_set(text, ARRAY['locales', CAST(:locale AS text)], CAST(:body AS jsonb))
+                WHERE account_id = :a AND id = :id AND text ->> 'source' = 'model' AND (text -> 'locales' -> CAST(:locale AS text)) IS NULL
+                """)
+                .param("locale", locale).param("body", body).param("a", accountId).param("id", id).update() > 0;
     }
 
     /** Marks a finished run whose agent call failed, so the failure is visible next to the run (REQ-8). */

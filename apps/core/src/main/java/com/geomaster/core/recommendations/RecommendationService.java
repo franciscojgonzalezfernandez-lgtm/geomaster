@@ -57,11 +57,13 @@ public class RecommendationService {
     private final AccountRepository accounts;
     private final Plans plans;
     private final AffectedPresence presence;
+    private final TranslationService translations;
     private final JsonMapper json = JsonMapper.builder().build();
 
     public RecommendationService(RecommendationReadRepository repo, AccountRepository accounts, Plans plans,
-                                 AffectedPresence presence) {
+                                 AffectedPresence presence, TranslationService translations) {
         this.presence = presence;
+        this.translations = translations;
         this.repo = repo;
         this.accounts = accounts;
         this.plans = plans;
@@ -99,6 +101,7 @@ public class RecommendationService {
                 continue;
             }
             RecommendationSummary summary = summary(s, lang);
+            translateIfMissing(account, projectId, s.id(), summary, lang);
             if ((type == null || type.equals(s.type())) && (locale == null || locale.equals(s.locale()))
                     && (engine == null || summary.engines().contains(engine))) {
                 items.add(summary);
@@ -111,7 +114,7 @@ public class RecommendationService {
     public RecommendationDetail get(UUID projectId, UUID id, String acceptLanguage) {
         UUID account = TenantContext.accountId();
         project(account, projectId);
-        return detail(account, stored(account, projectId, id), language(acceptLanguage));
+        return detail(account, projectId, stored(account, projectId, id), language(acceptLanguage));
     }
 
     public RecommendationDetail changeStatus(UUID projectId, UUID id, String to, String acceptLanguage) {
@@ -135,7 +138,7 @@ public class RecommendationService {
             throw new RecommendationTransitionException(Kind.INVALID_TRANSITION,
                     "The recommendation changed meanwhile; reload it");
         }
-        return detail(account, stored(account, projectId, id), language(acceptLanguage));
+        return detail(account, projectId, stored(account, projectId, id), language(acceptLanguage));
     }
 
     /** Own-brand presence over the affected answers in the current window (REQ-13). */
@@ -179,6 +182,13 @@ public class RecommendationService {
         return "en";
     }
 
+    /** Model text served in another language than asked: translate it once for next time (REQ-9). */
+    private void translateIfMissing(UUID account, UUID projectId, UUID id, RecommendationSummary summary, String lang) {
+        if ("model".equals(summary.textSource()) && !lang.equals(summary.textLocale())) {
+            translations.request(account, projectId, id, lang);
+        }
+    }
+
     /** The text in {@code lang}, else the first language stored; null for template text. */
     record Text(String source, String locale, JsonNode body) {
     }
@@ -211,8 +221,10 @@ public class RecommendationService {
                 text.body() == null ? null : text.body().path("title").asString());
     }
 
-    private RecommendationDetail detail(UUID account, RecommendationReadRepository.Stored s, String lang) {
+    private RecommendationDetail detail(UUID account, UUID projectId, RecommendationReadRepository.Stored s,
+                                        String lang) {
         RecommendationSummary summary = summary(s, lang);
+        translateIfMissing(account, projectId, s.id(), summary, lang);
         Text text = text(s.text(), lang);
 
         List<UUID> units = new ArrayList<>();
