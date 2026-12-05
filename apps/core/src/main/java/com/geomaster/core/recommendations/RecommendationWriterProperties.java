@@ -1,6 +1,7 @@
 package com.geomaster.core.recommendations;
 
 import com.geomaster.core.providers.ProvidersProperties;
+import com.geomaster.core.providers.claude.ClaudeAdapter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.time.Duration;
@@ -29,7 +30,10 @@ public record RecommendationWriterProperties(
     public RecommendationWriterProperties {
         model = model == null ? "claude-sonnet-5-5" : model;
         effort = effort == null ? "low" : effort;
-        thinking = thinking == null ? "disabled" : thinking;
+        thinking = thinking == null ? "adaptive" : thinking;
+        if ("disabled".equals(thinking) && ClaudeAdapter.rejectsDisabledThinking(model)) {
+            throw new IllegalArgumentException("geomaster.recommendations.writer.thinking=disabled is rejected by " + model);
+        }
         maxTokens = maxTokens == null ? 8000 : maxTokens;
         timeout = timeout == null ? Duration.ofSeconds(120) : timeout;
         maxWritten = maxWritten == null ? 8 : maxWritten;

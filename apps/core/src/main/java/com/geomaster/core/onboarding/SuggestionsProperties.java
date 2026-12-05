@@ -1,6 +1,7 @@
 package com.geomaster.core.onboarding;
 
 import com.geomaster.core.providers.ProvidersProperties;
+import com.geomaster.core.providers.claude.ClaudeAdapter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.time.Duration;
@@ -32,7 +33,10 @@ public record SuggestionsProperties(
         enabled = SuggestionsEnabledCondition.enabled(enabled == null ? null : enabled.toString(), apiKey);
         model = model == null ? "claude-sonnet-5-5" : model;
         effort = effort == null ? "low" : effort;
-        thinking = thinking == null ? "disabled" : thinking;
+        thinking = thinking == null ? "adaptive" : thinking;
+        if ("disabled".equals(thinking) && ClaudeAdapter.rejectsDisabledThinking(model)) {
+            throw new IllegalArgumentException("geomaster.suggestions.thinking=disabled is rejected by " + model);
+        }
         maxTokens = maxTokens == null ? 6000 : maxTokens;
         timeout = timeout == null ? Duration.ofSeconds(90) : timeout;
         maxPerLanguage = maxPerLanguage == null ? 30 : maxPerLanguage;
