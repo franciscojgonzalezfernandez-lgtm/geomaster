@@ -131,3 +131,70 @@ export async function seedScoredProject(domain: string): Promise<Seeded> {
     c.release();
   }
 }
+
+export type SeededRecommendation = { id: string; title: string };
+
+/**
+ * Seeds a finished recommendation run and one open, model-written `close_competitor_gap`
+ * recommendation on the scan from `seedScoredProject` (recommendations T8): its affected cells,
+ * evidence quote and English text point at the seeded prompt and answers.
+ */
+export async function seedRecommendation(projectId: string, rivalName: string): Promise<SeededRecommendation> {
+  const title = `Win the comparison answers that name ${rivalName}`;
+  const c = await pool.connect();
+  try {
+    await c.query("BEGIN");
+    const { rows: [scan] } = await c.query<{ id: string; account_id: string }>(
+      "SELECT id, account_id FROM scan WHERE project_id = $1 ORDER BY created_at DESC LIMIT 1",
+      [projectId],
+    );
+    if (!scan) throw new Error(`no scan for ${projectId}`);
+    const a = scan.account_id;
+    const { rows: [unit] } = await c.query<{ id: string; prompt_id: string; answer_text: string }>(
+      `SELECT u.id, u.prompt_id, l.answer_text FROM scan_unit u JOIN llm_call l ON l.id = u.llm_call_id
+       WHERE u.scan_id = $1 AND u.engine = 'openai' AND l.answer_text LIKE $2 ORDER BY u.sample LIMIT 1`,
+      [scan.id, `${rivalName} is a popular%`],
+    );
+    await c.query(
+      `INSERT INTO recommendation_run (account_id, project_id, scan_id, status, candidates, written, finished_at)
+       VALUES ($1, $2, $3, 'done', 1, 1, now())`,
+      [a, projectId, scan.id],
+    );
+    const affected = {
+      answers: 40,
+      cells: [
+        { promptId: unit.prompt_id, engine: "openai", locale: "en", answers: 20, ownNamed: 10 },
+        { promptId: unit.prompt_id, engine: "gemini", locale: "en", answers: 20, ownNamed: 10 },
+      ],
+    };
+    const evidence = [{ unitId: unit.id, quote: unit.answer_text, source: "model" }];
+    const text = {
+      source: "model",
+      locales: {
+        en: {
+          title,
+          whyItMatters: `${rivalName} is named first whenever the AIs compare schools in Flumserberg.`,
+          startHere: "Publish a comparison page that answers the seeded prompt directly.",
+          assumptions: ["Comparison prompts keep the same sources next scan."],
+        },
+      },
+    };
+    const { rows: [rec] } = await c.query<{ id: string }>(
+      `INSERT INTO recommendation (account_id, project_id, key, type, target, measurement_locale, priority, priority_label,
+                                   impact, effort, confidence, points_low, points_high, affected, evidence, text,
+                                   first_scan_id, last_scan_id)
+       VALUES ($1, $2, $3, 'close_competitor_gap', $4::jsonb, 'en', 3.5, 'p1', 'high', 'high', 'high', 2.5, 6.0,
+               $5::jsonb, $6::jsonb, $7::jsonb, $8, $8) RETURNING id`,
+      [a, projectId, `close_competitor_gap:en:competitor=${rivalName}:topic=comparison`,
+        JSON.stringify({ competitor: rivalName, topic: "comparison" }), JSON.stringify(affected),
+        JSON.stringify(evidence), JSON.stringify(text), scan.id],
+    );
+    await c.query("COMMIT");
+    return { id: rec.id, title };
+  } catch (e) {
+    await c.query("ROLLBACK");
+    throw e;
+  } finally {
+    c.release();
+  }
+}

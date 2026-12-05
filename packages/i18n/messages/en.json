@@ -494,6 +494,8 @@
         "why": "Some technical checks failed, which makes your site harder for AIs to read.",
         "start": "Open the technical checks and fix the first failing one."
       }
-    }
+    },
+    "opportunities": "Opportunities",
+    "shownOf": "Showing {shown} of {total}"
   }
 }

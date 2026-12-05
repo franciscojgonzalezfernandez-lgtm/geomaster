@@ -5,10 +5,12 @@ import { Suspense } from "react";
 import { InsufficientData, RangeStat } from "@/components/ui/data";
 import { Outlook } from "@/components/ui/outlook";
 import { ui } from "@/components/ui/styles";
+import { Link } from "@/i18n/navigation";
 import { coreFor } from "@/lib/core";
 import { parseFilters, periodFrom, scoreQuery, type Filters } from "@/lib/filters";
 import { currentLocale } from "@/lib/locale";
 import { outlookSeries, windowNotes } from "@/lib/overview";
+import { pointsScale } from "@/lib/recommendations";
 import { isActiveScan } from "@/lib/scan-errors";
 import { requireSession } from "@/lib/session";
 
@@ -16,6 +18,7 @@ import { startScan } from "./actions";
 import { Breakdown } from "./breakdown";
 import { FilterBar } from "./filter-bar";
 import { BackLink, ProjectFrame } from "./project-frame";
+import { RecommendationCard } from "./recommendations/card";
 import { ScanButton } from "./scan-controls";
 
 type Change = components["schemas"]["Change"];
@@ -82,7 +85,51 @@ async function Overview({
       <Suspense key={JSON.stringify(filters)} fallback={<CardLoading />}>
         <OutlookCard core={core} locale={locale} projectId={id} active={active} filters={filters} />
       </Suspense>
+      <Suspense fallback={<CardLoading />}>
+        <Opportunities core={core} locale={locale} projectId={id} />
+      </Suspense>
     </ProjectFrame>
+  );
+}
+
+/** Top 3 open recommendations as "Opportunities" (recommendations T8, REQ-22); "3 of N" when the plan hides some. */
+async function Opportunities({ core, locale, projectId }: { core: Core; locale: string; projectId: string }) {
+  const [t, view] = await Promise.all([
+    getTranslations("Recommendations"),
+    core.GET("/v1/projects/{projectId}/recommendations", {
+      params: { path: { projectId }, query: { status: "open" }, header: { "Accept-Language": locale } },
+    }),
+  ]);
+  const v = view.data;
+  // No run yet or too few answers: the Outlook card already explains the state; stay quiet here.
+  if (!v || v.state !== "ready" || (v.items ?? []).length === 0) return null;
+  const items = v.items ?? [];
+  const top = items.slice(0, 3);
+  const hidden = v.hiddenByPlan ?? 0;
+  const max = pointsScale(top);
+  return (
+    <section aria-labelledby="opportunities-heading" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="opportunities-heading" className={ui.h2}>
+          {t("opportunities")}
+        </h2>
+        <Link href={`/projects/${projectId}/recommendations`} className={`${ui.link} text-sm`}>
+          {t("back")}
+        </Link>
+      </div>
+      <ol className="flex flex-col gap-3">
+        {top.map((rec) => (
+          <li key={rec.id}>
+            <RecommendationCard locale={locale} projectId={projectId} rec={rec} max={max} verification={v.verification ?? false} />
+          </li>
+        ))}
+      </ol>
+      {hidden > 0 && (
+        <p className={`${ui.card} text-sm text-fg-2`}>
+          {t("shownOf", { shown: top.length, total: items.length + hidden })} · {t("hiddenByPlan", { count: hidden })}
+        </p>
+      )}
+    </section>
   );
 }
 

@@ -494,6 +494,8 @@
         "why": "Certaines vérifications techniques ont échoué, ce qui rend votre site plus difficile à lire pour les IA.",
         "start": "Ouvrez les vérifications techniques et corrigez la première en échec."
       }
-    }
+    },
+    "opportunities": "Opportunités",
+    "shownOf": "{shown} sur {total} affichées"
   }
 }

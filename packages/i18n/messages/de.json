@@ -494,6 +494,8 @@
         "why": "Einige technische Prüfungen sind fehlgeschlagen; das macht Ihre Website für KIs schwerer lesbar.",
         "start": "Öffnen Sie die technischen Prüfungen und beheben Sie die erste fehlgeschlagene."
       }
-    }
+    },
+    "opportunities": "Chancen",
+    "shownOf": "{shown} von {total} angezeigt"
   }
 }
