@@ -2,6 +2,7 @@ package com.geomaster.core.scan;
 
 import com.geomaster.core.accounts.AccountRepository;
 import com.geomaster.core.api.NotFoundException;
+import com.geomaster.core.onboarding.PromptSuggestionService;
 import com.geomaster.core.tenant.TenantContext;
 import org.springframework.stereotype.Service;
 
@@ -17,16 +18,23 @@ public class ScanService {
     private final ScanPlanner planner;
     private final ScanReadRepository scans;
     private final AccountRepository accounts;
+    private final PromptSuggestionService suggestions;
 
-    public ScanService(ScanPlanner planner, ScanReadRepository scans, AccountRepository accounts) {
+    public ScanService(ScanPlanner planner, ScanReadRepository scans, AccountRepository accounts,
+                       PromptSuggestionService suggestions) {
         this.planner = planner;
         this.scans = scans;
         this.accounts = accounts;
+        this.suggestions = suggestions;
     }
 
-    /** Manual start: the planner enforces frequency, one active scan and the budget guard. */
+    /**
+     * Manual start: the planner enforces frequency, one active scan and the budget guard. A project
+     * without prompts gets a suggested set first (onboarding-agent REQ-21), outside the planner's transaction.
+     */
     public ScanView start(UUID projectId) {
         requireMembership();
+        suggestions.fillIfEmpty(projectId);
         ScanPlan plan = planner.start(TenantContext.accountId(), projectId, ScanPlanner.Trigger.MANUAL);
         return scans.find(plan.scanId()).orElseThrow(() -> new IllegalStateException("scan vanished: " + plan.scanId()));
     }

@@ -42,6 +42,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Prompt suggestions and batch accept over a real Postgres with a scripted model (onboarding-agent T1, T2). */
 @Import(PromptSuggestionsApiTest.Fakes.class)
 @TestPropertySource(properties = {
+        "geomaster.providers.real-adapters=false",
+        "geomaster.scan.worker.enabled=false",
+        "geomaster.providers.engines.openai.enabled=true",
+        "geomaster.providers.engines.openai.model=test-openai",
         "geomaster.suggestions.max-per-language=12",
         "geomaster.suggestions.prices.version=test",
         "geomaster.suggestions.prices.input-per-million-usd=2",
@@ -253,5 +257,48 @@ class PromptSuggestionsApiTest extends ApiTestSupport {
                 .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.limit").value("prompts"));
         mvc.perform(get("/v1/projects/" + project + "/prompts").header("Authorization", s.token()))
                 .andExpect(jsonPath("$", hasSize(2)));
+    }
+
+    ResultActions scan(Session s, UUID project) throws Exception {
+        return mvc.perform(post("/v1/projects/" + project + "/scans").header("Authorization", s.token()));
+    }
+
+    int activePrompts(UUID project) {
+        return db.sql("SELECT count(*) FROM prompt WHERE project_id = :p AND deleted_at IS NULL")
+                .param("p", project).query(Integer.class).single();
+    }
+
+    @Test
+    void scanWithoutPromptsSuggestsAndStoresThemFirst() throws Exception {
+        Session s = signIn();
+        UUID project = project(s, "pro", "[\"de\"]");
+        scan(s, project).andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("queued"));
+        assertEquals(12, activePrompts(project)); // max-per-language caps the single language (REQ-21)
+        assertEquals(1, CALLS.get());
+        int units = db.sql("SELECT count(*) FROM scan_unit u JOIN scan c ON c.id = u.scan_id WHERE c.project_id = :p")
+                .param("p", project).query(Integer.class).single();
+        assertTrue(units >= 12);
+    }
+
+    @Test
+    void scanWithPromptsNeverSuggests() throws Exception {
+        Session s = signIn();
+        UUID project = project(s, "pro", "[\"de\"]");
+        accept(s, project, "{\"prompts\":[{\"locale\":\"de\",\"topic\":\"reviews\",\"text\":\"Meine Frage\"}]}")
+                .andExpect(status().isCreated());
+        scan(s, project).andExpect(status().isCreated());
+        assertEquals(0, CALLS.get()); // REQ-23
+        assertEquals(1, activePrompts(project));
+    }
+
+    @Test
+    void scanWithoutPromptsIsRefusedWhenSuggestionsFail() throws Exception {
+        behaviour = r -> {
+            throw new ProviderException("HTTP 529: overloaded", true, null);
+        };
+        Session s = signIn();
+        UUID project = project(s, "pro", "[\"de\"]");
+        scan(s, project).andExpect(status().isConflict()).andExpect(jsonPath("$.reason").value("no_prompts")); // REQ-22
+        assertEquals(0, activePrompts(project));
     }
 }

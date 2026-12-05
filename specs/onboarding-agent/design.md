@@ -106,3 +106,15 @@ unlimited plans.
 - `OpenApiContractTest`: contract regenerated in the same PR.
 - Web unit (`vitest`): grouping, payload of edited/selected items, problem mapping; `messages.test.ts`
   keeps EN/DE/FR/ES keys aligned.
+
+## Scan without prompts (T8, REQ-21..REQ-23)
+
+`ScanService.start` calls `PromptSuggestionService.fillIfEmpty(projectId)` before `ScanPlanner.start`.
+When the project has no active prompt and a suggester is configured, it runs the same suggestion
+path as the endpoint and stores every suggestion through `PromptService.createAll` (its own
+transaction; the LLM calls stay outside any transaction). `SuggestionsUnavailableException` and
+`PlanLimitExceededException` are logged and swallowed, so the planner refuses with `no_prompts`
+exactly as before. The web "Scan now" button is unchanged; on a first scan its pending label says
+prompts are being prepared, since the request can take up to a minute. The weekly scheduler does not
+auto-suggest: it only picks projects that already have active prompts (`WeeklyScanScheduler`), and a
+project gets them on its first manual scan.

@@ -106,7 +106,7 @@ async function PromptsDetail({
           <h2 id="scans-heading" className={`${ui.h2} scroll-mt-24`}>
             {t("scansTitle")}
           </h2>
-          <ScanButton action={startScan.bind(null, locale, id)} active={active} />
+          <ScanButton action={startScan.bind(null, locale, id)} active={active} firstScan={scans.data.length === 0} />
         </div>
         {scans.data.length === 0 ? (
           <p className={muted}>{t("scansEmpty")}</p>
