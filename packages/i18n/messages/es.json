@@ -148,31 +148,17 @@
     },
     "suggestions": {
       "title": "Prompts sugeridos",
-      "intro": "GEOMASTER lee tu web y propone las preguntas que tus clientes hacen a los asistentes de IA, en cada idioma que mides y en los seis temas. Revísalas y edítalas antes de añadirlas; puedes seguir escribiendo las tuyas abajo.",
-      "suggest": "Sugerir prompts",
-      "again": "Sugerir de nuevo",
-      "suggesting": "Sugiriendo…",
-      "progress": "Estamos leyendo tu web y redactando preguntas. Tarda hasta un minuto.",
-      "basedOn": "Basado en: {brand} · {category} · {location}",
-      "siteNotRead": "No se pudo leer tu página de inicio, así que estas sugerencias se basan solo en tu dominio y ubicación.",
-      "selectedCount": "{selected} de {total} seleccionados",
-      "selectAll": "Seleccionar todo",
-      "selectNone": "No seleccionar ninguno",
-      "includeLabel": "Incluir: {text}",
-      "editLabel": "Editar prompt sugerido",
-      "accept": "Añadir {count, plural, one {# prompt} other {# prompts}}",
-      "accepting": "Añadiendo…",
-      "discard": "Descartar",
-      "accepted": "{created, plural, one {# prompt añadido} other {# prompts añadidos}}.{skipped, plural, =0 {} one { # ya estaba en seguimiento.} other { # ya estaban en seguimiento.}}",
+      "intro": "GEOMASTER lee tu web, escribe las preguntas que tus clientes hacen a los asistentes de IA en cada idioma que mides, las añade a tus prompts y lanza el análisis. Puedes salir de esta página mientras tanto y seguir escribiendo tus propios prompts abajo.",
+      "suggest": "Sugerir y analizar",
+      "running": "En curso…",
+      "progress": "Estamos leyendo tu web, escribiendo prompts y lanzando el análisis. Tarda hasta un minuto y puedes salir de la página mientras tanto.",
+      "added": "{created, plural, one {# prompt añadido} other {# prompts añadidos}}.",
+      "analysisStarted": "El análisis ha empezado. Los resultados aparecen cuando termine el escaneo.",
       "errors": {
-        "promptsLimit": "Tu plan permite {allowed, plural, one {# prompt} other {# prompts}} y todos están en uso. Borra algunos o mejora tu plan para recibir sugerencias.",
+        "promptsLimit": "Todos los prompts de tu plan están en uso, así que no se añadió ninguno nuevo.",
         "unavailable": "Las sugerencias no están disponibles ahora mismo. Inténtalo de nuevo en un momento o añade prompts a mano.",
-        "generic": "No se pudieron cargar las sugerencias. Inténtalo de nuevo en un momento."
-      },
-      "acceptErrors": {
-        "promptsLimit": "Tu plan permite {allowed, plural, one {# prompt} other {# prompts}}. Desmarca algunas sugerencias o borra prompts primero.",
-        "invalid": "Un prompt seleccionado está vacío o es demasiado largo. Corrígelo e inténtalo de nuevo.",
-        "generic": "No se pudieron añadir los prompts. Inténtalo de nuevo en un momento."
+        "interrupted": "La ejecución se interrumpió. Inténtalo de nuevo.",
+        "generic": "Algo ha fallado. Inténtalo de nuevo en un momento."
       }
     }
   },

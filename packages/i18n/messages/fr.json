@@ -148,31 +148,17 @@
     },
     "suggestions": {
       "title": "Prompts suggérés",
-      "intro": "GEOMASTER lit votre site et propose les questions que vos clients posent aux assistants IA, dans chaque langue mesurée et sur les six thèmes. Relisez-les et modifiez-les avant de les ajouter ; vous pouvez toujours écrire les vôtres ci-dessous.",
-      "suggest": "Suggérer des prompts",
-      "again": "Suggérer à nouveau",
-      "suggesting": "Suggestion en cours…",
-      "progress": "Nous lisons votre site et rédigeons les questions. Cela prend jusqu’à une minute.",
-      "basedOn": "Sur la base de : {brand} · {category} · {location}",
-      "siteNotRead": "Votre page d’accueil n’a pas pu être lue : ces suggestions reposent uniquement sur votre domaine et votre localisation.",
-      "selectedCount": "{selected} sur {total} sélectionnés",
-      "selectAll": "Tout sélectionner",
-      "selectNone": "Ne rien sélectionner",
-      "includeLabel": "Inclure : {text}",
-      "editLabel": "Modifier le prompt suggéré",
-      "accept": "Ajouter {count, plural, one {# prompt} other {# prompts}}",
-      "accepting": "Ajout en cours…",
-      "discard": "Ignorer",
-      "accepted": "{created, plural, one {# prompt ajouté} other {# prompts ajoutés}}.{skipped, plural, =0 {} one { # était déjà suivi.} other { # étaient déjà suivis.}}",
+      "intro": "GEOMASTER lit votre site, rédige les questions que vos clients posent aux assistants IA dans chaque langue mesurée, les ajoute à vos prompts et lance l’analyse. Vous pouvez quitter cette page pendant ce temps et continuer à écrire vos propres prompts ci-dessous.",
+      "suggest": "Suggérer et analyser",
+      "running": "En cours…",
+      "progress": "Nous lisons votre site, rédigeons les prompts et lançons l’analyse. Cela prend jusqu’à une minute ; vous pouvez quitter la page entre-temps.",
+      "added": "{created, plural, one {# prompt ajouté} other {# prompts ajoutés}}.",
+      "analysisStarted": "L’analyse a démarré. Les résultats s’affichent à la fin du scan.",
       "errors": {
-        "promptsLimit": "Votre forfait permet {allowed, plural, one {# prompt} other {# prompts}} et tous sont utilisés. Supprimez-en ou changez de forfait pour obtenir des suggestions.",
+        "promptsLimit": "Tous les prompts de votre offre sont utilisés : aucun nouveau n’a été ajouté.",
         "unavailable": "Les suggestions ne sont pas disponibles pour le moment. Réessayez dans un instant ou ajoutez des prompts à la main.",
-        "generic": "Les suggestions n’ont pas pu être chargées. Réessayez dans un instant."
-      },
-      "acceptErrors": {
-        "promptsLimit": "Votre forfait permet {allowed, plural, one {# prompt} other {# prompts}}. Décochez des suggestions ou supprimez d’abord des prompts.",
-        "invalid": "Un prompt sélectionné est vide ou trop long. Corrigez-le et réessayez.",
-        "generic": "Les prompts n’ont pas pu être ajoutés. Réessayez dans un instant."
+        "interrupted": "L’exécution a été interrompue. Réessayez.",
+        "generic": "Une erreur s’est produite. Réessayez dans un instant."
       }
     }
   },

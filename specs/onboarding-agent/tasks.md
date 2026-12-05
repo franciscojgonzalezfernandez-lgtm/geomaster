@@ -16,7 +16,7 @@ One task ≈ one PR (< 400 changed lines where possible). 🔑 = needs `ANTHROPI
       core, then starts the scan; first-scan button copy says it is preparing prompts. (REQ-21..REQ-23)
 - [x] T9 — Core prompt pack: `V12__prompt_pack_run.sql`, `PromptPackService` (virtual thread; suggest → store →
       scan; boot recovery), `POST|GET /v1/projects/{projectId}/prompt-pack`, contract regenerated. (REQ-24..REQ-27)
-- [ ] T10 — Web: "Suggest prompts" starts the pack; a status banner on the project and Prompts pages polls while
+- [x] T10 — Web: "Suggest prompts" starts the pack; a status banner on the project and Prompts pages polls while
       it runs and survives navigation; localized outcomes in EN/DE/FR/ES. (REQ-24, REQ-26, REQ-27)
 - [ ] T5 — Store and confirm the inferred profile at project creation. (REQ-18)
 - [ ] T6 — Competitor suggestions within `competitorsPerDomain`. (REQ-19)
