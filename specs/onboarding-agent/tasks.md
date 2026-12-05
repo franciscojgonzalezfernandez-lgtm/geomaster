@@ -10,7 +10,7 @@ One task ≈ one PR (< 400 changed lines where possible). 🔑 = needs `ANTHROPI
       T1 and T2 ship in one PR: both regenerate `packages/api-contract`, and PRs are never stacked.
 - [x] T3 — Web: "Suggest prompts" on the project page, editable checklist, accept selected / all,
       localized errors, EN/DE/FR/ES strings. (REQ-15..REQ-17)
-- [ ] T4 — 🔑 Enable in production (`SUGGESTIONS_ENABLED=true`), live check on rideflumserberg.ch,
+- [ ] T4 — 🔑 Enable in production (on by default when `ANTHROPIC_API_KEY` is set; `SUGGESTIONS_ENABLED=true` set 2026-12-05), live check on rideflumserberg.ch,
       record real cost per language in this file. (REQ-8)
 - [x] T8 — Scan without prompts: "Scan now" on a project with no prompts suggests and stores the set in
       core, then starts the scan; first-scan button copy says it is preparing prompts. (REQ-21..REQ-23)
