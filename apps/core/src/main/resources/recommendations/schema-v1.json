@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["recommendations"],
+  "properties": {
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "whyItMatters", "startHere", "assumptions", "evidence"],
+        "properties": {
+          "id": { "type": "string", "description": "The candidate id, exactly as given." },
+          "title": { "type": "string", "description": "Imperative action, at most 90 characters." },
+          "whyItMatters": { "type": "string", "description": "1-3 sentences, at most 400 characters." },
+          "startHere": { "type": "string", "description": "First concrete step, at most 300 characters." },
+          "assumptions": { "type": "array", "items": { "type": "string" } },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["unitId", "quote"],
+            "properties": {
+              "unitId": { "type": "string", "description": "unitId of the excerpt the quote comes from, or empty." },
+              "quote": { "type": "string", "description": "Verbatim quote from that excerpt, or empty." }
+            }
+          }
+        }
+      }
+    }
+  }
+}

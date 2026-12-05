@@ -5,8 +5,11 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -134,6 +137,71 @@ public class RecommendationRepository {
                 .param("high", dec(r.pointsHigh(), 1)).param("affected", r.affected()).param("evidence", r.evidence())
                 .param("text", r.text()).param("scan", run.scanId())
                 .update() > 0;
+    }
+
+    /**
+     * Replaces template text and evidence with the agent's for a still-open recommendation of this
+     * run's scan; rows already written by a model, or no longer open, are left alone.
+     */
+    public boolean writeText(Run run, String key, String text, String evidence) {
+        return db.sql("""
+                UPDATE recommendation SET text = CAST(:text AS jsonb), evidence = CAST(:evidence AS jsonb), updated_at = now()
+                WHERE account_id = :a AND project_id = :p AND key = :key AND last_scan_id = :scan
+                  AND status IN ('open', 'in_progress') AND text ->> 'source' = 'template'
+                """)
+                .param("text", text).param("evidence", evidence).param("a", run.accountId())
+                .param("p", run.projectId()).param("key", key).param("scan", run.scanId()).update() > 0;
+    }
+
+    /** The interface language of the account's owner, for the agent's text (REQ-6). */
+    public String ownerLocale(UUID accountId) {
+        return db.sql("""
+                SELECT u.interface_locale FROM account_member m JOIN app_user u ON u.id = m.user_id
+                WHERE m.account_id = :a ORDER BY (m.role = 'owner') DESC, m.created_at LIMIT 1
+                """)
+                .param("a", accountId).query(String.class).optional().orElse("en");
+    }
+
+    /** Latest text of each prompt. */
+    public Map<UUID, String> promptTexts(UUID accountId, Collection<UUID> promptIds) {
+        Map<UUID, String> out = new HashMap<>();
+        if (promptIds.isEmpty()) {
+            return out;
+        }
+        db.sql("""
+                SELECT DISTINCT ON (prompt_id) prompt_id, text FROM prompt_version
+                WHERE account_id = :a AND prompt_id = ANY(CAST(:ids AS uuid[]))
+                ORDER BY prompt_id, version DESC
+                """)
+                .param("a", accountId).param("ids", promptIds.toArray(UUID[]::new))
+                .query((rs, i) -> Map.entry(rs.getObject(1, UUID.class), rs.getString(2)))
+                .list().forEach(e -> out.put(e.getKey(), e.getValue()));
+        return out;
+    }
+
+    /** Cost record of an agent call (REQ-10). */
+    public record Call(String purpose, String locale, String requestedModel, String model, long inputTokens,
+                       long outputTokens, BigDecimal costChf, String priceVersion, long latencyMs, String outcome) {
+    }
+
+    public void recordCall(Run run, Call c) {
+        db.sql("""
+                INSERT INTO recommendation_llm_call (account_id, project_id, run_id, purpose, locale, requested_model,
+                    model, input_tokens, output_tokens, cost_chf, price_version, latency_ms, outcome)
+                VALUES (:a, :p, :run, :purpose, :locale, :requested, :model, :in, :out, :cost, :pv, :lat, :outcome)
+                """)
+                .param("a", run.accountId()).param("p", run.projectId()).param("run", run.id())
+                .param("purpose", c.purpose()).param("locale", c.locale()).param("requested", c.requestedModel())
+                .param("model", c.model()).param("in", Math.toIntExact(c.inputTokens()))
+                .param("out", Math.toIntExact(c.outputTokens())).param("cost", c.costChf() == null ? BigDecimal.ZERO : c.costChf())
+                .param("pv", c.priceVersion()).param("lat", Math.toIntExact(Math.min(c.latencyMs(), Integer.MAX_VALUE)))
+                .param("outcome", c.outcome()).update();
+    }
+
+    /** Marks a finished run whose agent call failed, so the failure is visible next to the run (REQ-8). */
+    public void note(Run run, String reason) {
+        db.sql("UPDATE recommendation_run SET reason = :r WHERE id = :id AND account_id = :a")
+                .param("r", reason).param("id", run.id()).param("a", run.accountId()).update();
     }
 
     private static BigDecimal dec(double v, int scale) {
