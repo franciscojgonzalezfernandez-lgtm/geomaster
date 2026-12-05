@@ -14,6 +14,8 @@ import java.util.UUID;
  * An answer has data when its unit is {@code done} and its answer has a {@code done} extraction for
  * the extractor version its scan was analysed with; other done units are answers without data,
  * counted but kept out of every denominator. Every query filters by the window's account (NFR-05).
+ * A same-day rescan reuses the shared-cache answer (FR-SCN-04): units of the window that point at
+ * the same provider call for the same prompt are one answer, counted once at its earliest scan.
  */
 @Repository
 public class AnswerFactRepository {
@@ -21,6 +23,15 @@ public class AnswerFactRepository {
     /** The own brand and the competitors to report for a window, competitors in creation order. */
     public record Brands(UUID own, List<UUID> competitors) {
     }
+
+    /** Keeps {@code u} only if no earlier done unit of the window holds the same answer for the prompt. */
+    private static final String FIRST_COPY = """
+            AND NOT EXISTS (SELECT 1 FROM scan_unit d
+                            JOIN scan ds ON ds.id = d.scan_id AND ds.account_id = d.account_id
+                            WHERE d.account_id = u.account_id AND d.scan_id = ANY(CAST(:ids AS uuid[]))
+                              AND d.status = 'done' AND d.llm_call_id = u.llm_call_id AND d.prompt_id = u.prompt_id
+                              AND (ds.finished_at, d.id) < (s.finished_at, u.id))
+            """;
 
     private final JdbcClient db;
 
@@ -54,6 +65,7 @@ public class AnswerFactRepository {
                     HAVING count(*) > 0
                 ) ct ON true
                 WHERE u.account_id = :a AND u.scan_id = ANY(CAST(:ids AS uuid[])) AND u.status = 'done'
+                """ + FIRST_COPY + """
                 ORDER BY s.finished_at, u.id
                 """)
                 .param("a", w.accountId()).param("ids", w.scanIds())
@@ -85,6 +97,7 @@ public class AnswerFactRepository {
                   AND NOT EXISTS (SELECT 1 FROM answer_extraction e
                                   WHERE e.llm_call_id = u.llm_call_id AND e.status = 'done'
                                     AND e.extractor_version = s.versions -> 'extractor' ->> 'version')
+                """ + FIRST_COPY + """
                 GROUP BY u.engine, u.locale, p.topic
                 """)
                 .param("a", w.accountId()).param("ids", w.scanIds())
