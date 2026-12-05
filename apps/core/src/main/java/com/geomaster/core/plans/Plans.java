@@ -131,6 +131,17 @@ public final class Plans {
         require(planId, "competitorsPerDomain", get(planId).competitorsPerDomain(), competitorsAfterCreate);
     }
 
+    /** Whether the plan allows any artifacts, and so whether its projects are indexed (artifacts REQ-1). */
+    public boolean allowsArtifacts(String planId) {
+        Integer allowed = get(planId).artifactsPerMonth();
+        return allowed == null || allowed > 0;
+    }
+
+    /** Reject when the account would generate more artifacts this month than allowed (artifacts REQ-17). */
+    public void requireArtifacts(String planId, int artifactsThisMonthAfterCreate) {
+        require(planId, "artifactsPerMonth", get(planId).artifactsPerMonth(), artifactsThisMonthAfterCreate);
+    }
+
     private static void require(String planId, String limit, Integer allowed, int requested) {
         if (!Plan.within(allowed, requested)) {
             throw new PlanLimitExceededException(planId, limit, allowed);

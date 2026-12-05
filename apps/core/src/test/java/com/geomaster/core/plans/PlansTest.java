@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -66,6 +67,18 @@ class PlansTest {
     void missingOrMisspelledLimitFailsFastInsteadOfBecomingUnlimited() {
         assertInvalid(FREE.replace("\"domains\":1,", ""));
         assertInvalid(FREE.replace("\"domains\"", "\"domain\""));
+    }
+
+    @Test
+    void artifactsFollowArtifactsPerMonth() {
+        Plans plans = Plans.fromClasspath();
+        assertFalse(plans.allowsArtifacts("starter"));
+        assertTrue(plans.allowsArtifacts("beta"));
+        assertTrue(plans.allowsArtifacts("enterprise"));
+        int beta = plans.get("beta").artifactsPerMonth();
+        plans.requireArtifacts("beta", beta);
+        assertThrows(PlanLimitExceededException.class, () -> plans.requireArtifacts("beta", beta + 1));
+        plans.requireArtifacts("enterprise", 100_000);
     }
 
     @Test
