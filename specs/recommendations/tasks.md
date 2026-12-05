@@ -10,4 +10,4 @@ One task ≈ one PR, < 400 changed lines. Core tasks in order; web tasks after t
 - [x] T6 — Core `Verifier` + baseline on `done` + decision in the job; history `projection` from open recommendations. (REQ-13..REQ-15, REQ-19)
 - [ ] T7 — Web Recommendations list and detail views in the rail, status control, verification rows. (REQ-20..REQ-23)
 - [ ] T8 — Web Overview "Opportunities" card; e2e with a seeded recommendation + axe. (REQ-22, REQ-23)
-- [ ] T9 — Core `TranslationService` (lazy per-locale text, cached). (REQ-9, REQ-10)
+- [x] T9 — Core `TranslationService` (lazy per-locale text, cached). (REQ-9, REQ-10)
