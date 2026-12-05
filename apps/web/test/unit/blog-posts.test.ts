@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -21,6 +21,19 @@ describe("blog registry (specs/blog)", () => {
       const slugs = postsFor(locale).map((p) => p.slug);
       expect(new Set(slugs).size, locale).toBe(slugs.length);
       for (const slug of slugs) expect(existsSync(content(locale, slug)), `${locale}/${slug}`).toBe(true);
+    }
+  });
+
+  it("links between posts point to a post that exists in the same locale", () => {
+    for (const locale of routing.locales) {
+      const slugs = new Set(postsFor(locale).map((p) => p.slug));
+      for (const { slug } of postsFor(locale)) {
+        const body = readFileSync(content(locale, slug), "utf8");
+        for (const [, linkLocale, target] of body.matchAll(/\]\(\/([a-z]{2})\/blog\/([^)#?]+)\)/g)) {
+          expect(linkLocale, `${locale}/${slug} → ${target}`).toBe(locale);
+          expect(slugs.has(target), `${locale}/${slug} → ${target}`).toBe(true);
+        }
+      }
     }
   });
 

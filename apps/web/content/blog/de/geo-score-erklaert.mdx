@@ -1,0 +1,35 @@
+## Eine Zahl, mit ihren Teilen und ihrem Bereich
+
+Ein einzelner Wert ist praktisch, um Fortschritt zu verfolgen und Märkte zu vergleichen. Er wird aber auch leicht überinterpretiert. Deshalb kommt der GEO Score immer mit zwei Dingen: seinen fünf Teilen, damit Sie sehen, was sich bewegt hat, und einem Bereich, damit Sie sehen, wie sicher er ist.
+
+## Die fünf Achsen
+
+Jede Achse reicht von 0 bis 100.
+
+1. **Präsenz (35 %).** Der Anteil der Antworten, die Ihre Marke erwähnen. Die Grundfrage: Kommen Sie im Gespräch überhaupt vor?
+2. **Prominenz (20 %).** Wo Sie stehen, wenn Sie genannt werden. Platz eins zählt 100, Platz zwei 80, Platz drei 60 und so weiter, ab Platz sechs 0. Als Letzter in einer Liste von sechs genannt zu werden, ist nicht dasselbe wie die erste Empfehlung.
+3. **Share of Voice (20 %).** Ihre Nennungen geteilt durch alle Nennungen von Ihnen und Ihren beobachteten Mitbewerbern. Wenn Ihre Branche zur Sprache kommt: Wie viel davon handelt von Ihnen?
+4. **Autorität (15 %).** Unter den Antworten mit Quellen der Anteil, der Ihre eigene Domain zitiert. Ein Assistent, der Ihre Seiten zitiert, gibt Ihre Fakten wieder, nicht die Version anderer.
+5. **Technik (10 %).** Prüfungen, die Ihre Website für KI lesbar machen: KI-Crawler in der robots.txt zugelassen, eine llms.txt-Datei, strukturierte Daten, eine Sitemap, Inhalte ohne JavaScript sichtbar und hreflang bei mehrsprachigen Websites.
+
+## Die Formel
+
+GEO Score = 0,35 × Präsenz + 0,20 × Prominenz + 0,20 × Share of Voice + 0,15 × Autorität + 0,10 × Technik.
+
+Beispiel: Präsenz 30, Prominenz 60, Share of Voice 25, Autorität 40 und Technik 80 ergeben 10,5 + 12 + 5 + 6 + 8 = **41,5**.
+
+Präsenz wiegt am meisten, weil alles andere nicht zählt, wenn Sie nicht genannt werden. Die Gewichte sind ein Ausgangspunkt: Wir kalibrieren sie mit den Daten der Beta und veröffentlichen jede Änderung.
+
+## Der Bereich
+
+Jede Achse wird an einer Stichprobe von Antworten gemessen (siehe [warum KI jedes Mal eine andere Liste liefert](/de/blog/warum-ki-antworten-sich-aendern)). GEOMASTER berechnet den Score über die letzten vier wöchentlichen Scans und schätzt seinen 95-%-Bereich per Bootstrap: Der Score wird viele Male auf neu gezogenen Antworten berechnet, und die mittleren 95 % bleiben. Bei einem Score von 42 mit einem Bereich von 36 bis 48 ist eine spätere 45 noch kein echter Gewinn.
+
+## Gebaut, um überprüft zu werden
+
+- **Jede Zahl führt zu ihren Antworten.** Sie können die wörtlichen Antworten hinter jeder Achse öffnen.
+- **Versionen werden gespeichert.** Jeder Scan hält die Version von Formel, Extraktor und Modellen fest, und der Verlauf markiert jede Änderung.
+- **Kleine Stichproben sagen es.** Eine Aufschlüsselung mit weniger als 30 Antworten zeigt «zu wenig Daten» statt eines Scores.
+
+## Was den Score bewegt
+
+Präsenz ist meist der grösste Hebel: Beantworten Sie die Fragen Ihrer Kundschaft, auf Ihrer Website und auf den Seiten, die Assistenten zitieren. Prominenz und Share of Voice folgen aus klaren Unterschieden und guten Bewertungen. Autorität wächst, wenn Ihre Seiten zitierwürdige Fakten enthalten. Die Technik ist der schnellste Gewinn; die meisten Korrekturen dauern einen Nachmittag.

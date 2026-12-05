@@ -64,6 +64,111 @@ export const POSTS: Post[] = [
       },
     },
   },
+  {
+    id: "does-chatgpt-recommend-me",
+    cluster: "fundamentals",
+    published: "2026-12-05",
+    translations: {
+      en: {
+        slug: "does-chatgpt-recommend-my-business",
+        title: "Does ChatGPT recommend my business? Three ways to check",
+        description: "Ask it yourself, look at the sources it cites, or measure it properly: three ways to find out whether ChatGPT, Gemini and Claude name your business.",
+        answer:
+          "Ask ChatGPT, Gemini and Claude the questions your customers ask, in a private window and in every language you sell in, and note who they name. Then open the sources they cite: those pages are your shortest route into the answer. One check is only a sample, so to know where you stand, repeat the same questions every week and read the result as a mention rate with a range.",
+      },
+      de: {
+        slug: "empfiehlt-chatgpt-mein-unternehmen",
+        title: "Empfiehlt ChatGPT mein Unternehmen? Drei Wege, es zu prüfen",
+        description: "Selbst fragen, die zitierten Quellen prüfen oder richtig messen: drei Wege, um herauszufinden, ob ChatGPT, Gemini und Claude Ihr Unternehmen nennen.",
+        answer:
+          "Stellen Sie ChatGPT, Gemini und Claude die Fragen Ihrer Kundschaft, in einem privaten Fenster und in jeder Sprache, in der Sie verkaufen, und notieren Sie, wen sie nennen. Öffnen Sie dann die zitierten Quellen: Diese Seiten sind Ihr kürzester Weg in die Antwort. Ein einzelner Test ist nur eine Stichprobe. Wer wissen will, wo er steht, stellt jede Woche dieselben Fragen und liest das Ergebnis als Nennungsquote mit Bereich.",
+      },
+      fr: {
+        slug: "chatgpt-recommande-t-il-mon-entreprise",
+        title: "ChatGPT recommande-t-il mon entreprise ? Trois façons de vérifier",
+        description: "Poser la question, regarder les sources citées ou mesurer correctement : trois façons de savoir si ChatGPT, Gemini et Claude citent votre entreprise.",
+        answer:
+          "Posez à ChatGPT, Gemini et Claude les questions de vos clients, dans une fenêtre privée et dans chaque langue où vous vendez, et notez qui ils citent. Ouvrez ensuite les sources citées : ces pages sont votre chemin le plus court vers la réponse. Un test isolé n’est qu’un échantillon ; pour savoir où vous en êtes, reposez les mêmes questions chaque semaine et lisez le résultat comme un taux de mention avec une marge.",
+      },
+      es: {
+        slug: "chatgpt-recomienda-mi-negocio",
+        title: "¿ChatGPT recomienda mi negocio? Tres formas de comprobarlo",
+        description: "Pregúntalo tú, revisa las fuentes que cita o mídelo bien: tres formas de saber si ChatGPT, Gemini y Claude nombran tu negocio.",
+        answer:
+          "Hazle a ChatGPT, Gemini y Claude las preguntas que hacen tus clientes, en una ventana privada y en cada idioma en el que vendes, y apunta a quién nombran. Después abre las fuentes que citan: esas páginas son tu camino más corto hacia la respuesta. Una consulta suelta es solo una muestra; para saber dónde estás, repite las mismas preguntas cada semana y lee el resultado como una tasa de mención con margen.",
+      },
+    },
+  },
+  {
+    id: "why-ai-answers-change",
+    cluster: "measurement",
+    published: "2026-12-05",
+    translations: {
+      en: {
+        slug: "why-ai-answers-change",
+        title: "Why AI gives a different list every time, and how to measure it anyway",
+        description: "Ask ChatGPT the same question twice and the brands change. Why that happens, and how mention rates with confidence ranges turn the noise into data.",
+        answer:
+          "AI assistants pick each word with some randomness, search the web afresh for every question and change models often, so the same question can return a different list of brands. One answer is a sample, not a fact. Measure how often you are named across many answers and report that rate with a confidence range: named in 6 of 20 answers means roughly 15% to 52%; 60 of 200 narrows it to 24% to 37%.",
+      },
+      de: {
+        slug: "warum-ki-antworten-sich-aendern",
+        title: "Warum KI jedes Mal eine andere Liste liefert, und wie man trotzdem misst",
+        description: "Stellen Sie ChatGPT zweimal dieselbe Frage, und die Marken wechseln. Warum das passiert und wie Nennungsquoten mit Bereich aus Rauschen Daten machen.",
+        answer:
+          "KI-Assistenten wählen jedes Wort mit etwas Zufall, suchen für jede Frage neu im Web und wechseln oft das Modell. Deshalb liefert dieselbe Frage verschiedene Markenlisten. Eine Antwort ist eine Stichprobe, keine Tatsache. Messen Sie, wie oft Sie über viele Antworten genannt werden, und geben Sie diese Quote mit Konfidenzbereich an: 6 von 20 Antworten heisst etwa 15 % bis 52 %, 60 von 200 nur noch 24 % bis 37 %.",
+      },
+      fr: {
+        slug: "pourquoi-les-reponses-de-l-ia-changent",
+        title: "Pourquoi l’IA donne une liste différente à chaque fois, et comment la mesurer quand même",
+        description: "Posez deux fois la même question à ChatGPT et les marques changent. Pourquoi, et comment des taux de mention avec marge transforment le bruit en données.",
+        answer:
+          "Les assistants d’IA choisissent chaque mot avec une part de hasard, refont une recherche web à chaque question et changent souvent de modèle : la même question peut donc donner une autre liste de marques. Une réponse est un échantillon, pas un fait. Mesurez combien de fois vous êtes cité sur de nombreuses réponses et donnez ce taux avec une marge : 6 réponses sur 20, c’est environ 15 % à 52 % ; 60 sur 200, 24 % à 37 %.",
+      },
+      es: {
+        slug: "por-que-cambian-las-respuestas-de-la-ia",
+        title: "Por qué la IA da una lista distinta cada vez, y cómo medirla igualmente",
+        description: "Pregunta dos veces lo mismo a ChatGPT y cambian las marcas. Por qué pasa y cómo las tasas de mención con margen convierten el ruido en datos.",
+        answer:
+          "Los asistentes de IA eligen cada palabra con algo de azar, vuelven a buscar en la web en cada pregunta y cambian de modelo a menudo, así que la misma pregunta puede devolver otra lista de marcas. Una respuesta es una muestra, no un hecho. Mide cuántas veces te nombran en muchas respuestas y da esa tasa con un margen: 6 de 20 respuestas es entre un 15 % y un 52 %; 60 de 200, entre un 24 % y un 37 %.",
+      },
+    },
+  },
+  {
+    id: "geo-score",
+    cluster: "measurement",
+    published: "2026-12-05",
+    translations: {
+      en: {
+        slug: "geo-score-explained",
+        title: "The GEO Score: five axes and a confidence range",
+        description: "How the GEO Score turns AI answers into one number from 0 to 100: presence, prominence, share of voice, authority and technical health, with a range.",
+        answer:
+          "The GEO Score is a number from 0 to 100 that sums up how visible a brand is in AI answers. It weights five axes: presence (35%), prominence (20%), share of voice (20%), authority (15%) and technical health (10%). GEOMASTER computes it over the last four weekly scans and always shows it with a 95% confidence range, so a small change is not mistaken for progress.",
+      },
+      de: {
+        slug: "geo-score-erklaert",
+        title: "Der GEO Score: fünf Achsen und ein Konfidenzbereich",
+        description: "Wie der GEO Score KI-Antworten in eine Zahl von 0 bis 100 fasst: Präsenz, Prominenz, Share of Voice, Autorität und Technik, mit Bereich.",
+        answer:
+          "Der GEO Score ist eine Zahl von 0 bis 100, die zusammenfasst, wie sichtbar eine Marke in KI-Antworten ist. Er gewichtet fünf Achsen: Präsenz (35 %), Prominenz (20 %), Share of Voice (20 %), Autorität (15 %) und Technik (10 %). GEOMASTER berechnet ihn über die letzten vier wöchentlichen Scans und zeigt ihn immer mit einem 95-%-Konfidenzbereich, damit eine kleine Schwankung nicht als Fortschritt gilt.",
+      },
+      fr: {
+        slug: "geo-score-explique",
+        title: "Le GEO Score : cinq axes et une marge de confiance",
+        description: "Comment le GEO Score résume les réponses de l’IA en un chiffre de 0 à 100 : présence, visibilité, part de voix, autorité et technique, avec une marge.",
+        answer:
+          "Le GEO Score est un chiffre de 0 à 100 qui résume la visibilité d’une marque dans les réponses de l’IA. Il pondère cinq axes : présence (35 %), visibilité (20 %), part de voix (20 %), autorité (15 %) et technique (10 %). GEOMASTER le calcule sur les quatre derniers scans hebdomadaires et l’affiche toujours avec une marge de confiance à 95 %, pour qu’une petite variation ne passe pas pour un progrès.",
+      },
+      es: {
+        slug: "geo-score-explicado",
+        title: "El GEO Score: cinco ejes y un margen de confianza",
+        description: "Cómo el GEO Score resume las respuestas de la IA en un número de 0 a 100: presencia, prominencia, cuota de voz, autoridad y diagnóstico técnico.",
+        answer:
+          "El GEO Score es un número de 0 a 100 que resume lo visible que es una marca en las respuestas de la IA. Pondera cinco ejes: presencia (35 %), prominencia (20 %), cuota de voz (20 %), autoridad (15 %) y diagnóstico técnico (10 %). GEOMASTER lo calcula sobre los cuatro últimos escaneos semanales y lo muestra siempre con un margen de confianza del 95 %, para que una pequeña variación no pase por una mejora.",
+      },
+    },
+  },
 ];
 
 const byNewest = (a: Post, b: Post) => b.published.localeCompare(a.published) || a.id.localeCompare(b.id);
