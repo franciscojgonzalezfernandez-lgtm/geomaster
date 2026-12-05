@@ -2,6 +2,7 @@ package com.geomaster.core.recommendations;
 
 import com.geomaster.core.budget.BudgetGuard;
 import com.geomaster.core.recommendations.CandidateInput.Answer;
+import com.geomaster.core.score.Estimate;
 import com.geomaster.core.score.ScoreWindow;
 import com.geomaster.core.score.Weights;
 import com.geomaster.core.score.WindowLoader;
@@ -10,9 +11,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -44,6 +47,7 @@ public class RecommendationJob {
     private final TransactionTemplate tx;
     private final RecommendationWriter writer;
     private final BudgetGuard budget;
+    private final AffectedPresence presence;
     private final JsonMapper json = JsonMapper.builder().build();
 
     /** What phase 1 hands to the agent call: the stored rows to write, best first. */
@@ -58,7 +62,8 @@ public class RecommendationJob {
      */
     public RecommendationJob(RecommendationRepository repo, RecommendationFactsRepository facts, WindowLoader windows,
                              RecommendationProperties props, Weights weights, TransactionTemplate tx,
-                             RecommendationWriter writer, BudgetGuard budget) {
+                             RecommendationWriter writer, BudgetGuard budget, AffectedPresence presence) {
+        this.presence = presence;
         this.writer = writer;
         this.budget = budget;
         this.repo = repo;
@@ -91,6 +96,11 @@ public class RecommendationJob {
                 continue; // locked or finished by another sweep
             }
             n++;
+            try {
+                tx.executeWithoutResult(st -> verify(run));
+            } catch (RuntimeException e) {
+                log.warn("Verification for project {} failed: {}", run.projectId(), e.toString());
+            }
             try {
                 write(run, generated);
             } catch (RuntimeException e) {
@@ -132,6 +142,51 @@ public class RecommendationJob {
         }
         repo.finish(run, "done", ranked.isEmpty() ? "no_candidates" : null, ranked.size(), written);
         return new Generated(own, toWrite);
+    }
+
+    /**
+     * Decides every done recommendation of the run's project with the scans analysed since it was
+     * marked done (REQ-14): verified or no_impact, or still done while waiting for more answers.
+     */
+    void verify(RecommendationRepository.Run run) {
+        for (RecommendationRepository.Done d : repo.awaitingVerification(run.accountId(), run.projectId())) {
+            List<UUID> scans = repo.scansStartedAfter(run.accountId(), run.projectId(), d.doneAt(), Verifier.MAX_SCANS);
+            if (scans.isEmpty()) {
+                continue;
+            }
+            AffectedPresence.Count after = presence.over(run.accountId(), run.projectId(), scans, d.affected());
+            Verifier.Decision v = Verifier.decide(d.hits0(), d.n0(), after.hits(), after.n(), scans.size());
+            String status = switch (v.outcome()) {
+                case VERIFIED -> "verified";
+                case NO_IMPACT -> "no_impact";
+                case WAIT -> "done";
+            };
+            repo.verification(run.accountId(), d.id(), status, json.writeValueAsString(verification(v, d, after)));
+        }
+    }
+
+    static Map<String, Object> verification(Verifier.Decision v, RecommendationRepository.Done d,
+                                            AffectedPresence.Count after) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("outcome", v.outcome() == Verifier.Outcome.WAIT ? "waiting" : v.outcome().name().toLowerCase(Locale.ROOT));
+        m.put("before", side(d.hits0(), d.n0(), v.before()));
+        m.put("after", side(after.hits(), after.n(), v.after()));
+        m.put("diff", v.diff());
+        m.put("diffLow", v.diffLow());
+        m.put("diffHigh", v.diffHigh());
+        m.put("scans", v.scans());
+        m.put("decidedAt", v.outcome() == Verifier.Outcome.WAIT ? null : Instant.now().toString());
+        return m;
+    }
+
+    private static Map<String, Object> side(int hits, int n, Estimate e) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("hits", hits);
+        m.put("n", n);
+        m.put("value", e.value());
+        m.put("low", e.low());
+        m.put("high", e.high());
+        return m;
     }
 
     /** Phase 2, outside the lock: one agent call for the top rows, then their text in one transaction. */

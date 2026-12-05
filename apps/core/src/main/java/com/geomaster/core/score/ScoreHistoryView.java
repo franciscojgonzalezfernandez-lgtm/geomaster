@@ -19,7 +19,7 @@ public record ScoreHistoryView(
         Integer historyMonths,
         @Schema(description = "True when older snapshots exist that the plan's history limit hides")
         boolean limitedByPlan,
-        @Schema(description = "Expected range if open recommendations are done; null until recommendations supplies it")
+        @Schema(description = "Expected score range if the open recommendations are done (current score plus their point ranges, capped at 100); null without them")
         Projection projection) {
 
     public record Point(UUID scanId, OffsetDateTime finishedAt, String formulaVersion,

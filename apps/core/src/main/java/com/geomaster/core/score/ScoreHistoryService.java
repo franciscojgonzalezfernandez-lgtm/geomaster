@@ -70,7 +70,29 @@ public class ScoreHistoryService {
 
         List<ScoreHistoryView.Point> points = stored.stream().map(ScoreHistoryService::point).toList();
         List<Versions> versions = stored.stream().map(p -> versions(p.versionsJson())).toList();
-        return new ScoreHistoryView(points, markers(versions), months, limited, null);
+        return new ScoreHistoryView(points, markers(versions), months, limited,
+                projection(points, reads.openRecommendationPoints(account, projectId)));
+    }
+
+    /** Steps ahead the projection covers (recommendations REQ-19). */
+    static final int PROJECTION_STEPS = 4;
+
+    /**
+     * Current score plus the open recommendations' point ranges, capped at 100 (recommendations
+     * REQ-19, geo-score REQ-15); null without a sufficient latest point or without open ranges.
+     */
+    static ScoreHistoryView.Projection projection(List<ScoreHistoryView.Point> points, double[] open) {
+        if (points.isEmpty() || points.getLast().value() == null || open[1] <= 0) {
+            return null;
+        }
+        double current = points.getLast().value();
+        double room = Math.max(0, 100 - current);
+        return new ScoreHistoryView.Projection(PROJECTION_STEPS, round1(current + Math.min(open[0], room)),
+                round1(current + Math.min(open[1], room)));
+    }
+
+    private static double round1(double v) {
+        return Math.round(v * 10) / 10.0;
     }
 
     /** The versions of one snapshot that a marker compares. */

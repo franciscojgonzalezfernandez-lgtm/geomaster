@@ -40,6 +40,18 @@ public class ScoreReadRepository {
                 .param("p", projectId).param("a", accountId).query(Boolean.class).single();
     }
 
+    /**
+     * Sum of the point ranges of the project's open and in-progress recommendations (recommendations
+     * REQ-19), {low, high}; {0, 0} when there are none.
+     */
+    public double[] openRecommendationPoints(UUID accountId, UUID projectId) {
+        return db.sql("""
+                SELECT coalesce(sum(points_low), 0), coalesce(sum(points_high), 0) FROM recommendation
+                WHERE account_id = :a AND project_id = :p AND status IN ('open', 'in_progress')
+                """).param("a", accountId).param("p", projectId)
+                .query((rs, i) -> new double[] {rs.getDouble(1), rs.getDouble(2)}).single();
+    }
+
     /** One stored snapshot as a history point; score fields are null when {@code scoreN} is 0. */
     public record StoredPoint(UUID scanId, Instant finishedAt, String formulaVersion, BigDecimal score,
                               BigDecimal low, BigDecimal high, int scoreN, String versionsJson) {

@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -202,6 +203,45 @@ public class RecommendationRepository {
     public void note(Run run, String reason) {
         db.sql("UPDATE recommendation_run SET reason = :r WHERE id = :id AND account_id = :a")
                 .param("r", reason).param("id", run.id()).param("a", run.accountId()).update();
+    }
+
+    /** A done recommendation waiting for its verification (REQ-14). */
+    public record Done(UUID id, String affected, int hits0, int n0, OffsetDateTime doneAt) {
+    }
+
+    public List<Done> awaitingVerification(UUID accountId, UUID projectId) {
+        return db.sql("""
+                SELECT id, affected::text, (baseline ->> 'hits')::int, (baseline ->> 'n')::int, done_at
+                FROM recommendation
+                WHERE account_id = :a AND project_id = :p AND status = 'done' AND baseline IS NOT NULL
+                """).param("a", accountId).param("p", projectId)
+                .query((rs, i) -> new Done(rs.getObject(1, UUID.class), rs.getString(2), rs.getInt(3), rs.getInt(4),
+                        rs.getObject(5, OffsetDateTime.class)))
+                .list();
+    }
+
+    /** The project's analysed scans started after {@code since}, oldest first, at most {@code limit}. */
+    public List<UUID> scansStartedAfter(UUID accountId, UUID projectId, OffsetDateTime since, int limit) {
+        return db.sql("""
+                SELECT id FROM scan
+                WHERE account_id = :a AND project_id = :p AND analysed_at IS NOT NULL
+                  AND status IN ('completed', 'partial') AND coalesce(started_at, created_at) > :since
+                ORDER BY finished_at, id
+                LIMIT :limit
+                """).param("a", accountId).param("p", projectId).param("since", since).param("limit", limit)
+                .query(UUID.class).list();
+    }
+
+    /**
+     * Stores a verification result; {@code status} is the decided status, or {@code done} while
+     * waiting for more answers. Only a recommendation still {@code done} changes.
+     */
+    public void verification(UUID accountId, UUID id, String status, String verification) {
+        db.sql("""
+                UPDATE recommendation SET status = :st, verification = CAST(:v AS jsonb), updated_at = now(),
+                    status_changed_at = CASE WHEN :st = status THEN status_changed_at ELSE now() END
+                WHERE account_id = :a AND id = :id AND status = 'done'
+                """).param("st", status).param("v", verification).param("a", accountId).param("id", id).update();
     }
 
     private static BigDecimal dec(double v, int scale) {

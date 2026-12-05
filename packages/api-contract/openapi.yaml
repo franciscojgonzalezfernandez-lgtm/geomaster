@@ -1329,8 +1329,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ScoreHistoryView"
-          description: History; empty points until a snapshot exists. projection is
-            null until recommendations supplies it
+          description: "History; empty points until a snapshot exists. projection:\
+            \ current score plus the open recommendations' point ranges over 4 scans\
+            \ ahead, capped at 100; null without a sufficient latest point or open\
+            \ recommendations"
         "401":
           content:
             application/problem+json:
@@ -2355,6 +2357,10 @@ components:
           type: string
         summary:
           $ref: "#/components/schemas/RecommendationSummary"
+        verification:
+          $ref: "#/components/schemas/RecommendationVerification"
+          description: Before/after presence of the affected answers once marked done;
+            null before
         whyItMatters:
           type: string
     RecommendationEvidence:
@@ -2410,6 +2416,24 @@ components:
           type: integer
           format: int32
           description: The plan's visible cap; null when unlimited
+    RecommendationPresence:
+      type: object
+      properties:
+        high:
+          type: number
+          format: double
+        hits:
+          type: integer
+          format: int32
+        low:
+          type: number
+          format: double
+        "n":
+          type: integer
+          format: int32
+        value:
+          type: number
+          format: double
     RecommendationStatusChange:
       type: object
       properties:
@@ -2524,6 +2548,37 @@ components:
           - quote_block
           - track_emerging_competitor
           - technical
+    RecommendationVerification:
+      type: object
+      properties:
+        after:
+          $ref: "#/components/schemas/RecommendationPresence"
+          description: Pooled over up to 3 scans analysed after done; null before
+            the first
+        before:
+          $ref: "#/components/schemas/RecommendationPresence"
+        decidedAt:
+          type: string
+          format: date-time
+        diff:
+          type: number
+          format: double
+          description: after − before in points; null while waiting
+        diffHigh:
+          type: number
+          format: double
+        diffLow:
+          type: number
+          format: double
+        outcome:
+          type: string
+          enum:
+          - waiting
+          - verified
+          - no_impact
+        scans:
+          type: integer
+          format: int32
     ScanMentions:
       type: object
       properties:
@@ -2614,8 +2669,9 @@ components:
             $ref: "#/components/schemas/Point"
         projection:
           $ref: "#/components/schemas/Projection"
-          description: Expected range if open recommendations are done; null until
-            recommendations supplies it
+          description: "Expected score range if the open recommendations are done\
+            \ (current score plus their point ranges, capped at 100); null without\
+            \ them"
     ScoreSummaryView:
       type: object
       properties:

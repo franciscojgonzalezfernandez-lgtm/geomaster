@@ -67,7 +67,24 @@ public final class RecommendationViews {
             List<String> assumptions,
             List<RecommendationEvidence> evidence,
             List<RecommendationAffectedPrompt> affectedPrompts,
-            List<String> citedDomains) {
+            List<String> citedDomains,
+            @Schema(description = "Before/after presence of the affected answers once marked done; null before") RecommendationVerification verification) {
+    }
+
+    @Schema(name = "RecommendationVerification")
+    public record RecommendationVerification(
+            @Schema(allowableValues = {"waiting", "verified", "no_impact"}) String outcome,
+            RecommendationPresence before,
+            @Schema(description = "Pooled over up to 3 scans analysed after done; null before the first") RecommendationPresence after,
+            @Schema(description = "after − before in points; null while waiting") Double diff,
+            Double diffLow,
+            Double diffHigh,
+            int scans,
+            OffsetDateTime decidedAt) {
+    }
+
+    @Schema(name = "RecommendationPresence")
+    public record RecommendationPresence(int hits, int n, Double value, Double low, Double high) {
     }
 
     @Schema(name = "RecommendationEvidence")
