@@ -2,6 +2,7 @@ package com.geomaster.core.api;
 
 import com.geomaster.core.onboarding.SuggestionsUnavailableException;
 import com.geomaster.core.plans.PlanLimitExceededException;
+import com.geomaster.core.recommendations.RecommendationTransitionException;
 import com.geomaster.core.scan.ScanRefusedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -41,6 +42,14 @@ public class ApiExceptionHandler {
     }
 
     /** REQ-6/REQ-16/REQ-18: the scan was not started; {@code reason} is a stable code the web translates. */
+    @ExceptionHandler(RecommendationTransitionException.class)
+    ProblemDetail recommendationTransition(RecommendationTransitionException e) {
+        boolean plan = e.kind() == RecommendationTransitionException.Kind.VERIFICATION;
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(plan ? HttpStatus.FORBIDDEN : HttpStatus.CONFLICT, e.getMessage());
+        p.setProperty(plan ? "limit" : "reason", plan ? "verification" : "invalid_transition");
+        return p;
+    }
+
     @ExceptionHandler(ScanRefusedException.class)
     ProblemDetail scanRefused(ScanRefusedException e) {
         ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
