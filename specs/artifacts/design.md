@@ -1,0 +1,142 @@
+# artifacts — Design
+
+Implements: REQ-1..REQ-22  ·  Constrained by: ADR-0004 (job queue), ADR-0005 (Flyway, pgvector), ADR-0007 (ProviderAdapter), ADR-0008 (RAG, hybrid retrieval), ADR-0010 (plan limits), ADR-0012 (observability), ADR-0016 (API contract)
+
+## Overview
+
+```
+scan analysed ─▶ IndexJob.enqueueCited(scan)          weekly sweep ─▶ IndexJob.enqueueOwn(project)
+                         │                                                 │
+                         ▼                                                 ▼
+                 index_page rows (pending) ── IndexWorker (SKIP LOCKED) ─────────────────────────
+                     SiteCrawler.fetch (SiteReader guards + robots.txt) → Chunker → hash check
+                     → EmbeddingProvider.embed (new chunks only) → rag_chunk (vector + tsvector)
+
+web ─ POST …/recommendations/{recId}/artifacts {type} ─▶ ArtifactService (limit, budget, 409)
+                         │  202 {artifactId, status: generating}
+                         ▼
+                 ArtifactWorker (SKIP LOCKED)
+                     HybridRetriever (vector + FTS, RRF, project + locale) → ≤ 8 chunks
+                     ArtifactGenerator: 1 extractStructured call (Sonnet) with type schema
+                     GroundingCheck: source ids, JSON-LD facts in own chunks, 12-word copy check
+                     → artifact_version (content, sources, cost) · status ready | failed
+web ─ GET …/artifacts/{id} (poll while generating) · PATCH content · POST …/regenerate
+```
+
+Why indexing on scan and weekly, not at request time: generation must stay under ~30 s and the
+cited pages are already known when a scan is analysed (ADR-0008 consequence). Indexing only runs for
+plans that allow artifacts, so Free and Starter cost nothing.
+
+## Components and interfaces
+
+### Core (`com.geomaster.core.rag`)
+
+| Component | Role |
+| --- | --- |
+| `RagProperties` | `geomaster.rag.*`: enabled, embedding provider/model/dimensions/price, maxOwnPages (40), maxCitedPages (25), refreshDays (7), maxChunks (8), chunkTokens (300–600) |
+| `SiteCrawler` | Sitemap (`/sitemap.xml`, sitemap index) then home-page links, same domain + subdomains; `robots.txt` parsed for `GEOMASTER-rag`; delegates fetch to `SiteReader` guards (SSRF, redirects, size, timeout) |
+| `Chunker` | Pure: HTML → sections by `h1`–`h3`; merges short sections, splits long ones on paragraphs; page language from `<html lang>` then a stop-word detector over EN/DE/FR/ES |
+| `EmbeddingProvider` | New interface in `providers`: `embed(List<String>, purpose) → EmbeddingResult(vectors, model, tokens)`. First implementation `OpenAiEmbeddingProvider` (reuses `OPENAI_API_KEY`); model chosen by the T2 eval |
+| `IndexJob` / `IndexWorker` | Enqueue pages; claim with SKIP LOCKED and lease; hash-skip unchanged pages (REQ-5); record `rag_embedding_call` (REQ-6) |
+| `HybridRetriever` | Two queries (cosine top 30, `ts_rank_cd` top 30) filtered by account, project, locale; RRF with k = 60; ensures ≥ 2 own chunks when present (REQ-7) |
+
+### Core (`com.geomaster.core.artifacts`)
+
+| Component | Role |
+| --- | --- |
+| `ArtifactProperties` | `geomaster.artifacts.*`: enabled, model (`claude-sonnet-5-5`), maxOutputTokens, prices, allowed JSON-LD types |
+| `ArtifactTypes` | Recommendation type → allowed artifact types (table below); output JSON schema per type from `classpath:artifacts/` |
+| `ArtifactGenerator` | Builds the bounded input, one `extractStructured` call, strict parsing |
+| `GroundingCheck` | Pure: unknown source ids, JSON-LD parse + `@type` allow list + facts found in own chunks, 12-consecutive-word overlap with cited chunks (REQ-11..REQ-13) |
+| `ArtifactService` | Plan limit per calendar month, budget guard, one-generating rule, versioning |
+| `ArtifactWorker` | Claims `generating` artifacts (SKIP LOCKED), retry once on grounding failure, then `failed` |
+| `ArtifactsController` | Endpoints below |
+
+### Recommendation type → artifact types (beta)
+
+| Recommendation type | Brief | FAQ | Schema |
+| --- | :-: | :-: | :-: |
+| `create_faq` |  | ✓ | ✓ (FAQPage) |
+| `comparison_content`, `close_competitor_gap` | ✓ |  |  |
+| `enter_cited_sources`, `increase_visibility`, `increase_prominence` | ✓ |  |  |
+| `quote_block`, `amplify_positive` | ✓ | ✓ |  |
+| `technical` |  |  | ✓ (Organization, LocalBusiness) |
+| `track_emerging_competitor` | — | — | — |
+
+### Output schemas
+
+- **brief**: `{ title, audience, searchIntent, keyMessages[{text, sources[]}], outline[{heading, points[{text, sources[]}]}], facts[{text, sources[]}], sourcesToEarn[{url, why}] }`
+- **faq**: `{ items[{question, answer, sources[]}] }` (5–10 items, answers ≤ 80 words)
+- **schema**: `{ jsonld: string, sources[] }`; allowed `@type`: FAQPage, Organization, LocalBusiness, SportsActivityLocation, Product, Service, Offer, Place, PostalAddress
+
+`sources` are chunk ids (`c12`) or evidence ids (`e3`) from the input.
+
+### Embedding model (REQ-8)
+
+Candidates: OpenAI `text-embedding-3-small` (1536 dims, cheapest) and `text-embedding-3-large`
+reduced to 1536 dims. Eval: 40 queries (10 per language) written from real recommendations of
+rideflumserberg.ch, labelled relevant chunks from its site and cited pages; metric recall@8 of the
+hybrid retriever. Pick the cheapest model within 3 points of the best. Result recorded here in T2.
+The column is `vector(1536)`; a model with other dimensions needs a migration and a re-embed.
+
+## API
+
+- `POST /v1/projects/{projectId}/recommendations/{recId}/artifacts` `{ "type": "faq" }` → 202 `ArtifactSummary`; 403 `limit=artifacts`; 409 `reason=already_generating`; 422 `reason=type_not_allowed`; 503 `reason=budget_paused`.
+- `GET /v1/projects/{projectId}/recommendations/{recId}/artifacts` → `{ items: [ArtifactSummary], remainingThisMonth }`.
+- `GET /v1/projects/{projectId}/artifacts/{artifactId}` → `ArtifactDetail` (content, editedContent, sources[], status, failure reason, version, cost).
+- `PATCH /v1/projects/{projectId}/artifacts/{artifactId}` `{ editedContent }` → detail.
+- `POST /v1/projects/{projectId}/artifacts/{artifactId}/regenerate` → 202 new version (counts against the limit).
+- Record names prefixed `Artifact…` (unique springdoc schema names).
+
+## Web
+
+- Recommendation detail: "Generate" section listing allowed types, `remainingThisMonth`, existing artifacts with status chips; Free/Starter see the plan note instead of buttons.
+- `/projects/[id]/artifacts/[artifactId]`: polls while `generating` (live region), renders brief as headed sections, FAQ as a list, schema as code; Edit (textarea per field or JSON editor), Copy (text or `<script type="application/ld+json">`), Regenerate, Sources (own and third-party links).
+- All strings in `packages/i18n` (EN, DE, FR, ES); axe clean in both themes.
+
+## Data model
+
+Flyway `V13__rag_artifacts.sql`:
+
+```sql
+index_page(id, account_id, project_id, url, kind ('own'|'cited'), locale, status ('pending'|'indexed'|'skipped'|'failed'),
+  reason, content_hash, fetched_at, lease_until, attempts, created_at,
+  UNIQUE (project_id, url))
+
+rag_chunk(id, account_id, project_id, page_id → index_page, locale, ord, heading, text,
+  tsv tsvector,               -- to_tsvector(regconfig per locale: english|german|french|spanish)
+  embedding vector(1536), embedding_model, created_at)
+  INDEX hnsw (embedding vector_cosine_ops) · GIN (tsv) · (account_id, project_id, locale)
+
+rag_embedding_call(id, account_id, project_id, model, input_tokens, cost_chf numeric(12,6), price_version, latency_ms, outcome, created_at)
+
+artifact(id, account_id, project_id, recommendation_id, type ('brief'|'faq'|'schema'), locale,
+  status ('generating'|'ready'|'failed'), reason, version int, lease_until, attempts,
+  content jsonb, edited_content jsonb, sources jsonb,
+  model, input_tokens, output_tokens, cost_chf numeric(12,6), counted boolean, created_at, updated_at)
+  UNIQUE INDEX (recommendation_id, type) WHERE status = 'generating'     -- REQ-19
+```
+
+Monthly usage = `count(*) FROM artifact WHERE account_id = ? AND counted AND created_at >= month start`
+(REQ-17). Every query filters by `account_id` (NFR-05).
+
+## Error handling and idempotency
+
+- Index and artifact work both use the ADR-0004 pattern: claim with `FOR UPDATE SKIP LOCKED`, lease, retry with backoff, 3 attempts.
+- A page that fails to fetch is `failed` with a reason and retried at the next refresh; it never blocks the scan or the score.
+- Generation: grounding failure → one retry with the violations listed; second failure → `failed`, `counted = false` (REQ-11).
+- Budget guard: new default methods `BudgetGuard.allowArtifact(accountId)` (checked at request time) and `allowIndexing(accountId)` (indexing defers when refused), allow-all until `budget-guard-backoffice` lands.
+
+## Cost and limits
+
+- Embeddings: a 40-page site is about 120 chunks × 450 tokens ≈ 54k tokens, under CHF 0.01 with a small model; unchanged pages cost nothing (REQ-5).
+- Generation: one Sonnet call, input ≤ 8 chunks × 600 tokens + evidence ≈ 7k tokens, output ≤ 2k tokens ≈ CHF 0.05–0.08; target ≤ CHF 0.10 (REQ-18), measured per artifact.
+- `artifactsPerMonth` already exists in `plans.json` (Free 0, Starter 0, Pro 50, Premium 200, Enterprise null). Beta invitees get the `beta` plan through `PLAN_GRANTS` (Starter limits + 10 artifacts a month, not self-serve; owner decision 2026-12-05).
+
+## Testing strategy
+
+- **Unit**: Chunker (sections, merge/split, language), robots.txt parser, RRF fusion, `GroundingCheck` (unknown ids, JSON-LD types and facts, 12-word overlap), recommendation-type mapping, monthly limit arithmetic.
+- **Integration** (Testcontainers pgvector): index idempotency and hash-skip; hybrid retrieval returns own + cited per locale; account isolation; worker claim under two concurrent pollers; scripted adapter for generator success, invalid output, grounding retry and failure (not counted).
+- **Eval**: T2 retrieval eval (recall@8) gates the embedding model; a 12-artifact rubric (grounded, specific, correct language, valid schema) scored on rideflumserberg.ch before the beta.
+- **Contract**: regenerated `packages/api-contract`; unique schema names test.
+- **E2E**: seeded recommendation → generate (scripted provider) → view, edit, copy, regenerate; axe in both themes.

@@ -11,7 +11,7 @@ One folder per feature, created from `_template/`. Specs are written after the A
 | `geo-score` | Measurement methodology | B |
 | `dashboard` | FR-DSH | B |
 | `recommendations` | FR-REC | B |
-| `artifacts` | FR-ART | B / L |
+| `artifacts` | FR-ART | B (brief, FAQ, schema) / L |
 | `web-audit` | FR-AUD | B |
 | `budget-guard-backoffice` | FR-OPS | B |
 | `i18n` | NFR-08 | B |
