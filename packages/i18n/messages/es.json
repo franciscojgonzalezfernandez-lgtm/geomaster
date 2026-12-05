@@ -95,9 +95,12 @@
       "queued": "En cola",
       "running": "En curso",
       "completed": "Completado",
-      "partial": "Completado en parte",
+      "partial": "Completado, faltan respuestas",
       "failed": "Fallido"
     },
+    "retryFailed": "Reintentar respuestas que faltan",
+    "retrying": "Reintentando…",
+    "retryHint": "{count, plural, one {Falta # respuesta. La reintentamos automáticamente en las próximas horas, o puedes reintentarla ahora.} other {Faltan # respuestas. Las reintentamos automáticamente en las próximas horas, o puedes reintentarlas ahora.}}",
     "refusals": {
       "already_active": "Ya hay un escaneo en curso para este proyecto.",
       "frequency": "Tu plan aún no permite otro escaneo.",
@@ -105,6 +108,7 @@
       "project_inactive": "Este proyecto está en pausa o archivado.",
       "no_prompts": "No pudimos preparar prompts para este proyecto. Añade uno y vuelve a escanear.",
       "no_engines": "Ahora mismo no hay ningún motor de IA disponible para tu plan.",
+      "nothing_to_retry": "No queda nada por reintentar en este escaneo.",
       "generic": "No se pudo iniciar el escaneo. Inténtalo de nuevo en un momento."
     },
     "promptsTitle": "Prompts",
@@ -175,7 +179,7 @@
     "emptyBody": "Lanza tu primer escaneo para medir cómo te mencionan ChatGPT, Gemini y Claude. ¿Aún sin prompts? GEOMASTER los sugiere por ti.",
     "emptyScanning": "Tu primer escaneo está en marcha. La puntuación aparecerá aquí cuando termine.",
     "basedOn": "Basado en {answers, plural, one {# respuesta} other {# respuestas}} {scans, plural, one {del último escaneo} other {de los últimos # escaneos}}.",
-    "partialScans": "{count, plural, one {# escaneo de este periodo terminó de forma parcial.} other {# escaneos de este periodo terminaron de forma parcial.}}",
+    "partialScans": "{count, plural, one {A # escaneo de este periodo le faltan respuestas; se reintentan automáticamente.} other {A # escaneos de este periodo les faltan respuestas; se reintentan automáticamente.}}",
     "withoutData": "{count, plural, one {# respuesta aún no tiene datos.} other {# respuestas aún no tienen datos.}}",
     "trendAfterSecond": "La evolución aparece tras tu segundo escaneo.",
     "latestOnly": "Tu plan solo muestra el último resultado. Mejora tu plan para ver la evolución.",

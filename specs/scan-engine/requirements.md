@@ -50,6 +50,11 @@ cheap (≤ CHF 0.05 per answer, shared cache).
 ### Budget
 - REQ-18: BEFORE starting a scan, THE SYSTEM SHALL ask the budget guard whether it may run; IF it refuses (Free scans paused, FR-OPS-02), THEN THE SYSTEM SHALL not start it and SHALL say why. (The guard's policy itself is the `budget-guard-backoffice` spec; here it is an interface that allows everything.)
 
+### Repair (FR-SCN-05, NFR-02)
+- REQ-19: WHILE a scan finished in the last 7 days has failed answers on an enabled engine, or failed extractions of its done answers, THE SYSTEM SHALL reopen it automatically: failed units go back to `pending` with fresh attempts, failed extractions back to `queued`, the scan back to `running` (only when units were reopened), and its analysis, score snapshot and recommendation run are redone once the work finishes. Automatic repairs are spaced 30 min, 2 h, 6 h and 24 h after the scan last finished and stop after 4; a project with another active scan is skipped.
+- REQ-20: WHEN a user asks to retry a finished scan's failures (`POST /v1/scans/{id}/retry`), THE SYSTEM SHALL reopen it at once as in REQ-19 (no spacing, no cap) and return the scan; IF nothing is retryable or another scan of the project is active, THEN it SHALL answer 409 with `reason` `nothing_to_retry` or `already_active`.
+- REQ-21: WHEN a reopened scan's analysis is redone, THE SYSTEM SHALL not count the extraction cost twice and SHALL recompute the score snapshots whose window holds the scan.
+
 ## Out of scope
 - Mention extraction, sentiment, entity resolution (`extraction-analysis`).
 - GEO Score and confidence intervals (`geo-score`).

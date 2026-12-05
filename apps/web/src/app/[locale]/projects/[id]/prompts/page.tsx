@@ -11,12 +11,12 @@ import { packView } from "@/lib/prompt-pack";
 import { isActiveScan, TOPICS, type Topic } from "@/lib/scan-errors";
 import { requireSession } from "@/lib/session";
 
-import { addPrompt, deletePrompt, startPromptPack, startScan } from "../actions";
+import { addPrompt, deletePrompt, retryScan, startPromptPack, startScan } from "../actions";
 import { FilterBar } from "../filter-bar";
 import { BackLink, ProjectFrame } from "../project-frame";
 import { PromptForm } from "../prompt-form";
 import { PromptPack } from "../prompt-pack";
-import { ScanButton } from "../scan-controls";
+import { RetryButton, ScanButton } from "../scan-controls";
 
 import { PromptResults } from "./prompt-results";
 
@@ -128,6 +128,12 @@ async function PromptsDetail({
                   {t("scanProgress", { done: s.unitsDone ?? 0, total: s.unitsTotal ?? 0, failed: s.unitsFailed ?? 0 })}
                   {s.costChf != null && ` · ${format.number(s.costChf, { style: "currency", currency: "CHF", maximumFractionDigits: 2 })}`}
                 </p>
+                {!isActiveScan(s.status) && (s.unitsFailed ?? 0) > 0 && s.id && (
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <p className={`text-sm ${muted}`}>{t("retryHint", { count: s.unitsFailed ?? 0 })}</p>
+                    <RetryButton action={retryScan.bind(null, locale, s.id)} />
+                  </div>
+                )}
                 <ul className="mt-3 grid gap-2">
                   {(s.engines ?? []).map((e) => {
                     const total = e.total ?? 0;

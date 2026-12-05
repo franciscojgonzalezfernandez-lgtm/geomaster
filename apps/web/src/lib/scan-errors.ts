@@ -1,5 +1,5 @@
-/** Why core refused to start a scan (409 `reason`, scan-engine REQ-16). */
-export const SCAN_REFUSALS = ["already_active", "frequency", "budget", "project_inactive", "no_prompts", "no_engines"] as const;
+/** Why core refused to start or retry a scan (409 `reason`, scan-engine REQ-16, REQ-20). */
+export const SCAN_REFUSALS = ["already_active", "frequency", "budget", "project_inactive", "no_prompts", "no_engines", "nothing_to_retry"] as const;
 export type ScanRefusal = (typeof SCAN_REFUSALS)[number] | "generic";
 
 export type StartScanState = { error?: ScanRefusal };

@@ -95,9 +95,12 @@
       "queued": "En attente",
       "running": "En cours",
       "completed": "Terminée",
-      "partial": "Partiellement terminée",
+      "partial": "Terminée, quelques réponses manquent",
       "failed": "Échouée"
     },
+    "retryFailed": "Relancer les réponses manquantes",
+    "retrying": "Relance…",
+    "retryHint": "{count, plural, one {# réponse manque. Nous la relançons automatiquement dans les prochaines heures, ou vous pouvez la relancer maintenant.} other {# réponses manquent. Nous les relançons automatiquement dans les prochaines heures, ou vous pouvez les relancer maintenant.}}",
     "refusals": {
       "already_active": "Une analyse est déjà en cours pour ce projet.",
       "frequency": "Votre offre ne permet pas encore une nouvelle analyse.",
@@ -105,6 +108,7 @@
       "project_inactive": "Ce projet est en pause ou archivé.",
       "no_prompts": "Impossible de préparer des prompts pour ce projet. Ajoutez-en un, puis relancez le scan.",
       "no_engines": "Aucun moteur d'IA n'est disponible pour votre offre en ce moment.",
+      "nothing_to_retry": "Il n’y a plus rien à relancer dans cette analyse.",
       "generic": "L'analyse n'a pas pu être lancée. Réessayez dans un instant."
     },
     "promptsTitle": "Prompts",
@@ -175,7 +179,7 @@
     "emptyBody": "Lancez votre premier scan pour mesurer comment ChatGPT, Gemini et Claude mentionnent votre marque. Pas encore de prompts ? GEOMASTER les propose pour vous.",
     "emptyScanning": "Votre premier scan est en cours. Le score s’affichera ici une fois terminé.",
     "basedOn": "Sur la base de {answers, plural, one {# réponse} other {# réponses}} {scans, plural, one {du dernier scan} other {des # derniers scans}}.",
-    "partialScans": "{count, plural, one {# scan de cette période s’est terminé partiellement.} other {# scans de cette période se sont terminés partiellement.}}",
+    "partialScans": "{count, plural, one {# analyse de cette période a des réponses manquantes ; elles sont relancées automatiquement.} other {# analyses de cette période ont des réponses manquantes ; elles sont relancées automatiquement.}}",
     "withoutData": "{count, plural, one {# réponse n’a pas encore de données.} other {# réponses n’ont pas encore de données.}}",
     "trendAfterSecond": "L’évolution s’affiche après votre deuxième scan.",
     "latestOnly": "Votre plan n’affiche que le dernier résultat. Passez à un plan supérieur pour voir l’évolution.",

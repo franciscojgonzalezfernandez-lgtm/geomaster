@@ -93,6 +93,8 @@ public class ScanAnalyser {
         versions.put("resolver", MentionResolver.VERSION);
         repo.markAnalysed(s.scanId(), s.accountId(), locked.get().brandsVersion(), extracted, failed, rejections, cost,
                 json.writeValueAsString(versions));
+        // A reopened scan (scan-engine REQ-21) may sit in later scans' windows: recompute those snapshots.
+        snapshots.invalidateWindowsContaining(s.scanId(), s.accountId());
         log.debug("Scan {} analysed: {} extracted, {} failed, {} rejections", s.scanId(), extracted, failed, rejections);
         return true;
     }

@@ -19,9 +19,11 @@ public class ScanService {
     private final ScanReadRepository scans;
     private final AccountRepository accounts;
     private final PromptSuggestionService suggestions;
+    private final ScanRepairer repairer;
 
     public ScanService(ScanPlanner planner, ScanReadRepository scans, AccountRepository accounts,
-                       PromptSuggestionService suggestions) {
+                       PromptSuggestionService suggestions, ScanRepairer repairer) {
+        this.repairer = repairer;
         this.planner = planner;
         this.scans = scans;
         this.accounts = accounts;
@@ -49,6 +51,14 @@ public class ScanService {
 
     public ScanView get(UUID scanId) {
         requireMembership();
+        return scans.find(scanId).orElseThrow(() -> new NotFoundException("scan"));
+    }
+
+    /** REQ-20: retry a finished scan's failed answers and extractions now. */
+    public ScanView retry(UUID scanId) {
+        requireMembership();
+        scans.find(scanId).orElseThrow(() -> new NotFoundException("scan"));
+        repairer.retryNow(scanId, TenantContext.accountId());
         return scans.find(scanId).orElseThrow(() -> new NotFoundException("scan"));
     }
 
