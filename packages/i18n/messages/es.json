@@ -494,6 +494,8 @@
         "why": "Algunas comprobaciones técnicas fallaron, lo que hace tu web más difícil de leer para las IA.",
         "start": "Abre las comprobaciones técnicas y corrige la primera que falla."
       }
-    }
+    },
+    "opportunities": "Oportunidades",
+    "shownOf": "Se muestran {shown} de {total}"
   }
 }

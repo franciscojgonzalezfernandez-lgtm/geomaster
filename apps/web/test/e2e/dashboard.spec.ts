@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { signIn, uniqueEmail } from "./auth";
-import { closeDb, seedScoredProject } from "./db";
+import { closeDb, seedRecommendation, seedScoredProject } from "./db";
 
 test.afterAll(closeDb);
 
@@ -70,5 +70,44 @@ test("seeded Overview, drill-down to a Gemini answer with search suggestions, ax
   await page.getByRole("link", { name: "Cited pages", exact: true }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Sources the AIs cite" })).toBeVisible();
   await expect(page.getByText("20 of 40 answers cite at least one source.")).toBeVisible();
+  await checkA11y(page);
+});
+
+test("seeded recommendation: Opportunities, detail, status change, axe (recommendations T8)", async ({ page }) => {
+  const domain = `rec-${Date.now()}-${Math.floor(Math.random() * 1e4)}.ch`;
+  await signIn(page, "en", uniqueEmail("rec"));
+  await page.getByRole("link", { name: "New project" }).click();
+  await page.getByLabel("Domain").fill(domain);
+  await page.getByRole("button", { name: "Create project" }).click();
+  await expect(page).toHaveURL(/\/en\/projects$/);
+
+  const seeded = await seedScoredProject(domain);
+  const rec = await seedRecommendation(seeded.projectId, seeded.rivalName);
+
+  // Overview lists the top open recommendations as Opportunities (REQ-22).
+  await page.goto(`/en/projects/${seeded.projectId}`);
+  await expect(page.getByRole("heading", { level: 2, name: "Opportunities" })).toBeVisible();
+  await expect(page.getByRole("link", { name: rec.title })).toBeVisible();
+  await checkA11y(page);
+
+  // Detail: written text, evidence, affected prompts linking to their answers (REQ-20, REQ-22).
+  await page.getByRole("link", { name: rec.title }).click();
+  await expect(page).toHaveURL(new RegExp(`/en/projects/[^/]+/recommendations/${rec.id}$`));
+  await expect(page.getByRole("heading", { level: 2, name: "Why it matters" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "What the AIs answered" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "See answers" }).first()).toHaveAttribute("href", /\/answers\?promptId=.+&engine=openai&locale=en$/);
+  await checkA11y(page);
+
+  // Status is a text control, not colour only (REQ-21, REQ-23).
+  const card = page.getByRole("article").filter({ hasText: rec.title });
+  await card.getByRole("combobox", { name: "Status", exact: true }).selectOption({ label: "In progress" });
+  await card.getByRole("button", { name: "Update status" }).click();
+  await expect(page.getByText("Status updated.")).toBeVisible();
+
+  // The list, filtered by the new status, shows it in the rail view.
+  await page.getByRole("link", { name: "Recommendations", exact: true }).click();
+  await page.getByRole("form", { name: "Filters" }).getByRole("combobox", { name: "Status", exact: true }).selectOption({ label: "In progress" });
+  await page.getByRole("button", { name: "Apply" }).click();
+  await expect(page.getByRole("link", { name: rec.title })).toBeVisible();
   await checkA11y(page);
 });
