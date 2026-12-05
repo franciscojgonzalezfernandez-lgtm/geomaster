@@ -2,7 +2,7 @@
 
 🔑 = needs a live provider key or the owner's check. Beta (B) types only; launch types are added after.
 
-- [ ] T1 — Flyway `V13__rag_artifacts.sql` (`index_page`, `rag_chunk` with HNSW + GIN, `rag_embedding_call`, `artifact`); `RagProperties`, `ArtifactProperties`; core plans loader exposes `artifactsPerMonth`. (REQ-1, REQ-14, REQ-17, REQ-19; data model)
+- [x] T1 — Flyway `V13__rag_artifacts.sql` (`index_page`, `rag_chunk` with HNSW + GIN, `rag_embedding_call`, `artifact`); `RagProperties`, `ArtifactProperties`; core plans loader exposes `artifactsPerMonth`. (REQ-1, REQ-14, REQ-17, REQ-19; data model)
 - [ ] T2 — 🔑 `EmbeddingProvider` + `OpenAiEmbeddingProvider` with cost record; retrieval eval (40 queries, EN/DE/FR/ES, recall@8) and the chosen model written into `design.md`. (REQ-4, REQ-6, REQ-8)
 - [ ] T3 — `SiteCrawler` (sitemap, home links, `robots.txt`, `SiteReader` guards) and pure `Chunker` with language detection; unit tests. (REQ-1, REQ-3, REQ-4)
 - [ ] T4 — `IndexJob` + `IndexWorker`: own site weekly, top cited URLs after each analysed scan, hash-skip, SKIP LOCKED, plan gate, budget guard deferral; Testcontainers tests. (REQ-1, REQ-2, REQ-5, REQ-6)
