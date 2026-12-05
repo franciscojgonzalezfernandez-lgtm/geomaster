@@ -1,0 +1,10 @@
+# Blog and public SEO/GEO pages — Tasks
+
+- [x] T1 — MDX setup, post registry, blog index and post pages with hreflang, JSON-LD, CTA and related posts; first post "What GEO is" in EN/DE/FR/ES (REQ-1..5, REQ-9..11)
+- [ ] T2 — RSS per locale, sitemap.xml, robots.txt, llms.txt (REQ-6..8)
+- [ ] T3 — Posts 2–4 in four locales (REQ-1, REQ-5)
+- [ ] T4 — Posts 5–8 in four locales
+- [ ] T5 — Posts 9–12 in four locales
+- [ ] T6 — Glossary page with DefinedTermSet (REQ-12)
+- [ ] T7 — Comparison pages (REQ-13)
+- [ ] T8 — Blog and footer links from landing; more Lighthouse CI URLs (REQ-10)

@@ -16,7 +16,7 @@ One folder per feature, created from `_template/`. Specs are written after the A
 | `budget-guard-backoffice` | FR-OPS | B |
 | `i18n` | NFR-08 | B |
 | `free-tool` | FR-FREE | L |
-| `blog` | FR-BLOG | L |
+| `blog` | FR-BLOG (+ public SEO/GEO pages) | L |
 | `billing` | FR-BIL | L |
 | `notifications` | FR-NOT | L |
 | `enterprise` | Enterprise plan | Post-launch |

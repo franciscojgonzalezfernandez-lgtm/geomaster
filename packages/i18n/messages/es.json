@@ -20,7 +20,9 @@
     "projects": "Proyectos",
     "signOut": "Cerrar sesión",
     "language": "Idioma de la interfaz",
-    "skipToContent": "Saltar al contenido"
+    "skipToContent": "Saltar al contenido",
+    "blog": "Blog",
+    "main": "Navegación principal"
   },
   "SignIn": {
     "title": "Inicia sesión en GEOMASTER",
@@ -483,5 +485,51 @@
     },
     "opportunities": "Oportunidades",
     "shownOf": "Se muestran {shown} de {total}"
+  },
+  "Footer": {
+    "tagline": "Visibilidad en las respuestas de IA para marcas de Suiza y la región DACH, en cuatro idiomas.",
+    "label": "Sitio",
+    "signIn": "Iniciar sesión"
+  },
+  "Blog": {
+    "title": "Blog de GEO",
+    "metaTitle": "Blog de GEO: que ChatGPT, Gemini y Claude te nombren",
+    "intro": "Guías, metodología y estudios sobre cómo ChatGPT, Gemini y Claude eligen qué marcas nombrar, y qué puedes hacer tú.",
+    "latest": "Lo último",
+    "breadcrumb": "Ruta de navegación",
+    "byline": "Equipo GEOMASTER",
+    "published": "Publicado el {date}",
+    "updated": "Actualizado el {date}",
+    "quickAnswer": "Respuesta rápida",
+    "keepReading": "Sigue leyendo",
+    "ctaTitle": "¿Te nombra la IA?",
+    "ctaText": "GEOMASTER hace cada semana las preguntas de tus clientes a ChatGPT, Gemini y Claude, en cuatro idiomas, y te muestra cuántas veces te nombran, con su margen.",
+    "ctaButton": "Medir mis opciones",
+    "clusters": {
+      "fundamentals": {
+        "title": "Fundamentos GEO",
+        "description": "Qué es el GEO, cómo eligen marcas los asistentes de IA y por qué no es SEO."
+      },
+      "measurement": {
+        "title": "Metodología y medición",
+        "description": "Cómo medir una marca en respuestas de IA que cambian cada vez, y qué significa cada número."
+      },
+      "playbooks": {
+        "title": "Playbooks",
+        "description": "Pasos concretos para que te citen: llms.txt, datos estructurados, robots.txt y contenido que la IA cita."
+      },
+      "sectors": {
+        "title": "GEO por sector",
+        "description": "GEO para turismo, servicios locales, clínicas, SaaS y tiendas online."
+      },
+      "dach": {
+        "title": "GEO en Suiza y DACH",
+        "description": "Varios idiomas, un mercado: cómo cambian las respuestas en alemán, francés e inglés."
+      },
+      "comparisons": {
+        "title": "Comparativas",
+        "description": "GEOMASTER frente a otras herramientas de visibilidad en IA, con honestidad y con fecha."
+      }
+    }
   }
 }

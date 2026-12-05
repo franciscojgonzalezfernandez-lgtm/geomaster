@@ -20,7 +20,9 @@
     "projects": "Projekte",
     "signOut": "Abmelden",
     "language": "Sprache der Oberfläche",
-    "skipToContent": "Zum Inhalt springen"
+    "skipToContent": "Zum Inhalt springen",
+    "blog": "Blog",
+    "main": "Hauptnavigation"
   },
   "SignIn": {
     "title": "Bei GEOMASTER anmelden",
@@ -483,5 +485,51 @@
     },
     "opportunities": "Chancen",
     "shownOf": "{shown} von {total} angezeigt"
+  },
+  "Footer": {
+    "tagline": "Sichtbarkeit in KI-Antworten für Marken in der Schweiz und im DACH-Raum, in vier Sprachen.",
+    "label": "Website",
+    "signIn": "Anmelden"
+  },
+  "Blog": {
+    "title": "GEO-Blog",
+    "metaTitle": "GEO-Blog: von ChatGPT, Gemini und Claude genannt werden",
+    "intro": "Leitfäden, Methoden und Studien dazu, wie ChatGPT, Gemini und Claude entscheiden, welche Marken sie nennen, und was Sie dafür tun können.",
+    "latest": "Neu",
+    "breadcrumb": "Brotkrumen",
+    "byline": "GEOMASTER-Team",
+    "published": "Veröffentlicht am {date}",
+    "updated": "Aktualisiert am {date}",
+    "quickAnswer": "Kurz gesagt",
+    "keepReading": "Weiterlesen",
+    "ctaTitle": "Nennt die KI Ihre Marke?",
+    "ctaText": "GEOMASTER stellt ChatGPT, Gemini und Claude jede Woche die Fragen Ihrer Kundschaft, in vier Sprachen, und zeigt, wie oft Sie genannt werden, mit Spannweite.",
+    "ctaButton": "Meine Chancen messen",
+    "clusters": {
+      "fundamentals": {
+        "title": "GEO-Grundlagen",
+        "description": "Was GEO ist, wie KI-Assistenten Marken auswählen und warum das nicht SEO ist."
+      },
+      "measurement": {
+        "title": "Methode und Messung",
+        "description": "Wie man eine Marke in KI-Antworten misst, die sich jedes Mal ändern, und was jede Zahl bedeutet."
+      },
+      "playbooks": {
+        "title": "Anleitungen",
+        "description": "Konkrete Schritte, um zitiert zu werden: llms.txt, strukturierte Daten, robots.txt und zitierfähige Inhalte."
+      },
+      "sectors": {
+        "title": "GEO nach Branche",
+        "description": "GEO für Tourismus, lokale Dienstleister, Praxen, SaaS und Onlineshops."
+      },
+      "dach": {
+        "title": "GEO in der Schweiz und im DACH-Raum",
+        "description": "Mehrere Sprachen, ein Markt: wie Antworten auf Deutsch, Französisch und Englisch abweichen."
+      },
+      "comparisons": {
+        "title": "Vergleiche",
+        "description": "GEOMASTER neben anderen KI-Sichtbarkeitstools, ehrlich und mit Datum."
+      }
+    }
   }
 }

@@ -20,7 +20,9 @@
     "projects": "Projects",
     "signOut": "Sign out",
     "language": "Interface language",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "blog": "Blog",
+    "main": "Main"
   },
   "SignIn": {
     "title": "Sign in to GEOMASTER",
@@ -483,5 +485,51 @@
     },
     "opportunities": "Opportunities",
     "shownOf": "Showing {shown} of {total}"
+  },
+  "Footer": {
+    "tagline": "AI answer visibility for Swiss and DACH brands, in four languages.",
+    "label": "Site",
+    "signIn": "Sign in"
+  },
+  "Blog": {
+    "title": "GEO blog",
+    "metaTitle": "GEO blog: getting named by ChatGPT, Gemini and Claude",
+    "intro": "Guides, methods and studies on how ChatGPT, Gemini and Claude choose which brands to name, and what you can do about it.",
+    "latest": "Latest",
+    "breadcrumb": "Breadcrumb",
+    "byline": "GEOMASTER team",
+    "published": "Published {date}",
+    "updated": "Updated {date}",
+    "quickAnswer": "Quick answer",
+    "keepReading": "Keep reading",
+    "ctaTitle": "Does AI name your brand?",
+    "ctaText": "GEOMASTER asks ChatGPT, Gemini and Claude your customers' questions every week, in four languages, and shows how often they name you, with its range.",
+    "ctaButton": "Measure my odds",
+    "clusters": {
+      "fundamentals": {
+        "title": "GEO fundamentals",
+        "description": "What GEO is, how AI assistants pick brands, and why it differs from SEO."
+      },
+      "measurement": {
+        "title": "Method and measurement",
+        "description": "How to measure a brand in AI answers that change every time, and what each number means."
+      },
+      "playbooks": {
+        "title": "Playbooks",
+        "description": "Concrete steps to get cited: llms.txt, structured data, robots.txt and content that AI quotes."
+      },
+      "sectors": {
+        "title": "GEO by sector",
+        "description": "GEO for tourism, local services, clinics, SaaS and online shops."
+      },
+      "dach": {
+        "title": "GEO in Switzerland and DACH",
+        "description": "Several languages, one market: how answers differ in German, French and English."
+      },
+      "comparisons": {
+        "title": "Comparisons",
+        "description": "GEOMASTER next to other AI visibility tools, honestly and with dates."
+      }
+    }
   }
 }
