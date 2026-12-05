@@ -1,0 +1,146 @@
+package com.geomaster.core.recommendations;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+/**
+ * Generation runs and the key merge of recommendations (recommendations REQ-11, REQ-12, REQ-16,
+ * REQ-24). Run selection spans accounts (it is the background sweep); every other statement filters
+ * by the run's account (NFR-05).
+ */
+@Repository
+public class RecommendationRepository {
+
+    /** A generation run due to execute. */
+    public record Run(UUID id, UUID accountId, UUID projectId, UUID scanId, int attempts) {
+    }
+
+    /** One recommendation row to insert or merge. JSON columns are already serialised. */
+    public record Row(String key, String type, String target, String locale, double priority, String label,
+                      String impact, String effort, String confidence, double pointsLow, double pointsHigh,
+                      String affected, String evidence, String text) {
+    }
+
+    private final JdbcClient db;
+
+    public RecommendationRepository(JdbcClient db) {
+        this.db = db;
+    }
+
+    /**
+     * Creates a pending run for each project's latest analysed scan that has a score snapshot and no run
+     * yet. Older scans never get one, so enabling the feature does not replay history.
+     */
+    public int enqueue() {
+        return db.sql("""
+                INSERT INTO recommendation_run (account_id, project_id, scan_id)
+                SELECT l.account_id, l.project_id, l.id FROM (
+                    SELECT DISTINCT ON (s.project_id) s.id, s.account_id, s.project_id
+                    FROM scan s
+                    WHERE s.analysed_at IS NOT NULL AND s.status IN ('completed', 'partial')
+                    ORDER BY s.project_id, s.finished_at DESC, s.id DESC
+                ) l
+                WHERE EXISTS (SELECT 1 FROM score_snapshot ss WHERE ss.scan_id = l.id AND ss.account_id = l.account_id)
+                  AND NOT EXISTS (SELECT 1 FROM recommendation_run r WHERE r.scan_id = l.id)
+                ON CONFLICT (scan_id) DO NOTHING
+                """).update();
+    }
+
+    public List<Run> due(int maxAttempts, int limit) {
+        return db.sql("""
+                SELECT id, account_id, project_id, scan_id, attempts FROM recommendation_run
+                WHERE status IN ('pending', 'failed') AND attempts < :max AND next_attempt_at <= now()
+                ORDER BY next_attempt_at, id
+                LIMIT :limit
+                """)
+                .param("max", maxAttempts).param("limit", limit)
+                .query((rs, i) -> new Run(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class),
+                        rs.getObject(3, UUID.class), rs.getObject(4, UUID.class), rs.getInt(5)))
+                .list();
+    }
+
+    /** Locks a still-due run for this transaction; false when another sweep holds or finished it. */
+    public boolean lock(Run run, int maxAttempts) {
+        return db.sql("""
+                SELECT 1 FROM recommendation_run
+                WHERE id = :id AND account_id = :a AND status IN ('pending', 'failed') AND attempts < :max
+                FOR UPDATE SKIP LOCKED
+                """)
+                .param("id", run.id()).param("a", run.accountId()).param("max", maxAttempts)
+                .query(Integer.class).optional().isPresent();
+    }
+
+    public void finish(Run run, String status, String reason, int candidates, int written) {
+        db.sql("""
+                UPDATE recommendation_run
+                SET status = :st, reason = :r, candidates = :c, written = :w, attempts = attempts + 1,
+                    finished_at = now()
+                WHERE id = :id AND account_id = :a
+                """)
+                .param("st", status).param("r", reason).param("c", candidates).param("w", written)
+                .param("id", run.id()).param("a", run.accountId()).update();
+    }
+
+    /** A failed attempt: retried with exponential backoff until {@code maxAttempts} (REQ-24). */
+    public void fail(Run run, String reason) {
+        db.sql("""
+                UPDATE recommendation_run
+                SET status = 'failed', reason = :r, attempts = attempts + 1, finished_at = now(),
+                    next_attempt_at = now() + make_interval(mins => power(2, attempts + 1)::int)
+                WHERE id = :id AND account_id = :a AND status IN ('pending', 'failed')
+                """)
+                .param("r", reason.length() > 200 ? reason.substring(0, 200) : reason)
+                .param("id", run.id()).param("a", run.accountId()).update();
+    }
+
+    /**
+     * Inserts a new recommendation, or refreshes an {@code open} / {@code in_progress} one with the same
+     * key (REQ-12). Rows in any other status, {@code dismissed} included, are left alone (REQ-16).
+     * Re-running the same scan does not count it twice.
+     *
+     * @return true when a row was inserted or refreshed
+     */
+    public boolean merge(Run run, Row r) {
+        return db.sql("""
+                INSERT INTO recommendation (account_id, project_id, key, type, target, measurement_locale, priority,
+                    priority_label, impact, effort, confidence, points_low, points_high, affected, evidence, text,
+                    first_scan_id, last_scan_id)
+                VALUES (:a, :p, :key, :type, CAST(:target AS jsonb), :locale, :priority, :label, :impact, :effort,
+                    :confidence, :low, :high, CAST(:affected AS jsonb), CAST(:evidence AS jsonb), CAST(:text AS jsonb),
+                    :scan, :scan)
+                ON CONFLICT (project_id, key) DO UPDATE SET
+                    target = EXCLUDED.target, priority = EXCLUDED.priority, priority_label = EXCLUDED.priority_label,
+                    impact = EXCLUDED.impact, effort = EXCLUDED.effort, confidence = EXCLUDED.confidence,
+                    points_low = EXCLUDED.points_low, points_high = EXCLUDED.points_high,
+                    affected = EXCLUDED.affected, evidence = EXCLUDED.evidence,
+                    text = CASE WHEN recommendation.text ->> 'source' = 'template' THEN EXCLUDED.text
+                                ELSE recommendation.text END,
+                    scans_open = recommendation.scans_open
+                                 + CASE WHEN recommendation.last_scan_id = EXCLUDED.last_scan_id THEN 0 ELSE 1 END,
+                    last_scan_id = EXCLUDED.last_scan_id, updated_at = now()
+                WHERE recommendation.account_id = EXCLUDED.account_id
+                  AND recommendation.status IN ('open', 'in_progress')
+                """)
+                .param("a", run.accountId()).param("p", run.projectId()).param("key", r.key()).param("type", r.type())
+                .param("target", r.target()).param("locale", r.locale()).param("priority", dec(r.priority(), 2))
+                .param("label", r.label()).param("impact", lower(r.impact())).param("effort", lower(r.effort()))
+                .param("confidence", lower(r.confidence())).param("low", dec(r.pointsLow(), 1))
+                .param("high", dec(r.pointsHigh(), 1)).param("affected", r.affected()).param("evidence", r.evidence())
+                .param("text", r.text()).param("scan", run.scanId())
+                .update() > 0;
+    }
+
+    private static BigDecimal dec(double v, int scale) {
+        return BigDecimal.valueOf(v).setScale(scale, RoundingMode.HALF_UP);
+    }
+
+    private static String lower(String s) {
+        return s.toLowerCase(Locale.ROOT);
+    }
+}

@@ -4,6 +4,7 @@ import com.geomaster.core.brands.BrandNormalizer;
 import com.geomaster.core.observability.ScanTelemetry;
 import com.geomaster.core.scan.CircuitBreaker;
 import com.geomaster.core.scan.ScanWorkerProperties;
+import com.geomaster.core.recommendations.RecommendationJob;
 import com.geomaster.core.score.ScoreSnapshotJob;
 import io.opentelemetry.api.trace.Span;
 import org.slf4j.Logger;
@@ -43,6 +44,7 @@ public final class ExtractionWorker implements SmartLifecycle {
     private final ScanTelemetry telemetry;
     private final ScanAnalyser analyser;
     private final ScoreSnapshotJob scores;
+    private final RecommendationJob recommendations;
     private final Semaphore permits;
     private final CircuitBreaker breaker;
     private final ExecutorService runners = Executors.newVirtualThreadPerTaskExecutor();
@@ -51,13 +53,14 @@ public final class ExtractionWorker implements SmartLifecycle {
 
     public ExtractionWorker(ExtractionQueueRepository queue, Extractor extractor, int concurrency,
                             ScanWorkerProperties props, ScanTelemetry telemetry, ScanAnalyser analyser, ScoreSnapshotJob scores,
-                            Clock clock) {
+                            RecommendationJob recommendations, Clock clock) {
         this.queue = queue;
         this.extractor = extractor;
         this.props = props;
         this.telemetry = telemetry;
         this.analyser = analyser;
         this.scores = scores;
+        this.recommendations = recommendations;
         this.permits = new Semaphore(concurrency);
         this.breaker = new CircuitBreaker(props.breakerThreshold(), props.breakerCooldown(), clock);
     }
@@ -117,16 +120,24 @@ public final class ExtractionWorker implements SmartLifecycle {
     /**
      * Analyse finished scans whose extractions are all terminal, then re-resolve scans whose project's
      * brands changed (extraction-analysis REQ-12..REQ-18), then store the GEO Score snapshot of every
-     * analysed scan that lacks one (geo-score REQ-1, REQ-9). The poller calls it after each drain.
+     * analysed scan that lacks one (geo-score REQ-1, REQ-9), then generate recommendations for scans
+     * that have a snapshot and no run (recommendations REQ-24). The poller calls it after each drain.
      *
-     * @return how many scans were analysed or re-resolved, plus snapshots written
+     * @return how many scans were analysed or re-resolved, plus snapshots written and runs finished
      */
     public int analyseOnce() {
         if (extractor == null) {
             return 0;
         }
         int n = analyser.analyseReady(extractor.version(), SWEEP_LIMIT) + analyser.reResolveStale(SWEEP_LIMIT);
-        return n + scores.computePending(SWEEP_LIMIT);
+        n += scores.computePending(SWEEP_LIMIT);
+        try {
+            n += recommendations.runPending(SWEEP_LIMIT);
+        } catch (RuntimeException e) {
+            // Recommendations never block analysis or the score (REQ-24).
+            log.warn("Recommendation sweep failed: {}", e.toString());
+        }
+        return n;
     }
 
     Outcome run(ClaimedExtraction c) {
