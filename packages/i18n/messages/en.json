@@ -494,7 +494,8 @@
   "Footer": {
     "tagline": "AI answer visibility for Swiss and DACH brands, in four languages.",
     "label": "Site",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "rss": "RSS feed"
   },
   "Blog": {
     "title": "GEO blog",

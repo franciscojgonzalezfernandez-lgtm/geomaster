@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("metaTitle"),
     description: t("intro"),
-    alternates: localeAlternates(locale, "/blog"),
+    alternates: { ...localeAlternates(locale, "/blog"), types: { "application/rss+xml": `/${locale}/blog/rss.xml` } },
     openGraph: { type: "website", title: t("metaTitle"), description: t("intro"), url: `/${locale}/blog` },
   };
 }
