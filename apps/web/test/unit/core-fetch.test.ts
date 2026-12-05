@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { coldStartFetch } from "../../src/lib/core-fetch";
 
-function harness(responses: Array<number | Error>, maxWaitMs = 45_000) {
+function harness(responses: Array<number | Error | Response>, maxWaitMs = 45_000) {
   let clock = 0;
   const bodies: string[] = [];
   const queue = [...responses];
@@ -10,6 +10,7 @@ function harness(responses: Array<number | Error>, maxWaitMs = 45_000) {
     bodies.push(await req.text());
     const next = queue.shift();
     if (next instanceof Error) throw next;
+    if (next instanceof Response) return next;
     return new Response(null, { status: next });
   };
   const f = coldStartFetch({
@@ -42,6 +43,16 @@ describe("coldStartFetch", () => {
   it("does not retry 504 or client errors", async () => {
     expect((await harness([504, 201]).f(post())).status).toBe(504);
     expect((await harness([404, 201]).f(post())).status).toBe(404);
+  });
+
+  it("returns core's own 503 problem at once instead of retrying it", async () => {
+    const problem = new Response('{"reason":"suggestions_unavailable"}', {
+      status: 503,
+      headers: { "content-type": "application/problem+json" },
+    });
+    const h = harness([problem, 201]);
+    expect((await h.f(post())).status).toBe(503);
+    expect(h.bodies).toHaveLength(1);
   });
 
   it("gives up after the wait budget with the last response or error", async () => {

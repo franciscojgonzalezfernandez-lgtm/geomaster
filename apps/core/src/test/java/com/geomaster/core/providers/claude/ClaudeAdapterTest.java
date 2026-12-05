@@ -62,4 +62,12 @@ class ClaudeAdapterTest {
         assertEquals(1200, r.inputTokens());
         assertEquals(40, r.outputTokens());
     }
+
+    @Test
+    void knowsWhichModelsRejectDisabledThinking() {
+        org.junit.jupiter.api.Assertions.assertTrue(ClaudeAdapter.rejectsDisabledThinking("claude-sonnet-5-5"));
+        org.junit.jupiter.api.Assertions.assertTrue(ClaudeAdapter.rejectsDisabledThinking("claude-opus-5-5"));
+        org.junit.jupiter.api.Assertions.assertFalse(ClaudeAdapter.rejectsDisabledThinking("claude-haiku-5-5"));
+        org.junit.jupiter.api.Assertions.assertFalse(ClaudeAdapter.rejectsDisabledThinking("claude-sonnet-5"));
+    }
 }

@@ -225,6 +225,15 @@ public final class ClaudeAdapter implements ProviderAdapter {
         return input.map(m -> m.get("query")).flatMap(q -> q.asString());
     }
 
+    /**
+     * Models that answer {@code thinking: {type: "disabled"}} with a 400: Claude Opus 5.5, Claude Sonnet 5.5
+     * and the Fable / Mythos line. Config with that pair fails at boot instead of at the first call.
+     */
+    public static boolean rejectsDisabledThinking(String model) {
+        return model != null && (model.startsWith("claude-sonnet-5-5") || model.startsWith("claude-opus-5-5")
+                || model.startsWith("claude-fable-") || model.startsWith("claude-mythos-"));
+    }
+
     static MessageCreateParams params(StructuredRequest r) {
         JsonOutputFormat.Schema.Builder schema = JsonOutputFormat.Schema.builder();
         for (Map.Entry<String, Object> e : r.schema().entrySet()) {
