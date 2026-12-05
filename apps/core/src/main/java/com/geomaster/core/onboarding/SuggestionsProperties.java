@@ -14,7 +14,7 @@ import java.util.Set;
  */
 @ConfigurationProperties("geomaster.suggestions")
 public record SuggestionsProperties(
-        boolean enabled,
+        Boolean enabled,
         String model,
         String apiKey,
         String effort,
@@ -29,6 +29,7 @@ public record SuggestionsProperties(
     static final Set<String> THINKING = Set.of("disabled", "adaptive");
 
     public SuggestionsProperties {
+        enabled = SuggestionsEnabledCondition.enabled(enabled == null ? null : enabled.toString(), apiKey);
         model = model == null ? "claude-sonnet-5-5" : model;
         effort = effort == null ? "low" : effort;
         thinking = thinking == null ? "disabled" : thinking;
