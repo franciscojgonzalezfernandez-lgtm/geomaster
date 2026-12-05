@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter as useNextRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 
@@ -13,17 +14,20 @@ const endonym = (l: AppLocale) => {
   return name.charAt(0).toLocaleUpperCase(l) + name.slice(1);
 };
 
-export function LocaleSwitcher() {
+/** `paths`: full target path per locale, for pages whose slug is translated (blog posts). Without it the current path is kept. */
+export function LocaleSwitcher({ paths }: { paths?: Record<AppLocale, string> } = {}) {
   const t = useTranslations("Nav");
   const locale = useLocale();
   const router = useRouter();
+  const nextRouter = useNextRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
 
   function onChange(next: AppLocale) {
     startTransition(async () => {
       await setInterfaceLocale(next);
-      router.replace(pathname, { locale: next });
+      if (paths) nextRouter.replace(paths[next]);
+      else router.replace(pathname, { locale: next });
     });
   }
 

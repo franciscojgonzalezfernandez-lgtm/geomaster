@@ -1,14 +1,12 @@
 import { plans } from "@geomaster/plans";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 
 import type { Metadata } from "next";
 
 import { HeroRadar } from "@/components/hero-radar";
-import { LocaleSwitcher } from "@/components/locale-switcher";
-import { Logo } from "@/components/ui/logo";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { ui } from "@/components/ui/styles";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { localeAlternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import { currentLocale } from "@/lib/locale";
@@ -37,23 +35,7 @@ export default async function Home() {
 
   return (
     <>
-      <header className="border-b border-line">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-          <Logo />
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
-            <ThemeToggle />
-            <Suspense fallback={<span className="w-24" aria-hidden />}>
-              <LocaleSwitcher />
-            </Suspense>
-            {/* The hero repeats sign-in below the field, so narrow screens keep the bar to one row. */}
-            <span className="hidden sm:block">
-              <Link href="/signin" className={ui.buttonSecondary}>
-                {t("cta")}
-              </Link>
-            </span>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="main" className={`flex-1 ${ui.paper}`}>
         <section aria-labelledby="hero-title" className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-20">
@@ -108,6 +90,7 @@ export default async function Home() {
           </figure>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }

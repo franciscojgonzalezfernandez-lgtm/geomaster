@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import { isAppLocale, routing } from "@/i18n/routing";
+import { siteUrl } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme";
 
 import "../globals.css";
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("title"),
     description: t("description"),
     // Absolute canonical and hreflang URLs need the public origin.
-    metadataBase: new URL(process.env.SITE_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(siteUrl()),
   };
 }
 

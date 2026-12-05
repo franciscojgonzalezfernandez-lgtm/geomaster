@@ -1,0 +1,42 @@
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { Logo } from "@/components/ui/logo";
+import { ui } from "@/components/ui/styles";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { Link } from "@/i18n/navigation";
+import { routing, type AppLocale } from "@/i18n/routing";
+
+/** Header of the public pages (landing, blog). `localePaths`: per-locale URLs of this page when its slug is translated. */
+export async function SiteHeader({ localePaths }: { localePaths?: Partial<Record<AppLocale, string>> } = {}) {
+  const [t, tNav] = await Promise.all([getTranslations("Home"), getTranslations("Nav")]);
+  // A locale without this translation lands on its blog index instead of a 404.
+  const paths = localePaths && (Object.fromEntries(routing.locales.map((l) => [l, localePaths[l] ?? `/${l}/blog`])) as Record<AppLocale, string>);
+  return (
+    <header className="border-b border-line">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <Link href="/" aria-label="GEOMASTER">
+          <Logo />
+        </Link>
+        <nav className="ml-4 hidden text-sm font-semibold text-fg-2 sm:block" aria-label={tNav("main")}>
+          <Link href="/blog" className={`hover:text-fg ${ui.link}`}>
+            {tNav("blog")}
+          </Link>
+        </nav>
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+          <ThemeToggle />
+          <Suspense fallback={<span className="w-24" aria-hidden />}>
+            <LocaleSwitcher paths={paths} />
+          </Suspense>
+          {/* The hero repeats sign-in below the field, so narrow screens keep the bar to one row. */}
+          <span className="hidden sm:block">
+            <Link href="/signin" className={ui.buttonSecondary}>
+              {t("cta")}
+            </Link>
+          </span>
+        </div>
+      </div>
+    </header>
+  );
+}
