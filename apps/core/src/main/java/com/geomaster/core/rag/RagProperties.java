@@ -1,5 +1,6 @@
 package com.geomaster.core.rag;
 
+import com.geomaster.core.providers.ProvidersProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -16,11 +17,14 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param chunkMaxTokens      longer sections are split on paragraphs (REQ-4)
  * @param embeddingModel      embedding model, chosen by the T2 retrieval eval (REQ-8)
  * @param embeddingDimensions must equal the {@code rag_chunk.embedding} column width
+ * @param embeddingPrices     USD list price of the embedding model, recorded with each call (REQ-6);
+ *                            required when {@code enabled}
  */
 @ConfigurationProperties("geomaster.rag")
 public record RagProperties(Boolean enabled, Integer maxOwnPages, Integer maxCitedPages, Integer refreshDays,
                             Integer maxChunks, Integer chunkMinTokens, Integer chunkMaxTokens,
-                            String embeddingModel, Integer embeddingDimensions) {
+                            String embeddingModel, Integer embeddingDimensions,
+                            ProvidersProperties.Prices embeddingPrices) {
 
     /** Width of {@code rag_chunk.embedding} in {@code V13__rag_artifacts.sql}. */
     public static final int COLUMN_DIMENSIONS = 1536;
@@ -45,6 +49,9 @@ public record RagProperties(Boolean enabled, Integer maxOwnPages, Integer maxCit
         if (embeddingDimensions != COLUMN_DIMENSIONS) {
             throw new IllegalArgumentException("geomaster.rag.embedding-dimensions must be " + COLUMN_DIMENSIONS
                     + " (rag_chunk.embedding); another width needs a migration and a re-embed");
+        }
+        if (enabled && embeddingPrices == null) {
+            throw new IllegalArgumentException("geomaster.rag.embedding-prices.* is required when RAG is enabled");
         }
     }
 }
