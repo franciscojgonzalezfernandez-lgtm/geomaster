@@ -131,7 +131,7 @@ Monthly usage = `count(*) FROM artifact WHERE account_id = ? AND counted AND cre
 
 - Embeddings: a 40-page site is about 120 chunks × 450 tokens ≈ 54k tokens, under CHF 0.01 with a small model; unchanged pages cost nothing (REQ-5).
 - Generation: one Sonnet call, input ≤ 8 chunks × 600 tokens + evidence ≈ 7k tokens, output ≤ 2k tokens ≈ CHF 0.05–0.08; target ≤ CHF 0.10 (REQ-18), measured per artifact.
-- `artifactsPerMonth` already exists in `plans.json` (Free 0, Starter 0, Pro 50, Premium 200, Enterprise null). Beta invitees need a plan with `artifactsPerMonth` > 0 through `PLAN_GRANTS` (a `beta` plan or Pro; owner decision pending).
+- `artifactsPerMonth` already exists in `plans.json` (Free 0, Starter 0, Pro 50, Premium 200, Enterprise null). Beta invitees get the `beta` plan through `PLAN_GRANTS` (Starter limits + 10 artifacts a month, not self-serve; owner decision 2026-12-05).
 
 ## Testing strategy
 
