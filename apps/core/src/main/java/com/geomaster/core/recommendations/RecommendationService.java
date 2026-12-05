@@ -11,12 +11,15 @@ import com.geomaster.core.recommendations.RecommendationViews.RecommendationAffe
 import com.geomaster.core.recommendations.RecommendationViews.RecommendationDetail;
 import com.geomaster.core.recommendations.RecommendationViews.RecommendationEvidence;
 import com.geomaster.core.recommendations.RecommendationViews.RecommendationList;
+import com.geomaster.core.recommendations.RecommendationViews.RecommendationPresence;
 import com.geomaster.core.recommendations.RecommendationViews.RecommendationSummary;
+import com.geomaster.core.recommendations.RecommendationViews.RecommendationVerification;
 import com.geomaster.core.tenant.TenantContext;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -53,9 +56,12 @@ public class RecommendationService {
     private final RecommendationReadRepository repo;
     private final AccountRepository accounts;
     private final Plans plans;
+    private final AffectedPresence presence;
     private final JsonMapper json = JsonMapper.builder().build();
 
-    public RecommendationService(RecommendationReadRepository repo, AccountRepository accounts, Plans plans) {
+    public RecommendationService(RecommendationReadRepository repo, AccountRepository accounts, Plans plans,
+                                 AffectedPresence presence) {
+        this.presence = presence;
         this.repo = repo;
         this.accounts = accounts;
         this.plans = plans;
@@ -124,11 +130,23 @@ public class RecommendationService {
             throw new RecommendationTransitionException(Kind.VERIFICATION,
                     "Plan '" + plan.id() + "' does not offer marking recommendations done and verifying them");
         }
-        if (!repo.changeStatus(account, projectId, id, s.status(), to)) {
+        String baseline = "done".equals(to) ? baseline(account, projectId, s) : null;
+        if (!repo.changeStatus(account, projectId, id, s.status(), to, baseline)) {
             throw new RecommendationTransitionException(Kind.INVALID_TRANSITION,
                     "The recommendation changed meanwhile; reload it");
         }
         return detail(account, stored(account, projectId, id), language(acceptLanguage));
+    }
+
+    /** Own-brand presence over the affected answers in the current window (REQ-13). */
+    private String baseline(UUID account, UUID projectId, RecommendationReadRepository.Stored s) {
+        AffectedPresence.Count c = presence.current(account, projectId, s.affected())
+                .orElse(new AffectedPresence.Count(0, 0, null));
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("hits", c.hits());
+        m.put("n", c.n());
+        m.put("endScanId", c.endScanId() == null ? null : c.endScanId().toString());
+        return json.writeValueAsString(m);
     }
 
     private Plan plan(UUID account) {
@@ -227,7 +245,29 @@ public class RecommendationService {
         return new RecommendationDetail(summary,
                 text.body() == null ? null : text.body().path("whyItMatters").asString(),
                 text.body() == null ? null : text.body().path("startHere").asString(),
-                assumptions, ev, affected, repo.citedDomains(account, units));
+                assumptions, ev, affected, repo.citedDomains(account, units), verification(s, plan(account)));
+    }
+
+    /** Stored verification (REQ-15): waiting, verified or no_impact; null until a scan after done is analysed. */
+    RecommendationVerification verification(RecommendationReadRepository.Stored s, Plan plan) {
+        if (!plan.recommendationVerification() || s.verification() == null) {
+            return null;
+        }
+        JsonNode v = json.readTree(s.verification());
+        JsonNode decided = v.path("decidedAt");
+        return new RecommendationVerification(v.path("outcome").asString(), side(v.path("before")),
+                v.path("after").isObject() ? side(v.path("after")) : null, num(v.path("diff")), num(v.path("diffLow")),
+                num(v.path("diffHigh")), v.path("scans").asInt(),
+                decided.isString() ? OffsetDateTime.parse(decided.asString()) : null);
+    }
+
+    private static RecommendationPresence side(JsonNode n) {
+        return new RecommendationPresence(n.path("hits").asInt(), n.path("n").asInt(), num(n.path("value")),
+                num(n.path("low")), num(n.path("high")));
+    }
+
+    private static Double num(JsonNode n) {
+        return n.isNumber() ? n.asDouble() : null;
     }
 
     static String check(String field, String value, Set<String> allowed) {

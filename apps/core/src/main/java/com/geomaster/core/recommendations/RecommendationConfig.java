@@ -37,8 +37,9 @@ public class RecommendationConfig {
     RecommendationJob recommendationJob(RecommendationRepository repo, RecommendationFactsRepository facts,
                                         WindowLoader windows, RecommendationProperties props,
                                         ScoreCalculator calculator, PlatformTransactionManager txManager,
-                                        ObjectProvider<RecommendationWriter> writer, BudgetGuard budget) {
+                                        ObjectProvider<RecommendationWriter> writer, BudgetGuard budget,
+                                        AffectedPresence presence) {
         return new RecommendationJob(repo, facts, windows, props, calculator.weights(),
-                new TransactionTemplate(txManager), writer.getIfAvailable(), budget);
+                new TransactionTemplate(txManager), writer.getIfAvailable(), budget, presence);
     }
 }

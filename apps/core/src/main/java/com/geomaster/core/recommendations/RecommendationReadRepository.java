@@ -19,7 +19,7 @@ public class RecommendationReadRepository {
     public record Stored(UUID id, String key, String type, String target, String locale, String status,
                          BigDecimal priority, String label, String impact, String effort, String confidence,
                          BigDecimal pointsLow, BigDecimal pointsHigh, String affected, String evidence, String text,
-                         int scansOpen, OffsetDateTime statusChangedAt) {
+                         int scansOpen, OffsetDateTime statusChangedAt, String verification) {
     }
 
     /** The project's latest generation run. */
@@ -32,7 +32,8 @@ public class RecommendationReadRepository {
 
     private static final String COLUMNS = """
             id, key, type, target::text, measurement_locale, status, priority, priority_label, impact, effort,
-            confidence, points_low, points_high, affected::text, evidence::text, text::text, scans_open, status_changed_at
+            confidence, points_low, points_high, affected::text, evidence::text, text::text, scans_open, status_changed_at,
+            verification::text
             """;
 
     private final JdbcClient db;
@@ -77,17 +78,19 @@ public class RecommendationReadRepository {
     }
 
     /**
-     * Moves a recommendation from {@code from} to {@code to}; false when it changed meanwhile. {@code done_at}
-     * is set on done and cleared when leaving the done states.
+     * Moves a recommendation from {@code from} to {@code to}; false when it changed meanwhile. On done,
+     * {@code done_at} and the baseline (REQ-13) are set; leaving the done states clears them and any
+     * verification.
      */
-    public boolean changeStatus(UUID accountId, UUID projectId, UUID id, String from, String to) {
+    public boolean changeStatus(UUID accountId, UUID projectId, UUID id, String from, String to, String baseline) {
         return db.sql("""
                 UPDATE recommendation SET status = :to, status_changed_at = now(), updated_at = now(),
-                    done_at = CASE WHEN :to = 'done' THEN now() WHEN :to IN ('open', 'in_progress', 'dismissed') THEN NULL
-                                   ELSE done_at END
+                    done_at = CASE WHEN :to = 'done' THEN now() ELSE NULL END,
+                    baseline = CASE WHEN :to = 'done' THEN CAST(:baseline AS jsonb) ELSE NULL END,
+                    verification = NULL
                 WHERE account_id = :a AND project_id = :p AND id = :id AND status = :from
-                """).param("to", to).param("from", from).param("a", accountId).param("p", projectId).param("id", id)
-                .update() > 0;
+                """).param("to", to).param("from", from).param("baseline", baseline).param("a", accountId)
+                .param("p", projectId).param("id", id).update() > 0;
     }
 
     public Map<UUID, String> promptTexts(UUID accountId, List<UUID> promptIds) {
@@ -137,6 +140,7 @@ public class RecommendationReadRepository {
         return new Stored(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getString(4),
                 rs.getString(5), rs.getString(6), rs.getBigDecimal(7), rs.getString(8), rs.getString(9),
                 rs.getString(10), rs.getString(11), rs.getBigDecimal(12), rs.getBigDecimal(13), rs.getString(14),
-                rs.getString(15), rs.getString(16), rs.getInt(17), rs.getObject(18, OffsetDateTime.class));
+                rs.getString(15), rs.getString(16), rs.getInt(17), rs.getObject(18, OffsetDateTime.class),
+                rs.getString(19));
     }
 }

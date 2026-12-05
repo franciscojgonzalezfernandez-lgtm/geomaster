@@ -52,7 +52,7 @@ public class ScoreController {
 
     @Operation(operationId = "getScoreHistory",
             summary = "GEO Score per stored snapshot in time order, with markers where a formula, extractor, resolver or model version changed; bounded by the plan's history months")
-    @ApiResponse(responseCode = "200", description = "History; empty points until a snapshot exists. projection is null until recommendations supplies it")
+    @ApiResponse(responseCode = "200", description = "History; empty points until a snapshot exists. projection: current score plus the open recommendations' point ranges over 4 scans ahead, capped at 100; null without a sufficient latest point or open recommendations")
     @ApiResponse(responseCode = "401", description = "Missing or invalid service token", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "No such project in this account", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "422", description = "from is not a date", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
