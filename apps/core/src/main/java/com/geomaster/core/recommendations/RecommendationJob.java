@@ -1,5 +1,6 @@
 package com.geomaster.core.recommendations;
 
+import com.geomaster.core.budget.BudgetGuard;
 import com.geomaster.core.recommendations.CandidateInput.Answer;
 import com.geomaster.core.score.ScoreWindow;
 import com.geomaster.core.score.Weights;
@@ -18,13 +19,15 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Turns each analysed scan's window into recommendations (recommendations design steps 1–4 and 7).
+ * Turns each analysed scan's window into recommendations (recommendations design steps 1–5 and 7).
  * The extraction poller calls {@link #runPending} after the score snapshots. One transaction per run
  * under a SKIP LOCKED row lock, so concurrent sweeps never double-generate (REQ-24); a failure only
  * marks the run for retry and never touches the scan or its score.
  *
- * <p>Text is the template placeholder ({@code source = template}): the web renders it from
- * {@code packages/i18n} by type and target (REQ-8). The agent writer replaces it (T4).
+ * <p>Rows are stored first with the template placeholder ({@code source = template}), which the web
+ * renders from {@code packages/i18n} by type and target (REQ-8). Then, outside the row lock, one
+ * agent call writes the top rows' text (REQ-6, REQ-7); when the writer is off, the budget guard
+ * refuses, or the call fails, the template text stays and the failure is recorded (REQ-8, REQ-25).
  */
 public class RecommendationJob {
 
@@ -39,10 +42,25 @@ public class RecommendationJob {
     private final CandidateDetector detector;
     private final Ranker ranker;
     private final TransactionTemplate tx;
+    private final RecommendationWriter writer;
+    private final BudgetGuard budget;
     private final JsonMapper json = JsonMapper.builder().build();
 
+    /** What phase 1 hands to the agent call: the stored rows to write, best first. */
+    record Generated(RecommendationFactsRepository.Own own, List<ToWrite> rows) {
+    }
+
+    record ToWrite(String key, RecommendationWriter.Item item, List<Map<String, Object>> evidence) {
+    }
+
+    /**
+     * @param writer null when the agent is disabled (template text only)
+     */
     public RecommendationJob(RecommendationRepository repo, RecommendationFactsRepository facts, WindowLoader windows,
-                             RecommendationProperties props, Weights weights, TransactionTemplate tx) {
+                             RecommendationProperties props, Weights weights, TransactionTemplate tx,
+                             RecommendationWriter writer, BudgetGuard budget) {
+        this.writer = writer;
+        this.budget = budget;
         this.repo = repo;
         this.facts = facts;
         this.windows = windows;
@@ -60,23 +78,33 @@ public class RecommendationJob {
         repo.enqueue();
         int n = 0;
         for (RecommendationRepository.Run run : repo.due(props.maxAttempts(), limit)) {
+            Generated generated;
             try {
-                Boolean done = tx.execute(st -> generate(run));
-                if (Boolean.TRUE.equals(done)) {
-                    n++;
-                }
+                generated = tx.execute(st -> generate(run));
             } catch (RuntimeException e) {
                 log.warn("Recommendations for scan {} failed (attempt {}): {}", run.scanId(), run.attempts() + 1,
                         e.toString());
                 tx.executeWithoutResult(st -> repo.fail(run, e.getClass().getSimpleName()));
+                continue;
+            }
+            if (generated == null) {
+                continue; // locked or finished by another sweep
+            }
+            n++;
+            try {
+                write(run, generated);
+            } catch (RuntimeException e) {
+                log.warn("Recommendation text for scan {} kept as template: {}", run.scanId(), e.toString());
+                tx.executeWithoutResult(st -> repo.note(run, "agent_failed"));
             }
         }
         return n;
     }
 
-    private boolean generate(RecommendationRepository.Run run) {
+    /** Phase 1, in one transaction under the run lock: rules, ranking, merge. Null when not ours. */
+    private Generated generate(RecommendationRepository.Run run) {
         if (!repo.lock(run, props.maxAttempts())) {
-            return false;
+            return null;
         }
         ScoreWindow w = windows.endingAt(run.accountId(), run.scanId()).orElseThrow(
                 () -> new IllegalStateException("scan " + run.scanId() + " is not an analysed scan"));
@@ -84,30 +112,130 @@ public class RecommendationJob {
         CandidateInput input = facts.input(w, own);
         if (!detector.sufficient(input)) {
             repo.finish(run, "skipped", "insufficient_data", 0, 0);
-            return true;
+            return new Generated(own, List.of());
         }
         List<Ranker.Ranked> ranked = ranker.rank(detector.detect(input), false);
         Map<UUID, Answer> byUnit = input.answers().stream()
                 .collect(Collectors.toMap(Answer::unitId, Function.identity()));
         Map<UUID, String> texts = facts.answerTexts(run.accountId(),
                 ranked.stream().flatMap(r -> r.candidate().support().stream()).distinct().toList());
+        Map<UUID, String> prompts = writer == null ? Map.of() : repo.promptTexts(run.accountId(),
+                ranked.stream().flatMap(r -> r.candidate().promptIds().stream()).distinct().toList());
+        List<ToWrite> toWrite = new ArrayList<>();
         int written = 0;
         for (Ranker.Ranked r : ranked) {
-            if (repo.merge(run, row(r, byUnit, texts, own))) {
+            List<Map<String, Object>> evidence = evidence(r.candidate(), texts, own);
+            if (repo.merge(run, row(r, byUnit, evidence))) {
                 written++;
+                toWrite.add(new ToWrite(r.key(), item(toWrite.size(), r, byUnit, evidence, prompts, own), evidence));
             }
         }
         repo.finish(run, "done", ranked.isEmpty() ? "no_candidates" : null, ranked.size(), written);
-        return true;
+        return new Generated(own, toWrite);
     }
 
-    RecommendationRepository.Row row(Ranker.Ranked r, Map<UUID, Answer> byUnit, Map<UUID, String> texts,
-                                     RecommendationFactsRepository.Own own) {
+    /** Phase 2, outside the lock: one agent call for the top rows, then their text in one transaction. */
+    private void write(RecommendationRepository.Run run, Generated g) {
+        if (writer == null || g.rows().isEmpty()) {
+            return;
+        }
+        if (!budget.allowRecommendationWriting(run.accountId()).allowed()) {
+            tx.executeWithoutResult(st -> repo.note(run, "budget_paused"));
+            return;
+        }
+        List<ToWrite> top = g.rows().subList(0, Math.min(writer.props().maxWritten(), g.rows().size()));
+        String locale = repo.ownerLocale(run.accountId());
+        RecommendationWriter.Result result = writer.write(new RecommendationWriter.Request(g.own().name(),
+                g.own().domain(), locale, top.stream().map(ToWrite::item).toList()));
+        tx.executeWithoutResult(st -> {
+            repo.recordCall(run, call(result, locale));
+            if (!"ok".equals(result.outcome())) {
+                repo.note(run, "agent_" + result.outcome());
+                return;
+            }
+            for (ToWrite t : top) {
+                RecommendationWriter.Written w = result.written().get(t.item().id());
+                if (w != null) {
+                    repo.writeText(run, t.key(), json.writeValueAsString(text(locale, w)),
+                            json.writeValueAsString(evidence(w, t.evidence())));
+                }
+            }
+        });
+    }
+
+    private RecommendationRepository.Call call(RecommendationWriter.Result r, String locale) {
+        var p = writer.props();
+        var c = r.call();
+        return new RecommendationRepository.Call("write", locale, p.model(), c == null ? null : c.model(),
+                c == null ? 0 : c.inputTokens(), c == null ? 0 : c.outputTokens(),
+                r.cost() == null ? null : r.cost().chf(),
+                r.cost() == null ? p.prices().version() : r.cost().priceVersion(),
+                c == null ? 0 : c.latency().toMillis(), r.outcome());
+    }
+
+    static Map<String, Object> text(String locale, RecommendationWriter.Written w) {
+        Map<String, Object> t = new LinkedHashMap<>();
+        t.put("title", w.title());
+        t.put("whyItMatters", w.whyItMatters());
+        t.put("startHere", w.startHere());
+        t.put("assumptions", w.assumptions());
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("source", "model");
+        out.put("locales", Map.of(locale, t));
+        return out;
+    }
+
+    /** The accepted model quote first, then the stored excerpts of the other supporting answers (REQ-7). */
+    static List<Map<String, Object>> evidence(RecommendationWriter.Written w, List<Map<String, Object>> excerpts) {
+        if (w.quote() == null) {
+            return excerpts;
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        Map<String, Object> q = new LinkedHashMap<>();
+        q.put("unitId", w.quoteUnit().toString());
+        q.put("quote", w.quote());
+        q.put("source", "model");
+        out.add(q);
+        excerpts.stream().filter(e -> !w.quoteUnit().toString().equals(e.get("unitId"))).forEach(out::add);
+        return out;
+    }
+
+    /** The candidate as the agent sees it: numbers, up to 5 affected questions, the stored excerpts. */
+    static RecommendationWriter.Item item(int index, Ranker.Ranked r, Map<UUID, Answer> byUnit,
+                                         List<Map<String, Object>> evidence, Map<UUID, String> prompts,
+                                         RecommendationFactsRepository.Own own) {
+        Candidate c = r.candidate();
+        record Key(UUID prompt, String engine) {}
+        Map<Key, String> firstBrand = new LinkedHashMap<>();
+        int named = 0;
+        for (UUID id : c.affected()) {
+            Answer a = byUnit.get(id);
+            if (a.ownNamed()) {
+                named++;
+            }
+            UUID rival = a.firstCompetitor();
+            String first = rival != null ? a.competitorNames().get(rival) : a.ownNamed() ? own.name() : null;
+            firstBrand.putIfAbsent(new Key(a.promptId(), a.engine()), first);
+        }
+        List<RecommendationWriter.AffectedPrompt> affected = firstBrand.entrySet().stream()
+                .filter(e -> prompts.containsKey(e.getKey().prompt())).limit(5)
+                .map(e -> new RecommendationWriter.AffectedPrompt(prompts.get(e.getKey().prompt()),
+                        e.getKey().engine(), e.getValue()))
+                .toList();
+        List<RecommendationWriter.Excerpt> excerpts = evidence.stream()
+                .map(e -> new RecommendationWriter.Excerpt(UUID.fromString((String) e.get("unitId")),
+                        (String) e.get("quote")))
+                .toList();
+        return new RecommendationWriter.Item("c" + (index + 1), c.type().id(), c.target(), c.locale(),
+                c.affected().size(), named, r.range().low(), r.range().high(), affected, excerpts);
+    }
+
+    RecommendationRepository.Row row(Ranker.Ranked r, Map<UUID, Answer> byUnit, List<Map<String, Object>> evidence) {
         Candidate c = r.candidate();
         return new RecommendationRepository.Row(c.key(), c.type().id(), json.writeValueAsString(c.target()),
                 c.locale(), r.priority(), r.label(), r.impact().name(), r.effort().name(), r.confidence().name(),
                 r.range().low(), r.range().high(), json.writeValueAsString(affected(c, byUnit)),
-                json.writeValueAsString(evidence(c, texts, own)), TEMPLATE_TEXT);
+                json.writeValueAsString(evidence), TEMPLATE_TEXT);
     }
 
     /** Affected answers per prompt × engine × language, with how many already name the own brand. */
