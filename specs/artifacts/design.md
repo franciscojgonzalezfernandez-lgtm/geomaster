@@ -79,6 +79,27 @@ rideflumserberg.ch, labelled relevant chunks from its site and cited pages; metr
 hybrid retriever. Pick the cheapest model within 3 points of the best. Result recorded here in T2.
 The column is `vector(1536)`; a model with other dimensions needs a migration and a re-embed.
 
+**Result (2026-12-05, provisional until the owner reviews the labels).** `./gradlew :core:retrievalEval`
+over `src/eval/resources/rag/`: 96 chunks (rideflumserberg.ch in EN/DE/ES, 40 pages; 12 cited
+third-party pages in EN/DE/FR as distractors) and 40 queries. The site has no French pages, so the
+10 FR queries run across languages (no locale filter) and their relevant chunks are the EN/DE/ES
+equivalents. Hybrid = vector + BM25 stand-in for Postgres full text, fused with RRF (k = 60).
+
+| Model (1536 dims) | USD/M | Ranking | R@8 | R@3 | MRR | EN | DE | ES | FR (cross-language) |
+|---|---|---|---|---|---|---|---|---|---|
+| text-embedding-3-small | 0.02 | vector | 82.1 % | 64.0 % | 0.70 | 88.3 % | 90.0 % | 100 % | 50.0 % |
+| text-embedding-3-small | 0.02 | hybrid | 76.3 % | 59.6 % | 0.60 | 96.7 % | 90.0 % | 95.0 % | 23.3 % |
+| text-embedding-3-large | 0.13 | vector | 92.3 % | 77.5 % | 0.79 | 100 % | 93.3 % | 97.5 % | 78.3 % |
+| text-embedding-3-large | 0.13 | hybrid | 76.9 % | 60.6 % | 0.65 | 96.7 % | 90.0 % | 97.5 % | 23.3 % |
+
+Findings: in the page's own language both models are good enough with hybrid ranking. Across
+languages the full-text side only matches third-party pages in the query language and drags recall
+down, and the large model is clearly better on vectors (78 % vs 50 %). The cost gap is small in
+absolute terms: re-embedding a 40-page site is about USD 0.007 with the large model against 0.001.
+The literal rule above picks the small model; the decision (model, and whether T5 falls back to
+vector-only cross-language retrieval when the artifact's language has no own chunks) is open with
+the owner. Until then the default stays `text-embedding-3-small`.
+
 ## API
 
 - `POST /v1/projects/{projectId}/recommendations/{recId}/artifacts` `{ "type": "faq" }` → 202 `ArtifactSummary`; 403 `limit=artifacts`; 409 `reason=already_generating`; 422 `reason=type_not_allowed`; 503 `reason=budget_paused`.

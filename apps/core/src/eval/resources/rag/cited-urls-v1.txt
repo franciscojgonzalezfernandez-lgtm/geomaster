@@ -1,0 +1,16 @@
+# Third-party pages AI engines cite for snowboard lessons in Flumserberg (distractors and cited
+# context for the retrieval eval, artifacts T2). One URL per line.
+https://www.flumserberg.ch/en/Experience-winter/Ski-School-Flumserberg/Snowboard-lessons
+https://www.flumserberg.ch/en/Experience-winter/Ski-School-Flumserberg
+https://www.flumserberg.ch/en/Experience-winter/Ski-School-Flumserberg/FAQs
+https://www.flumserberg.ch/en/Experience-winter/Ski-School-Flumserberg/Ski-lessons
+https://www.flumserberg.ch/Winter/Ski-Snowboard-School
+https://www.graubuenden.ch/de/ausflugsziele/start-snowboarding-snowboardschule
+https://www.graubuenden.ch/en/attractions/start-snowboarding-snowboard-school
+https://www.checkyeti.com/de/d/1232/9936
+https://www.swissactivities.com/en-ch/winter-sports/ski-school/private-ski-lessons-at-flumserberg-with-berber-semmelink/
+https://www.graubuenden.ch/fr/reserver/offres/cours-de-snowboard-prive-tous-niveaux
+https://www.graubuenden.ch/fr/reserver/offres/cours-de-snowboard-prive-a-davos
+https://www.graubuenden.ch/fr/reserver/offres/cours-particulier-de-snowboard-tous-niveaux-a-st-moritz
+https://www.swissactivities.com/fr-ch/ecole-de-ski/snowboard-prive-nendaz/
+https://www.swissactivities.com/fr-ch/ecole-de-ski/cours-de-snowboard-prive-a-veysonnaz/
