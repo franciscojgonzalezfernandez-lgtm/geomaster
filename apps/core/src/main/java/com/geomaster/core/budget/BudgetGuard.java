@@ -11,6 +11,14 @@ public interface BudgetGuard {
 
     Decision allowScan(UUID accountId, String planId);
 
+    /**
+     * Asked before the recommendation agent call (recommendations REQ-25). A refusal keeps template
+     * text; recommendations themselves are still generated.
+     */
+    default Decision allowRecommendationWriting(UUID accountId) {
+        return Decision.allow();
+    }
+
     /** {@code reason} is a stable code shown to the user when a scan is refused (e.g. {@code free_scans_paused}). */
     record Decision(boolean allowed, String reason) {
 
