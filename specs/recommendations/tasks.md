@@ -2,7 +2,7 @@
 
 One task ≈ one PR, < 400 changed lines. Core tasks in order; web tasks after the endpoint they read.
 
-- [ ] T1 — `plans.json`: `recommendationsVisible`, `recommendationVerification` (+ TS helpers, Java loader); Flyway `V11__recommendations.sql`. (REQ-17, REQ-18; data model)
+- [x] T1 — `plans.json`: `recommendationsVisible`, `recommendationVerification` (+ TS helpers, Java loader); Flyway `V11__recommendations.sql`. (REQ-17, REQ-18; data model)
 - [ ] T2 — Core `CandidateDetector`, `PointRange`, `Ranker` (pure, unit-tested per rule). (REQ-1..REQ-5)
 - [ ] T3 — Core `RecommendationRepository` + `RecommendationJob` with template text, key merge, dismissed keys, run idempotency; hooked after `ScoreSnapshotJob`. (REQ-8, REQ-11, REQ-12, REQ-16, REQ-24)
 - [ ] T4 — Core `RecommendationWriter`: agent call, schema, quote check, cost record; budget-guard skip. (REQ-6, REQ-7, REQ-10, REQ-25)

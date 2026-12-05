@@ -17,6 +17,10 @@ export interface Plan {
   seats: number | null;
   historyMonths: number | null;
   consultingMinutesPerMonth: number | null;
+  /** Open recommendations shown per project (recommendations REQ-17). */
+  recommendationsVisible: number | null;
+  /** Whether "done" recommendations are verified by the next scans (recommendations REQ-17). */
+  recommendationVerification: boolean;
 }
 
 export const plans = data.plans as Plan[];
