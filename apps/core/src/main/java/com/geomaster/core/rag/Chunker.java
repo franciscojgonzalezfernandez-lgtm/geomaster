@@ -179,7 +179,8 @@ public final class Chunker {
 
     /** Block tags become line breaks; inline tags spaces; entities decoded; blank lines dropped. */
     static String blocks(String html) {
-        String s = BLOCK.matcher(html).replaceAll("\n");
+        // Strip the remaining tags before splitting lines: a tag can span several lines.
+        String s = TAG.matcher(BLOCK.matcher(html).replaceAll("\n")).replaceAll(" ");
         StringBuilder out = new StringBuilder();
         for (String line : s.split("\n")) {
             String c = clean(line);

@@ -79,6 +79,14 @@ class ChunkerTest {
     }
 
     @Test
+    void tagsSpanningLinesDoNotLeak() {
+        String html = "<html lang=en><body><h2>Private lessons</h2><a class=\"accordion\"\n data-toggle=\"collapse\"\n"
+                + " href=\"#x\">For experienced riders</a><p>Book online.</p></body></html>";
+        String text = new Chunker(50, 200).chunk(html).chunks().get(0).text();
+        assertEquals("For experienced riders\nBook online.", text);
+    }
+
+    @Test
     void decodesEntities() {
         assertEquals("Kurse für Kinder & Erwachsene", Chunker.clean("Kurse f&uuml;r <b>Kinder</b> &amp; Erwachsene"));
     }
