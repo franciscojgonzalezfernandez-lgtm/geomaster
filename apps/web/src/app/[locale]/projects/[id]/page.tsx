@@ -135,7 +135,7 @@ async function OutlookCard({
           {t("emptyTitle")}
         </h2>
         <p className={ui.muted}>{scanning ? t("emptyScanning") : t("emptyBody")}</p>
-        {!scanning && <ScanButton action={startScan.bind(null, locale, projectId)} active={active} />}
+        {!scanning && <ScanButton action={startScan.bind(null, locale, projectId)} active={active} firstScan />}
       </section>
     );
   }

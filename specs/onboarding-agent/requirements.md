@@ -48,6 +48,11 @@ profile, competitor suggestions and the guided first-run flow follow (T5–T7).
 - REQ-16: WHEN suggestions arrive, THE SYSTEM SHALL list them by language and topic with a checkbox (selected by default) and an editable text, plus "Accept selected", "Select all / none" and "Discard"; the user can edit text before accepting.
 - REQ-17: THE SYSTEM SHALL show every string of the suggestion flow in EN, DE, FR and ES, show progress while suggesting, and translate 422 and 503 problems into localized messages.
 
+### Prompts without asking (owner feedback 2026-12-05)
+- REQ-21: WHEN a user starts a scan of a project that has no active prompt, THE SYSTEM SHALL first suggest a prompt set (REQ-1..REQ-6) and store all of it as the project's prompts (REQ-13), then plan the scan, in the same request and without any extra screen.
+- REQ-22: IF suggestions are disabled, unavailable or there is no free prompt slot, THEN THE SYSTEM SHALL store nothing and refuse the scan as before (`no_prompts`, scan-engine REQ-16).
+- REQ-23: WHILE the project already has at least one active prompt, THE SYSTEM SHALL scan exactly those prompts and SHALL not suggest; hand-written prompts are never replaced.
+
 ### Later (not in T1–T4)
 - REQ-18: WHEN a project is created, THE SYSTEM SHALL show the inferred profile for the user to confirm or correct before suggesting (FR-ONB-01).
 - REQ-19: THE SYSTEM SHALL suggest competitors within the plan's `competitorsPerDomain` limit, editable by the user (FR-ONB-02).

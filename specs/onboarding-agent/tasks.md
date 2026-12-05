@@ -12,6 +12,8 @@ One task ≈ one PR (< 400 changed lines where possible). 🔑 = needs `ANTHROPI
       localized errors, EN/DE/FR/ES strings. (REQ-15..REQ-17)
 - [ ] T4 — 🔑 Enable in production (`SUGGESTIONS_ENABLED=true`), live check on rideflumserberg.ch,
       record real cost per language in this file. (REQ-8)
+- [x] T8 — Scan without prompts: "Scan now" on a project with no prompts suggests and stores the set in
+      core, then starts the scan; first-scan button copy says it is preparing prompts. (REQ-21..REQ-23)
 - [ ] T5 — Store and confirm the inferred profile at project creation. (REQ-18)
 - [ ] T6 — Competitor suggestions within `competitorsPerDomain`. (REQ-19)
 - [ ] T7 — Guided first-run flow (profile → competitors → prompts) under 3 minutes p95. (REQ-20)

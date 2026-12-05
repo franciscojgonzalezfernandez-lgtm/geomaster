@@ -9,15 +9,31 @@ import type { StartScanState } from "@/lib/scan-errors";
 
 const primaryButton = ui.buttonPrimary;
 
-/** "Scan now" (REQ-16). Disabled while a scan is in progress; refusals are shown as an alert. */
-export function ScanButton({ action, active }: { action: (prev: StartScanState) => Promise<StartScanState>; active: boolean }) {
+/**
+ * "Scan now" (REQ-16). Disabled while a scan is in progress; refusals are shown as an alert. On a first
+ * scan core may suggest the prompts before starting (onboarding-agent REQ-21), so the wait gets its own label.
+ */
+export function ScanButton({
+  action,
+  active,
+  firstScan = false,
+}: {
+  action: (prev: StartScanState) => Promise<StartScanState>;
+  active: boolean;
+  firstScan?: boolean;
+}) {
   const t = useTranslations("Project");
   const [state, formAction, pending] = useActionState(action, {});
   return (
     <form action={formAction} className="flex flex-col items-start gap-2">
       <button type="submit" disabled={pending || active} className={primaryButton}>
-        {pending ? t("scanStarting") : t("scanNow")}
+        {pending ? (firstScan ? t("scanPreparing") : t("scanStarting")) : t("scanNow")}
       </button>
+      {pending && firstScan && (
+        <p role="status" className={ui.muted}>
+          {t("scanPreparingHint")}
+        </p>
+      )}
       {state.error && (
         <p id="scan-error" role="alert" className={ui.error}>
           {t(`refusals.${state.error}`)}

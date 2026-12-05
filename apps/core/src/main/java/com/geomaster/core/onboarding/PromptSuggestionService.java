@@ -7,6 +7,7 @@ import com.geomaster.core.plans.PlanLimitExceededException;
 import com.geomaster.core.plans.Plans;
 import com.geomaster.core.prompts.Prompt;
 import com.geomaster.core.prompts.PromptRepository;
+import com.geomaster.core.prompts.PromptService;
 import com.geomaster.core.providers.StructuredResult;
 import com.geomaster.core.tenant.TenantContext;
 import org.slf4j.Logger;
@@ -49,10 +50,11 @@ public class PromptSuggestionService {
     private final SiteReader siteReader;
     private final SuggestionsProperties props;
     private final OnboardingCallRepository calls;
+    private final PromptService promptService;
 
     public PromptSuggestionService(ProjectService projects, AccountRepository accounts, PromptRepository prompts, Plans plans,
                                    ObjectProvider<PromptSuggester> suggester, SiteReader siteReader,
-                                   SuggestionsProperties props, OnboardingCallRepository calls) {
+                                   SuggestionsProperties props, OnboardingCallRepository calls, PromptService promptService) {
         this.projects = projects;
         this.accounts = accounts;
         this.prompts = prompts;
@@ -61,6 +63,31 @@ public class PromptSuggestionService {
         this.siteReader = siteReader;
         this.props = props;
         this.calls = calls;
+        this.promptService = promptService;
+    }
+
+    /**
+     * Before a scan (REQ-21..REQ-23): when the project has no active prompt, suggest a full set and store
+     * all of it. Never runs inside a transaction (the LLM calls take seconds). When suggestions are off,
+     * unavailable or the plan has no free slot, nothing is stored and the caller's scan is refused as before.
+     *
+     * @return how many prompts were created (0 when the project already had prompts or nothing could be suggested)
+     */
+    public int fillIfEmpty(UUID projectId) {
+        projects.get(projectId); // membership + 404 (REQ-12)
+        if (!prompts.listActive(projectId).isEmpty() || suggester.getIfAvailable() == null) {
+            return 0;
+        }
+        try {
+            List<PromptService.NewPrompt> items = suggest(projectId).suggestions().stream()
+                    .map(x -> new PromptService.NewPrompt(x.locale(), x.topic(), x.text())).toList();
+            int created = promptService.createAll(projectId, items).created().size();
+            log.info("auto-suggested {} prompts for project {} before its scan", created, projectId);
+            return created;
+        } catch (SuggestionsUnavailableException | PlanLimitExceededException e) {
+            log.warn("no prompts auto-suggested for project {}: {}", projectId, e.getMessage());
+            return 0;
+        }
     }
 
     public Suggestions suggest(UUID projectId) {
