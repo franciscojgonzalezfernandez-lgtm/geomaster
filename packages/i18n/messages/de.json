@@ -136,7 +136,8 @@
       "prompts": "Prompts",
       "answers": "Antworten",
       "competitors": "Mitbewerber",
-      "cited": "Zitierte Seiten"
+      "cited": "Zitierte Seiten",
+      "recommendations": "Empfehlungen"
     },
     "live": {
       "title": "Scan läuft",
@@ -377,5 +378,122 @@
     "empty": "Noch keine Quellen dieses Typs zitiert.",
     "answers": "{count, plural, one {in # Antwort zitiert} other {in # Antworten zitiert}}",
     "brandAnswers": "Antworten, die diese Marke nennen"
+  },
+  "Recommendations": {
+    "loadError": "Die Empfehlungen konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+    "noData": "Noch keine Empfehlungen. Starten Sie einen Scan, um Ihre ersten Maßnahmen zu erhalten.",
+    "pending": "Ihre Empfehlungen werden aus dem letzten Scan erstellt.",
+    "insufficientData": "Noch zu wenige Antworten für Empfehlungen: Sie erscheinen ab 30 Antworten.",
+    "title": "Empfohlene Maßnahmen",
+    "intro": "Sortiert nach den Punkten, die sie Ihrem GEO Score bringen könnten, und nach unserer Sicherheit.",
+    "empty": "Keine Empfehlungen passen zu diesen Filtern.",
+    "hiddenByPlan": "{count, plural, one {# weitere Empfehlung ist in einem bezahlten Plan verfügbar.} other {# weitere Empfehlungen sind in einem bezahlten Plan verfügbar.}}",
+    "filterStatus": "Status",
+    "filterAll": "Alle aktiven",
+    "apply": "Anwenden",
+    "status": {
+      "open": "Offen",
+      "in_progress": "In Arbeit",
+      "done": "Erledigt",
+      "verified": "Bestätigt",
+      "no_impact": "Keine Wirkung",
+      "dismissed": "Verworfen"
+    },
+    "priority": {
+      "p1": "Priorität 1",
+      "p2": "Priorität 2",
+      "p3": "Priorität 3"
+    },
+    "impact": "Wirkung: {level}",
+    "effort": "Aufwand: {level}",
+    "confidence": "Sicherheit: {level}",
+    "level": {
+      "low": "niedrig",
+      "medium": "mittel",
+      "high": "hoch"
+    },
+    "measuredIn": "Gemessen auf {language}",
+    "affected": "{count, plural, one {# betroffene Antwort} other {# betroffene Antworten}}",
+    "scansOpen": "{count, plural, one {seit # Scan offen} other {seit # Scans offen}}",
+    "details": "Details",
+    "back": "Alle Empfehlungen",
+    "notFound": "Diese Empfehlung gibt es nicht.",
+    "whyItMatters": "Warum es wichtig ist",
+    "startHere": "Hier anfangen",
+    "assumptions": "Annahmen",
+    "evidence": "Was die KIs geantwortet haben",
+    "evidenceFrom": "{engine}: «{text}»",
+    "affectedPrompts": "Betroffene Prompts",
+    "affectedRow": "nennt Sie in {hits} von {answers}",
+    "seeAnswers": "Antworten ansehen",
+    "citedDomains": "In diesen Antworten zitierte Quellen",
+    "statusLabel": "Status",
+    "save": "Status aktualisieren",
+    "saved": "Status aktualisiert.",
+    "errorTransition": "Diese Statusänderung ist nicht mehr möglich. Laden Sie die Seite neu.",
+    "errorPlan": "Maßnahmen als erledigt markieren und prüfen ist Teil der bezahlten Pläne.",
+    "errorGeneric": "Der Status konnte nicht geändert werden. Versuchen Sie es gleich noch einmal.",
+    "verification": "Vorher und nachher",
+    "before": "Beim Erledigen",
+    "after": "Seither",
+    "verificationNote": "{scans, plural, one {Gemessen über # Scan.} other {Gemessen über # Scans.}}",
+    "outcome": {
+      "waiting": "Wir warten auf mehr Antworten, bevor wir entscheiden.",
+      "verified": "Bestätigt: Die betroffenen Prompts nennen Sie häufiger.",
+      "no_impact": "Noch keine klare Veränderung bei den betroffenen Prompts."
+    },
+    "templateNote": "Vorgeschlagener Text; eine ausformulierte Version folgt mit dem nächsten Scan.",
+    "types": {
+      "enter_cited_sources": {
+        "title": "Lassen Sie sich auf {domain} listen",
+        "why": "KI-Antworten, die Mitbewerber nennen, aber nicht Sie, zitieren {domain}. Ein Eintrag dort gibt den KIs eine Quelle, die Sie erwähnt.",
+        "start": "Prüfen Sie, wie Mitbewerber auf {domain} erscheinen, und beantragen oder erstellen Sie Ihren Eintrag."
+      },
+      "close_competitor_gap": {
+        "title": "Schließen Sie die Lücke zu {competitor} bei {topic}",
+        "why": "Bei Fragen zu {topic} nennen die KIs oft zuerst {competitor}, während Sie fehlen.",
+        "start": "Vergleichen Sie Ihre Seite zu {topic} mit dem, was {competitor} veröffentlicht, und ergänzen Sie, was fehlt."
+      },
+      "create_faq": {
+        "title": "Beantworten Sie Fragen zu {topic} auf Ihrer Website",
+        "why": "Wenn Ihre Kundschaft nach {topic} fragt, nennen die KIs Sie selten. Klare Antworten auf Ihrer Website geben ihnen etwas zum Zitieren.",
+        "start": "Sammeln Sie die Fragen Ihrer Kundschaft zu {topic} und beantworten Sie jede auf einer FAQ-Seite."
+      },
+      "comparison_content": {
+        "title": "Veröffentlichen Sie einen Vergleich zu {topic}",
+        "why": "Wenn Ihre Kundschaft Optionen vergleicht ({topic}), nehmen die KIs Sie selten auf.",
+        "start": "Schreiben Sie eine ehrliche Vergleichsseite, die Sie neben die Alternativen stellt, die Ihre Kundschaft nennt."
+      },
+      "amplify_positive": {
+        "title": "Verbreiten Sie, was man bei {topic} an Ihnen schätzt",
+        "why": "Wenn die KIs Sie bei {topic} nennen, sprechen sie meist gut über Sie, aber sie nennen Sie zu selten.",
+        "start": "Sammeln Sie Ihre besten Bewertungen und Zitate zu {topic} und veröffentlichen Sie sie dort, wo Kundschaft und KIs lesen."
+      },
+      "increase_prominence": {
+        "title": "Werden Sie in Antworten zu {topic} früher genannt",
+        "why": "Die KIs kennen Sie für {topic}, nennen Sie aber nach anderen.",
+        "start": "Sagen Sie auf Ihren Hauptseiten klar, was Sie für {topic} anbieten und für wen."
+      },
+      "increase_visibility": {
+        "title": "Verbessern Sie Ihre Sichtbarkeit bei {engine}",
+        "why": "{engine} nennt Sie viel seltener als die anderen KIs.",
+        "start": "Prüfen Sie, welche Quellen {engine} in diesen Antworten zitiert, und sorgen Sie dafür, dass Sie dort vorkommen."
+      },
+      "quote_block": {
+        "title": "Ergänzen Sie {domain} um zitierbare Fakten",
+        "why": "Die KIs nennen Sie, zitieren aber selten Ihre eigene Website als Quelle.",
+        "start": "Fügen Sie einen kurzen Block mit den wichtigsten Fakten (Angebot, Preise, Ort, Kontakt) hinzu, der sich leicht zitieren lässt."
+      },
+      "track_emerging_competitor": {
+        "title": "Beobachten Sie {brand} als Mitbewerber",
+        "why": "{brand} erscheint oft in den KI-Antworten, gehört aber nicht zu Ihren beobachteten Mitbewerbern.",
+        "start": "Fügen Sie {brand} Ihren Mitbewerbern hinzu, um Ihre Sichtbarkeit mit deren zu vergleichen."
+      },
+      "technical": {
+        "title": "Beheben Sie technische Probleme auf Ihrer Website",
+        "why": "Einige technische Prüfungen sind fehlgeschlagen; das macht Ihre Website für KIs schwerer lesbar.",
+        "start": "Öffnen Sie die technischen Prüfungen und beheben Sie die erste fehlgeschlagene."
+      }
+    }
   }
 }

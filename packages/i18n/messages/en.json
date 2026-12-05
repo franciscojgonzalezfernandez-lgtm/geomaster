@@ -136,7 +136,8 @@
       "prompts": "Prompts",
       "answers": "Answers",
       "competitors": "Competitors",
-      "cited": "Cited pages"
+      "cited": "Cited pages",
+      "recommendations": "Recommendations"
     },
     "live": {
       "title": "Scan in progress",
@@ -377,5 +378,122 @@
     "empty": "No sources of this type are cited yet.",
     "answers": "{count, plural, one {cited in # answer} other {cited in # answers}}",
     "brandAnswers": "Answers that name this brand"
+  },
+  "Recommendations": {
+    "loadError": "The recommendations could not be loaded. Try again in a moment.",
+    "noData": "No recommendations yet. Run a scan to get your first actions.",
+    "pending": "Your recommendations are being prepared from the latest scan.",
+    "insufficientData": "Not enough answers yet for recommendations: they appear from 30 answers.",
+    "title": "Recommended actions",
+    "intro": "Ranked by the points they could add to your GEO Score and how sure we are.",
+    "empty": "No recommendations match these filters.",
+    "hiddenByPlan": "{count, plural, one {# more recommendation is available on a paid plan.} other {# more recommendations are available on a paid plan.}}",
+    "filterStatus": "Status",
+    "filterAll": "All active",
+    "apply": "Apply",
+    "status": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "done": "Done",
+      "verified": "Verified",
+      "no_impact": "No impact",
+      "dismissed": "Dismissed"
+    },
+    "priority": {
+      "p1": "Priority 1",
+      "p2": "Priority 2",
+      "p3": "Priority 3"
+    },
+    "impact": "Impact: {level}",
+    "effort": "Effort: {level}",
+    "confidence": "Confidence: {level}",
+    "level": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high"
+    },
+    "measuredIn": "Measured in {language}",
+    "affected": "{count, plural, one {# affected answer} other {# affected answers}}",
+    "scansOpen": "{count, plural, one {open for # scan} other {open for # scans}}",
+    "details": "Details",
+    "back": "All recommendations",
+    "notFound": "This recommendation does not exist.",
+    "whyItMatters": "Why it matters",
+    "startHere": "Start here",
+    "assumptions": "Assumptions",
+    "evidence": "What the AIs answered",
+    "evidenceFrom": "{engine}: “{text}”",
+    "affectedPrompts": "Affected prompts",
+    "affectedRow": "names you in {hits} of {answers}",
+    "seeAnswers": "See answers",
+    "citedDomains": "Sources cited in these answers",
+    "statusLabel": "Status",
+    "save": "Update status",
+    "saved": "Status updated.",
+    "errorTransition": "This status change is not possible any more. Reload the page.",
+    "errorPlan": "Marking actions done and verifying them is part of the paid plans.",
+    "errorGeneric": "The status could not be changed. Try again in a moment.",
+    "verification": "Before and after",
+    "before": "When marked done",
+    "after": "Since then",
+    "verificationNote": "{scans, plural, one {Measured over # scan.} other {Measured over # scans.}}",
+    "outcome": {
+      "waiting": "Waiting for more answers before deciding.",
+      "verified": "Verified: the affected prompts name you more often.",
+      "no_impact": "No clear change in the affected prompts yet."
+    },
+    "templateNote": "Suggested text; a written version follows with the next scan.",
+    "types": {
+      "enter_cited_sources": {
+        "title": "Get listed on {domain}",
+        "why": "AI answers that name competitors but not you cite {domain}. Being present there gives the AIs a source that mentions you.",
+        "start": "Check how competitors appear on {domain} and request or create your listing there."
+      },
+      "close_competitor_gap": {
+        "title": "Close the gap with {competitor} in {topic}",
+        "why": "In {topic} questions the AIs often name {competitor} first while you are missing.",
+        "start": "Compare your page on {topic} with what {competitor} publishes and cover what you lack."
+      },
+      "create_faq": {
+        "title": "Answer {topic} questions on your site",
+        "why": "The AIs rarely name you when customers ask about {topic}. Clear answers on your site give them something to cite.",
+        "start": "Collect the {topic} questions customers ask and answer each one on a FAQ page."
+      },
+      "comparison_content": {
+        "title": "Publish a comparison for {topic}",
+        "why": "When customers compare options ({topic}), the AIs rarely include you.",
+        "start": "Write an honest comparison page that places you next to the alternatives customers name."
+      },
+      "amplify_positive": {
+        "title": "Spread what people like about you in {topic}",
+        "why": "When the AIs name you in {topic}, they mostly speak well of you, but they do not name you often enough.",
+        "start": "Collect your best reviews and quotes on {topic} and publish them where customers and AIs read them."
+      },
+      "increase_prominence": {
+        "title": "Get named earlier in {topic} answers",
+        "why": "The AIs know you for {topic}, but name you after others.",
+        "start": "State clearly on your main pages what you offer for {topic} and for whom."
+      },
+      "increase_visibility": {
+        "title": "Improve your visibility on {engine}",
+        "why": "{engine} names you much less often than the other AIs.",
+        "start": "Check which sources {engine} cites in these answers and make sure you appear on them."
+      },
+      "quote_block": {
+        "title": "Add quotable facts to {domain}",
+        "why": "The AIs name you but rarely cite your own site as a source.",
+        "start": "Add a short block with key facts (offer, prices, location, contact) that is easy to quote."
+      },
+      "track_emerging_competitor": {
+        "title": "Track {brand} as a competitor",
+        "why": "{brand} appears often in the AI answers but is not one of your tracked competitors.",
+        "start": "Add {brand} to your competitors to compare your visibility with theirs."
+      },
+      "technical": {
+        "title": "Fix technical issues on your site",
+        "why": "Some technical checks failed, which makes your site harder for AIs to read.",
+        "start": "Open the technical checks and fix the first failing one."
+      }
+    }
   }
 }
