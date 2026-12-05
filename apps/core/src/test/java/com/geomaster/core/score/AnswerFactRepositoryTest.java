@@ -94,6 +94,38 @@ class AnswerFactRepositoryTest extends ScoreTestSupport {
     }
 
     @Test
+    void aSameDayRescanThatReusesTheCachedAnswerCountsItOnce() {
+        UUID first = scan("completed", true);
+        Unit a = unit(first, "openai", 1, "done", "ext-2");
+        mention(first, a, 1, own, 1);
+        unit(first, "gemini", 1, null, null);                  // without data
+        UUID rescan = scan("completed", true);
+        reuse(rescan, a);                                       // shared-cache hit: same answer
+        reuse(rescan, db.sql("SELECT id FROM scan_unit WHERE scan_id = :s AND engine = 'gemini'")
+                .param("s", first).query(UUID.class).single());
+        Unit fresh = unit(rescan, "claude", 1, "done", "ext-2"); // a new answer still counts
+
+        ScoreWindow w = windows.endingAt(s.accountId(), rescan).orElseThrow();
+        List<AnswerFact> rows = facts.facts(w);
+        assertEquals(List.of(a.id(), fresh.id()), rows.stream().map(AnswerFact::unitId).toList());
+        assertEquals(1, facts.answersWithoutData(w));
+    }
+
+    /** A done cache-hit unit in {@code scan} that points at the answer of {@code original}. */
+    private void reuse(UUID scan, Unit original) {
+        reuse(scan, original.id());
+    }
+
+    private void reuse(UUID scan, UUID originalUnit) {
+        db.sql("""
+                INSERT INTO scan_unit (account_id, scan_id, prompt_id, prompt_version, engine, locale, sample, status,
+                                       llm_call_id, cache_hit)
+                SELECT account_id, :s, prompt_id, prompt_version, engine, locale, sample, 'done', llm_call_id, true
+                FROM scan_unit WHERE id = :u
+                """).param("s", scan).param("u", originalUnit).update();
+    }
+
+    @Test
     void brandsKeepDeletedCompetitorsOnlyWhileTheWindowMentionsThem() {
         UUID scan = scan("completed", true);
         UUID active = competitor("Active", false);
