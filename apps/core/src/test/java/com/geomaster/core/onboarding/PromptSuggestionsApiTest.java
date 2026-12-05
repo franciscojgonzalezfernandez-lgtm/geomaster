@@ -47,6 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "geomaster.providers.engines.openai.enabled=true",
         "geomaster.providers.engines.openai.model=test-openai",
         "geomaster.suggestions.max-per-language=12",
+        "geomaster.prompt-pack.async=false",
         "geomaster.suggestions.prices.version=test",
         "geomaster.suggestions.prices.input-per-million-usd=2",
         "geomaster.suggestions.prices.output-per-million-usd=10",
@@ -300,5 +301,76 @@ class PromptSuggestionsApiTest extends ApiTestSupport {
         UUID project = project(s, "pro", "[\"de\"]");
         scan(s, project).andExpect(status().isConflict()).andExpect(jsonPath("$.reason").value("no_prompts")); // REQ-22
         assertEquals(0, activePrompts(project));
+    }
+
+    ResultActions pack(Session s, UUID project) throws Exception {
+        return mvc.perform(post("/v1/projects/" + project + "/prompt-pack").header("Authorization", s.token()));
+    }
+
+    ResultActions latestPack(Session s, UUID project) throws Exception {
+        return mvc.perform(get("/v1/projects/" + project + "/prompt-pack").header("Authorization", s.token()));
+    }
+
+    @Test
+    void packSuggestsStoresAndStartsAScan() throws Exception {
+        Session s = signIn();
+        UUID project = project(s, "pro", "[\"de\"]");
+        latestPack(s, project).andExpect(status().isOk()).andExpect(jsonPath("$.pack").doesNotExist());
+        pack(s, project).andExpect(status().isAccepted()).andExpect(jsonPath("$.status").value("done"))
+                .andExpect(jsonPath("$.promptsCreated").value(12))
+                .andExpect(jsonPath("$.scanId").isNotEmpty())
+                .andExpect(jsonPath("$.error").doesNotExist());
+        assertEquals(12, activePrompts(project)); // REQ-24
+        latestPack(s, project).andExpect(jsonPath("$.pack.status").value("done"))
+                .andExpect(jsonPath("$.pack.finishedAt").isNotEmpty());
+    }
+
+    @Test
+    void packWithoutFreeSlotsStillAnalysesTheExistingPrompts() throws Exception {
+        Session s = signIn();
+        UUID project = project(s, "free", "[\"de\"]");
+        StringBuilder items = new StringBuilder();
+        for (int i = 0; i < plans.get("free").prompts(); i++) {
+            items.append(i == 0 ? "" : ",").append("{\"locale\":\"de\",\"topic\":\"reviews\",\"text\":\"Frage ").append(i).append("\"}");
+        }
+        accept(s, project, "{\"prompts\":[" + items + "]}").andExpect(status().isCreated());
+        pack(s, project).andExpect(status().isAccepted()).andExpect(jsonPath("$.status").value("done"))
+                .andExpect(jsonPath("$.promptsCreated").value(0))
+                .andExpect(jsonPath("$.error").value("prompts_limit"))
+                .andExpect(jsonPath("$.scanId").isNotEmpty());
+        assertEquals(0, CALLS.get());
+    }
+
+    @Test
+    void packFailureIsRecordedWithItsReason() throws Exception {
+        behaviour = r -> {
+            throw new ProviderException("HTTP 400: claude invalid_request_error", false, null);
+        };
+        Session s = signIn();
+        UUID project = project(s, "pro", "[\"de\"]");
+        pack(s, project).andExpect(status().isAccepted()).andExpect(jsonPath("$.status").value("failed"))
+                .andExpect(jsonPath("$.error").value("suggestions_unavailable"));
+        assertEquals(0, activePrompts(project)); // REQ-27: nothing half-stored
+    }
+
+    @Test
+    void aSecondClickJoinsTheRunningPack() throws Exception {
+        Session s = signIn();
+        UUID project = project(s, "pro", "[\"de\"]");
+        UUID running = db.sql("INSERT INTO prompt_pack_run (account_id, project_id) VALUES (:a, :p) RETURNING id")
+                .param("a", s.accountId()).param("p", project).query(UUID.class).single();
+        pack(s, project).andExpect(status().isAccepted()).andExpect(jsonPath("$.id").value(running.toString()))
+                .andExpect(jsonPath("$.status").value("running"));
+        assertEquals(0, CALLS.get()); // REQ-25
+    }
+
+    @Test
+    void anotherAccountsPackIs404() throws Exception {
+        Session owner = signIn();
+        Session other = signIn();
+        UUID project = project(owner, "pro", "[\"de\"]");
+        pack(other, project).andExpect(status().isNotFound());
+        latestPack(other, project).andExpect(status().isNotFound());
+        assertEquals(0, CALLS.get());
     }
 }

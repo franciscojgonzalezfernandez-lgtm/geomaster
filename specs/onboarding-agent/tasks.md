@@ -14,6 +14,10 @@ One task ≈ one PR (< 400 changed lines where possible). 🔑 = needs `ANTHROPI
       record real cost per language in this file. (REQ-8)
 - [x] T8 — Scan without prompts: "Scan now" on a project with no prompts suggests and stores the set in
       core, then starts the scan; first-scan button copy says it is preparing prompts. (REQ-21..REQ-23)
+- [x] T9 — Core prompt pack: `V12__prompt_pack_run.sql`, `PromptPackService` (virtual thread; suggest → store →
+      scan; boot recovery), `POST|GET /v1/projects/{projectId}/prompt-pack`, contract regenerated. (REQ-24..REQ-27)
+- [ ] T10 — Web: "Suggest prompts" starts the pack; a status banner on the project and Prompts pages polls while
+      it runs and survives navigation; localized outcomes in EN/DE/FR/ES. (REQ-24, REQ-26, REQ-27)
 - [ ] T5 — Store and confirm the inferred profile at project creation. (REQ-18)
 - [ ] T6 — Competitor suggestions within `competitorsPerDomain`. (REQ-19)
 - [ ] T7 — Guided first-run flow (profile → competitors → prompts) under 3 minutes p95. (REQ-20)
