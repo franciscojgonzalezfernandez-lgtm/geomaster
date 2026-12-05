@@ -53,6 +53,12 @@ profile, competitor suggestions and the guided first-run flow follow (T5–T7).
 - REQ-22: IF suggestions are disabled, unavailable or there is no free prompt slot, THEN THE SYSTEM SHALL store nothing and refuse the scan as before (`no_prompts`, scan-engine REQ-16).
 - REQ-23: WHILE the project already has at least one active prompt, THE SYSTEM SHALL scan exactly those prompts and SHALL not suggest; hand-written prompts are never replaced.
 
+### Background prompt pack (T9, T10)
+- REQ-24: WHEN a user clicks "Suggest prompts", THE SYSTEM SHALL, in the background, suggest a set for the plan's free prompt slots (REQ-1..REQ-6), store all of it (REQ-13) and start a scan of the project, without a review step.
+- REQ-25: WHILE a pack is running for a project, THE SYSTEM SHALL not start another; a second click returns the running pack.
+- REQ-26: THE SYSTEM SHALL keep each pack's state (running, done, failed; prompts created; scan; error) so that a user who leaves the page and returns sees its progress and outcome.
+- REQ-27: IF a step fails, THE SYSTEM SHALL record why (no free slot, suggestions unavailable, the scan refusal reason, or a restart that interrupted it), SHALL still start a scan when the project has prompts, and SHALL never leave a half-stored set.
+
 ### Later (not in T1–T4)
 - REQ-18: WHEN a project is created, THE SYSTEM SHALL show the inferred profile for the user to confirm or correct before suggesting (FR-ONB-01).
 - REQ-19: THE SYSTEM SHALL suggest competitors within the plan's `competitorsPerDomain` limit, editable by the user (FR-ONB-02).
@@ -61,5 +67,5 @@ profile, competitor suggestions and the guided first-run flow follow (T5–T7).
 ## Out of scope
 
 - A multi-page crawl and the RAG index of the site (artifacts and gap analysis specs).
-- Persisting suggestions between page loads; a discarded suggestion is simply gone.
+- Persisting the reviewable suggestion list between page loads (the background pack, REQ-24..REQ-27, stores its prompts directly).
 - Suggesting prompts in languages the project does not measure.

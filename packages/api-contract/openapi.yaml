@@ -645,6 +645,71 @@ paths:
         \ each)"
       tags:
       - score-controller
+  /v1/projects/{projectId}/prompt-pack:
+    get:
+      operationId: getPromptPack
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LatestPromptPackResponse"
+          description: Latest pack (null when none)
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project in this account
+      summary: The project's latest prompt pack and its progress
+      tags:
+      - prompt-pack-controller
+    post:
+      operationId: startPromptPack
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromptPackResponse"
+          description: Pack running
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project in this account
+      summary: "Suggest prompts for the free plan slots, store them and start a scan,\
+        \ in the background; returns the running pack (the same one if a pack is already\
+        \ running)"
+      tags:
+      - prompt-pack-controller
   /v1/projects/{projectId}/prompt-suggestions:
     post:
       operationId: suggest
@@ -2096,6 +2161,11 @@ components:
           type: string
         topic:
           type: string
+    LatestPromptPackResponse:
+      type: object
+      properties:
+        pack:
+          $ref: "#/components/schemas/PromptPackResponse"
     Marker:
       type: object
       properties:
@@ -2215,6 +2285,28 @@ components:
         steps:
           type: integer
           format: int32
+    PromptPackResponse:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        error:
+          type: string
+        finishedAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        promptsCreated:
+          type: integer
+          format: int32
+        scanId:
+          type: string
+          format: uuid
+        status:
+          type: string
     PromptResponse:
       type: object
       properties:
