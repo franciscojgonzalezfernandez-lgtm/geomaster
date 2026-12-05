@@ -99,13 +99,14 @@ test("seeded recommendation: Opportunities, detail, status change, axe (recommen
   await checkA11y(page);
 
   // Status is a text control, not colour only (REQ-21, REQ-23).
-  await page.getByLabel("Status").selectOption({ label: "In progress" });
-  await page.getByRole("button", { name: "Update status" }).click();
+  const card = page.getByRole("article").filter({ hasText: rec.title });
+  await card.getByRole("combobox", { name: "Status", exact: true }).selectOption({ label: "In progress" });
+  await card.getByRole("button", { name: "Update status" }).click();
   await expect(page.getByText("Status updated.")).toBeVisible();
 
   // The list, filtered by the new status, shows it in the rail view.
   await page.getByRole("link", { name: "Recommendations", exact: true }).click();
-  await page.getByLabel("Status").first().selectOption({ label: "In progress" });
+  await page.getByRole("form", { name: "Filters" }).getByRole("combobox", { name: "Status", exact: true }).selectOption({ label: "In progress" });
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByRole("link", { name: rec.title })).toBeVisible();
   await checkA11y(page);
