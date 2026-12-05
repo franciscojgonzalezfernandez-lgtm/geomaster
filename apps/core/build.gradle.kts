@@ -47,6 +47,9 @@ dependencies {
 		exclude(group = "io.opentelemetry", module = "opentelemetry-exporter-sender-okhttp")
 	}
 	implementation("io.opentelemetry:opentelemetry-exporter-sender-jdk")
+	// Errors to Sentry (ADR-0012): uncaught request errors and every ERROR log line. Off without SENTRY_DSN.
+	implementation("io.sentry:sentry-spring-boot-4-starter:8.67.0")
+	implementation("io.sentry:sentry-logback:8.67.0")
 	runtimeOnly("org.postgresql:postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-flyway-test")
