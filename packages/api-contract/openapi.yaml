@@ -62,6 +62,76 @@ paths:
       summary: The current account and its plan
       tags:
       - accounts-controller
+  /v1/billing:
+    get:
+      operationId: current
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingResponse"
+          description: Plan and subscription
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not a member of the token's account
+      summary: The current account's plan and subscription
+      tags:
+      - billing-controller
+  /v1/billing/subscription:
+    put:
+      description: Idempotent on eventId; older or superseded events change nothing
+        (applied=false).
+      operationId: apply
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriptionSnapshot"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingResponse"
+          description: Plan and subscription after the snapshot
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Caller is not an account owner
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not a member of the token's account
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Invalid snapshot
+      summary: "Apply a Stripe subscription snapshot (web, after a verified webhook)"
+      tags:
+      - billing-controller
   /v1/projects:
     get:
       operationId: list
@@ -1856,6 +1926,15 @@ components:
         weight:
           type: number
           format: double
+    BillingResponse:
+      type: object
+      properties:
+        applied:
+          type: boolean
+        planId:
+          type: string
+        subscription:
+          $ref: "#/components/schemas/SubscriptionResponse"
     BrandResponse:
       type: object
       properties:
@@ -2869,6 +2948,53 @@ components:
         figures:
           $ref: "#/components/schemas/Figures"
         key:
+          type: string
+    SubscriptionResponse:
+      type: object
+      properties:
+        billingInterval:
+          type: string
+        cancelAtPeriodEnd:
+          type: boolean
+        currency:
+          type: string
+        currentPeriodEnd:
+          type: string
+          format: date-time
+        planId:
+          type: string
+        status:
+          type: string
+        stripeCustomerId:
+          type: string
+        stripeSubscriptionId:
+          type: string
+    SubscriptionSnapshot:
+      type: object
+      properties:
+        billingInterval:
+          type: string
+        cancelAtPeriodEnd:
+          type: boolean
+        currency:
+          type: string
+        currentPeriodEnd:
+          type: string
+          format: date-time
+        customerId:
+          type: string
+        eventCreated:
+          type: string
+          format: date-time
+        eventId:
+          type: string
+        eventType:
+          type: string
+        planId:
+          type: string
+        status:
+          type: string
+        subscriptionId:
           type: string
     SuggestionResponse:
       type: object
