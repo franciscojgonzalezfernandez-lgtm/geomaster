@@ -1,0 +1,35 @@
+## Un chiffre, avec ses composantes et sa marge
+
+Un score unique est pratique pour suivre ses progrès et comparer des marchés. Il est aussi facile à surinterpréter. C’est pourquoi le GEO Score est toujours accompagné de deux choses : ses cinq composantes, pour voir ce qui a bougé, et une marge, pour voir à quel point il est sûr.
+
+## Les cinq axes
+
+Chaque axe va de 0 à 100.
+
+1. **Présence (35 %).** La part des réponses qui mentionnent votre marque. La question de base : faites-vous partie de la conversation ?
+2. **Visibilité (20 %).** Votre position quand vous êtes cité. La première place vaut 100, la deuxième 80, la troisième 60, et ainsi de suite jusqu’à 0 à partir de la sixième. Être cité en dernier dans une liste de six n’a pas la même valeur qu’être le premier choix.
+3. **Part de voix (20 %).** Vos mentions divisées par toutes les mentions de vous et de vos concurrents suivis. Quand votre secteur est abordé, quelle part de la conversation vous concerne ?
+4. **Autorité (15 %).** Parmi les réponses qui citent des sources, la part qui cite votre propre domaine. Un assistant qui cite vos pages reprend vos faits, pas la version de quelqu’un d’autre.
+5. **Technique (10 %).** Les vérifications qui rendent votre site lisible par l’IA : robots d’IA autorisés dans le robots.txt, un fichier llms.txt, des données structurées, un sitemap, du contenu visible sans JavaScript et le hreflang pour les sites multilingues.
+
+## La formule
+
+GEO Score = 0,35 × présence + 0,20 × visibilité + 0,20 × part de voix + 0,15 × autorité + 0,10 × technique.
+
+Exemple : présence 30, visibilité 60, part de voix 25, autorité 40 et technique 80 donnent 10,5 + 12 + 5 + 6 + 8 = **41,5**.
+
+La présence pèse le plus, car rien d’autre ne compte si vous n’êtes pas cité. Les pondérations sont un point de départ : nous les calibrons avec les données de la bêta et publions chaque changement.
+
+## La marge
+
+Chaque axe est mesuré sur un échantillon de réponses (voir [pourquoi l’IA donne une liste différente à chaque fois](/fr/blog/pourquoi-les-reponses-de-l-ia-changent)). GEOMASTER calcule le score sur les quatre derniers scans hebdomadaires et estime sa marge à 95 % par bootstrap : il recalcule le score de nombreuses fois sur des réponses rééchantillonnées et garde les 95 % du milieu. Avec un score de 42 et une marge de 36 à 48, un 45 la semaine suivante n’est pas encore un vrai gain.
+
+## Conçu pour être vérifié
+
+- **Chaque chiffre mène à ses réponses.** Vous pouvez ouvrir les réponses littérales derrière chaque axe.
+- **Les versions sont enregistrées.** Chaque scan garde la version de la formule, de l’extracteur et des modèles, et la tendance signale chaque changement.
+- **Les petits échantillons le disent.** Un détail avec moins de 30 réponses affiche « pas assez de données » au lieu d’un score.
+
+## Ce qui fait bouger le score
+
+La présence est en général le levier le plus fort : répondez aux questions de vos clients, sur votre site et sur les pages que citent les assistants. La visibilité et la part de voix suivent grâce à des différences claires et de bons avis. L’autorité grandit quand vos pages contiennent des faits dignes d’être cités. La technique est le gain le plus rapide ; la plupart des corrections prennent un après-midi.

@@ -1,0 +1,35 @@
+## One number, with its parts and its range
+
+A single score is handy for tracking progress and comparing markets. It is also easy to over-read. That is why the GEO Score always comes with two things: its five parts, so you can see what moved, and a range, so you can see how sure it is.
+
+## The five axes
+
+Each axis runs from 0 to 100.
+
+1. **Presence (35%).** The share of answers that mention your brand. The basic question: are you in the conversation at all?
+2. **Prominence (20%).** Where you appear when you are named. First place counts 100, second 80, third 60, and so on down to 0 from sixth place. Being named last in a list of six is not the same as being the top pick.
+3. **Share of voice (20%).** Your mentions divided by all mentions of you and your tracked competitors. When your category comes up, how much of the talk is about you?
+4. **Authority (15%).** Among answers that cite sources, the share that cite your own domain. An assistant that quotes your pages repeats your facts, not someone else's version of them.
+5. **Technical health (10%).** Checks that make your site readable for AI: AI crawlers allowed in robots.txt, an llms.txt file, structured data, a sitemap, content visible without JavaScript, and hreflang on multilingual sites.
+
+## The formula
+
+GEO Score = 0.35 × presence + 0.20 × prominence + 0.20 × share of voice + 0.15 × authority + 0.10 × technical health.
+
+Example: presence 30, prominence 60, share of voice 25, authority 40 and technical health 80 give 10.5 + 12 + 5 + 6 + 8 = **41.5**.
+
+Presence weighs most because nothing else counts if you are not named. The weights are a starting point: we calibrate them with beta data and publish any change.
+
+## The range
+
+Each axis is measured on a sample of answers (see [why AI gives a different list every time](/en/blog/why-ai-answers-change)). GEOMASTER computes the score over the last four weekly scans and estimates its 95% range by bootstrap: it recomputes the score many times on resampled answers and keeps the middle 95%. With a score of 42 and a range of 36 to 48, a later 45 is not yet a real gain.
+
+## Built to be checked
+
+- **Every number links to its answers.** You can open the literal responses behind each axis.
+- **Versions are recorded.** Each scan stores the formula, extractor and model versions, and the trend marks any change.
+- **Small samples say so.** A breakdown with fewer than 30 answers shows "not enough data" instead of a score.
+
+## What moves the score
+
+Presence is usually the biggest lever: answer the questions your customers ask, on your own site and on the pages assistants cite. Prominence and share of voice follow from clear differences and good reviews. Authority grows when your pages hold facts worth quoting. Technical health is the quickest win; most fixes take an afternoon.

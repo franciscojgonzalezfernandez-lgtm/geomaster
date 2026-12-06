@@ -1,0 +1,35 @@
+## Un número, con sus partes y su margen
+
+Una puntuación única es útil para seguir el progreso y comparar mercados. También es fácil leer en ella más de lo que dice. Por eso el GEO Score siempre va con dos cosas: sus cinco partes, para ver qué se ha movido, y un margen, para ver cuánta seguridad hay.
+
+## Los cinco ejes
+
+Cada eje va de 0 a 100.
+
+1. **Presencia (35 %).** El porcentaje de respuestas que mencionan tu marca. La pregunta básica: ¿estás en la conversación?
+2. **Prominencia (20 %).** En qué posición apareces cuando te nombran. El primer puesto vale 100, el segundo 80, el tercero 60, y así hasta 0 a partir del sexto. Salir el último de una lista de seis no es lo mismo que ser la primera recomendación.
+3. **Cuota de voz (20 %).** Tus menciones divididas entre todas las menciones tuyas y de los competidores que sigues. Cuando se habla de tu sector, ¿qué parte de la conversación es sobre ti?
+4. **Autoridad (15 %).** De las respuestas que citan fuentes, el porcentaje que cita tu propio dominio. Un asistente que cita tus páginas repite tus datos, no la versión de otro.
+5. **Diagnóstico técnico (10 %).** Comprobaciones que hacen tu web legible para la IA: bots de IA permitidos en robots.txt, un archivo llms.txt, datos estructurados, un sitemap, contenido visible sin JavaScript y hreflang en webs multilingües.
+
+## La fórmula
+
+GEO Score = 0,35 × presencia + 0,20 × prominencia + 0,20 × cuota de voz + 0,15 × autoridad + 0,10 × diagnóstico técnico.
+
+Ejemplo: presencia 30, prominencia 60, cuota de voz 25, autoridad 40 y diagnóstico técnico 80 dan 10,5 + 12 + 5 + 6 + 8 = **41,5**.
+
+La presencia pesa más porque nada de lo demás cuenta si no te nombran. Los pesos son un punto de partida: los calibramos con los datos de la beta y publicamos cualquier cambio.
+
+## El margen
+
+Cada eje se mide sobre una muestra de respuestas (mira [por qué la IA da una lista distinta cada vez](/es/blog/por-que-cambian-las-respuestas-de-la-ia)). GEOMASTER calcula la puntuación sobre los cuatro últimos escaneos semanales y estima su margen del 95 % por bootstrap: recalcula la puntuación muchas veces sobre respuestas remuestreadas y se queda con el 95 % central. Con una puntuación de 42 y un margen de 36 a 48, un 45 posterior todavía no es una mejora real.
+
+## Hecho para comprobarse
+
+- **Cada número lleva a sus respuestas.** Puedes abrir las respuestas literales detrás de cada eje.
+- **Las versiones quedan registradas.** Cada escaneo guarda la versión de la fórmula, del extractor y de los modelos, y la tendencia marca cualquier cambio.
+- **Las muestras pequeñas lo dicen.** Un desglose con menos de 30 respuestas muestra «datos insuficientes» en lugar de una puntuación.
+
+## Qué mueve la puntuación
+
+La presencia suele ser la palanca más grande: responde a las preguntas de tus clientes, en tu web y en las páginas que citan los asistentes. La prominencia y la cuota de voz llegan con diferencias claras y buenas reseñas. La autoridad crece cuando tus páginas tienen datos que vale la pena citar. El diagnóstico técnico es la mejora más rápida; la mayoría de los arreglos lleva una tarde.

@@ -1,0 +1,30 @@
+## Same question, different answer
+
+Ask "Which ski schools in Flumserberg do you recommend?" five times and you may get five lists. Sometimes you are first, sometimes third, sometimes absent. That is not a bug; it is how these systems work.
+
+## Four reasons the list moves
+
+1. **Sampling.** A language model writes by picking the next word from a set of likely options, with a dose of chance. Two runs can take different paths and end with different names.
+2. **Live search.** With web search on, the assistant looks up sources for each question. Different queries, results and pages read lead to different answers.
+3. **Model updates.** Providers change the model behind ChatGPT, Gemini and Claude several times a year, often without notice.
+4. **Context.** Language, country and wording change the answer. In the apps, the user's memory and past chats do too.
+
+## One answer is a sample
+
+A screenshot that shows you in first place proves little, and one that shows you missing proves little too. Treat each answer as one draw. What you can measure reliably is the **mention rate**: the share of answers that name you.
+
+## Count, then add a range
+
+Say you are named in 6 of 20 answers: 30%. With so few answers, the true rate could be anywhere from about 15% to 52%. Being named in 60 of 200 answers is also 30%, but now the range is about 24% to 37%.
+
+That range is a 95% confidence interval. GEOMASTER uses the Wilson method, which behaves well with small samples and with rates close to 0% or 100%. The range tells you how much to trust the number.
+
+## Three rules for reading GEO numbers
+
+- **Enough answers.** A breakdown built on fewer than 30 answers says little, so GEOMASTER shows "not enough data" instead of a number.
+- **Compare ranges, not points.** If last month's range and this month's overlap a lot, you cannot claim a change yet.
+- **Pool runs over time.** Weekly scans of the same questions add up. GEOMASTER treats the last four scans as repeated samples, so the range narrows without extra calls each week.
+
+## What this means for you
+
+Unstable answers are not a reason to give up on measuring; they are the reason to measure carefully. The [GEO Score](/en/blog/geo-score-explained) combines several of these rates into one number, and it carries a range too.
