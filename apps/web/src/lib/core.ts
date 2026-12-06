@@ -81,3 +81,21 @@ export async function coreFor(s: CoreSession) {
   }
   return clientWithToken(await mintServiceToken(s.user.id, account));
 }
+
+/**
+ * Typed core client acting as an owner of `accountId`, for server-to-server calls with no signed-in
+ * user (the Stripe webhook, specs/billing T7). `null` when the account has no owner any more.
+ */
+export async function coreForAccountOwner(accountId: string) {
+  const { rows } = await db.query<{ user_id: string; plan_id: string }>(
+    `SELECT m.user_id, a.plan_id
+       FROM account a JOIN account_member m ON m.account_id = a.id
+      WHERE a.id = $1 AND m.role = 'owner'
+      ORDER BY m.created_at
+      LIMIT 1`,
+    [accountId],
+  );
+  const owner = rows[0];
+  if (!owner) return null;
+  return clientWithToken(await mintServiceToken(owner.user_id, { id: accountId, planId: owner.plan_id }));
+}
