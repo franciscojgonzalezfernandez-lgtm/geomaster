@@ -22,5 +22,5 @@
       platforms, citation-only sources, bracketed abbreviations), thinking adaptive with max tokens
       8000, resolver res-2 (bracket keys), eval scores citation-only brands as citations. Then make
       `extractor-eval` a required check. (REQ-5, REQ-12, REQ-21, REQ-22)
-- [ ] T10 — Web project page: brands editor (own brand name and aliases, competitors with plan limit,
+- [x] T10 — Web project page: brands editor (own brand name and aliases, competitors with plan limit,
       localized EN/DE/FR/ES) and per-answer mentions under the scan. (REQ-1..REQ-3, REQ-23, REQ-24)

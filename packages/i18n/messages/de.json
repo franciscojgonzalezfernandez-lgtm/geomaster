@@ -168,6 +168,46 @@
         "interrupted": "Der Lauf wurde unterbrochen. Versuchen Sie es noch einmal.",
         "generic": "Etwas ist schiefgelaufen. Versuchen Sie es gleich noch einmal."
       }
+    },
+    "scanAnswers": "Antworten und Nennungen"
+  },
+  "Brands": {
+    "title": "Marken",
+    "intro": "Wer beim Auswerten der Antworten als Sie und wer als Mitbewerber zählt. Änderungen gelten innerhalb weniger Minuten auch für ausgewertete Scans.",
+    "ownTitle": "Ihre Marke",
+    "name": "Name",
+    "rename": "Name speichern",
+    "delete": "Löschen",
+    "loadError": "Die Marken konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+    "aliasesTitle": "Erkennt auch",
+    "aliasesEmpty": "Noch keine Aliasse.",
+    "aliasKind": "Typ",
+    "aliasValue": "Alias",
+    "aliasAdd": "Alias hinzufügen",
+    "aliasAddLabel": "Alias zu {brand} hinzufügen",
+    "aliasDeleteLabel": "Alias {alias} von {brand} löschen",
+    "kinds": {
+      "name": "Name",
+      "domain": "Domain"
+    },
+    "competitorsTitle": "Mitbewerber",
+    "competitorsEmpty": "Noch keine Mitbewerber. Fügen Sie die Marken hinzu, mit denen Sie konkurrieren.",
+    "usage": "{used} von {allowed} Mitbewerbern in Ihrem Plan",
+    "competitorAddTitle": "Mitbewerber hinzufügen",
+    "competitorName": "Name",
+    "competitorDomain": "Domain (optional)",
+    "competitorAliases": "Weitere Namen (optional)",
+    "competitorAliasesHint": "Namen mit Kommas trennen.",
+    "competitorAdd": "Mitbewerber hinzufügen",
+    "competitorDeleteLabel": "Mitbewerber {brand} löschen",
+    "adding": "Wird hinzugefügt …",
+    "errors": {
+      "name": "Geben Sie einen Namen mit bis zu 120 Zeichen aus Buchstaben oder Ziffern ein.",
+      "domain": "Geben Sie eine gültige Domain ein, z. B. example.ch.",
+      "alias": "Geben Sie einen gültigen Alias ein.",
+      "taken": "Das entspricht einer Marke, die es im Projekt schon gibt.",
+      "limit": "Ihr Plan erlaubt {allowed, plural, one {# Mitbewerber} other {# Mitbewerber}}. Löschen Sie einen oder wechseln Sie den Plan.",
+      "generic": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es gleich noch einmal."
     }
   },
   "Overview": {

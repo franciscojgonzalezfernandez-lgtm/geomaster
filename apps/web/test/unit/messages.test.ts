@@ -10,7 +10,7 @@ const keys = (tree: Tree, prefix = ""): string[] =>
   Object.entries(tree).flatMap(([k, v]) => (typeof v === "string" ? [prefix + k] : keys(v, `${prefix}${k}.`)));
 
 // Sample values for every ICU argument used in the messages.
-const ARGS = { count: 2, used: 1, allowed: 2, max: 1, plan: "Pro", email: "a@b.ch", date: "1.1.2027", done: 3, total: 12, failed: 1, engine: "ChatGPT", text: "Best school?", low: 16, high: 25, hits: 25, min: 30, pct: 35, passed: 9, progress: "3 of 12 answers", answers: 120, scans: 4, from: "geo-1-noT", to: "geo-1", brand: "Ride", category: "Snowboard school", location: "Flumserberg", selected: 4, created: 3, skipped: 1, weight: "35%", positive: 3, neutral: 1, negative: 0, position: "1.4", cited: 3, topic: "How-to guides", competitor: "Heroes", domain: "guide.ch", level: "high", language: "German", shown: 3, title: "What is GEO?", tool: "Otterly.AI" };
+const ARGS = { count: 2, used: 1, allowed: 2, max: 1, plan: "Pro", email: "a@b.ch", date: "1.1.2027", done: 3, total: 12, failed: 1, engine: "ChatGPT", text: "Best school?", low: 16, high: 25, hits: 25, min: 30, pct: 35, passed: 9, progress: "3 of 12 answers", answers: 120, scans: 4, from: "geo-1-noT", to: "geo-1", brand: "Ride", category: "Snowboard school", location: "Flumserberg", selected: 4, created: 3, skipped: 1, weight: "35%", positive: 3, neutral: 1, negative: 0, position: "1.4", cited: 3, topic: "How-to guides", competitor: "Heroes", domain: "guide.ch", level: "high", language: "German", shown: 3, title: "What is GEO?", tool: "Otterly.AI", alias: "ride.ch" };
 
 describe("UI strings (NFR-08: EN, DE, FR, ES)", () => {
   it("has identical keys in every locale", async () => {
