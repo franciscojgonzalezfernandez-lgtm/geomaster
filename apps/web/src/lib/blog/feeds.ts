@@ -37,10 +37,10 @@ export function rssXml(
   );
 }
 
-/** Every public page and post with its language alternates (REQ-7). */
+/** Every public page (home, blog, glossary) and post with its language alternates (REQ-7). */
 export function sitemapEntries(base: string, posts: Post[] = POSTS): MetadataRoute.Sitemap {
   const all = (path: string) => Object.fromEntries(routing.locales.map((l) => [l, `${base}/${l}${path}`]));
-  const pages = ["", "/blog"].flatMap((path) =>
+  const pages = ["", "/blog", "/glossary"].flatMap((path) =>
     routing.locales.map((l) => ({ url: `${base}/${l}${path}`, alternates: { languages: all(path) } })),
   );
   const articles = posts.flatMap((post) => {
@@ -71,7 +71,7 @@ export function llmsTxt(base: string, summary: string, posts: Post[] = POSTS): s
     `# GEOMASTER\n`,
     `> ${summary}\n`,
     `GEOMASTER asks ChatGPT, Gemini and Claude a brand's customer questions every week, in English, German, French and Spanish, and reports how often each assistant names the brand, with a 95% confidence range. It serves Swiss and DACH businesses.\n`,
-    `## Pages\n\n- [Home](${base}/en): product overview\n- [Blog](${base}/en/blog): guides and methods on GEO (also /de, /fr, /es)\n`,
+    `## Pages\n\n- [Home](${base}/en): product overview\n- [Blog](${base}/en/blog): guides and methods on GEO (also /de, /fr, /es)\n- [Glossary](${base}/en/glossary): definitions of GEO terms (also /de, /fr, /es)\n`,
     ...sections,
   ].join("\n");
 }

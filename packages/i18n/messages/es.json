@@ -22,6 +22,7 @@
     "language": "Idioma de la interfaz",
     "skipToContent": "Saltar al contenido",
     "blog": "Blog",
+    "glossary": "Glosario",
     "main": "Navegación principal"
   },
   "SignIn": {
@@ -537,5 +538,13 @@
         "description": "GEOMASTER frente a otras herramientas de visibilidad en IA, con honestidad y con fecha."
       }
     }
+  },
+  "Glossary": {
+    "title": "Glosario de GEO",
+    "metaTitle": "Glosario de GEO: los términos de la visibilidad en IA",
+    "intro": "Definiciones claras de las palabras que se usan para medir y mejorar cómo hablan ChatGPT, Gemini y Claude de una marca.",
+    "jump": "Ir a un término",
+    "readMore": "Leer más: {title}",
+    "count": "{count} términos"
   }
 }
