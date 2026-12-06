@@ -21,5 +21,5 @@ recorded fixtures).
 - [ ] T12 — `providerSmoke` gradle task: one real prompt per engine, prints answer/citations/cost. 🔑
 - [x] T13 — Web project page: prompts list/add/delete by topic, "Scan now" with localized refusals, scan
       progress per engine (auto-refresh while active) in EN/DE/FR/ES. Answers stay in `dashboard`. (REQ-1, REQ-2, REQ-16, REQ-17)
-- [x] T14 — Scan repair: `V13__scan_repair.sql`, `ScanRepairer` (automatic sweep every 10 min + `POST /v1/scans/{id}/retry`), re-analysis without double cost; contract regenerated. (REQ-19, REQ-20, REQ-21)
+- [x] T14 — Scan repair: `V14__scan_repair.sql`, `ScanRepairer` (automatic sweep every 10 min + `POST /v1/scans/{id}/retry`), re-analysis without double cost; contract regenerated. (REQ-19, REQ-20, REQ-21)
 - [x] T15 — Web: a finished scan with failures shows its results with a note ("N answers missing, retried automatically") and a "Retry failed answers" button, in EN/DE/FR/ES. (REQ-20)

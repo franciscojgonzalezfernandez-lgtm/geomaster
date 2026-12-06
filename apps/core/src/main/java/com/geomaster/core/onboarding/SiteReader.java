@@ -143,7 +143,8 @@ public class SiteReader {
         }
     }
 
-    static boolean isPublic(InetAddress a) {
+    /** Public, routable address: not loopback, private, link-local (cloud metadata), CGNAT or reserved. Reused by the RAG crawler. */
+    public static boolean isPublic(InetAddress a) {
         if (a.isAnyLocalAddress() || a.isLoopbackAddress() || a.isLinkLocalAddress() || a.isSiteLocalAddress()
                 || a.isMulticastAddress()) {
             return false;
