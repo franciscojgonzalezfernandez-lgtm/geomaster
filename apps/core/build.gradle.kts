@@ -99,3 +99,17 @@ tasks.register<Test>("extractorEval") {
 	outputs.upToDateWhen { false }
 }
 
+
+// Retrieval eval (artifacts T2, REQ-8): embeds the RAG eval corpus and labelled queries with each
+// candidate embedding model and reports recall@8. Billed (well under CHF 0.01), needs OPENAI_API_KEY.
+tasks.register<Test>("retrievalEval") {
+	description = "Picks the RAG embedding model by recall@8 on the eval queries (billed, needs OPENAI_API_KEY)."
+	group = "verification"
+	testClassesDirs = sourceSets["test"].output.classesDirs
+	classpath = sourceSets["test"].runtimeClasspath
+	useJUnitPlatform()
+	filter { includeTestsMatching("com.geomaster.core.rag.RetrievalEval") }
+	systemProperty("retrievalEval", "true")
+	testLogging { showStandardStreams = true }
+	outputs.upToDateWhen { false }
+}
