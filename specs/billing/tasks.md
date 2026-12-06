@@ -8,5 +8,5 @@
 - [ ] T6 — Web: Stripe client, checkout route, signed-out → sign-in → checkout flow (REQ-7..12, REQ-22, REQ-23)
 - [ ] T7 — Web: webhook route forwarding to core (REQ-13..16)
 - [ ] T8 — Web: billing settings page, Customer Portal route, past-due banner, Premium booking link (REQ-19..22, REQ-26)
-- [ ] T9 — Legal pages: terms, privacy, Impressum, cancellation policy in 4 languages, drafted for the owner's review (REQ-25)
+- [x] T9 — Legal pages: terms, privacy, Impressum, cancellation policy in 4 languages, drafted for the owner's review (REQ-25)
 - [ ] T10 — Go live: live catalog, live webhook, Vercel production keys (owner), smoke test (REQ-25)

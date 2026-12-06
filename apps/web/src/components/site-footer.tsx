@@ -3,10 +3,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Logo } from "@/components/ui/logo";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
+import { LEGAL_PAGES } from "@/lib/legal";
 
 /** Footer of the public pages: crawlable links to every public section. */
 export async function SiteFooter() {
-  const [t, tNav, locale] = await Promise.all([getTranslations("Footer"), getTranslations("Nav"), getLocale()]);
+  const [t, tNav, tLegal, locale] = await Promise.all([getTranslations("Footer"), getTranslations("Nav"), getTranslations("Legal"), getLocale()]);
   return (
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-fg-3 sm:flex-row sm:items-center sm:px-6">
@@ -36,6 +37,13 @@ export async function SiteFooter() {
           </Link>
         </nav>
       </div>
+      <nav aria-label={tLegal("label")} className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-4 pb-8 text-xs text-fg-3 sm:px-6">
+        {LEGAL_PAGES.map((page) => (
+          <Link key={page} href={`/legal/${page}`} className={ui.link}>
+            {tLegal(`pages.${page}.title`)}
+          </Link>
+        ))}
+      </nav>
     </footer>
   );
 }
