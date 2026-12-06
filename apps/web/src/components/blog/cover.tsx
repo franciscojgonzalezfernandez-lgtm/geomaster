@@ -438,6 +438,142 @@ const ART: Record<string, Art> = {
       </g>
     );
   },
+  /* Two offers side by side, checked row by row; the assistant cites the fair comparison. */
+  "comparison-pages": (p) => {
+    const rows = [
+      [true, true],
+      [true, false],
+      [false, true],
+      [true, true],
+      [true, false],
+    ];
+    const panel = (x: number, color: string, col: 0 | 1) => (
+      <g>
+        <rect x={x} y={110} width={330} height={400} rx={24} fill={p.panel} stroke={p.line} strokeWidth={3} />
+        <rect x={x} y={110} width={330} height={70} rx={24} fill={color} />
+        <rect x={x} y={150} width={330} height={30} fill={color} />
+        {bar(x + 28, 138, 150, p.panel, 14, 0.9)}
+        {rows.map((r, i) => (
+          <g key={i}>
+            {bar(x + 28, 215 + i * 58, 170 - (i % 3) * 30, p.muted, 12, 0.5)}
+            {r[col] ? check(x + 290, 221 + i * 58, 16, p.good, p.panel) : <line x1={x + 278} y1={221 + i * 58} x2={x + 302} y2={221 + i * 58} stroke={p.muted} strokeWidth={6} strokeLinecap="round" />}
+          </g>
+        ))}
+      </g>
+    );
+    return (
+      <g>
+        {panel(160, p.you, 0)}
+        {panel(710, p.r1, 1)}
+        <circle cx={600} cy={310} r={62} fill={p.panel} stroke={p.you} strokeWidth={6} />
+        <line x1={600} y1={278} x2={600} y2={340} stroke={p.fg} strokeWidth={6} strokeLinecap="round" />
+        <line x1={566} y1={290} x2={634} y2={290} stroke={p.fg} strokeWidth={6} strokeLinecap="round" />
+        <path d="M556 292 L546 318 H566 Z M644 292 L634 318 H654 Z" fill={p.fg} />
+        <rect x={580} y={338} width={40} height={8} rx={4} fill={p.fg} />
+        {sparkle(600, 80, 26, p.you)}
+        <path d="M600 112 V240" stroke={p.you} strokeWidth={5} strokeDasharray="3 12" strokeLinecap="round" />
+      </g>
+    );
+  },
+
+  /* Mountains, a valley, your pin with the answer bubble above it. */
+  "swiss-local-tourism": (p) => (
+    <g>
+      <path d="M0 560 L230 250 L330 370 L470 170 L640 430 L760 300 L930 520 L1050 330 L1200 520 V630 H0 Z" fill={p.muted} opacity={0.35} />
+      <path d="M470 170 L520 245 L500 238 L478 262 L455 236 L430 230 Z" fill={p.panel} />
+      <path d="M230 250 L262 293 L240 288 L226 304 L205 284 Z" fill={p.panel} />
+      <path d="M1050 330 L1080 376 L1060 370 L1046 386 L1028 366 Z" fill={p.panel} />
+      <path d="M0 630 L180 470 L360 560 L560 440 L760 560 L980 460 L1200 600 V630 Z" fill={p.muted} opacity={0.55} />
+      {[
+        [300, 500, p.r1],
+        [860, 520, p.r2],
+        [1010, 470, p.r3],
+      ].map(([x, y, c], i) => (
+        <g key={i}>
+          <path d={`M${x} ${Number(y) + 28} C${Number(x) - 22} ${Number(y) + 4} ${Number(x) - 18} ${Number(y) - 18} ${x} ${Number(y) - 18} C${Number(x) + 18} ${Number(y) - 18} ${Number(x) + 22} ${Number(y) + 4} ${x} ${Number(y) + 28} Z`} fill={c as string} opacity={0.8} />
+          <circle cx={x} cy={Number(y) - 2} r={7} fill={p.panel} />
+        </g>
+      ))}
+      <path d="M640 520 C590 460 586 410 640 410 C694 410 690 460 640 520 Z" fill={p.you} />
+      <circle cx={640} cy={445} r={16} fill={p.youInk} />
+      <ellipse cx={640} cy={528} rx={34} ry={9} fill={p.fg} opacity={0.2} />
+      {bubble(560, 160, 320, 190, p, p.you)}
+      {sparkle(604, 206, 18, p.you)}
+      {brandRow(596, 262, 250, p.you, p, true)}
+      {brandRow(596, 316, 190, p.r1, p)}
+    </g>
+  ),
+
+  /* One question, three languages, three different lists around a globe. */
+  "multilingual-geo": (p) => {
+    const orders = [
+      [p.you, p.r1, p.r2],
+      [p.r2, p.r3, p.you],
+      [p.r1, p.you, p.r3],
+    ];
+    return (
+      <g>
+        <circle cx={600} cy={330} r={120} fill={p.panel} stroke={p.you} strokeWidth={6} />
+        <ellipse cx={600} cy={330} rx={52} ry={120} fill="none" stroke={p.you} strokeWidth={4} opacity={0.7} />
+        <line x1={480} y1={330} x2={720} y2={330} stroke={p.you} strokeWidth={4} opacity={0.7} />
+        <path d="M494 270 Q600 300 706 270 M494 390 Q600 360 706 390" fill="none" stroke={p.you} strokeWidth={4} opacity={0.7} />
+        {[
+          [90, 120, 0],
+          [850, 100, 1],
+          [860, 380, 2],
+        ].map(([x, y, i]) => (
+          <g key={i}>
+            <path d={`M${i === 0 ? x + 260 : x} ${y + 100} L${i === 0 ? 488 : 712} ${i === 2 ? 380 : 290}`} stroke={p.line} strokeWidth={4} strokeDasharray="3 10" strokeLinecap="round" />
+            {bubble(x, y, 260, 200, p, orders[i]?.[0] === p.you ? p.you : p.line)}
+            {(orders[i] ?? []).map((c, r) => (
+              <g key={r}>{brandRow(x + 26, y + 52 + r * 52, 200 - r * 24, c, p, c === p.you)}</g>
+            ))}
+          </g>
+        ))}
+        {bubble(110, 400, 230, 120, p)}
+        {bar(140, 436, 160, p.muted, 14, 0.6)}
+        {bar(140, 466, 110, p.muted, 14, 0.4)}
+        {sparkle(312, 430, 14, p.you)}
+      </g>
+    );
+  },
+
+  /* A checklist next to a chart whose bars carry their error ranges. */
+  "choosing-geo-tool": (p) => {
+    const bars = [
+      { h: 190, e: 40, c: p.you },
+      { h: 140, e: 55, c: p.r1 },
+      { h: 230, e: 30, c: p.r2 },
+      { h: 110, e: 60, c: p.r3 },
+    ];
+    return (
+      <g>
+        <rect x={140} y={100} width={360} height={440} rx={24} fill={p.panel} stroke={p.line} strokeWidth={3} />
+        <rect x={250} y={80} width={140} height={44} rx={14} fill={p.you} />
+        {Array.from({ length: 6 }, (_, i) => (
+          <g key={i}>
+            {i < 5 ? check(190, 180 + i * 60, 17, p.good, p.panel) : <circle cx={190} cy={180 + i * 60} r={15} fill="none" stroke={p.muted} strokeWidth={4} />}
+            {bar(224, 173 + i * 60, 220 - (i % 3) * 40, p.muted, 14, i < 5 ? 0.6 : 0.3)}
+          </g>
+        ))}
+        <line x1={620} y1={500} x2={1080} y2={500} stroke={p.line} strokeWidth={4} strokeLinecap="round" />
+        {bars.map((b, i) => {
+          const x = 660 + i * 105;
+          const top = 500 - b.h;
+          return (
+            <g key={i}>
+              <rect x={x} y={top} width={64} height={b.h} rx={10} fill={b.c} opacity={i === 0 ? 1 : 0.75} />
+              <line x1={x + 32} y1={top - b.e} x2={x + 32} y2={top + b.e} stroke={p.fg} strokeWidth={5} strokeLinecap="round" />
+              <line x1={x + 18} y1={top - b.e} x2={x + 46} y2={top - b.e} stroke={p.fg} strokeWidth={5} strokeLinecap="round" />
+              <line x1={x + 18} y1={top + b.e} x2={x + 46} y2={top + b.e} stroke={p.fg} strokeWidth={5} strokeLinecap="round" />
+            </g>
+          );
+        })}
+        {sparkle(1060, 150, 22, p.you)}
+      </g>
+    );
+  },
+
 };
 
 export const COVER_IDS = Object.keys(ART);

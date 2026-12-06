@@ -40,7 +40,7 @@ Own articles, inspired by the questions GenScore's blog answers, written for Swi
 9. How to make a comparison page AI will cite (playbooks)
 10. GEO for local businesses and tourism in Switzerland (dach)
 11. Multilingual GEO: DE, FR and EN answers differ (dach)
-12. GEOMASTER vs other GEO tools (comparisons)
+12. How to choose a GEO tool: seven questions (comparisons; named, sourced comparisons follow in T7)
 
 ## Error handling
 
