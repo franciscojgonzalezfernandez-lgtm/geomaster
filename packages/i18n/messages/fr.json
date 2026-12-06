@@ -25,7 +25,8 @@
     "compare": "Comparer",
     "glossary": "Glossaire",
     "main": "Navigation principale",
-    "pricing": "Tarifs"
+    "pricing": "Tarifs",
+    "billing": "Facturation"
   },
   "SignIn": {
     "title": "Se connecter à GEOMASTER",
@@ -658,5 +659,38 @@
       "a3": "Rien n’est supprimé. Les projets et prompts au-delà des nouvelles limites restent consultables ; vous ne pouvez simplement pas en ajouter tant que vous dépassez la limite.",
       "a4": "Les réponses des IA changent d’une exécution à l’autre. Des échantillons hebdomadaires regroupés sur quatre semaines donnent à chaque chiffre un intervalle de confiance à 95 %, sans payer pour du bruit quotidien."
     }
+  },
+  "Billing": {
+    "title": "Facturation",
+    "loading": "Chargement de la facturation…",
+    "loadError": "Impossible de charger la facturation. Réessayez dans un instant.",
+    "currentPlan": "Offre actuelle",
+    "status": "Statut",
+    "interval": "Période de facturation",
+    "renews": "Renouvellement le {date}",
+    "ends": "Se termine le {date}",
+    "month": "Mensuelle",
+    "year": "Annuelle",
+    "currency": "Devise",
+    "statusValue": {
+      "active": "Active",
+      "trialing": "Essai",
+      "past_due": "Paiement en retard",
+      "canceled": "Résiliée",
+      "unpaid": "Impayée",
+      "incomplete": "Incomplète",
+      "incomplete_expired": "Expirée",
+      "paused": "En pause"
+    },
+    "manage": "Gérer l’abonnement",
+    "manageHint": "Changez d’offre ou de période, mettez à jour votre carte, téléchargez vos factures ou résiliez, sur la page sécurisée de Stripe.",
+    "noSubscription": "Vous utilisez l’offre {plan}. Choisissez une offre payante pour mesurer chaque semaine et voir l’évolution.",
+    "seePlans": "Voir les offres",
+    "granted": "Votre offre {plan} est fournie par GEOMASTER : vous n’avez rien à payer.",
+    "checkoutSuccess": "Merci ! Votre abonnement est actif. Votre nouvelle offre peut mettre quelques secondes à apparaître.",
+    "pastDue": "Votre dernier paiement a échoué. Mettez à jour votre carte pour conserver l’offre {plan}.",
+    "updateCard": "Mettre à jour la carte",
+    "ownerOnly": "Seul le propriétaire du compte peut gérer la facturation.",
+    "consulting": "Réserver votre séance de conseil mensuelle"
   }
 }

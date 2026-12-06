@@ -44,3 +44,25 @@ export const LIVE_STATUSES = new Set(["active", "trialing", "past_due"]);
 
 /** Stripe Checkout locales for our interface languages. */
 export const CHECKOUT_LOCALE = { en: "en", de: "de", fr: "fr", es: "es" } as const;
+
+let portalConfiguration: string | null | undefined;
+
+/** The Customer Portal configuration made by scripts/stripe-catalog.sh (plan switching rules), if any. */
+export async function portalConfigurationId(): Promise<string | undefined> {
+  if (portalConfiguration === undefined) {
+    const { data } = await stripe().billingPortal.configurations.list({ limit: 100, active: true });
+    portalConfiguration = data.find((c) => c.metadata?.catalog === "geomaster")?.id ?? null;
+  }
+  return portalConfiguration ?? undefined;
+}
+
+/** A Customer Portal session for an account's Stripe customer (REQ-20), returning to the billing page. */
+export async function portalUrl(customer: string, locale: keyof typeof CHECKOUT_LOCALE, returnUrl: string): Promise<string> {
+  const session = await stripe().billingPortal.sessions.create({
+    customer,
+    locale: CHECKOUT_LOCALE[locale],
+    return_url: returnUrl,
+    configuration: await portalConfigurationId(),
+  });
+  return session.url;
+}

@@ -25,7 +25,8 @@
     "compare": "Vergleich",
     "glossary": "Glossar",
     "main": "Hauptnavigation",
-    "pricing": "Preise"
+    "pricing": "Preise",
+    "billing": "Abrechnung"
   },
   "SignIn": {
     "title": "Bei GEOMASTER anmelden",
@@ -658,5 +659,38 @@
       "a3": "Nichts wird gelöscht. Projekte und Prompts über dem neuen Limit bleiben lesbar; Sie können nur keine neuen hinzufügen, bis Sie unter dem Limit sind.",
       "a4": "KI-Antworten ändern sich von Durchlauf zu Durchlauf. Wöchentliche Stichproben über vier Wochen geben jeder Zahl einen 95-%-Vertrauensbereich, ohne dass Sie für tägliches Rauschen zahlen."
     }
+  },
+  "Billing": {
+    "title": "Abrechnung",
+    "loading": "Abrechnung wird geladen…",
+    "loadError": "Die Abrechnung konnte nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+    "currentPlan": "Aktueller Plan",
+    "status": "Status",
+    "interval": "Abrechnungszeitraum",
+    "renews": "Verlängert sich am {date}",
+    "ends": "Endet am {date}",
+    "month": "Monatlich",
+    "year": "Jährlich",
+    "currency": "Währung",
+    "statusValue": {
+      "active": "Aktiv",
+      "trialing": "Testphase",
+      "past_due": "Zahlung überfällig",
+      "canceled": "Gekündigt",
+      "unpaid": "Unbezahlt",
+      "incomplete": "Unvollständig",
+      "incomplete_expired": "Abgelaufen",
+      "paused": "Pausiert"
+    },
+    "manage": "Abo verwalten",
+    "manageHint": "Plan oder Abrechnungszeitraum wechseln, Karte aktualisieren, Rechnungen herunterladen oder kündigen – auf der sicheren Seite von Stripe.",
+    "noSubscription": "Sie nutzen den Plan {plan}. Wählen Sie einen bezahlten Plan, um wöchentlich zu messen und den Verlauf zu sehen.",
+    "seePlans": "Pläne ansehen",
+    "granted": "Ihr Plan {plan} wird von GEOMASTER bereitgestellt; Sie müssen nichts bezahlen.",
+    "checkoutSuccess": "Vielen Dank! Ihr Abo ist aktiv. Es kann einige Sekunden dauern, bis Ihr neuer Plan erscheint.",
+    "pastDue": "Ihre letzte Zahlung ist fehlgeschlagen. Aktualisieren Sie Ihre Karte, um Ihren Plan {plan} zu behalten.",
+    "updateCard": "Karte aktualisieren",
+    "ownerOnly": "Nur die Kontoinhaberin oder der Kontoinhaber kann die Abrechnung verwalten.",
+    "consulting": "Monatliche Beratung buchen"
   }
 }
