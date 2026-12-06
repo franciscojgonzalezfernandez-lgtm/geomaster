@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import type { Metadata } from "next";
 
+import { PostCard } from "@/components/blog/post-card";
 import { HeroRadar } from "@/components/hero-radar";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -10,6 +11,7 @@ import { ui } from "@/components/ui/styles";
 import { localeAlternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { postsFor } from "@/lib/blog/posts";
 import { currentLocale } from "@/lib/locale";
 import { jsonLd, openGraphBase, organization, SITE_NAME } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
@@ -63,6 +65,7 @@ export default async function Home() {
   const failed = DEMO.reduce((n, e) => n + e.failed, 0);
   const total = DEMO.reduce((n, e) => n + e.total, 0);
   const progress = tProject("scanProgress", { done, total, failed });
+  const latest = postsFor(locale).slice(0, 3);
 
   return (
     <>
@@ -121,6 +124,39 @@ export default async function Home() {
             </figcaption>
           </figure>
         </section>
+
+        {latest.length > 0 && (
+          <section aria-labelledby="from-blog" className="border-t border-line">
+            <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-14 sm:px-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div className="flex max-w-2xl flex-col gap-1">
+                  <h2 id="from-blog" className={ui.h2}>
+                    {t("fromBlog")}
+                  </h2>
+                  <p className={ui.muted}>{t("fromBlogIntro")}</p>
+                </div>
+                <nav aria-labelledby="from-blog" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-fg-2">
+                  <Link href="/blog" className={`text-you ${ui.link}`}>
+                    {t("allPosts")}
+                  </Link>
+                  <Link href="/glossary" className={ui.link}>
+                    {t("glossaryLink")}
+                  </Link>
+                  <Link href="/compare" className={ui.link}>
+                    {t("compareLink")}
+                  </Link>
+                </nav>
+              </div>
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {latest.map((post) => (
+                  <li key={post.id} className="flex">
+                    <PostCard post={post} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
       </main>
       <SiteFooter />
     </>

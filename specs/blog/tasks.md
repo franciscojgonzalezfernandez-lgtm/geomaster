@@ -7,4 +7,4 @@
 - [x] T5 — Posts 9–12 in four locales with covers ("How to make a comparison page AI will cite", "GEO for local businesses and tourism in Switzerland", "Multilingual GEO", "How to choose a GEO tool") (REQ-1, REQ-5, REQ-14)
 - [x] T6 — Glossary page with DefinedTermSet: 18 terms in four locales, linked from the footer, sitemap and llms.txt (REQ-12)
 - [x] T7 — Comparison pages: index + GEOMASTER vs Otterly.AI, Peec AI, Profound and GenScore in four locales, facts from vendor pages checked 2026-12-06 (REQ-13)
-- [ ] T8 — Blog and footer links from landing; more Lighthouse CI URLs (REQ-10)
+- [x] T8 — "From the blog" section on the landing (3 latest posts, links to blog, glossary and comparisons); Lighthouse CI also covers a covered post, the glossary and a comparison page (REQ-10)

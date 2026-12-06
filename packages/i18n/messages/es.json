@@ -14,7 +14,12 @@
     "check": "Medir mis probabilidades",
     "haveAccount": "¿Ya mides tu marca?",
     "radarLabel": "Escaneo de demostración: llegan respuestas de ChatGPT, Gemini y Claude, {progress}",
-    "demo": "Datos de demostración"
+    "demo": "Datos de demostración",
+    "fromBlog": "Del blog",
+    "fromBlogIntro": "Guías claras sobre cómo eligen marcas los asistentes de IA y qué puedes hacer al respecto.",
+    "allPosts": "Todos los artículos",
+    "glossaryLink": "Glosario de GEO",
+    "compareLink": "Comparar herramientas GEO"
   },
   "Nav": {
     "projects": "Proyectos",
