@@ -95,9 +95,13 @@ class BillingApiTest extends ApiTestSupport {
 
     @Test
     void operatorGrantWinsOverTheSubscription() throws Exception {
-        UUID user = db.sql("INSERT INTO app_user (email, name) VALUES (:email, 'Owner') RETURNING id")
+        // Other test classes may already have created the granted user in the shared database.
+        UUID user = db.sql("SELECT id FROM app_user WHERE email = :email")
                 .param("email", GRANTED_EMAIL.toLowerCase())
-                .query(UUID.class).single();
+                .query(UUID.class).optional()
+                .orElseGet(() -> db.sql("INSERT INTO app_user (email, name) VALUES (:email, 'Owner') RETURNING id")
+                        .param("email", GRANTED_EMAIL.toLowerCase())
+                        .query(UUID.class).single());
         String body = mvc.perform(post("/v1/users/me").header("Authorization", new Session(user, null, null).token()))
                 .andReturn().getResponse().getContentAsString();
         UUID acct = UUID.fromString(body.replaceAll(".*\"account\":\\{\"id\":\"([0-9a-f-]+)\".*", "$1"));
