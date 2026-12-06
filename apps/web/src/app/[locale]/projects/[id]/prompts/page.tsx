@@ -4,6 +4,8 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ui } from "@/components/ui/styles";
+import { Link } from "@/i18n/navigation";
+import { answersHref } from "@/lib/answers";
 import { coreFor } from "@/lib/core";
 import { parseFilters, scoreQuery } from "@/lib/filters";
 import { currentLocale } from "@/lib/locale";
@@ -128,6 +130,11 @@ async function PromptsDetail({
                   {t("scanProgress", { done: s.unitsDone ?? 0, total: s.unitsTotal ?? 0, failed: s.unitsFailed ?? 0 })}
                   {s.costChf != null && ` · ${format.number(s.costChf, { style: "currency", currency: "CHF", maximumFractionDigits: 2 })}`}
                 </p>
+                {!isActiveScan(s.status) && (s.unitsDone ?? 0) > 0 && s.id && (
+                  <Link href={answersHref(`/projects/${id}`, { scanId: s.id })} className={`mt-2 inline-block text-sm text-fg-2 ${ui.link}`}>
+                    {t("scanAnswers")}
+                  </Link>
+                )}
                 {!isActiveScan(s.status) && (s.unitsFailed ?? 0) > 0 && s.id && (
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <p className={`text-sm ${muted}`}>{t("retryHint", { count: s.unitsFailed ?? 0 })}</p>

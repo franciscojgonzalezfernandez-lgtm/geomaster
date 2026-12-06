@@ -168,6 +168,46 @@
         "interrupted": "The run was interrupted. Try again.",
         "generic": "Something went wrong. Try again in a moment."
       }
+    },
+    "scanAnswers": "Answers and mentions"
+  },
+  "Brands": {
+    "title": "Brands",
+    "intro": "Who counts as you and as a competitor when we read the answers. Changes apply to analysed scans within a few minutes.",
+    "ownTitle": "Your brand",
+    "name": "Name",
+    "rename": "Save name",
+    "delete": "Delete",
+    "loadError": "The brands could not be loaded. Try again in a moment.",
+    "aliasesTitle": "Also matches",
+    "aliasesEmpty": "No aliases yet.",
+    "aliasKind": "Type",
+    "aliasValue": "Alias",
+    "aliasAdd": "Add alias",
+    "aliasAddLabel": "Add an alias to {brand}",
+    "aliasDeleteLabel": "Delete alias {alias} from {brand}",
+    "kinds": {
+      "name": "Name",
+      "domain": "Domain"
+    },
+    "competitorsTitle": "Competitors",
+    "competitorsEmpty": "No competitors yet. Add the brands you compete with.",
+    "usage": "{used} of {allowed} competitors on your plan",
+    "competitorAddTitle": "Add a competitor",
+    "competitorName": "Name",
+    "competitorDomain": "Domain (optional)",
+    "competitorAliases": "Other names (optional)",
+    "competitorAliasesHint": "Separate names with commas.",
+    "competitorAdd": "Add competitor",
+    "competitorDeleteLabel": "Delete competitor {brand}",
+    "adding": "Adding…",
+    "errors": {
+      "name": "Enter a name of up to 120 characters with letters or digits.",
+      "domain": "Enter a valid domain, like example.ch.",
+      "alias": "Enter a valid alias.",
+      "taken": "This matches a brand already in the project.",
+      "limit": "Your plan allows {allowed, plural, one {# competitor} other {# competitors}}. Delete one or upgrade to add more.",
+      "generic": "The change could not be saved. Try again in a moment."
     }
   },
   "Overview": {

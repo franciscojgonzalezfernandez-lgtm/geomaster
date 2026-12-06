@@ -168,6 +168,46 @@
         "interrupted": "L’exécution a été interrompue. Réessayez.",
         "generic": "Une erreur s’est produite. Réessayez dans un instant."
       }
+    },
+    "scanAnswers": "Réponses et mentions"
+  },
+  "Brands": {
+    "title": "Marques",
+    "intro": "Qui compte comme vous et comme concurrent lorsque nous lisons les réponses. Les modifications s’appliquent aux scans analysés en quelques minutes.",
+    "ownTitle": "Votre marque",
+    "name": "Nom",
+    "rename": "Enregistrer le nom",
+    "delete": "Supprimer",
+    "loadError": "Les marques n’ont pas pu être chargées. Réessayez dans un instant.",
+    "aliasesTitle": "Reconnaît aussi",
+    "aliasesEmpty": "Pas encore d’alias.",
+    "aliasKind": "Type",
+    "aliasValue": "Alias",
+    "aliasAdd": "Ajouter un alias",
+    "aliasAddLabel": "Ajouter un alias à {brand}",
+    "aliasDeleteLabel": "Supprimer l’alias {alias} de {brand}",
+    "kinds": {
+      "name": "Nom",
+      "domain": "Domaine"
+    },
+    "competitorsTitle": "Concurrents",
+    "competitorsEmpty": "Pas encore de concurrents. Ajoutez les marques avec lesquelles vous êtes en concurrence.",
+    "usage": "{used} sur {allowed} concurrents dans votre plan",
+    "competitorAddTitle": "Ajouter un concurrent",
+    "competitorName": "Nom",
+    "competitorDomain": "Domaine (facultatif)",
+    "competitorAliases": "Autres noms (facultatif)",
+    "competitorAliasesHint": "Séparez les noms par des virgules.",
+    "competitorAdd": "Ajouter le concurrent",
+    "competitorDeleteLabel": "Supprimer le concurrent {brand}",
+    "adding": "Ajout…",
+    "errors": {
+      "name": "Saisissez un nom de 120 caractères maximum, avec des lettres ou des chiffres.",
+      "domain": "Saisissez un domaine valide, par exemple example.ch.",
+      "alias": "Saisissez un alias valide.",
+      "taken": "Cela correspond à une marque déjà présente dans le projet.",
+      "limit": "Votre plan permet {allowed, plural, one {# concurrent} other {# concurrents}}. Supprimez-en un ou passez à un plan supérieur.",
+      "generic": "La modification n’a pas pu être enregistrée. Réessayez dans un instant."
     }
   },
   "Overview": {

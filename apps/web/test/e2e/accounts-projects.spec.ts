@@ -70,6 +70,35 @@ test("project page: add and delete prompts, scan refusal is localized (scan-engi
   await expect(page.getByText("No prompts yet")).toBeVisible();
 });
 
+test("brands editor: competitor within the plan limit, alias, duplicate refused (extraction-analysis T10)", async ({ page }) => {
+  await signIn(page, "en", uniqueEmail("brands"));
+  await page.getByRole("link", { name: "New project" }).click();
+  await page.getByLabel("Domain").fill("brands-e2e.ch");
+  await page.getByRole("button", { name: "Create project" }).click();
+  await page.getByRole("link", { name: "brands-e2e.ch" }).click();
+  await page.getByRole("link", { name: "Competitors" }).click();
+
+  await expect(page.getByRole("heading", { level: 3, name: "Your brand" })).toBeVisible();
+  await expect(page.getByText("0 of 3 competitors on your plan")).toBeVisible();
+
+  const add = page.locator("form").filter({ has: page.getByRole("heading", { name: "Add a competitor" }) });
+  await add.getByLabel("Name", { exact: true }).fill("Snowboard Heroes");
+  await add.getByLabel("Domain (optional)").fill("snowboard-heroes.ch");
+  await add.getByLabel("Other names (optional)").fill("Heroes Flumserberg");
+  await add.getByRole("button", { name: "Add competitor" }).click();
+  await expect(page.getByText("1 of 3 competitors on your plan")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Delete alias Heroes Flumserberg from Snowboard Heroes" })).toBeVisible();
+
+  // Same domain as an existing competitor: core refuses it (REQ-2).
+  await add.getByLabel("Name", { exact: true }).fill("Heroes Again");
+  await add.getByLabel("Domain (optional)").fill("snowboard-heroes.ch");
+  await add.getByRole("button", { name: "Add competitor" }).click();
+  await expect(add.getByRole("alert")).toHaveText("This matches a brand already in the project.");
+
+  await page.getByRole("button", { name: "Delete competitor Snowboard Heroes" }).click();
+  await expect(page.getByText("No competitors yet.")).toBeVisible();
+});
+
 test("new users start in their sign-in language; the switcher persists it (REQ-15, REQ-16)", async ({ page }) => {
   const email = uniqueEmail("de");
   await signIn(page, "de", email);

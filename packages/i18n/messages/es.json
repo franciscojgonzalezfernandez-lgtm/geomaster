@@ -168,6 +168,46 @@
         "interrupted": "La ejecución se interrumpió. Inténtalo de nuevo.",
         "generic": "Algo ha fallado. Inténtalo de nuevo en un momento."
       }
+    },
+    "scanAnswers": "Respuestas y menciones"
+  },
+  "Brands": {
+    "title": "Marcas",
+    "intro": "Quién cuenta como tú y quién como competidor al leer las respuestas. Los cambios se aplican a los escaneos analizados en pocos minutos.",
+    "ownTitle": "Tu marca",
+    "name": "Nombre",
+    "rename": "Guardar nombre",
+    "delete": "Eliminar",
+    "loadError": "No se pudieron cargar las marcas. Inténtalo de nuevo en un momento.",
+    "aliasesTitle": "También reconoce",
+    "aliasesEmpty": "Aún no hay alias.",
+    "aliasKind": "Tipo",
+    "aliasValue": "Alias",
+    "aliasAdd": "Añadir alias",
+    "aliasAddLabel": "Añadir un alias a {brand}",
+    "aliasDeleteLabel": "Eliminar el alias {alias} de {brand}",
+    "kinds": {
+      "name": "Nombre",
+      "domain": "Dominio"
+    },
+    "competitorsTitle": "Competidores",
+    "competitorsEmpty": "Aún no hay competidores. Añade las marcas con las que compites.",
+    "usage": "{used} de {allowed} competidores en tu plan",
+    "competitorAddTitle": "Añadir un competidor",
+    "competitorName": "Nombre",
+    "competitorDomain": "Dominio (opcional)",
+    "competitorAliases": "Otros nombres (opcional)",
+    "competitorAliasesHint": "Separa los nombres con comas.",
+    "competitorAdd": "Añadir competidor",
+    "competitorDeleteLabel": "Eliminar el competidor {brand}",
+    "adding": "Añadiendo…",
+    "errors": {
+      "name": "Escribe un nombre de hasta 120 caracteres con letras o números.",
+      "domain": "Escribe un dominio válido, como example.ch.",
+      "alias": "Escribe un alias válido.",
+      "taken": "Coincide con una marca que ya está en el proyecto.",
+      "limit": "Tu plan permite {allowed, plural, one {# competidor} other {# competidores}}. Elimina uno o mejora tu plan para añadir más.",
+      "generic": "No se pudo guardar el cambio. Inténtalo de nuevo en un momento."
     }
   },
   "Overview": {
