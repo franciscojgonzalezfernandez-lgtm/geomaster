@@ -692,5 +692,27 @@
     "updateCard": "Actualizar tarjeta",
     "ownerOnly": "Solo la persona propietaria de la cuenta puede gestionar la facturación.",
     "consulting": "Reservar tu sesión mensual de consultoría"
+  },
+  "Legal": {
+    "label": "Legal",
+    "updated": "Última actualización: {date}",
+    "pages": {
+      "terms": {
+        "title": "Condiciones de uso",
+        "description": "Las condiciones de uso de GEOMASTER y sus planes de pago: servicio, pago, renovación, cancelación, responsabilidad y ley aplicable."
+      },
+      "privacy": {
+        "title": "Política de privacidad",
+        "description": "Qué datos personales trata GEOMASTER, para qué, con qué proveedores, cuánto tiempo y tus derechos según la nLPD y el RGPD."
+      },
+      "impressum": {
+        "title": "Aviso legal",
+        "description": "Quién está detrás de GEOMASTER: Gonzalez Fernandez Snowball Effect, empresa individual en Uster, Suiza."
+      },
+      "cancellation": {
+        "title": "Política de cancelación",
+        "description": "Cómo cancelar una suscripción de GEOMASTER, cuándo surte efecto, reembolsos y el derecho de desistimiento de 14 días en la UE."
+      }
+    }
   }
 }

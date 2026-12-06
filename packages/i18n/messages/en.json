@@ -692,5 +692,27 @@
     "updateCard": "Update card",
     "ownerOnly": "Only the account owner can manage billing.",
     "consulting": "Book your monthly consulting session"
+  },
+  "Legal": {
+    "label": "Legal",
+    "updated": "Last updated {date}",
+    "pages": {
+      "terms": {
+        "title": "Terms of service",
+        "description": "The terms for using GEOMASTER and its paid plans: service, payment, renewal, cancellation, liability and applicable law."
+      },
+      "privacy": {
+        "title": "Privacy policy",
+        "description": "Which personal data GEOMASTER processes, why, which providers we use, how long we keep it and your rights under the nFADP and GDPR."
+      },
+      "impressum": {
+        "title": "Legal notice",
+        "description": "Who runs GEOMASTER: Gonzalez Fernandez Snowball Effect, a sole proprietorship in Uster, Switzerland."
+      },
+      "cancellation": {
+        "title": "Cancellation policy",
+        "description": "How to cancel a GEOMASTER subscription, when it takes effect, refunds and the 14-day right of withdrawal for EU consumers."
+      }
+    }
   }
 }
