@@ -24,7 +24,8 @@
     "blog": "Blog",
     "compare": "Comparar",
     "glossary": "Glosario",
-    "main": "Navegación principal"
+    "main": "Navegación principal",
+    "pricing": "Precios"
   },
   "SignIn": {
     "title": "Inicia sesión en GEOMASTER",
@@ -572,6 +573,90 @@
       "ranges": "Márgenes de error en las métricas",
       "actions": "Recomendaciones y contenidos",
       "trial": "Opción gratuita"
+    }
+  },
+  "Pricing": {
+    "metaTitle": "Planes y precios",
+    "metaDescription": "Planes de GEOMASTER en CHF y EUR: empieza gratis con un escaneo y mide cada semana tu visibilidad en las IA desde {price} al mes. Cancela cuando quieras.",
+    "title": "Planes y precios",
+    "lede": "Pagas por lo que medimos: prompts × motores de IA × idiomas, escaneados cada semana. Empieza gratis con un escaneo y cambia de plan cuando quieras ver la evolución.",
+    "intervalLabel": "Periodo de facturación",
+    "monthly": "Mensual",
+    "yearly": "Anual",
+    "yearlySave": "{months} meses gratis",
+    "currencyLabel": "Moneda",
+    "perMonth": "/ mes",
+    "perYear": "/ año",
+    "billedYearly": "{amount} al mes, facturado anualmente",
+    "earlyBirdBanner": "Early bird: {percent} % de descuento los primeros {months} meses para nuestros primeros {count} clientes. Se aplica solo al pagar.",
+    "earlyBirdPrice": "{amount} los primeros {months} meses",
+    "vatNote": "Precios sin IVA. Si se aplica IVA, se añade al pagar según tu dirección de facturación.",
+    "custom": "A medida",
+    "recommended": "Ideal para equipos de marketing",
+    "ctaFree": "Empezar gratis",
+    "ctaPaid": "Elegir {plan}",
+    "ctaEnterprise": "Contactar",
+    "enterpriseContact": "Escríbenos a {email}",
+    "tagline": {
+      "free": "Descubre una vez dónde está tu marca hoy.",
+      "starter": "Una marca medida cada semana en dos idiomas.",
+      "pro": "Cuatro idiomas, tres dominios y el bucle de acción completo.",
+      "premium": "Todo lo de Pro, más {minutes} minutos al mes con un consultor GEO.",
+      "enterprise": "Varias marcas y mercados, SSO, factura y acuerdo de tratamiento de datos."
+    },
+    "feature": {
+      "domains": "{count, plural, one {# dominio} other {# dominios}}",
+      "prompts": "{count} prompts medidos",
+      "engines": "{count, plural, one {# motor de IA} other {# motores de IA}}",
+      "languages": "{count, plural, one {# idioma} other {# idiomas}}",
+      "once": "Un escaneo",
+      "weekly": "Escaneos semanales",
+      "competitors": "{count} competidores por dominio",
+      "noHistory": "Sin histórico",
+      "history": "{count} meses de histórico",
+      "unlimitedHistory": "Histórico ilimitado",
+      "recommendations": "{count} recomendaciones abiertas",
+      "verification": "Impacto de cada acción verificado",
+      "artifacts": "{count} contenidos generados al mes",
+      "seats": "{count, plural, one {# usuario} other {# usuarios}}",
+      "consulting": "{count} min de consultoría al mes"
+    },
+    "compareTitle": "Compara los planes",
+    "row": {
+      "domains": "Dominios",
+      "prompts": "Prompts (pregunta × idioma)",
+      "engines": "Motores de IA",
+      "languages": "Idiomas de medición",
+      "scans": "Escaneos",
+      "competitors": "Competidores por dominio",
+      "history": "Histórico",
+      "recommendations": "Recomendaciones abiertas",
+      "verification": "Impacto verificado",
+      "artifacts": "Contenidos al mes",
+      "seats": "Usuarios",
+      "consulting": "Consultoría al mes"
+    },
+    "value": {
+      "once": "Una vez",
+      "weekly": "Semanal",
+      "yes": "Incluido",
+      "no": "No incluido",
+      "none": "Ninguno",
+      "unlimited": "Ilimitado",
+      "custom": "A medida",
+      "months": "{count} meses",
+      "minutes": "{count} min"
+    },
+    "faqTitle": "Preguntas sobre los planes",
+    "faq": {
+      "q1": "¿Qué cuenta como un prompt?",
+      "q2": "¿Puedo cancelar cuando quiera?",
+      "q3": "¿Qué pasa con mis datos si paso a un plan menor?",
+      "q4": "¿Por qué escaneos semanales y no diarios?",
+      "a1": "Una pregunta de cliente en un idioma. Medir la misma pregunta en alemán y en francés usa dos prompts.",
+      "a2": "Sí. Cancelas en tus ajustes de facturación y conservas el plan hasta el final del periodo pagado.",
+      "a3": "No se borra nada. Los proyectos y prompts por encima de los nuevos límites siguen visibles; solo no puedes añadir más hasta quedar por debajo del límite.",
+      "a4": "Las respuestas de las IA cambian de una ejecución a otra. Las muestras semanales acumuladas en cuatro semanas dan a cada cifra un intervalo de confianza del 95 %, sin pagar por ruido diario."
     }
   }
 }

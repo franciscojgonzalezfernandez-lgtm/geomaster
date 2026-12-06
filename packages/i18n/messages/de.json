@@ -24,7 +24,8 @@
     "blog": "Blog",
     "compare": "Vergleich",
     "glossary": "Glossar",
-    "main": "Hauptnavigation"
+    "main": "Hauptnavigation",
+    "pricing": "Preise"
   },
   "SignIn": {
     "title": "Bei GEOMASTER anmelden",
@@ -572,6 +573,90 @@
       "ranges": "Fehlerbereiche bei Kennzahlen",
       "actions": "Empfehlungen und Inhalte",
       "trial": "Kostenlose Option"
+    }
+  },
+  "Pricing": {
+    "metaTitle": "Pläne und Preise",
+    "metaDescription": "GEOMASTER-Pläne in CHF und EUR: kostenlos mit einem Scan starten, danach wöchentliches KI-Sichtbarkeits-Tracking ab {price} pro Monat. Jederzeit kündbar.",
+    "title": "Pläne und Preise",
+    "lede": "Sie zahlen für das, was wir messen: Prompts × KI-Engines × Sprachen, jede Woche gescannt. Starten Sie kostenlos mit einem Scan und wechseln Sie, sobald Sie den Verlauf sehen möchten.",
+    "intervalLabel": "Abrechnungszeitraum",
+    "monthly": "Monatlich",
+    "yearly": "Jährlich",
+    "yearlySave": "{months} Monate gratis",
+    "currencyLabel": "Währung",
+    "perMonth": "/ Monat",
+    "perYear": "/ Jahr",
+    "billedYearly": "{amount} pro Monat, jährlich abgerechnet",
+    "earlyBirdBanner": "Early Bird: {percent} % Rabatt in den ersten {months} Monaten für unsere ersten {count} Kundinnen und Kunden. Wird beim Bezahlen automatisch abgezogen.",
+    "earlyBirdPrice": "{amount} in den ersten {months} Monaten",
+    "vatNote": "Preise ohne MWST. Falls MWST anfällt, wird sie beim Bezahlen anhand Ihrer Rechnungsadresse hinzugefügt.",
+    "custom": "Individuell",
+    "recommended": "Ideal für Marketingteams",
+    "ctaFree": "Kostenlos starten",
+    "ctaPaid": "{plan} wählen",
+    "ctaEnterprise": "Kontakt aufnehmen",
+    "enterpriseContact": "Schreiben Sie an {email}",
+    "tagline": {
+      "free": "Sehen Sie einmalig, wo Ihre Marke heute steht.",
+      "starter": "Eine Marke, jede Woche gemessen, in zwei Sprachen.",
+      "pro": "Vier Sprachen, drei Domains und der komplette Massnahmen-Kreislauf.",
+      "premium": "Alles aus Pro, plus {minutes} Minuten GEO-Beratung pro Monat.",
+      "enterprise": "Mehrere Marken und Märkte, SSO, Rechnung und Auftragsverarbeitungsvertrag."
+    },
+    "feature": {
+      "domains": "{count, plural, one {# Domain} other {# Domains}}",
+      "prompts": "{count} Prompts gemessen",
+      "engines": "{count, plural, one {# KI-Engine} other {# KI-Engines}}",
+      "languages": "{count, plural, one {# Sprache} other {# Sprachen}}",
+      "once": "Ein Scan",
+      "weekly": "Wöchentliche Scans",
+      "competitors": "{count} Mitbewerber pro Domain",
+      "noHistory": "Kein Verlauf",
+      "history": "{count} Monate Verlauf",
+      "unlimitedHistory": "Unbegrenzter Verlauf",
+      "recommendations": "{count} offene Empfehlungen",
+      "verification": "Wirkung jeder Massnahme überprüft",
+      "artifacts": "{count} generierte Inhalte pro Monat",
+      "seats": "{count, plural, one {# Nutzer} other {# Nutzer}}",
+      "consulting": "{count} Min. Beratung pro Monat"
+    },
+    "compareTitle": "Pläne vergleichen",
+    "row": {
+      "domains": "Domains",
+      "prompts": "Prompts (Frage × Sprache)",
+      "engines": "KI-Engines",
+      "languages": "Messsprachen",
+      "scans": "Scans",
+      "competitors": "Mitbewerber pro Domain",
+      "history": "Verlauf",
+      "recommendations": "Offene Empfehlungen",
+      "verification": "Überprüfte Wirkung",
+      "artifacts": "Inhalte pro Monat",
+      "seats": "Nutzer",
+      "consulting": "Beratung pro Monat"
+    },
+    "value": {
+      "once": "Einmalig",
+      "weekly": "Wöchentlich",
+      "yes": "Inklusive",
+      "no": "Nicht enthalten",
+      "none": "Keine",
+      "unlimited": "Unbegrenzt",
+      "custom": "Individuell",
+      "months": "{count} Monate",
+      "minutes": "{count} Min."
+    },
+    "faqTitle": "Fragen zu den Plänen",
+    "faq": {
+      "q1": "Was zählt als Prompt?",
+      "q2": "Kann ich jederzeit kündigen?",
+      "q3": "Was passiert mit meinen Daten, wenn ich auf einen kleineren Plan wechsle?",
+      "q4": "Warum wöchentlich und nicht täglich?",
+      "a1": "Eine Kundenfrage in einer Sprache. Wer dieselbe Frage auf Deutsch und auf Französisch misst, nutzt zwei Prompts.",
+      "a2": "Ja. Sie kündigen in den Abrechnungseinstellungen und behalten Ihren Plan bis zum Ende des bezahlten Zeitraums.",
+      "a3": "Nichts wird gelöscht. Projekte und Prompts über dem neuen Limit bleiben lesbar; Sie können nur keine neuen hinzufügen, bis Sie unter dem Limit sind.",
+      "a4": "KI-Antworten ändern sich von Durchlauf zu Durchlauf. Wöchentliche Stichproben über vier Wochen geben jeder Zahl einen 95-%-Vertrauensbereich, ohne dass Sie für tägliches Rauschen zahlen."
     }
   }
 }

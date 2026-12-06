@@ -15,6 +15,9 @@ export async function SiteFooter() {
           <p>{t("tagline")}</p>
         </div>
         <nav aria-label={t("label")} className="flex flex-wrap gap-x-5 gap-y-2 font-semibold text-fg-2 sm:ml-auto">
+          <Link href="/pricing" className={ui.link}>
+            {tNav("pricing")}
+          </Link>
           <Link href="/blog" className={ui.link}>
             {tNav("blog")}
           </Link>

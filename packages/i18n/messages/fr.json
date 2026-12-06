@@ -24,7 +24,8 @@
     "blog": "Blog",
     "compare": "Comparer",
     "glossary": "Glossaire",
-    "main": "Navigation principale"
+    "main": "Navigation principale",
+    "pricing": "Tarifs"
   },
   "SignIn": {
     "title": "Se connecter à GEOMASTER",
@@ -572,6 +573,90 @@
       "ranges": "Marges d’erreur sur les métriques",
       "actions": "Recommandations et contenus",
       "trial": "Option gratuite"
+    }
+  },
+  "Pricing": {
+    "metaTitle": "Offres et tarifs",
+    "metaDescription": "Les offres GEOMASTER en CHF et EUR : commencez gratuitement avec un scan, puis suivez chaque semaine votre visibilité dans les IA dès {price} par mois. Résiliable à tout moment.",
+    "title": "Offres et tarifs",
+    "lede": "Vous payez ce que nous mesurons : prompts × moteurs d’IA × langues, analysés chaque semaine. Commencez gratuitement avec un scan, puis passez à une offre payante quand vous voulez suivre l’évolution.",
+    "intervalLabel": "Période de facturation",
+    "monthly": "Mensuel",
+    "yearly": "Annuel",
+    "yearlySave": "{months} mois offerts",
+    "currencyLabel": "Devise",
+    "perMonth": "/ mois",
+    "perYear": "/ an",
+    "billedYearly": "{amount} par mois, facturé annuellement",
+    "earlyBirdBanner": "Early bird : −{percent} % pendant les {months} premiers mois pour nos {count} premiers clients. Appliqué automatiquement au paiement.",
+    "earlyBirdPrice": "{amount} les {months} premiers mois",
+    "vatNote": "Prix hors TVA. Si la TVA s’applique, elle est ajoutée au paiement selon votre adresse de facturation.",
+    "custom": "Sur mesure",
+    "recommended": "Idéal pour les équipes marketing",
+    "ctaFree": "Commencer gratuitement",
+    "ctaPaid": "Choisir {plan}",
+    "ctaEnterprise": "Nous contacter",
+    "enterpriseContact": "Écrivez à {email}",
+    "tagline": {
+      "free": "Voyez une fois où en est votre marque aujourd’hui.",
+      "starter": "Une marque suivie chaque semaine, en deux langues.",
+      "pro": "Quatre langues, trois domaines et la boucle d’action complète.",
+      "premium": "Tout Pro, plus {minutes} minutes de conseil GEO par mois.",
+      "enterprise": "Plusieurs marques et marchés, SSO, facturation et accord de traitement des données."
+    },
+    "feature": {
+      "domains": "{count, plural, one {# domaine} other {# domaines}}",
+      "prompts": "{count} prompts suivis",
+      "engines": "{count, plural, one {# moteur d’IA} other {# moteurs d’IA}}",
+      "languages": "{count, plural, one {# langue} other {# langues}}",
+      "once": "Un scan",
+      "weekly": "Scans hebdomadaires",
+      "competitors": "{count} concurrents par domaine",
+      "noHistory": "Pas d’historique",
+      "history": "{count} mois d’historique",
+      "unlimitedHistory": "Historique illimité",
+      "recommendations": "{count} recommandations ouvertes",
+      "verification": "Impact de chaque action vérifié",
+      "artifacts": "{count} contenus générés par mois",
+      "seats": "{count, plural, one {# utilisateur} other {# utilisateurs}}",
+      "consulting": "{count} min de conseil par mois"
+    },
+    "compareTitle": "Comparer les offres",
+    "row": {
+      "domains": "Domaines",
+      "prompts": "Prompts (question × langue)",
+      "engines": "Moteurs d’IA",
+      "languages": "Langues mesurées",
+      "scans": "Scans",
+      "competitors": "Concurrents par domaine",
+      "history": "Historique",
+      "recommendations": "Recommandations ouvertes",
+      "verification": "Impact vérifié",
+      "artifacts": "Contenus par mois",
+      "seats": "Utilisateurs",
+      "consulting": "Conseil par mois"
+    },
+    "value": {
+      "once": "Une fois",
+      "weekly": "Chaque semaine",
+      "yes": "Inclus",
+      "no": "Non inclus",
+      "none": "Aucun",
+      "unlimited": "Illimité",
+      "custom": "Sur mesure",
+      "months": "{count} mois",
+      "minutes": "{count} min"
+    },
+    "faqTitle": "Questions sur les offres",
+    "faq": {
+      "q1": "Qu’est-ce qu’un prompt ?",
+      "q2": "Puis-je résilier à tout moment ?",
+      "q3": "Que deviennent mes données si je passe à une offre plus petite ?",
+      "q4": "Pourquoi des scans hebdomadaires et pas quotidiens ?",
+      "a1": "Une question de client dans une langue. Suivre la même question en allemand et en français utilise deux prompts.",
+      "a2": "Oui. Vous résiliez dans vos paramètres de facturation et gardez votre offre jusqu’à la fin de la période payée.",
+      "a3": "Rien n’est supprimé. Les projets et prompts au-delà des nouvelles limites restent consultables ; vous ne pouvez simplement pas en ajouter tant que vous dépassez la limite.",
+      "a4": "Les réponses des IA changent d’une exécution à l’autre. Des échantillons hebdomadaires regroupés sur quatre semaines donnent à chaque chiffre un intervalle de confiance à 95 %, sans payer pour du bruit quotidien."
     }
   }
 }
