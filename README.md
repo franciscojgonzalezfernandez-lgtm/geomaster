@@ -75,14 +75,47 @@ Three things make this hard to measure, and they shape the whole design:
 
 ### Dashboard: every number carries its range
 
-The dashboard's data components, here on synthetic data for the dogfooding project. A scan in progress, the GEO Score trend with its 95 % band and a marker where the extractor version changed, the five axes with whiskers, and answers per engine.
+Real production data for [gf-snowball-effect.ch](https://gf-snowball-effect.ch), the author's own consultancy: one scan of 90 prompts in German, English and Spanish across ChatGPT, Gemini and Claude, 540 answers in total. Light and dark themes follow your GitHub setting.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/app-overview-dark.jpg">
+  <img src="docs/assets/readme/app-overview.jpg" alt="Project overview for gf-snowball-effect.ch: filters by engine, language, topic and period; GEO Score 48.9 with a 95% confidence interval of 46.4 to 52, based on 540 answers from the last scan" width="100%">
+</picture>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/readme/app-scan.jpg" alt="Completed scan: 540 of 540 answers, CHF 30.96, 180 of 180 answers each for ChatGPT, Gemini and Claude"></td>
+    <td width="50%"><img src="docs/assets/readme/app-axes.jpg" alt="Five axes with interval whiskers: Presence 9.8 (7.6 to 12.6), Prominence 99.6, Share of voice 100, Authority 4.5 (2.9 to 6.9), Technical pending site audit"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Every scan has a real cost.</b> 540 answers in 3 engines × 3 languages, with web search on, and the measured spend in CHF from tokens and searches on every call.</sub></td>
+    <td><sub><b>Five axes, each with its interval.</b> The brand is named first when it appears (prominence 99.6), but appears in only ~10 % of answers. That gap is what the recommendations attack.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/readme/app-recommendations.jpg" alt="Recommended actions ranked by potential points, each with impact, effort, confidence, measured language, number of affected answers and a points range such as +0.5 to +2"></td>
+    <td width="50%"><img src="docs/assets/readme/app-recommendation-detail.jpg" alt="Recommendation detail: why it matters, where to start, assumptions, and literal quotes from Gemini and Claude answers as evidence"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Recommendations</b> ranked by a range of potential points (never a single optimistic number), with impact, effort, confidence and the answers they affect. Marked done → the next scan verifies the impact.</sub></td>
+    <td><sub><b>Literal evidence.</b> Each recommendation quotes what the AI engines actually answered, in the language they answered in, so the advice can be checked.</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary><b>Design system:</b> the trend chart, scan progress and dot matrices on synthetic data</summary>
+
+<br/>
+
+The trend line needs at least two scans, so this gallery shows it with demo data: the GEO Score outlook with its 95 % band, a marker where the extractor version changed, and a projection if open actions land.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/design-system-dark.png">
-  <img src="docs/assets/readme/design-system.png" alt="GEOMASTER dashboard components: scan progress per engine, GEO Score outlook chart with 95% confidence band and projection, GEO Score 32 with CI 26 to 38, five axes with interval whiskers, answers per engine as dot matrices" width="100%">
+  <img src="docs/assets/readme/design-system.png" alt="GEOMASTER dashboard components on synthetic data: scan progress per engine, GEO Score outlook chart with 95% confidence band and projection, GEO Score 32 with CI 26 to 38, five axes with interval whiskers, answers per engine as dot matrices" width="100%">
 </picture>
 
-<sub>Live gallery: [geo-masterizer.com/en/design](https://geo-masterizer.com/en/design). Light and dark themes follow your GitHub setting.</sub>
+<sub>Live gallery: [geo-masterizer.com/en/design](https://geo-masterizer.com/en/design).</sub>
+
+</details>
 
 ### Public site: pricing from one source of truth, four languages
 
