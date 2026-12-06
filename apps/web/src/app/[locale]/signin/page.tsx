@@ -17,7 +17,8 @@ import { SignInForm } from "./sign-in-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("SignIn");
-  return { title: `${t("title")}`, alternates: localeAlternates(await currentLocale(), "/signin") };
+  // The title already names GEOMASTER, so it skips the layout's brand suffix.
+  return { title: { absolute: t("title") }, alternates: localeAlternates(await currentLocale(), "/signin") };
 }
 
 /** Already signed in? Go straight to the projects. Reads cookies, so it streams behind Suspense. */
