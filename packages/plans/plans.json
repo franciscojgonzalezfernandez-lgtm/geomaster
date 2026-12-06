@@ -7,5 +7,14 @@
     { "id": "pro", "selfServe": true, "priceChfMonthly": 169, "domains": 3, "prompts": 100, "engines": 3, "languages": 4, "scanFrequency": "weekly", "competitorsPerDomain": 10, "artifactsPerMonth": 50, "seats": 3, "historyMonths": null, "consultingMinutesPerMonth": 0, "recommendationsVisible": 25, "recommendationVerification": true },
     { "id": "premium", "selfServe": true, "priceChfMonthly": 690, "domains": 5, "prompts": 250, "engines": 3, "languages": 4, "scanFrequency": "weekly", "competitorsPerDomain": 15, "artifactsPerMonth": 200, "seats": 10, "historyMonths": null, "consultingMinutesPerMonth": 90, "recommendationsVisible": 25, "recommendationVerification": true },
     { "id": "enterprise", "selfServe": false, "priceChfMonthly": null, "domains": null, "prompts": null, "engines": 3, "languages": 4, "scanFrequency": "weekly", "competitorsPerDomain": null, "artifactsPerMonth": null, "seats": null, "historyMonths": null, "consultingMinutesPerMonth": null, "recommendationsVisible": null, "recommendationVerification": true }
-  ]
+  ],
+  "billing": {
+    "$comment": "Self-serve prices and offers (FR-BIL-02, specs/billing). CHF monthly prices are each plan's priceChfMonthly; annual = monthly x annualMonthsCharged. scripts/stripe-catalog.sh builds the Stripe catalog from this block.",
+    "currencies": ["CHF", "EUR"],
+    "defaultCurrencyByLocale": { "en": "CHF", "de": "CHF", "fr": "CHF", "es": "EUR" },
+    "annualMonthsCharged": 10,
+    "eurMonthly": { "starter": 59, "pro": 169, "premium": 690 },
+    "earlyBird": { "couponId": "earlybird-40-6m", "percentOff": 40, "durationMonths": 6, "maxRedemptions": 20, "promotionCode": "EARLYBIRD", "open": true },
+    "consultingBookingUrl": null
+  }
 }
