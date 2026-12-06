@@ -16,13 +16,18 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
   const [error, setError] = useState(false);
   const [pending, startTransition] = useTransition();
   // The locale prefix makes the magic-link email and the landing page use this language.
-  const callbackURL = `/${locale}/projects`;
+  const defaultCallback = `/${locale}/projects`;
+  // `?next=` brings the user back to a same-site path after sign-in, e.g. checkout from the pricing page.
+  const callbackURL = () => {
+    const next = new URLSearchParams(window.location.search).get("next");
+    return next && next.startsWith(`/${locale}/`) && !next.startsWith("//") ? next : defaultCallback;
+  };
 
   function sendLink(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(false);
     startTransition(async () => {
-      const { error } = await authClient.signIn.magicLink({ email, callbackURL });
+      const { error } = await authClient.signIn.magicLink({ email, callbackURL: callbackURL() });
       if (error) setError(true);
       else setSentTo(email);
     });
@@ -81,7 +86,7 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
           <button
             type="button"
             disabled={pending}
-            onClick={() => startTransition(async () => void (await authClient.signIn.social({ provider: "google", callbackURL })))}
+            onClick={() => startTransition(async () => void (await authClient.signIn.social({ provider: "google", callbackURL: callbackURL() })))}
             className={`${ui.buttonSecondary} w-full py-2.5`}
           >
             {t("google")}

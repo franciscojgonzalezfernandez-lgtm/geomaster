@@ -264,7 +264,7 @@ export default async function PricingPage() {
           dangerouslySetInnerHTML={{ __html: pricingJsonLd(locale, faq) }}
         />
 
-        <form action={`/${locale}/signin`} method="get" className="group/p">
+        <form action={`/${locale}/billing/checkout`} method="get" className="group/p">
           <section
             aria-labelledby="pricing-title"
             className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-12 pb-8 sm:px-6 lg:pt-16"
@@ -404,7 +404,7 @@ export default async function PricingPage() {
                       {t("ctaFree")}
                     </Link>
                   ) : (
-                    // Submits the chosen interval and currency with the plan; sign-in then hands over to checkout (REQ-7).
+                    // Submits the plan with the chosen interval and currency to checkout, which signs the visitor in first if needed (REQ-7).
                     <button
                       type="submit"
                       name="plan"
