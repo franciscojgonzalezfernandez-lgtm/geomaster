@@ -15,7 +15,7 @@ flowchart LR
   checkout --> stripe
   stripe -- webhook --> hook[web POST /api/stripe/webhook]
   hook -- "verify signature, re-read subscription" --> stripe
-  hook -- "PUT /v1/billing/subscription (system token)" --> core[core BillingService]
+  hook -- "PUT /v1/billing/subscription (owner service token)" --> core[core BillingService]
   core --> db[(account_billing, stripe_event, account.plan_id)]
   portal[web POST /api/billing/portal] --> stripe
 ```
@@ -62,9 +62,9 @@ Signed-out "Choose plan" goes to `/{locale}/signin?next=/api/billing/checkout?..
 
 ### Core (`apps/core`)
 
-- `BillingController`: `PUT /v1/billing/subscription` (system token with `scope=billing-sync`, no user), `GET /v1/billing` (account owner: current billing row).
+- `BillingController`: `PUT /v1/billing/subscription` (owner only), `GET /v1/billing` (members: effective plan and billing row).
 - `BillingService`: upsert in one transaction: insert `stripe_event` (conflict → no-op, REQ-16); skip if `event_created` is older than the stored `last_event_created`; upsert `account_billing`; compute effective plan = grant (REQ-17) › subscription plan if status in (`active`,`trialing`,`past_due`) › `free`; `AccountRepository.updatePlan`.
-- System token: web signs `{sub: "system:stripe", scope: "billing-sync"}` with the same JWKS; core accepts `scope` only on this endpoint.
+- Auth: the webhook has no signed-in user, so web looks up an owner of the account (`account_member.role = 'owner'`) and mints the usual service token for that owner. No new token type or filter rule.
 - `packages/api-contract` regenerated in the same PR.
 
 ## Data model
