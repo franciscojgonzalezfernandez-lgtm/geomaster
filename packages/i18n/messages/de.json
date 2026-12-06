@@ -14,7 +14,12 @@
     "check": "Meine Chancen messen",
     "haveAccount": "Schon dabei?",
     "radarLabel": "Demo-Scan: Antworten von ChatGPT, Gemini und Claude treffen ein, {progress}",
-    "demo": "Demodaten"
+    "demo": "Demodaten",
+    "fromBlog": "Aus dem Blog",
+    "fromBlogIntro": "Klare Anleitungen dazu, wie KI-Assistenten Marken auswählen und was Sie tun können.",
+    "allPosts": "Alle Artikel",
+    "glossaryLink": "GEO-Glossar",
+    "compareLink": "GEO-Tools vergleichen"
   },
   "Nav": {
     "projects": "Projekte",

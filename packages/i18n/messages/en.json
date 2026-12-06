@@ -14,7 +14,12 @@
     "check": "Measure my odds",
     "haveAccount": "Already measuring?",
     "radarLabel": "Demo scan: answers arriving from ChatGPT, Gemini and Claude, {progress}",
-    "demo": "Demo data"
+    "demo": "Demo data",
+    "fromBlog": "From the blog",
+    "fromBlogIntro": "Plain guides on how AI assistants pick brands and what you can do about it.",
+    "allPosts": "All articles",
+    "glossaryLink": "GEO glossary",
+    "compareLink": "Compare GEO tools"
   },
   "Nav": {
     "projects": "Projects",

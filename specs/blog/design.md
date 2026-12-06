@@ -50,4 +50,4 @@ Unknown locale or slug → `notFound()` in the page (Cache Components forbids `d
 
 - Unit (vitest): registry invariants — every entry has an MDX file per listed locale, slugs unique per locale, required fields set, related posts stay in locale and cluster.
 - Unit: message key parity (existing `messages.test.ts`).
-- Lighthouse CI: add `/en/blog` and one post URL to `lighthouserc.json`.
+- Lighthouse CI (`apps/web/lighthouserc.json`, mobile and desktop): `/en/blog`, `/de/blog/was-ist-geo`, `/fr/blog/guide-llms-txt` (post with cover), `/es/glossary` and `/en/compare/geomaster-vs-otterly`.

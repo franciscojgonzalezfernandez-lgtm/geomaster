@@ -14,7 +14,12 @@
     "check": "Mesurer mes chances",
     "haveAccount": "Déjà inscrit ?",
     "radarLabel": "Scan de démonstration : réponses de ChatGPT, Gemini et Claude en cours, {progress}",
-    "demo": "Données de démonstration"
+    "demo": "Données de démonstration",
+    "fromBlog": "Sur le blog",
+    "fromBlogIntro": "Des guides simples sur la façon dont les assistants d’IA choisissent les marques, et ce que vous pouvez faire.",
+    "allPosts": "Tous les articles",
+    "glossaryLink": "Glossaire du GEO",
+    "compareLink": "Comparer les outils GEO"
   },
   "Nav": {
     "projects": "Projets",
