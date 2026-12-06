@@ -1,0 +1,51 @@
+## Datos en un formato que las máquinas no pueden malinterpretar
+
+Los datos estructurados son un bloque de código, normalmente JSON-LD, que expresa los datos de una página con el vocabulario común de [schema.org](https://schema.org): esto es un negocio local, esta es su dirección, este es su horario, esto cuesta esta clase. Los buscadores los usan desde hace años. Para el GEO importan por dos motivos.
+
+## Por qué ayudan con las respuestas de la IA
+
+1. **Los asistentes con búsqueda web parten de los buscadores.** Google y Bing usan los datos estructurados para entender y mostrar tus páginas; una página bien entendida tiene más opciones de estar entre las fuentes que lee un asistente.
+2. **Te obligan a tener datos claros.** Escribir JSON-LD supone fijar con exactitud tu nombre, dirección, precios y horarios. Esos mismos datos, escritos con claridad en la página visible, son los que un asistente puede citar.
+
+No hay pruebas públicas de que ChatGPT, Gemini o Claude lean el JSON-LD directamente al responder, así que no esperes que el marcado por sí solo mueva tu tasa de mención. Tómalo como unos cimientos, no como un truco.
+
+## Los tipos que más importan
+
+- **Organization o LocalBusiness** (o un tipo más concreto como `SportsActivityLocation`, `Restaurant`, `Dentist`): nombre, logo, dirección, teléfono, horario, zona de servicio y enlaces `sameAs` a tus perfiles.
+- **Product y Offer:** qué vendes y a qué precio, con la moneda.
+- **Review y AggregateRating:** solo para reseñas que de verdad muestras en la página.
+- **FAQPage:** preguntas y respuestas que aparecen en la página. Desde 2023 Google solo muestra resultados enriquecidos de FAQ para unos pocos sitios de autoridad, pero el marcado sigue describiendo con claridad tus preguntas y respuestas.
+- **Article o BlogPosting:** autor, fechas e imagen de tus guías.
+
+## Un ejemplo
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "SportsActivityLocation",
+  "name": "Alpine Snow School",
+  "url": "https://www.example.es/",
+  "telephone": "+34 958 000 000",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Plaza de Pradollano",
+    "postalCode": "18196",
+    "addressLocality": "Sierra Nevada",
+    "addressCountry": "ES"
+  },
+  "openingHours": "Mo-Su 08:30-16:30",
+  "priceRange": "€50-300",
+  "sameAs": ["https://www.instagram.com/example"]
+}
+```
+
+## Reglas para que sean útiles
+
+- **Marca lo que se ve.** Cada dato del JSON-LD debe estar también en la página, en texto que vean lectores y rastreadores.
+- **Una sola verdad en todas partes.** El mismo nombre, dirección y teléfono en tu web, tu perfil de empresa en Google y los directorios que citan los asistentes.
+- **Cada idioma.** Cada versión de idioma de una página lleva su propio marcado con `inLanguage` y el texto traducido.
+- **Valida.** Prueba tus páginas con la prueba de resultados enriquecidos de Google y el validador de schema.org después de cada cambio de plantilla.
+
+## Cómo lo comprueba GEOMASTER
+
+La auditoría web busca datos estructurados en tus páginas clave y avisa del marcado que falta o está roto con una recomendación técnica. Junto con [dejar entrar a los bots de IA](/es/blog/bots-de-ia-robots-txt) y un [llms.txt](/es/blog/guia-llms-txt), completa el eje de diagnóstico técnico del [GEO Score](/es/blog/geo-score-explicado).

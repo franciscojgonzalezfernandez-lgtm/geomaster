@@ -1,0 +1,47 @@
+## Si el bot no puede leerte, la respuesta no puede citarte
+
+Cuando ChatGPT, Claude o Perplexity buscan en la web para responder, sus rastreadores descargan antes las páginas. Si tu robots.txt, tu cortafuegos o tu CDN los rechaza, el asistente tira de lo que otros dicen de ti, o de nada.
+
+## Tres tipos de bots de IA
+
+La mayoría de los proveedores de IA usan ya bots distintos para tareas distintas:
+
+- **Bots de búsqueda:** construyen el índice que el asistente consulta al responder: `OAI-SearchBot` de OpenAI, `Claude-SearchBot` de Anthropic, `PerplexityBot`.
+- **Bots de usuario:** descargan una página en directo porque la pregunta de alguien la necesita: `ChatGPT-User`, `Claude-User`, `Perplexity-User`.
+- **Bots de entrenamiento:** recogen páginas para entrenar modelos futuros: `GPTBot` de OpenAI, `ClaudeBot` de Anthropic. Google usa el token `Google-Extended` y Apple `Applebot-Extended` para que puedas negarte al uso por IA sin salir de su buscador.
+
+## Lo que recomendamos
+
+Los bots de búsqueda y de usuario son los que hoy te meten en las respuestas, así que déjalos entrar. Los de entrenamiento son una decisión de negocio: permitirlos puede ayudar a que los modelos futuros conozcan tu marca; bloquearlos deja tu contenido fuera del entrenamiento. Según Google, `Google-Extended` también cubre el grounding de Gemini, así que bloquearlo puede costarte visibilidad en sus respuestas.
+
+Un robots.txt que da la bienvenida a la búsqueda con IA y mantiene cerradas las zonas privadas:
+
+```text
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /cuenta/
+
+User-agent: *
+Allow: /
+Disallow: /cuenta/
+
+Sitemap: https://www.example.es/sitemap.xml
+```
+
+Un bot sigue el grupo más específico que lo nombra, así que repite tus líneas `Disallow` en cada grupo.
+
+## Revisa más allá del robots.txt
+
+- **CDN y cortafuegos.** Algunos proveedores, como Cloudflare, pueden bloquear los rastreadores de IA con un solo interruptor, a veces activado por defecto. Revisa los ajustes de bots, no solo tu archivo.
+- **Límites y desafíos.** Un desafío de JavaScript o un CAPTCHA frena a un rastreador igual que un `Disallow`.
+- **Contenido detrás de JavaScript.** Muchos rastreadores de IA no ejecutan JavaScript. Si tus precios u horarios solo aparecen después de cargar scripts, son invisibles.
+- **Los logs de tu servidor.** Busca en ellos los nombres de arriba para ver quién te visita de verdad.
+
+## Cómo lo comprueba GEOMASTER
+
+La auditoría web lee tu robots.txt para cada bot de IA, marca los que bloqueas y comprueba si tu contenido se ve sin JavaScript. Estas comprobaciones alimentan el eje de diagnóstico técnico del [GEO Score](/es/blog/geo-score-explicado).

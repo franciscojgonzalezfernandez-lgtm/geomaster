@@ -25,6 +25,7 @@ Benchmark: GenScore's blog (genscore.es/blog, 49 posts on 2026-12-05) runs five 
 - REQ-11: IF a post slug does not exist for the requested locale, THEN THE SYSTEM SHALL return 404.
 - REQ-12: THE SYSTEM SHALL serve a glossary of GEO terms at `/<locale>/glossary` with `DefinedTermSet` JSON-LD.
 - REQ-13: THE SYSTEM SHALL serve comparison pages at `/<locale>/compare/<slug>` (GEOMASTER vs named tools), honest and dated, with sources.
+- REQ-14: Every post SHALL have a cover illustration shown on its card, on the featured card and at the top of the post, and a 1200×630 share image (Open Graph and Twitter) with the localized title. The JSON-LD BlogPosting SHALL reference that image.
 
 ## Out of scope
 

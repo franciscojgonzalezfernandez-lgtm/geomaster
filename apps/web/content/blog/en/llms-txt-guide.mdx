@@ -1,0 +1,54 @@
+## What llms.txt is
+
+`llms.txt` is a plain Markdown file at the root of your site, `/llms.txt`, that tells language models what your site is about and where the important pages are. It was proposed in 2024 by Jeremy Howard at [llmstxt.org](https://llmstxt.org) as a short, clean map for machines that read text, not layouts.
+
+## Will it make ChatGPT mention you?
+
+Be honest about the evidence: no major AI provider has confirmed that it uses llms.txt when answering. What it does do is cheap and useful: it gives any model or agent that looks for it a clear, quotable summary and the right links, and it forces you to write down in a few lines what you do. It takes an hour, and it does no harm.
+
+## The format
+
+The file has a fixed order:
+
+1. An H1 with the name of the site or business (the only required part).
+2. A blockquote with a one-paragraph summary.
+3. Optional paragraphs with key facts.
+4. H2 sections, each with a list of links: `[name](url): what the page holds`.
+5. An optional section called `Optional` for pages a model can skip when short of space.
+
+## An example
+
+```markdown
+# Alpine Snow School
+
+> Snowboard and ski school in Flumserberg, Switzerland. Private and group
+> lessons for children and adults, in German and English, December to April.
+
+- Meeting point: Tannenbodenalp valley station
+- Booking: online, at least 24 hours ahead
+
+## Lessons
+
+- [Private lessons](https://www.example.ch/en/private): prices and durations
+- [Kids' group courses](https://www.example.ch/en/kids): ages 4 to 12, weekly dates
+
+## About
+
+- [Our instructors](https://www.example.ch/en/team): Swiss Snowsports certified
+- [Contact](https://www.example.ch/en/contact): phone, email, opening hours
+
+## Optional
+
+- [Blog](https://www.example.ch/en/blog)
+```
+
+## Tips
+
+- **Facts first.** Write the summary the way you would want an assistant to repeat it: what, where, for whom, what makes you different.
+- **Link to pages that answer questions.** Prices, conditions and comparisons are worth more than a news archive.
+- **One file, all languages.** If you serve several languages, list the main pages of each, or point to a version per language.
+- **Keep it in sync.** Generate it from your CMS or sitemap if you can, so it never lists dead pages.
+
+## Where it fits
+
+llms.txt complements, and does not replace, a robots.txt that [lets AI bots in](/en/blog/ai-bots-robots-txt), pages readable without JavaScript and [structured data](/en/blog/structured-data-ai-citations). GEOMASTER's audit checks whether your site has one.

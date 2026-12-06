@@ -3,7 +3,7 @@
 - [x] T1 — MDX setup, post registry, blog index and post pages with hreflang, JSON-LD, CTA and related posts; first post "What GEO is" in EN/DE/FR/ES (REQ-1..5, REQ-9..11)
 - [x] T2 — RSS per locale, sitemap.xml, robots.txt, llms.txt (REQ-6..8)
 - [x] T3 — Posts 2–4 in four locales: "Does ChatGPT recommend my business?", "Why AI gives a different list every time", "The GEO Score" (REQ-1, REQ-5)
-- [ ] T4 — Posts 5–8 in four locales
+- [x] T4 — Posts 5–8 in four locales ("Choosing the prompts to track", "Which AI bots to let in through robots.txt", "llms.txt: a practical guide", "Structured data and AI citations") and a cover illustration per post with a share image (REQ-1, REQ-5, REQ-14)
 - [ ] T5 — Posts 9–12 in four locales
 - [ ] T6 — Glossary page with DefinedTermSet (REQ-12)
 - [ ] T7 — Comparison pages (REQ-13)

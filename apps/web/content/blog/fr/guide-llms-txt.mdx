@@ -1,0 +1,54 @@
+## Ce qu’est llms.txt
+
+`llms.txt` est un simple fichier Markdown à la racine de votre site, `/llms.txt`, qui indique aux modèles de langage de quoi parle votre site et où se trouvent les pages importantes. Jeremy Howard l’a proposé en 2024 sur [llmstxt.org](https://llmstxt.org) : une carte courte et propre pour des machines qui lisent du texte, pas des mises en page.
+
+## ChatGPT vous citera-t-il pour autant ?
+
+Soyons honnêtes sur les preuves : aucun grand fournisseur d’IA n’a confirmé utiliser llms.txt pour répondre. Ce que le fichier apporte est peu coûteux et utile : tout modèle ou agent qui le cherche trouve un résumé clair et citable et les bons liens, et vous oblige à écrire en quelques lignes ce que vous faites. Cela prend une heure et ne fait aucun tort.
+
+## Le format
+
+Le fichier suit un ordre fixe :
+
+1. Un titre H1 avec le nom du site ou de l’entreprise (la seule partie obligatoire).
+2. Un bloc de citation avec un résumé en un paragraphe.
+3. Des paragraphes optionnels avec les faits clés.
+4. Des sections H2, chacune avec une liste de liens : `[nom](url) : ce que contient la page`.
+5. Une section facultative nommée `Optional` pour les pages qu’un modèle peut ignorer s’il manque de place.
+
+## Un exemple
+
+```markdown
+# Alpine Snow School
+
+> École de snowboard et de ski à Villars-sur-Ollon. Cours privés et en groupe
+> pour enfants et adultes, en français et en anglais, de décembre à avril.
+
+- Point de rencontre : départ de la télécabine
+- Réservation : en ligne, au moins 24 heures à l’avance
+
+## Cours
+
+- [Cours privés](https://www.example.ch/fr/prives): prix et durées
+- [Cours enfants](https://www.example.ch/fr/enfants): de 4 à 12 ans, dates hebdomadaires
+
+## À propos
+
+- [Notre équipe](https://www.example.ch/fr/equipe): moniteurs certifiés Swiss Snowsports
+- [Contact](https://www.example.ch/fr/contact): téléphone, e-mail, horaires
+
+## Optional
+
+- [Blog](https://www.example.ch/fr/blog)
+```
+
+## Conseils
+
+- **Les faits d’abord.** Écrivez le résumé comme vous voudriez qu’un assistant le répète : quoi, où, pour qui, ce qui vous distingue.
+- **Liez des pages qui répondent à des questions.** Prix, conditions et comparaisons valent plus qu’une archive d’actualités.
+- **Un fichier, toutes les langues.** Si vous servez plusieurs langues, listez les pages principales de chacune ou renvoyez vers une version par langue.
+- **Tenez-le à jour.** Générez-le si possible depuis votre CMS ou votre sitemap, pour qu’il ne liste jamais de pages mortes.
+
+## Sa place
+
+llms.txt complète, sans les remplacer, un robots.txt qui [laisse entrer les robots d’IA](/fr/blog/robots-ia-robots-txt), des pages lisibles sans JavaScript et des [données structurées](/fr/blog/donnees-structurees-ia). L’audit de GEOMASTER vérifie si votre site en a un.

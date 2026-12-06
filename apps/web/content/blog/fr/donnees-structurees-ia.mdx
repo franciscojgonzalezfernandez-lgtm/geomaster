@@ -1,0 +1,51 @@
+## Des faits sous une forme que les machines ne peuvent pas mal lire
+
+Les données structurées sont un bloc de code, généralement en JSON-LD, qui énonce les faits d’une page avec le vocabulaire commun de [schema.org](https://schema.org) : ceci est un commerce local, voici son adresse, voici ses horaires, voici le prix de ce cours. Les moteurs de recherche s’en servent depuis des années. Pour le GEO, elles comptent pour deux raisons.
+
+## Pourquoi elles aident pour les réponses de l’IA
+
+1. **Les assistants avec recherche web partent des moteurs de recherche.** Google et Bing utilisent les données structurées pour comprendre et afficher vos pages ; une page bien comprise a plus de chances de figurer parmi les sources que lit un assistant.
+2. **Elles obligent à des faits clairs.** Écrire du JSON-LD, c’est fixer précisément votre nom, votre adresse, vos prix et vos horaires. Ces mêmes faits, énoncés clairement sur la page visible, sont ceux qu’un assistant peut citer.
+
+Rien ne prouve publiquement que ChatGPT, Gemini ou Claude lisent directement le JSON-LD pour répondre : n’attendez donc pas du balisage seul qu’il fasse bouger votre taux de mention. Voyez-le comme une fondation, pas comme une astuce.
+
+## Les types qui comptent le plus
+
+- **Organization ou LocalBusiness** (ou un type plus précis comme `SportsActivityLocation`, `Restaurant`, `Dentist`) : nom, logo, adresse, téléphone, horaires, zone desservie et liens `sameAs` vers vos profils.
+- **Product et Offer :** ce que vous vendez et à quel prix, avec la devise.
+- **Review et AggregateRating :** uniquement pour les avis réellement affichés sur la page.
+- **FAQPage :** les questions et réponses présentes sur la page. Depuis 2023, Google n’affiche les résultats enrichis FAQ que pour quelques sites faisant autorité, mais le balisage décrit toujours clairement vos questions-réponses.
+- **Article ou BlogPosting :** auteur, dates et image pour vos guides.
+
+## Un exemple
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "SportsActivityLocation",
+  "name": "Alpine Snow School",
+  "url": "https://www.example.ch/",
+  "telephone": "+41 24 000 00 00",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Rue Centrale 1",
+    "postalCode": "1884",
+    "addressLocality": "Villars-sur-Ollon",
+    "addressCountry": "CH"
+  },
+  "openingHours": "Mo-Su 08:30-16:30",
+  "priceRange": "CHF 90-480",
+  "sameAs": ["https://www.instagram.com/example"]
+}
+```
+
+## Des règles pour qu’elles restent utiles
+
+- **Balisez ce qui est visible.** Chaque fait du JSON-LD doit aussi figurer sur la page, en texte que lecteurs et robots peuvent voir.
+- **Une seule vérité partout.** Mêmes nom, adresse et téléphone sur votre site, votre fiche Google Business Profile et les annuaires que citent les assistants.
+- **Chaque langue.** Chaque version linguistique d’une page porte son propre balisage avec `inLanguage` et un texte traduit.
+- **Validez.** Testez vos pages avec le test des résultats enrichis de Google et le validateur de schema.org après chaque changement de gabarit.
+
+## Comment GEOMASTER le vérifie
+
+L’audit du site cherche des données structurées sur vos pages clés et signale un balisage absent ou cassé sous forme de recommandation technique. Avec des [robots d’IA autorisés](/fr/blog/robots-ia-robots-txt) et un [llms.txt](/fr/blog/guide-llms-txt), il complète l’axe Technique du [GEO Score](/fr/blog/geo-score-explique).

@@ -1,6 +1,6 @@
 # Blog and public SEO/GEO pages — Design
 
-Implements: REQ-1..13 · Constrained by: ADR-0002, ADR-0011
+Implements: REQ-1..14 · Constrained by: ADR-0002, ADR-0011
 
 ## Overview
 
@@ -20,6 +20,10 @@ MDX files compiled by `@next/mdx` at build time. A typed registry (`src/lib/blog
 | Sitemap, robots, llms.txt | `src/app/sitemap.ts`, `src/app/robots.ts`, `src/app/llms.txt/route.ts` |
 
 Clusters: `fundamentals`, `measurement`, `playbooks`, `sectors`, `dach`, `comparisons`.
+
+## Cover images (REQ-14)
+
+`src/components/blog/cover.tsx` draws one illustration per post id in SVG, with no text inside, so one picture serves all four locales. The page renders it inline with the design tokens as colours (it follows light/dark, adds no request and no layout shift) and hides it from assistive tech, since the title carries the meaning. `blog/[slug]/opengraph-image.tsx` renders the same artwork with the dark token values plus the cluster and the localized title as a 1200×630 PNG, prerendered per locale and slug. The BlogPosting JSON-LD points `image` at it. A unit test fails when a registered post has no cover.
 
 ## Content plan (first 12 posts, all four locales)
 

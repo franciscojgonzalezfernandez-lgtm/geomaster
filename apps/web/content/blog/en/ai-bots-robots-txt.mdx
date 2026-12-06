@@ -1,0 +1,47 @@
+## If the bot cannot read you, the answer cannot quote you
+
+When ChatGPT, Claude or Perplexity search the web for an answer, their crawlers fetch pages first. If your robots.txt, your firewall or your CDN turns them away, the assistant falls back on other people's pages about you, or on nothing.
+
+## Three kinds of AI bots
+
+Most AI providers now run separate bots for separate jobs:
+
+- **Search bots** build the index the assistant searches when it answers: OpenAI's `OAI-SearchBot`, Anthropic's `Claude-SearchBot`, `PerplexityBot`.
+- **User bots** fetch a page live because a user's question needs it: `ChatGPT-User`, `Claude-User`, `Perplexity-User`.
+- **Training bots** collect pages to train future models: OpenAI's `GPTBot`, Anthropic's `ClaudeBot`. Google uses the `Google-Extended` token and Apple `Applebot-Extended` to let you opt out of AI use without leaving their search.
+
+## What we recommend
+
+Search and user bots are how you get into answers today, so let them in. Training bots are a business choice: allowing them can help future models know your brand; blocking them keeps your content out of training. Note that, according to Google, `Google-Extended` also covers grounding in Gemini, so blocking it can cost you visibility in Gemini's answers.
+
+A robots.txt that welcomes AI search and keeps private areas closed:
+
+```text
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /account/
+
+User-agent: *
+Allow: /
+Disallow: /account/
+
+Sitemap: https://www.example.ch/sitemap.xml
+```
+
+A bot follows the most specific group that names it, so repeat your `Disallow` lines in each group.
+
+## Check beyond robots.txt
+
+- **CDN and firewall.** Some providers, Cloudflare among them, can block AI crawlers with one switch, sometimes on by default. Check the bot settings, not just your file.
+- **Rate limits and challenges.** A JavaScript challenge or CAPTCHA stops a crawler as surely as a `Disallow`.
+- **Content behind JavaScript.** Many AI crawlers do not run JavaScript. If your prices or opening hours only appear after scripts run, they are invisible.
+- **Your server logs.** Search them for the user-agent names above to see who actually visits.
+
+## How GEOMASTER checks it
+
+The site audit reads your robots.txt for each AI bot, flags the ones you block and checks whether your content is visible without JavaScript. These checks feed the technical axis of the [GEO Score](/en/blog/geo-score-explained).

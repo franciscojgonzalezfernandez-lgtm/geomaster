@@ -11,6 +11,11 @@ const components: MDXComponents = {
   ol: (props) => <ol className="flex list-decimal flex-col gap-2 pl-6 leading-relaxed text-fg-2 marker:font-data marker:text-you" {...props} />,
   strong: (props) => <strong className="font-semibold text-fg" {...props} />,
   a: (props) => <a className={`font-semibold text-you ${ui.link}`} {...props} />,
+  pre: (props) => (
+    // tabIndex: a scrollable region must be reachable by keyboard (WCAG 2.1.1).
+    <pre tabIndex={0} className="overflow-x-auto rounded-md border border-line bg-panel-2 p-4 font-data text-sm leading-relaxed text-fg [&>code]:bg-transparent [&>code]:p-0" {...props} />
+  ),
+  code: (props) => <code className="rounded-sm bg-panel-2 px-1 py-0.5 font-data text-[0.9em] text-fg" {...props} />,
   blockquote: (props) => <blockquote className="border-l-2 border-you pl-4 text-fg-2 italic" {...props} />,
   table: (props) => (
     <div className="overflow-x-auto rounded-md border border-line">

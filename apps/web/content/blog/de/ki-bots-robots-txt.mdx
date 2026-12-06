@@ -1,0 +1,47 @@
+## Wenn der Bot Sie nicht lesen kann, kann die Antwort Sie nicht zitieren
+
+Wenn ChatGPT, Claude oder Perplexity für eine Antwort im Web suchen, holen ihre Crawler zuerst Seiten ab. Weist Ihre robots.txt, Ihre Firewall oder Ihr CDN sie ab, greift der Assistent auf fremde Seiten über Sie zurück, oder auf gar nichts.
+
+## Drei Arten von KI-Bots
+
+Die meisten KI-Anbieter betreiben heute getrennte Bots für getrennte Aufgaben:
+
+- **Such-Bots** bauen den Index, den der Assistent beim Antworten durchsucht: `OAI-SearchBot` von OpenAI, `Claude-SearchBot` von Anthropic, `PerplexityBot`.
+- **Nutzer-Bots** rufen eine Seite live ab, weil die Frage einer Person sie braucht: `ChatGPT-User`, `Claude-User`, `Perplexity-User`.
+- **Trainings-Bots** sammeln Seiten, um künftige Modelle zu trainieren: `GPTBot` von OpenAI, `ClaudeBot` von Anthropic. Google nutzt das Token `Google-Extended` und Apple `Applebot-Extended`, damit Sie der KI-Nutzung widersprechen können, ohne aus der Suche zu fallen.
+
+## Unsere Empfehlung
+
+Such- und Nutzer-Bots bringen Sie heute in die Antworten, also lassen Sie sie herein. Trainings-Bots sind ein geschäftlicher Entscheid: Zulassen kann künftigen Modellen helfen, Ihre Marke zu kennen; Sperren hält Ihre Inhalte aus dem Training. Laut Google umfasst `Google-Extended` auch das Grounding in Gemini; wer es sperrt, kann also Sichtbarkeit in Gemini-Antworten verlieren.
+
+Eine robots.txt, die KI-Suche willkommen heisst und private Bereiche schliesst:
+
+```text
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /konto/
+
+User-agent: *
+Allow: /
+Disallow: /konto/
+
+Sitemap: https://www.example.ch/sitemap.xml
+```
+
+Ein Bot folgt der spezifischsten Gruppe, die ihn nennt. Wiederholen Sie Ihre `Disallow`-Zeilen deshalb in jeder Gruppe.
+
+## Über die robots.txt hinaus prüfen
+
+- **CDN und Firewall.** Manche Anbieter, darunter Cloudflare, können KI-Crawler mit einem Schalter sperren, teils standardmässig. Prüfen Sie die Bot-Einstellungen, nicht nur Ihre Datei.
+- **Rate Limits und Challenges.** Eine JavaScript-Challenge oder ein CAPTCHA stoppt einen Crawler so sicher wie ein `Disallow`.
+- **Inhalte hinter JavaScript.** Viele KI-Crawler führen kein JavaScript aus. Erscheinen Preise oder Öffnungszeiten erst nach dem Laden von Skripten, sind sie unsichtbar.
+- **Ihre Server-Logs.** Suchen Sie nach den Namen oben, um zu sehen, wer tatsächlich vorbeikommt.
+
+## Wie GEOMASTER das prüft
+
+Das Website-Audit liest Ihre robots.txt für jeden KI-Bot, markiert gesperrte Bots und prüft, ob Ihre Inhalte ohne JavaScript sichtbar sind. Diese Prüfungen fliessen in die Achse Technik des [GEO Score](/de/blog/geo-score-erklaert) ein.
