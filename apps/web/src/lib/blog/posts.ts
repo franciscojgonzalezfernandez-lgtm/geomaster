@@ -309,6 +309,146 @@ export const POSTS: Post[] = [
       },
     },
   },
+  {
+    id: "comparison-pages",
+    cluster: "playbooks",
+    published: "2026-12-06",
+    translations: {
+      en: {
+        slug: "comparison-pages-ai-cites",
+        title: "How to make a comparison page AI will cite",
+        description: "Assistants often cite \"best of\" and \"X vs Y\" pages. What makes a comparison page worth citing, a structure that works, and why honesty pays.",
+        answer:
+          "Assistants often cite comparison pages because they answer one question in one place, with criteria and a verdict. To be cited, answer one clear question, name every option including competitors, compare them on the same stated criteria, give verdicts per situation (\"best for beginners\"), use facts instead of adjectives, and date the page. Then get onto the comparisons assistants already cite.",
+      },
+      de: {
+        slug: "vergleichsseiten-ki",
+        title: "So bauen Sie eine Vergleichsseite, die KI zitiert",
+        description: "Assistenten zitieren oft «die besten …»- und «X vs. Y»-Seiten. Was eine Vergleichsseite zitierwürdig macht und warum sich Ehrlichkeit lohnt.",
+        answer:
+          "Assistenten zitieren oft Vergleichsseiten, weil sie eine Frage an einem Ort beantworten, mit Kriterien und Urteil. Um zitiert zu werden: eine klare Frage beantworten, alle Optionen nennen, auch Mitbewerber, sie nach denselben genannten Kriterien vergleichen, je nach Situation urteilen («am besten für Anfänger»), Fakten statt Adjektive zeigen und die Seite datieren. Dann auf die Vergleiche kommen, die Assistenten schon zitieren.",
+      },
+      fr: {
+        slug: "pages-comparatives-ia",
+        title: "Comment créer une page comparative que l’IA citera",
+        description: "Les assistants citent souvent les pages « les meilleurs… » et « X vs Y ». Ce qui rend un comparatif digne d’être cité et pourquoi l’honnêteté paie.",
+        answer:
+          "Les assistants citent souvent les pages comparatives, car elles répondent à une question en un seul endroit, avec des critères et un verdict. Pour être cité : répondre à une question claire, nommer toutes les options, concurrents compris, les comparer sur les mêmes critères annoncés, trancher selon la situation (« idéal pour débuter »), montrer des faits plutôt que des adjectifs et dater la page. Puis entrer dans les comparatifs que les assistants citent déjà.",
+      },
+      es: {
+        slug: "paginas-comparativas-ia",
+        title: "Cómo hacer una página comparativa que la IA cite",
+        description: "Los asistentes citan a menudo páginas de «las mejores…» y «X vs Y». Qué hace que una comparativa merezca ser citada y por qué ser honesto compensa.",
+        answer:
+          "Los asistentes citan a menudo páginas comparativas porque responden a una pregunta en un solo sitio, con criterios y un veredicto. Para que te citen: responde a una pregunta clara, nombra todas las opciones, también a los competidores, compáralas con los mismos criterios declarados, da veredictos según la situación («la mejor para principiantes»), usa datos en vez de adjetivos y pon fecha a la página. Después, entra en las comparativas que ya citan los asistentes.",
+      },
+    },
+  },
+  {
+    id: "swiss-local-tourism",
+    cluster: "dach",
+    published: "2026-12-06",
+    translations: {
+      en: {
+        slug: "geo-local-business-tourism-switzerland",
+        title: "GEO for local businesses and tourism in Switzerland",
+        description: "How Swiss ski schools, hotels and clinics get named by AI assistants: languages, place names, the few sources that count, and a checklist.",
+        answer:
+          "In Switzerland, local questions to AI assistants are asked in German, French, Italian and English, with place names that change by language, and answered from a handful of sources: your site, Google Business Profile, tourism offices, review sites and directories. Publish clear pages per offer with CHF prices and season dates, keep your details identical everywhere, get listed with your tourism office, and measure per language and region.",
+      },
+      de: {
+        slug: "geo-lokale-unternehmen-tourismus-schweiz",
+        title: "GEO für lokale Unternehmen und Tourismus in der Schweiz",
+        description: "Wie Schweizer Skischulen, Hotels und Praxen von KI-Assistenten genannt werden: Sprachen, Ortsnamen, die wenigen Quellen, die zählen, und eine Checkliste.",
+        answer:
+          "In der Schweiz werden lokale Fragen an KI-Assistenten auf Deutsch, Französisch, Italienisch und Englisch gestellt, mit Ortsnamen, die je nach Sprache wechseln, und aus wenigen Quellen beantwortet: Ihre Website, das Google-Unternehmensprofil, Tourismusbüros, Bewertungsportale und Verzeichnisse. Veröffentlichen Sie pro Angebot eine klare Seite mit CHF-Preisen und Saisondaten, halten Sie Ihre Angaben überall identisch, lassen Sie sich beim Tourismusbüro aufführen und messen Sie pro Sprache und Region.",
+      },
+      fr: {
+        slug: "geo-commerces-locaux-tourisme-suisse",
+        title: "Le GEO pour les commerces locaux et le tourisme en Suisse",
+        description: "Comment écoles de ski, hôtels et cabinets suisses se font citer par les assistants d’IA : langues, noms de lieux, sources clés et liste de contrôle.",
+        answer:
+          "En Suisse, les questions locales posées aux assistants d’IA le sont en allemand, en français, en italien et en anglais, avec des noms de lieux qui changent selon la langue, et trouvent leur réponse dans une poignée de sources : votre site, Google Business Profile, les offices du tourisme, les sites d’avis et les annuaires. Publiez une page claire par offre avec les prix en CHF et les dates de saison, gardez vos coordonnées identiques partout, faites-vous référencer par votre office du tourisme et mesurez par langue et par région.",
+      },
+      es: {
+        slug: "geo-negocios-locales-turismo-suiza",
+        title: "GEO para negocios locales y turismo en Suiza",
+        description: "Cómo escuelas de esquí, hoteles y clínicas suizas consiguen que la IA las nombre: idiomas, nombres de lugar, las pocas fuentes que cuentan y una lista.",
+        answer:
+          "En Suiza, las preguntas locales a los asistentes de IA se hacen en alemán, francés, italiano e inglés, con nombres de lugar que cambian según el idioma, y se responden con un puñado de fuentes: tu web, el perfil de empresa de Google, las oficinas de turismo, las webs de reseñas y los directorios. Publica una página clara por oferta con precios en CHF y fechas de temporada, mantén tus datos idénticos en todas partes, aparece en tu oficina de turismo y mide por idioma y por región.",
+      },
+    },
+  },
+  {
+    id: "multilingual-geo",
+    cluster: "dach",
+    published: "2026-12-06",
+    translations: {
+      en: {
+        slug: "multilingual-geo",
+        title: "Multilingual GEO: why German, French and English answers differ",
+        description: "The same question in another language returns other brands and other sources. Why, what to do on a multilingual site, and how to measure it.",
+        answer:
+          "AI assistants search in the language of the question, so each language has its own sources, competitors and wording, and the same question can name different brands in German, French and English. Give each language a real page at its own URL with hreflang, localise rather than translate, keep facts identical, and measure every language with its own prompt list and its own confidence range.",
+      },
+      de: {
+        slug: "mehrsprachiges-geo",
+        title: "Mehrsprachiges GEO: warum Antworten auf Deutsch, Französisch und Englisch abweichen",
+        description: "Dieselbe Frage in einer anderen Sprache liefert andere Marken und Quellen. Warum, was auf einer mehrsprachigen Website zu tun ist und wie man misst.",
+        answer:
+          "KI-Assistenten suchen in der Sprache der Frage. Jede Sprache hat deshalb eigene Quellen, Mitbewerber und Formulierungen, und dieselbe Frage kann auf Deutsch, Französisch und Englisch andere Marken nennen. Geben Sie jeder Sprache eine echte Seite mit eigener URL und hreflang, lokalisieren Sie statt zu übersetzen, halten Sie die Fakten identisch und messen Sie jede Sprache mit eigener Prompt-Liste und eigenem Konfidenzbereich.",
+      },
+      fr: {
+        slug: "geo-multilingue",
+        title: "Le GEO multilingue : pourquoi les réponses en allemand, en français et en anglais diffèrent",
+        description: "La même question dans une autre langue donne d’autres marques et d’autres sources. Pourquoi, que faire sur un site multilingue et comment mesurer.",
+        answer:
+          "Les assistants d’IA cherchent dans la langue de la question : chaque langue a donc ses propres sources, concurrents et formulations, et la même question peut citer d’autres marques en allemand, en français et en anglais. Donnez à chaque langue une vraie page avec sa propre URL et hreflang, localisez plutôt que traduire, gardez des faits identiques et mesurez chaque langue avec sa propre liste de prompts et sa propre marge de confiance.",
+      },
+      es: {
+        slug: "geo-multilingue",
+        title: "GEO multilingüe: por qué cambian las respuestas en alemán, francés e inglés",
+        description: "La misma pregunta en otro idioma devuelve otras marcas y otras fuentes. Por qué pasa, qué hacer en una web multilingüe y cómo medirlo.",
+        answer:
+          "Los asistentes de IA buscan en el idioma de la pregunta, así que cada idioma tiene sus propias fuentes, competidores y formas de preguntar, y la misma pregunta puede nombrar marcas distintas en alemán, francés e inglés. Da a cada idioma una página real con su propia URL y hreflang, localiza en vez de traducir, mantén los mismos datos y mide cada idioma con su propia lista de prompts y su propio margen de confianza.",
+      },
+    },
+  },
+  {
+    id: "choosing-geo-tool",
+    cluster: "comparisons",
+    published: "2026-12-06",
+    translations: {
+      en: {
+        slug: "how-to-choose-a-geo-tool",
+        title: "How to choose a GEO tool: seven questions to ask",
+        description: "Before paying for an AI visibility tool, ask how it queries assistants, which languages it covers, whether numbers have ranges, and what it really costs.",
+        answer:
+          "Before paying for an AI visibility tool, ask: which assistants it queries and whether through official APIs with web search; whether each language gets its own prompts; whether every number shows a confidence range and sample size; whether you can open the answers behind it; whether you control the prompts; whether it checks the impact of your changes; and what it costs per prompt, engine, language and scan.",
+      },
+      de: {
+        slug: "geo-tool-auswaehlen",
+        title: "Wie Sie ein GEO-Tool auswählen: sieben Fragen",
+        description: "Bevor Sie für ein KI-Sichtbarkeitstool zahlen: Wie fragt es Assistenten ab, welche Sprachen deckt es ab, haben Zahlen Bereiche, was kostet es wirklich?",
+        answer:
+          "Bevor Sie für ein Tool zur KI-Sichtbarkeit zahlen, fragen Sie: Welche Assistenten fragt es ab, und über offizielle APIs mit Websuche? Bekommt jede Sprache eigene Prompts? Zeigt jede Zahl einen Konfidenzbereich und die Stichprobengrösse? Können Sie die Antworten dahinter öffnen? Steuern Sie die Prompts? Prüft es die Wirkung Ihrer Änderungen? Und was kostet es pro Prompt, Assistent, Sprache und Scan?",
+      },
+      fr: {
+        slug: "choisir-un-outil-geo",
+        title: "Comment choisir un outil GEO : sept questions à poser",
+        description: "Avant de payer un outil de visibilité dans l’IA : comment il interroge les assistants, quelles langues, des marges sur les chiffres, et son vrai coût.",
+        answer:
+          "Avant de payer un outil de visibilité dans l’IA, demandez : quels assistants il interroge et s’il passe par les API officielles avec recherche web ; si chaque langue a ses propres prompts ; si chaque chiffre affiche une marge de confiance et la taille de l’échantillon ; si vous pouvez ouvrir les réponses qui le sous-tendent ; si vous maîtrisez les prompts ; s’il vérifie l’effet de vos changements ; et combien il coûte par prompt, assistant, langue et scan.",
+      },
+      es: {
+        slug: "elegir-herramienta-geo",
+        title: "Cómo elegir una herramienta de GEO: siete preguntas",
+        description: "Antes de pagar una herramienta de visibilidad en IA: cómo consulta los asistentes, qué idiomas cubre, si los números llevan margen y cuánto cuesta.",
+        answer:
+          "Antes de pagar una herramienta de visibilidad en IA, pregunta: qué asistentes consulta y si lo hace con las API oficiales con búsqueda web; si cada idioma tiene sus propios prompts; si cada número muestra un margen de confianza y el tamaño de la muestra; si puedes abrir las respuestas que hay detrás; si controlas los prompts; si comprueba el efecto de tus cambios; y cuánto cuesta por prompt, asistente, idioma y escaneo.",
+      },
+    },
+  },
 ];
 
 const byNewest = (a: Post, b: Post) => b.published.localeCompare(a.published) || a.id.localeCompare(b.id);
