@@ -9,6 +9,7 @@ import { ui } from "@/components/ui/styles";
 import { localeAlternates } from "@/i18n/alternates";
 import { CLUSTERS, postsFor } from "@/lib/blog/posts";
 import { currentLocale } from "@/lib/locale";
+import { openGraphBase } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([getTranslations("Blog"), currentLocale()]);
@@ -16,7 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t("metaTitle"),
     description: t("intro"),
     alternates: { ...localeAlternates(locale, "/blog"), types: { "application/rss+xml": `/${locale}/blog/rss.xml` } },
-    openGraph: { type: "website", title: t("metaTitle"), description: t("intro"), url: `/${locale}/blog` },
+    // A page-level openGraph drops the inherited file image, so it names the locale's share image.
+    openGraph: { ...openGraphBase(locale), type: "website", title: t("metaTitle"), description: t("intro"), url: `/${locale}/blog`, images: `/${locale}/opengraph-image` },
   };
 }
 

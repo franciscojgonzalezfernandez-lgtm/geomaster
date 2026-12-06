@@ -9,12 +9,43 @@ import { SiteHeader } from "@/components/site-header";
 import { ui } from "@/components/ui/styles";
 import { localeAlternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import { currentLocale } from "@/lib/locale";
+import { jsonLd, openGraphBase, organization, SITE_NAME } from "@/lib/seo";
+import { siteUrl } from "@/lib/site";
 
 import type { RadarEngine } from "@/lib/radar";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { alternates: localeAlternates(await currentLocale()) };
+  const [t, locale] = await Promise.all([getTranslations("Metadata"), currentLocale()]);
+  return {
+    alternates: localeAlternates(locale),
+    openGraph: { ...openGraphBase(locale), type: "website", title: t("title"), description: t("description"), url: `/${locale}` },
+  };
+}
+
+/** JSON-LD Organization + WebSite + SoftwareApplication with the self-serve prices from plans.json (NFR-09, FR-BIL-03). */
+function homeJsonLd(locale: string, description: string): string {
+  const base = siteUrl();
+  const org = organization(base);
+  const offers = plans
+    .filter((plan) => plan.selfServe && plan.priceChfMonthly !== null)
+    .map((plan) => ({ "@type": "Offer", name: plan.id, price: plan.priceChfMonthly, priceCurrency: "CHF" }));
+  return jsonLd([
+    org,
+    { "@type": "WebSite", "@id": `${base}/#website`, name: SITE_NAME, url: base, inLanguage: locale, publisher: { "@id": org["@id"] } },
+    {
+      "@type": "SoftwareApplication",
+      name: SITE_NAME,
+      url: `${base}/${locale}`,
+      description,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      inLanguage: routing.locales,
+      publisher: { "@id": org["@id"] },
+      offers,
+    },
+  ]);
 }
 
 /** Demo scan for the hero radar; labelled as demo data on the page. Engine names are product names. */
@@ -26,7 +57,7 @@ const DEMO: RadarEngine[] = [
 
 /** Landing (specs/web-design T8): headline, domain field and the live answer radar on demo data. */
 export default async function Home() {
-  const [t, tProject, locale] = await Promise.all([getTranslations("Home"), getTranslations("Project"), currentLocale()]);
+  const [t, tProject, tMeta, locale] = await Promise.all([getTranslations("Home"), getTranslations("Project"), getTranslations("Metadata"), currentLocale()]);
   const selfServe = plans.filter((plan) => plan.selfServe);
   const done = DEMO.reduce((n, e) => n + e.done, 0);
   const failed = DEMO.reduce((n, e) => n + e.failed, 0);
@@ -38,6 +69,7 @@ export default async function Home() {
       <SiteHeader />
 
       <main id="main" className={`flex-1 ${ui.paper}`}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: homeJsonLd(locale, tMeta("description")) }} />
         <section aria-labelledby="hero-title" className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-20">
           <div className="flex flex-col gap-6">
             <p className={`${ui.chip} self-start`}>{t("beta", { count: selfServe.length })}</p>

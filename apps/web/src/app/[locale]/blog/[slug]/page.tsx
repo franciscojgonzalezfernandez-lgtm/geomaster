@@ -12,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { isAppLocale, routing, type AppLocale } from "@/i18n/routing";
 import { findPost, postPaths, postsFor, related, type LocalizedPost } from "@/lib/blog/posts";
 import { currentLocale } from "@/lib/locale";
+import { jsonLd as toJsonLd, openGraphBase, organization } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 
 export async function generateStaticParams({ params }: { params: { locale: string } }) {
@@ -44,13 +45,13 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/blog/[sl
     description: post.description,
     alternates: alternates(post),
     openGraph: {
+      ...openGraphBase(post.locale),
       type: "article",
       title: post.title,
       description: post.description,
       url: `/${post.locale}/blog/${post.slug}`,
       publishedTime: post.published,
       modifiedTime: post.updated ?? post.published,
-      locale: post.locale,
     },
     twitter: { card: "summary_large_image", title: post.title, description: post.description },
   };
@@ -60,7 +61,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/blog/[sl
 function jsonLd(post: LocalizedPost, blogName: string): string {
   const base = siteUrl();
   const url = `${base}/${post.locale}/blog/${post.slug}`;
-  const org = { "@type": "Organization", name: "GEOMASTER", url: base };
+  const org = organization(base);
   const graph = [
     {
       "@type": "BlogPosting",
@@ -85,7 +86,7 @@ function jsonLd(post: LocalizedPost, blogName: string): string {
       ],
     },
   ];
-  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+  return toJsonLd(graph);
 }
 
 async function Body({ locale, slug }: { locale: AppLocale; slug: string }) {

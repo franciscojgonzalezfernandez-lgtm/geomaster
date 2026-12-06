@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- GEOMASTER mark (components/ui/logo.tsx) on the dark brand tile, so it reads on light and dark tabs. -->
+  <rect width="32" height="32" rx="7" fill="#06131a"/>
+  <g fill="none" stroke-width="2.4" transform="translate(4 4)">
+    <circle cx="12" cy="12" r="10" stroke="#5cd6ff"/>
+    <circle cx="12" cy="12" r="5" stroke="#5cd6ff" stroke-opacity=".55"/>
+    <path d="M12 12 19 5" stroke="#e3f3f8" stroke-linecap="round"/>
+  </g>
+</svg>
