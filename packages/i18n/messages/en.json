@@ -22,6 +22,7 @@
     "language": "Interface language",
     "skipToContent": "Skip to content",
     "blog": "Blog",
+    "glossary": "Glossary",
     "main": "Main"
   },
   "SignIn": {
@@ -537,5 +538,13 @@
         "description": "GEOMASTER next to other AI visibility tools, honestly and with dates."
       }
     }
+  },
+  "Glossary": {
+    "title": "GEO glossary",
+    "metaTitle": "GEO glossary: the terms of AI search visibility",
+    "intro": "Plain definitions of the words used to measure and improve how ChatGPT, Gemini and Claude talk about a brand.",
+    "jump": "Jump to a term",
+    "readMore": "Read more: {title}",
+    "count": "{count} terms"
   }
 }

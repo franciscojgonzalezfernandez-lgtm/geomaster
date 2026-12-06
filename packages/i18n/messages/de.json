@@ -22,6 +22,7 @@
     "language": "Sprache der Oberfläche",
     "skipToContent": "Zum Inhalt springen",
     "blog": "Blog",
+    "glossary": "Glossar",
     "main": "Hauptnavigation"
   },
   "SignIn": {
@@ -537,5 +538,13 @@
         "description": "GEOMASTER neben anderen KI-Sichtbarkeitstools, ehrlich und mit Datum."
       }
     }
+  },
+  "Glossary": {
+    "title": "GEO-Glossar",
+    "metaTitle": "GEO-Glossar: die Begriffe der KI-Sichtbarkeit",
+    "intro": "Klare Definitionen der Begriffe, mit denen man misst und verbessert, wie ChatGPT, Gemini und Claude über eine Marke sprechen.",
+    "jump": "Zu einem Begriff springen",
+    "readMore": "Mehr lesen: {title}",
+    "count": "{count} Begriffe"
   }
 }
