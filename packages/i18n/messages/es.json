@@ -25,7 +25,8 @@
     "compare": "Comparar",
     "glossary": "Glosario",
     "main": "Navegación principal",
-    "pricing": "Precios"
+    "pricing": "Precios",
+    "billing": "Facturación"
   },
   "SignIn": {
     "title": "Inicia sesión en GEOMASTER",
@@ -658,5 +659,38 @@
       "a3": "No se borra nada. Los proyectos y prompts por encima de los nuevos límites siguen visibles; solo no puedes añadir más hasta quedar por debajo del límite.",
       "a4": "Las respuestas de las IA cambian de una ejecución a otra. Las muestras semanales acumuladas en cuatro semanas dan a cada cifra un intervalo de confianza del 95 %, sin pagar por ruido diario."
     }
+  },
+  "Billing": {
+    "title": "Facturación",
+    "loading": "Cargando la facturación…",
+    "loadError": "No se ha podido cargar la facturación. Inténtalo de nuevo en un momento.",
+    "currentPlan": "Plan actual",
+    "status": "Estado",
+    "interval": "Periodo de facturación",
+    "renews": "Se renueva el {date}",
+    "ends": "Termina el {date}",
+    "month": "Mensual",
+    "year": "Anual",
+    "currency": "Moneda",
+    "statusValue": {
+      "active": "Activa",
+      "trialing": "Prueba",
+      "past_due": "Pago atrasado",
+      "canceled": "Cancelada",
+      "unpaid": "Impagada",
+      "incomplete": "Incompleta",
+      "incomplete_expired": "Caducada",
+      "paused": "En pausa"
+    },
+    "manage": "Gestionar la suscripción",
+    "manageHint": "Cambia de plan o de periodo, actualiza tu tarjeta, descarga facturas o cancela, en la página segura de Stripe.",
+    "noSubscription": "Estás en el plan {plan}. Elige un plan de pago para medir cada semana y ver la evolución.",
+    "seePlans": "Ver planes",
+    "granted": "Tu plan {plan} lo proporciona GEOMASTER: no tienes que pagar nada.",
+    "checkoutSuccess": "¡Gracias! Tu suscripción está activa. Tu nuevo plan puede tardar unos segundos en aparecer.",
+    "pastDue": "Tu último pago ha fallado. Actualiza tu tarjeta para mantener el plan {plan}.",
+    "updateCard": "Actualizar tarjeta",
+    "ownerOnly": "Solo la persona propietaria de la cuenta puede gestionar la facturación.",
+    "consulting": "Reservar tu sesión mensual de consultoría"
   }
 }

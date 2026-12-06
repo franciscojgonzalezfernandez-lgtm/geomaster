@@ -25,7 +25,8 @@
     "compare": "Compare",
     "glossary": "Glossary",
     "main": "Main",
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "billing": "Billing"
   },
   "SignIn": {
     "title": "Sign in to GEOMASTER",
@@ -658,5 +659,38 @@
       "a3": "Nothing is deleted. Projects and prompts above the new limits stay readable; you only cannot add more until you are under the limit.",
       "a4": "AI answers change from one run to the next. Weekly samples pooled over four weeks give every figure a 95 % confidence range without paying for daily noise."
     }
+  },
+  "Billing": {
+    "title": "Billing",
+    "loading": "Loading billing…",
+    "loadError": "Billing could not be loaded. Try again in a moment.",
+    "currentPlan": "Current plan",
+    "status": "Status",
+    "interval": "Billing period",
+    "renews": "Renews on {date}",
+    "ends": "Ends on {date}",
+    "month": "Monthly",
+    "year": "Yearly",
+    "currency": "Currency",
+    "statusValue": {
+      "active": "Active",
+      "trialing": "Trial",
+      "past_due": "Payment overdue",
+      "canceled": "Cancelled",
+      "unpaid": "Unpaid",
+      "incomplete": "Incomplete",
+      "incomplete_expired": "Expired",
+      "paused": "Paused"
+    },
+    "manage": "Manage subscription",
+    "manageHint": "Change plan or billing period, update your card, download invoices or cancel, on Stripe's secure page.",
+    "noSubscription": "You are on the {plan} plan. Choose a paid plan to track weekly and see the trend.",
+    "seePlans": "See plans",
+    "granted": "Your {plan} plan is provided by GEOMASTER, so there is nothing to pay.",
+    "checkoutSuccess": "Thank you! Your subscription is active. It can take a few seconds for your new plan to appear.",
+    "pastDue": "Your last payment failed. Update your card to keep your {plan} plan.",
+    "updateCard": "Update card",
+    "ownerOnly": "Only the account owner can manage billing.",
+    "consulting": "Book your monthly consulting session"
   }
 }

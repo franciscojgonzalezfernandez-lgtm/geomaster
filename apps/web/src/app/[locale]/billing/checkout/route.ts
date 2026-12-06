@@ -6,7 +6,7 @@ import { coreFor } from "@/lib/core";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { siteUrl } from "@/lib/site";
-import { billingEnabled, CHECKOUT_LOCALE, LIVE_STATUSES, openEarlyBirdCoupon, priceFor, stripe } from "@/lib/stripe";
+import { billingEnabled, CHECKOUT_LOCALE, LIVE_STATUSES, openEarlyBirdCoupon, portalUrl, priceFor, stripe } from "@/lib/stripe";
 
 /**
  * "Choose plan" from the pricing page (specs/billing T6, REQ-7..12, REQ-22). Signed out: sign in
@@ -49,12 +49,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const subscription = current?.subscription;
   const customer = subscription?.stripeCustomerId ?? undefined;
   if (customer && subscription?.status && LIVE_STATUSES.has(subscription.status)) {
-    const portal = await stripe().billingPortal.sessions.create({
-      customer,
-      locale: CHECKOUT_LOCALE[locale],
-      return_url: `${base}/${locale}/settings/billing`,
-    });
-    return NextResponse.redirect(portal.url, 303);
+    return NextResponse.redirect(await portalUrl(customer, locale, `${base}/${locale}/settings/billing`), 303);
   }
 
   const [price, earlyBird] = await Promise.all([priceFor(plan, currency, interval), openEarlyBirdCoupon()]);
