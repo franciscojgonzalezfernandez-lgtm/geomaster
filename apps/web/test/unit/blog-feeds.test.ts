@@ -46,6 +46,7 @@ describe("blog feeds (specs/blog REQ-6..8)", () => {
     expect(entries.filter((e) => e.url.endsWith("/glossary"))).toHaveLength(4);
     expect(entries.filter((e) => e.url.endsWith("/compare"))).toHaveLength(4);
     expect(entries.find((e) => e.url === `${BASE}/fr/compare/geomaster-vs-otterly`)?.alternates?.languages?.de).toBe(`${BASE}/de/compare/geomaster-vs-otterly`);
+    expect(entries.filter((e) => e.url.endsWith("/pricing"))).toHaveLength(4);
     const a = entries.find((e) => e.url === `${BASE}/de/blog/a-de`);
     expect(a?.lastModified).toBe("2026-12-01");
     expect(a?.alternates?.languages).toEqual({ en: `${BASE}/en/blog/a-en`, de: `${BASE}/de/blog/a-de` });
@@ -59,6 +60,7 @@ describe("blog feeds (specs/blog REQ-6..8)", () => {
     expect(txt).toContain("## Blog (Deutsch)");
     expect(txt).toContain(`- [GEOMASTER vs Peec AI](${BASE}/en/compare/geomaster-vs-peec-ai)`);
     expect(txt).toContain(`- [Glossary](${BASE}/en/glossary)`);
+    expect(txt).toContain(`- [Pricing](${BASE}/en/pricing)`);
     expect(txt).not.toContain("## Blog (Français)");
   });
 });

@@ -24,7 +24,8 @@
     "blog": "Blog",
     "compare": "Compare",
     "glossary": "Glossary",
-    "main": "Main"
+    "main": "Main",
+    "pricing": "Pricing"
   },
   "SignIn": {
     "title": "Sign in to GEOMASTER",
@@ -572,6 +573,90 @@
       "ranges": "Error ranges on metrics",
       "actions": "Recommendations and content",
       "trial": "Free option"
+    }
+  },
+  "Pricing": {
+    "metaTitle": "Plans and prices",
+    "metaDescription": "GEOMASTER plans in CHF and EUR: start free with one scan, then weekly AI visibility tracking from {price} a month. Cancel any time.",
+    "title": "Plans and prices",
+    "lede": "You pay for what we measure: prompts × AI engines × languages, scanned every week. Start free with one scan and upgrade when you want the trend.",
+    "intervalLabel": "Billing period",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "yearlySave": "{months} months free",
+    "currencyLabel": "Currency",
+    "perMonth": "/ month",
+    "perYear": "/ year",
+    "billedYearly": "{amount} per month, billed yearly",
+    "earlyBirdBanner": "Early bird: {percent} % off for the first {months} months for our first {count} customers. Applied automatically at checkout.",
+    "earlyBirdPrice": "{amount} for the first {months} months",
+    "vatNote": "Prices exclude VAT. Where VAT applies, it is added at checkout from your billing address.",
+    "custom": "Custom",
+    "recommended": "Best for marketing teams",
+    "ctaFree": "Start free",
+    "ctaPaid": "Choose {plan}",
+    "ctaEnterprise": "Contact us",
+    "enterpriseContact": "Write to {email}",
+    "tagline": {
+      "free": "See where your brand stands today, once.",
+      "starter": "One brand tracked every week in two languages.",
+      "pro": "Four languages, three domains and the full action loop.",
+      "premium": "Everything in Pro, plus {minutes} minutes a month with a GEO consultant.",
+      "enterprise": "Several brands and markets, SSO, invoicing and a data processing agreement."
+    },
+    "feature": {
+      "domains": "{count, plural, one {# domain} other {# domains}}",
+      "prompts": "{count} prompts tracked",
+      "engines": "{count, plural, one {# AI engine} other {# AI engines}}",
+      "languages": "{count, plural, one {# language} other {# languages}}",
+      "once": "One scan",
+      "weekly": "Weekly scans",
+      "competitors": "{count} competitors per domain",
+      "noHistory": "No trend history",
+      "history": "{count} months of history",
+      "unlimitedHistory": "Unlimited history",
+      "recommendations": "{count} open recommendations",
+      "verification": "Impact of each action verified",
+      "artifacts": "{count} generated content pieces a month",
+      "seats": "{count, plural, one {# user} other {# users}}",
+      "consulting": "{count} min consulting a month"
+    },
+    "compareTitle": "Compare plans",
+    "row": {
+      "domains": "Domains",
+      "prompts": "Prompts (question × language)",
+      "engines": "AI engines",
+      "languages": "Measurement languages",
+      "scans": "Scans",
+      "competitors": "Competitors per domain",
+      "history": "Trend history",
+      "recommendations": "Open recommendations",
+      "verification": "Verified impact",
+      "artifacts": "Content pieces a month",
+      "seats": "Users",
+      "consulting": "Consulting a month"
+    },
+    "value": {
+      "once": "Once",
+      "weekly": "Weekly",
+      "yes": "Included",
+      "no": "Not included",
+      "none": "None",
+      "unlimited": "Unlimited",
+      "custom": "Custom",
+      "months": "{count} months",
+      "minutes": "{count} min"
+    },
+    "faqTitle": "Questions about plans",
+    "faq": {
+      "q1": "What counts as a prompt?",
+      "q2": "Can I cancel at any time?",
+      "q3": "What happens to my data if I move to a smaller plan?",
+      "q4": "Why weekly scans and not daily?",
+      "a1": "One customer question in one language. Tracking the same question in German and in French uses two prompts.",
+      "a2": "Yes. You cancel in your billing settings and keep your plan until the end of the period you have paid for.",
+      "a3": "Nothing is deleted. Projects and prompts above the new limits stay readable; you only cannot add more until you are under the limit.",
+      "a4": "AI answers change from one run to the next. Weekly samples pooled over four weeks give every figure a 95 % confidence range without paying for daily noise."
     }
   }
 }

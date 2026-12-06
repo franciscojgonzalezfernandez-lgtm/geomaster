@@ -19,7 +19,10 @@ export async function SiteHeader({ localePaths }: { localePaths?: Partial<Record
         <Link href="/" aria-label="GEOMASTER">
           <Logo />
         </Link>
-        <nav className="ml-4 hidden text-sm font-semibold text-fg-2 sm:block" aria-label={tNav("main")}>
+        <nav className="ml-4 hidden gap-5 text-sm font-semibold text-fg-2 sm:flex" aria-label={tNav("main")}>
+          <Link href="/pricing" className={`hover:text-fg ${ui.link}`}>
+            {tNav("pricing")}
+          </Link>
           <Link href="/blog" className={`hover:text-fg ${ui.link}`}>
             {tNav("blog")}
           </Link>
