@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { hasCover } from "@/components/blog/cover";
 import { routing } from "@/i18n/routing";
 import { CLUSTERS, findPost, POSTS, postPaths, postsFor, related, type Post } from "@/lib/blog/posts";
 
@@ -35,6 +36,10 @@ describe("blog registry (specs/blog)", () => {
         }
       }
     }
+  });
+
+  it("has a cover illustration for every post (REQ-14)", () => {
+    for (const p of POSTS) expect(hasCover(p.id), p.id).toBe(true);
   });
 
   it("fills every field, with a meta description of at most 160 characters", () => {

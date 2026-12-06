@@ -1,0 +1,47 @@
+## Si le robot ne peut pas vous lire, la réponse ne peut pas vous citer
+
+Quand ChatGPT, Claude ou Perplexity cherchent sur le web pour répondre, leurs robots récupèrent d’abord des pages. Si votre robots.txt, votre pare-feu ou votre CDN les refuse, l’assistant se rabat sur les pages d’autres personnes à votre sujet, ou sur rien.
+
+## Trois types de robots d’IA
+
+La plupart des fournisseurs d’IA utilisent désormais des robots distincts pour des tâches distinctes :
+
+- **Les robots de recherche** construisent l’index que l’assistant consulte pour répondre : `OAI-SearchBot` d’OpenAI, `Claude-SearchBot` d’Anthropic, `PerplexityBot`.
+- **Les robots utilisateur** récupèrent une page en direct parce que la question d’une personne en a besoin : `ChatGPT-User`, `Claude-User`, `Perplexity-User`.
+- **Les robots d’entraînement** collectent des pages pour entraîner de futurs modèles : `GPTBot` d’OpenAI, `ClaudeBot` d’Anthropic. Google utilise le jeton `Google-Extended` et Apple `Applebot-Extended` pour vous laisser refuser l’usage par l’IA sans quitter leur moteur de recherche.
+
+## Ce que nous recommandons
+
+Les robots de recherche et utilisateur vous font entrer dans les réponses aujourd’hui : laissez-les passer. Les robots d’entraînement relèvent d’un choix d’entreprise : les autoriser peut aider les futurs modèles à connaître votre marque ; les bloquer garde vos contenus hors de l’entraînement. Selon Google, `Google-Extended` couvre aussi le grounding de Gemini : le bloquer peut donc vous coûter de la visibilité dans ses réponses.
+
+Un robots.txt qui accueille la recherche par IA et garde les zones privées fermées :
+
+```text
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /compte/
+
+User-agent: *
+Allow: /
+Disallow: /compte/
+
+Sitemap: https://www.example.ch/sitemap.xml
+```
+
+Un robot suit le groupe le plus précis qui le nomme : répétez donc vos lignes `Disallow` dans chaque groupe.
+
+## Vérifiez au-delà du robots.txt
+
+- **CDN et pare-feu.** Certains fournisseurs, dont Cloudflare, peuvent bloquer les robots d’IA d’un simple interrupteur, parfois activé par défaut. Vérifiez les réglages des robots, pas seulement votre fichier.
+- **Limites de débit et challenges.** Un challenge JavaScript ou un CAPTCHA arrête un robot aussi sûrement qu’un `Disallow`.
+- **Contenu derrière JavaScript.** Beaucoup de robots d’IA n’exécutent pas JavaScript. Si vos prix ou vos horaires n’apparaissent qu’après les scripts, ils sont invisibles.
+- **Vos journaux serveur.** Cherchez-y les noms ci-dessus pour voir qui passe vraiment.
+
+## Comment GEOMASTER le vérifie
+
+L’audit du site lit votre robots.txt pour chaque robot d’IA, signale ceux que vous bloquez et vérifie si votre contenu est visible sans JavaScript. Ces contrôles alimentent l’axe Technique du [GEO Score](/fr/blog/geo-score-explique).

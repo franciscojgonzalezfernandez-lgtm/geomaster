@@ -169,6 +169,146 @@ export const POSTS: Post[] = [
       },
     },
   },
+  {
+    id: "choosing-prompts",
+    cluster: "measurement",
+    published: "2026-12-06",
+    translations: {
+      en: {
+        slug: "choosing-prompts-to-track",
+        title: "Choosing the prompts to track: the questions behind every GEO number",
+        description: "Which questions to track in ChatGPT, Gemini and Claude: real customer wording, six kinds of intent, mostly unbranded, one list per language.",
+        answer:
+          "Track the questions your customers really ask, in their own words: 20 to 30 per language, spread over six intents (reviews, prices, use cases, alternatives, how-to and comparisons). Keep most of them free of your brand name, write each language's list from scratch instead of translating it, and keep the core list stable so its trend stays comparable.",
+      },
+      de: {
+        slug: "prompts-auswaehlen",
+        title: "Die richtigen Prompts wählen: die Fragen hinter jeder GEO-Zahl",
+        description: "Welche Fragen Sie in ChatGPT, Gemini und Claude messen: echte Kundensprache, sechs Absichten, meist ohne Marke, eine Liste pro Sprache.",
+        answer:
+          "Messen Sie die Fragen, die Ihre Kundschaft wirklich stellt, in ihren eigenen Worten: 20 bis 30 pro Sprache, verteilt auf sechs Absichten (Bewertungen, Preise, Anwendungsfälle, Alternativen, Anleitungen und Vergleiche). Lassen Sie den Markennamen meist weg, schreiben Sie die Liste jeder Sprache neu, statt zu übersetzen, und halten Sie die Kernliste stabil, damit der Verlauf vergleichbar bleibt.",
+      },
+      fr: {
+        slug: "choisir-les-prompts-a-suivre",
+        title: "Choisir les prompts à suivre : les questions derrière chaque chiffre GEO",
+        description: "Quelles questions suivre dans ChatGPT, Gemini et Claude : les mots des clients, six intentions, surtout sans marque, une liste par langue.",
+        answer:
+          "Suivez les questions que vos clients posent vraiment, avec leurs mots : 20 à 30 par langue, réparties sur six intentions (avis, prix, cas d’usage, alternatives, guides pratiques et comparaisons). Laissez votre marque hors de la plupart d’entre elles, rédigez la liste de chaque langue au lieu de la traduire et gardez la liste de base stable pour que sa tendance reste comparable.",
+      },
+      es: {
+        slug: "elegir-los-prompts",
+        title: "Cómo elegir los prompts: las preguntas detrás de cada número de GEO",
+        description: "Qué preguntas seguir en ChatGPT, Gemini y Claude: con las palabras de tus clientes, seis intenciones, casi sin marca, una lista por idioma.",
+        answer:
+          "Sigue las preguntas que tus clientes hacen de verdad, con sus palabras: entre 20 y 30 por idioma, repartidas en seis intenciones (reseñas, precios, casos de uso, alternativas, cómo hacer y comparaciones). Deja tu marca fuera de la mayoría, escribe la lista de cada idioma en vez de traducirla y mantén estable la lista principal para que su tendencia siga siendo comparable.",
+      },
+    },
+  },
+  {
+    id: "ai-bots-robots-txt",
+    cluster: "playbooks",
+    published: "2026-12-06",
+    translations: {
+      en: {
+        slug: "ai-bots-robots-txt",
+        title: "Which AI bots to let in through robots.txt",
+        description: "Search, user and training bots from OpenAI, Anthropic, Google and Perplexity: which to allow in robots.txt, with a ready-made example.",
+        answer:
+          "Let AI search and user bots in, because they decide whether assistants can read and quote you today: OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot and Perplexity-User. Training bots such as GPTBot and ClaudeBot are a business choice. Then check that your CDN or firewall does not block them anyway and that your key content is visible without JavaScript.",
+      },
+      de: {
+        slug: "ki-bots-robots-txt",
+        title: "Welche KI-Bots Sie in der robots.txt hereinlassen sollten",
+        description: "Such-, Nutzer- und Trainings-Bots von OpenAI, Anthropic, Google und Perplexity: welche Sie in der robots.txt zulassen, mit fertigem Beispiel.",
+        answer:
+          "Lassen Sie KI-Such- und Nutzer-Bots herein, denn sie entscheiden, ob Assistenten Sie heute lesen und zitieren können: OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot und Perplexity-User. Trainings-Bots wie GPTBot und ClaudeBot sind ein geschäftlicher Entscheid. Prüfen Sie danach, dass CDN oder Firewall sie nicht trotzdem sperren und dass Ihre wichtigsten Inhalte ohne JavaScript sichtbar sind.",
+      },
+      fr: {
+        slug: "robots-ia-robots-txt",
+        title: "Quels robots d’IA laisser entrer dans votre robots.txt",
+        description: "Robots de recherche, utilisateur et d’entraînement d’OpenAI, Anthropic, Google et Perplexity : lesquels autoriser, avec un exemple prêt à l’emploi.",
+        answer:
+          "Laissez entrer les robots de recherche et utilisateur des IA, car ce sont eux qui décident si les assistants peuvent vous lire et vous citer aujourd’hui : OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot et Perplexity-User. Les robots d’entraînement comme GPTBot et ClaudeBot relèvent d’un choix d’entreprise. Vérifiez ensuite que votre CDN ou votre pare-feu ne les bloque pas quand même et que vos contenus clés sont visibles sans JavaScript.",
+      },
+      es: {
+        slug: "bots-de-ia-robots-txt",
+        title: "Qué bots de IA dejar entrar en tu robots.txt",
+        description: "Bots de búsqueda, de usuario y de entrenamiento de OpenAI, Anthropic, Google y Perplexity: cuáles permitir en robots.txt, con un ejemplo listo.",
+        answer:
+          "Deja entrar a los bots de búsqueda y de usuario de las IA, porque deciden si los asistentes pueden leerte y citarte hoy: OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot y Perplexity-User. Los bots de entrenamiento, como GPTBot y ClaudeBot, son una decisión de negocio. Después comprueba que tu CDN o tu cortafuegos no los bloquea igualmente y que tu contenido clave se ve sin JavaScript.",
+      },
+    },
+  },
+  {
+    id: "llms-txt",
+    cluster: "playbooks",
+    published: "2026-12-06",
+    translations: {
+      en: {
+        slug: "llms-txt-guide",
+        title: "llms.txt: a practical guide",
+        description: "What llms.txt is, what it can and cannot do for AI visibility, the format, and a ready-to-adapt example for a local business.",
+        answer:
+          "llms.txt is a Markdown file at /llms.txt that gives language models a short summary of your site and links to its key pages: an H1 with your name, a one-paragraph summary, then sections of links. No major AI provider has confirmed using it in answers, but it takes an hour, does no harm and makes you state your key facts clearly.",
+      },
+      de: {
+        slug: "llms-txt-anleitung",
+        title: "llms.txt: eine praktische Anleitung",
+        description: "Was llms.txt ist, was es für die KI-Sichtbarkeit leistet und was nicht, das Format und ein Beispiel für ein lokales Unternehmen zum Anpassen.",
+        answer:
+          "llms.txt ist eine Markdown-Datei unter /llms.txt, die Sprachmodellen eine kurze Zusammenfassung Ihrer Website und Links zu den wichtigsten Seiten gibt: eine H1 mit Ihrem Namen, eine Zusammenfassung in einem Absatz, dann Abschnitte mit Links. Kein grosser KI-Anbieter hat bestätigt, sie beim Antworten zu nutzen, aber sie kostet eine Stunde, schadet nicht und zwingt Sie, Ihre wichtigsten Fakten klar zu formulieren.",
+      },
+      fr: {
+        slug: "guide-llms-txt",
+        title: "llms.txt : un guide pratique",
+        description: "Ce qu’est llms.txt, ce qu’il peut et ne peut pas faire pour votre visibilité dans l’IA, son format et un exemple à adapter pour un commerce local.",
+        answer:
+          "llms.txt est un fichier Markdown placé à /llms.txt qui donne aux modèles de langage un court résumé de votre site et des liens vers ses pages clés : un titre H1 avec votre nom, un résumé en un paragraphe, puis des sections de liens. Aucun grand fournisseur d’IA n’a confirmé l’utiliser pour répondre, mais il prend une heure, ne fait aucun tort et vous oblige à énoncer clairement vos faits essentiels.",
+      },
+      es: {
+        slug: "guia-llms-txt",
+        title: "llms.txt: guía práctica",
+        description: "Qué es llms.txt, qué puede y qué no puede hacer por tu visibilidad en la IA, su formato y un ejemplo para adaptar a un negocio local.",
+        answer:
+          "llms.txt es un archivo Markdown en /llms.txt que da a los modelos de lenguaje un resumen breve de tu web y enlaces a sus páginas clave: un H1 con tu nombre, un resumen de un párrafo y después secciones de enlaces. Ningún gran proveedor de IA ha confirmado que lo use para responder, pero lleva una hora, no hace daño y te obliga a expresar con claridad tus datos clave.",
+      },
+    },
+  },
+  {
+    id: "structured-data",
+    cluster: "playbooks",
+    published: "2026-12-06",
+    translations: {
+      en: {
+        slug: "structured-data-ai-citations",
+        title: "Structured data and AI citations: what schema.org markup really does",
+        description: "How JSON-LD structured data helps search engines and AI assistants understand your business, which types matter, and an example to copy.",
+        answer:
+          "Structured data (JSON-LD with the schema.org vocabulary) states your business facts in a form machines cannot misread: name, address, hours, prices, reviews. It helps search engines, which AI assistants with web search rely on, and it forces you to publish clear facts. There is no public proof that assistants read it directly, so treat it as a foundation and mark up only what is visible on the page.",
+      },
+      de: {
+        slug: "strukturierte-daten-ki",
+        title: "Strukturierte Daten und KI-Zitate: was schema.org-Markup wirklich bewirkt",
+        description: "Wie strukturierte Daten in JSON-LD Suchmaschinen und KI-Assistenten helfen, Ihr Unternehmen zu verstehen, welche Typen zählen, mit Beispiel.",
+        answer:
+          "Strukturierte Daten (JSON-LD mit dem Vokabular von schema.org) halten die Fakten Ihres Unternehmens so fest, dass Maschinen sie nicht missverstehen: Name, Adresse, Öffnungszeiten, Preise, Bewertungen. Sie helfen Suchmaschinen, auf die sich KI-Assistenten mit Websuche stützen, und zwingen Sie, klare Fakten zu veröffentlichen. Es gibt keinen öffentlichen Beleg, dass Assistenten sie direkt lesen: Sehen Sie sie als Fundament und zeichnen Sie nur aus, was auf der Seite sichtbar ist.",
+      },
+      fr: {
+        slug: "donnees-structurees-ia",
+        title: "Données structurées et citations par l’IA : ce que fait vraiment le balisage schema.org",
+        description: "Comment les données structurées en JSON-LD aident moteurs de recherche et assistants d’IA à comprendre votre entreprise, avec un exemple à copier.",
+        answer:
+          "Les données structurées (du JSON-LD avec le vocabulaire de schema.org) énoncent les faits de votre entreprise sous une forme que les machines ne peuvent pas mal lire : nom, adresse, horaires, prix, avis. Elles aident les moteurs de recherche, sur lesquels s’appuient les assistants d’IA avec recherche web, et vous obligent à publier des faits clairs. Rien ne prouve publiquement que les assistants les lisent directement : voyez-les comme une fondation et ne balisez que ce qui est visible sur la page.",
+      },
+      es: {
+        slug: "datos-estructurados-ia",
+        title: "Datos estructurados y citas de la IA: lo que de verdad hace el marcado schema.org",
+        description: "Cómo los datos estructurados en JSON-LD ayudan a buscadores y asistentes de IA a entender tu negocio, qué tipos importan y un ejemplo para copiar.",
+        answer:
+          "Los datos estructurados (JSON-LD con el vocabulario de schema.org) expresan los datos de tu negocio en un formato que las máquinas no pueden malinterpretar: nombre, dirección, horario, precios, reseñas. Ayudan a los buscadores, en los que se apoyan los asistentes de IA con búsqueda web, y te obligan a publicar datos claros. No hay pruebas públicas de que los asistentes los lean directamente: tómalos como unos cimientos y marca solo lo que se ve en la página.",
+      },
+    },
+  },
 ];
 
 const byNewest = (a: Post, b: Post) => b.published.localeCompare(a.published) || a.id.localeCompare(b.id);

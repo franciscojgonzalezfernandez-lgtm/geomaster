@@ -1,0 +1,51 @@
+## Fakten in einer Form, die Maschinen nicht missverstehen
+
+Strukturierte Daten sind ein Codeblock, meist JSON-LD, der die Fakten einer Seite im gemeinsamen Vokabular von [schema.org](https://schema.org) festhält: Das ist ein lokales Unternehmen, hier ist die Adresse, das sind die Öffnungszeiten, das kostet diese Stunde. Suchmaschinen nutzen das seit Jahren. Für GEO zählt es aus zwei Gründen.
+
+## Warum es bei KI-Antworten hilft
+
+1. **Assistenten mit Websuche starten bei Suchmaschinen.** Google und Bing nutzen strukturierte Daten, um Ihre Seiten zu verstehen und darzustellen. Eine gut verstandene Seite landet eher unter den Quellen, die ein Assistent liest.
+2. **Es erzwingt klare Fakten.** Wer JSON-LD schreibt, muss Namen, Adresse, Preise und Öffnungszeiten genau festlegen. Genau diese Fakten, klar auf der sichtbaren Seite, kann ein Assistent zitieren.
+
+Es gibt keinen öffentlichen Beleg, dass ChatGPT, Gemini oder Claude JSON-LD beim Antworten direkt lesen. Erwarten Sie also nicht, dass Markup allein Ihre Nennungsquote bewegt. Sehen Sie es als Fundament, nicht als Trick.
+
+## Die wichtigsten Typen
+
+- **Organization oder LocalBusiness** (oder ein spezifischerer Typ wie `SportsActivityLocation`, `Restaurant`, `Dentist`): Name, Logo, Adresse, Telefon, Öffnungszeiten, Einzugsgebiet und `sameAs`-Links zu Ihren Profilen.
+- **Product und Offer:** was Sie verkaufen und zu welchem Preis, mit Währung.
+- **Review und AggregateRating:** nur für Bewertungen, die Sie auf der Seite tatsächlich zeigen.
+- **FAQPage:** Fragen und Antworten, die auf der Seite stehen. Google zeigt FAQ-Rich-Results seit 2023 nur noch für wenige autoritative Websites, das Markup beschreibt Ihre Fragen und Antworten aber weiterhin klar.
+- **Article oder BlogPosting:** Autor, Daten und Bild für Ihre Ratgeber.
+
+## Ein Beispiel
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "SportsActivityLocation",
+  "name": "Alpine Snow School",
+  "url": "https://www.example.ch/",
+  "telephone": "+41 81 000 00 00",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Tannenbodenalp",
+    "postalCode": "8898",
+    "addressLocality": "Flumserberg",
+    "addressCountry": "CH"
+  },
+  "openingHours": "Mo-Su 08:30-16:30",
+  "priceRange": "CHF 90-480",
+  "sameAs": ["https://www.instagram.com/example"]
+}
+```
+
+## Regeln, damit es nützt
+
+- **Auszeichnen, was sichtbar ist.** Jede Angabe im JSON-LD sollte auch auf der Seite stehen, als Text, den Menschen und Crawler sehen.
+- **Überall dieselbe Wahrheit.** Gleicher Name, gleiche Adresse und Telefonnummer auf Ihrer Website, im Google-Unternehmensprofil und in den Verzeichnissen, die Assistenten zitieren.
+- **Jede Sprache.** Jede Sprachversion einer Seite trägt ihr eigenes Markup mit `inLanguage` und übersetztem Text.
+- **Validieren.** Testen Sie Seiten nach jeder Template-Änderung mit dem Rich-Results-Test von Google und dem Validator von schema.org.
+
+## Wie GEOMASTER das prüft
+
+Das Website-Audit sucht strukturierte Daten auf Ihren wichtigsten Seiten und meldet fehlendes oder fehlerhaftes Markup als technische Empfehlung. Zusammen mit [hereingelassenen KI-Bots](/de/blog/ki-bots-robots-txt) und einer [llms.txt](/de/blog/llms-txt-anleitung) vervollständigt es die Achse Technik des [GEO Score](/de/blog/geo-score-erklaert).

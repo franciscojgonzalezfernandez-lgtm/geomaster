@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import type { Metadata } from "next";
 
+import { Cover } from "@/components/blog/cover";
 import { PostCard } from "@/components/blog/post-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -51,6 +52,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/blog/[sl
       modifiedTime: post.updated ?? post.published,
       locale: post.locale,
     },
+    twitter: { card: "summary_large_image", title: post.title, description: post.description },
   };
 }
 
@@ -70,6 +72,7 @@ function jsonLd(post: LocalizedPost, blogName: string): string {
       dateModified: post.updated ?? post.published,
       url,
       mainEntityOfPage: url,
+      image: `${url}/opengraph-image`,
       author: org,
       publisher: org,
     },
@@ -123,6 +126,8 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
               )}
             </p>
           </header>
+
+          <Cover id={post.id} className="h-auto w-full rounded-md border border-line" />
 
           <aside aria-labelledby="quick-answer" className="rounded-md border border-you/40 bg-panel-2 p-5">
             <h2 id="quick-answer" className="mb-2 font-data text-xs tracking-wide text-you uppercase">

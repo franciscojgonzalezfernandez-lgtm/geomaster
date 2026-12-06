@@ -1,0 +1,54 @@
+## Qué es llms.txt
+
+`llms.txt` es un archivo Markdown sencillo en la raíz de tu web, `/llms.txt`, que cuenta a los modelos de lenguaje de qué trata tu web y dónde están las páginas importantes. Lo propuso Jeremy Howard en 2024 en [llmstxt.org](https://llmstxt.org): un mapa corto y limpio para máquinas que leen texto, no diseños.
+
+## ¿Hará que ChatGPT te nombre?
+
+Seamos honestos con la evidencia: ningún gran proveedor de IA ha confirmado que use llms.txt para responder. Lo que sí aporta es barato y útil: cualquier modelo o agente que lo busque encuentra un resumen claro y citable con los enlaces correctos, y te obliga a escribir en pocas líneas qué haces. Lleva una hora y no hace daño.
+
+## El formato
+
+El archivo sigue un orden fijo:
+
+1. Un H1 con el nombre de la web o del negocio (la única parte obligatoria).
+2. Una cita con un resumen de un párrafo.
+3. Párrafos opcionales con datos clave.
+4. Secciones H2, cada una con una lista de enlaces: `[nombre](url): qué contiene la página`.
+5. Una sección opcional llamada `Optional` para páginas que un modelo puede saltarse si le falta espacio.
+
+## Un ejemplo
+
+```markdown
+# Alpine Snow School
+
+> Escuela de snowboard y esquí en Sierra Nevada. Clases particulares y en
+> grupo para niños y adultos, en español e inglés, de diciembre a abril.
+
+- Punto de encuentro: Plaza de Pradollano
+- Reservas: online, con al menos 24 horas de antelación
+
+## Clases
+
+- [Clases particulares](https://www.example.es/es/particulares): precios y duración
+- [Cursos para niños](https://www.example.es/es/ninos): de 4 a 12 años, fechas semanales
+
+## Sobre nosotros
+
+- [Nuestro equipo](https://www.example.es/es/equipo): monitores titulados
+- [Contacto](https://www.example.es/es/contacto): teléfono, email, horarios
+
+## Optional
+
+- [Blog](https://www.example.es/es/blog)
+```
+
+## Consejos
+
+- **Primero los datos.** Escribe el resumen como querrías que lo repitiera un asistente: qué, dónde, para quién y qué te diferencia.
+- **Enlaza páginas que responden preguntas.** Precios, condiciones y comparativas valen más que un archivo de noticias.
+- **Un archivo, todos los idiomas.** Si atiendes en varios idiomas, enumera las páginas principales de cada uno o enlaza a una versión por idioma.
+- **Mantenlo al día.** Genéralo desde tu CMS o tu sitemap si puedes, para que nunca enlace páginas muertas.
+
+## Dónde encaja
+
+llms.txt complementa, sin sustituirlos, un robots.txt que [deja entrar a los bots de IA](/es/blog/bots-de-ia-robots-txt), páginas legibles sin JavaScript y [datos estructurados](/es/blog/datos-estructurados-ia). La auditoría de GEOMASTER comprueba si tu web tiene uno.

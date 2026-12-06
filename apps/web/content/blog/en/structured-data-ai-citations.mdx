@@ -1,0 +1,51 @@
+## Facts in a form machines cannot misread
+
+Structured data is a block of code, usually JSON-LD, that states the facts on a page using the shared [schema.org](https://schema.org) vocabulary: this is a local business, here is its address, these are its opening hours, this is the price of that lesson. Search engines have used it for years. For GEO it matters for two reasons.
+
+## Why it helps with AI answers
+
+1. **Assistants with web search start from search engines.** Google and Bing use structured data to understand and show your pages; a page they understand well is more likely to be among the sources an assistant reads.
+2. **It forces clear facts.** Writing JSON-LD means deciding your exact name, address, prices and hours. Those same facts, stated plainly on the visible page, are what an assistant can quote.
+
+There is no public proof that ChatGPT, Gemini or Claude read JSON-LD directly when they answer, so do not expect markup alone to move your mention rate. Treat it as a foundation, not a trick.
+
+## The types that matter most
+
+- **Organization or LocalBusiness** (or a more specific type such as `SportsActivityLocation`, `Restaurant`, `Dentist`): name, logo, address, phone, opening hours, area served, and `sameAs` links to your profiles.
+- **Product and Offer:** what you sell and at what price, with currency.
+- **Review and AggregateRating:** only for reviews you actually show on the page.
+- **FAQPage:** questions and answers that appear on the page. Google has shown FAQ rich results only for a few authoritative sites since 2023, but the markup still describes your Q&A clearly.
+- **Article or BlogPosting:** author, dates and image for your guides.
+
+## An example
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "SportsActivityLocation",
+  "name": "Alpine Snow School",
+  "url": "https://www.example.ch/",
+  "telephone": "+41 81 000 00 00",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Tannenbodenalp",
+    "postalCode": "8898",
+    "addressLocality": "Flumserberg",
+    "addressCountry": "CH"
+  },
+  "openingHours": "Mo-Su 08:30-16:30",
+  "priceRange": "CHF 90-480",
+  "sameAs": ["https://www.instagram.com/example"]
+}
+```
+
+## Rules that keep it useful
+
+- **Mark up what is visible.** Every fact in the JSON-LD should also be on the page, in text a reader and a crawler can see.
+- **One truth everywhere.** The same name, address and phone on your site, your Google Business Profile and the directories assistants cite.
+- **Every language.** Each language version of a page carries its own markup with `inLanguage` and translated text.
+- **Validate.** Test pages with Google's Rich Results Test and the schema.org validator after every template change.
+
+## How GEOMASTER checks it
+
+The site audit looks for structured data on your key pages and reports missing or broken markup as a technical recommendation. With [AI bots let in](/en/blog/ai-bots-robots-txt) and an [llms.txt](/en/blog/llms-txt-guide), it completes the technical axis of the [GEO Score](/en/blog/geo-score-explained).

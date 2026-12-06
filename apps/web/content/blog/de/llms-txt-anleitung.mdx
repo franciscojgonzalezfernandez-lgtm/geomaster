@@ -1,0 +1,54 @@
+## Was llms.txt ist
+
+`llms.txt` ist eine einfache Markdown-Datei im Stammverzeichnis Ihrer Website, `/llms.txt`, die Sprachmodellen sagt, worum es auf Ihrer Website geht und wo die wichtigen Seiten sind. Jeremy Howard hat sie 2024 auf [llmstxt.org](https://llmstxt.org) vorgeschlagen: eine kurze, saubere Karte für Maschinen, die Text lesen, nicht Layouts.
+
+## Nennt ChatGPT Sie dann?
+
+Ehrlich zur Beweislage: Kein grosser KI-Anbieter hat bestätigt, dass er llms.txt beim Antworten nutzt. Was die Datei leistet, ist günstig und nützlich: Jedes Modell und jeder Agent, der danach sucht, findet eine klare, zitierbare Zusammenfassung und die richtigen Links, und Sie müssen in wenigen Zeilen aufschreiben, was Sie tun. Das dauert eine Stunde und schadet nicht.
+
+## Das Format
+
+Die Datei hat eine feste Reihenfolge:
+
+1. Eine H1 mit dem Namen der Website oder des Unternehmens (der einzige Pflichtteil).
+2. Ein Zitatblock mit einer Zusammenfassung in einem Absatz.
+3. Optionale Absätze mit wichtigen Fakten.
+4. H2-Abschnitte mit je einer Liste von Links: `[Name](URL): was die Seite enthält`.
+5. Ein optionaler Abschnitt `Optional` für Seiten, die ein Modell bei Platzmangel auslassen kann.
+
+## Ein Beispiel
+
+```markdown
+# Alpine Snow School
+
+> Snowboard- und Skischule in Flumserberg. Privat- und Gruppenunterricht
+> für Kinder und Erwachsene, auf Deutsch und Englisch, Dezember bis April.
+
+- Treffpunkt: Talstation Tannenbodenalp
+- Buchung: online, mindestens 24 Stunden im Voraus
+
+## Unterricht
+
+- [Privatunterricht](https://www.example.ch/de/privat): Preise und Dauer
+- [Kinderkurse](https://www.example.ch/de/kinder): 4 bis 12 Jahre, Wochendaten
+
+## Über uns
+
+- [Unser Team](https://www.example.ch/de/team): Swiss-Snowsports-zertifiziert
+- [Kontakt](https://www.example.ch/de/kontakt): Telefon, E-Mail, Öffnungszeiten
+
+## Optional
+
+- [Blog](https://www.example.ch/de/blog)
+```
+
+## Tipps
+
+- **Fakten zuerst.** Schreiben Sie die Zusammenfassung so, wie ein Assistent sie wiederholen soll: was, wo, für wen, was Sie unterscheidet.
+- **Auf Seiten verlinken, die Fragen beantworten.** Preise, Bedingungen und Vergleiche sind mehr wert als ein Newsarchiv.
+- **Eine Datei, alle Sprachen.** Bedienen Sie mehrere Sprachen, listen Sie die Hauptseiten jeder Sprache auf oder verweisen Sie auf eine Version pro Sprache.
+- **Aktuell halten.** Erzeugen Sie die Datei wenn möglich aus CMS oder Sitemap, damit sie nie tote Seiten listet.
+
+## Wo sie hingehört
+
+llms.txt ergänzt eine robots.txt, die [KI-Bots hereinlässt](/de/blog/ki-bots-robots-txt), Seiten, die ohne JavaScript lesbar sind, und [strukturierte Daten](/de/blog/strukturierte-daten-ki), ersetzt sie aber nicht. Das Audit von GEOMASTER prüft, ob Ihre Website eine hat.
