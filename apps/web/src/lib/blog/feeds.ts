@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { routing, type AppLocale } from "@/i18n/routing";
+import { compareSlug, TOOLS } from "@/lib/compare/tools";
 
 import { POSTS, postPaths, postsFor, type Post } from "./posts";
 
@@ -40,7 +41,7 @@ export function rssXml(
 /** Every public page (home, blog, glossary) and post with its language alternates (REQ-7). */
 export function sitemapEntries(base: string, posts: Post[] = POSTS): MetadataRoute.Sitemap {
   const all = (path: string) => Object.fromEntries(routing.locales.map((l) => [l, `${base}/${l}${path}`]));
-  const pages = ["", "/blog", "/glossary"].flatMap((path) =>
+  const pages = ["", "/blog", "/glossary", "/compare"].flatMap((path) =>
     routing.locales.map((l) => ({ url: `${base}/${l}${path}`, alternates: { languages: all(path) } })),
   );
   const articles = posts.flatMap((post) => {
@@ -52,7 +53,11 @@ export function sitemapEntries(base: string, posts: Post[] = POSTS): MetadataRou
       alternates: { languages },
     }));
   });
-  return [...pages, ...articles];
+  const comparisons = TOOLS.flatMap((tool) => {
+    const path = `/compare/${compareSlug(tool)}`;
+    return routing.locales.map((l) => ({ url: `${base}/${l}${path}`, lastModified: tool.checked, alternates: { languages: all(path) } }));
+  });
+  return [...pages, ...articles, ...comparisons];
 }
 
 const LANGUAGE: Record<AppLocale, string> = { en: "English", de: "Deutsch", fr: "Français", es: "Español" };
@@ -72,6 +77,7 @@ export function llmsTxt(base: string, summary: string, posts: Post[] = POSTS): s
     `> ${summary}\n`,
     `GEOMASTER asks ChatGPT, Gemini and Claude a brand's customer questions every week, in English, German, French and Spanish, and reports how often each assistant names the brand, with a 95% confidence range. It serves Swiss and DACH businesses.\n`,
     `## Pages\n\n- [Home](${base}/en): product overview\n- [Blog](${base}/en/blog): guides and methods on GEO (also /de, /fr, /es)\n- [Glossary](${base}/en/glossary): definitions of GEO terms (also /de, /fr, /es)\n`,
+    `## Comparisons\n\n${TOOLS.map((tool) => `- [GEOMASTER vs ${tool.name}](${base}/en/compare/${compareSlug(tool)}): ${tool.summary.en} Facts checked ${tool.checked}.`).join("\n")}\n`,
     ...sections,
   ].join("\n");
 }

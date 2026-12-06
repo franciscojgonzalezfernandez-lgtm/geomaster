@@ -22,6 +22,7 @@
     "language": "Interface language",
     "skipToContent": "Skip to content",
     "blog": "Blog",
+    "compare": "Compare",
     "glossary": "Glossary",
     "main": "Main"
   },
@@ -546,5 +547,31 @@
     "jump": "Jump to a term",
     "readMore": "Read more: {title}",
     "count": "{count} terms"
+  },
+  "Compare": {
+    "title": "GEOMASTER compared",
+    "metaTitle": "GEOMASTER vs other AI visibility tools: honest, dated comparisons",
+    "intro": "How GEOMASTER differs from other tools that measure brands in ChatGPT, Gemini and Claude. Every fact about another tool comes from its own public pages, with the date we checked them.",
+    "pageTitle": "GEOMASTER vs {tool}",
+    "pageDescription": "GEOMASTER and {tool} side by side: price, prompts, engines, languages, error ranges and recommendations. Facts from public pages, checked {date}.",
+    "inShort": "In short",
+    "feature": "Feature",
+    "checked": "Facts about {tool} paraphrased from its public pages on {date}. Prices and features change: check the sources below before you decide.",
+    "disclosure": "Written by the GEOMASTER team. We try to be fair, but we are not neutral. Spot a mistake? Write to hello@geo-masterizer.com and we will fix it.",
+    "sources": "Sources",
+    "checkedOn": "checked {date}",
+    "readComparison": "Read the comparison",
+    "others": "Other comparisons",
+    "rows": {
+      "focus": "Built for",
+      "price": "Price",
+      "prompts": "Prompts included",
+      "engines": "AI engines",
+      "frequency": "How often",
+      "markets": "Countries and languages",
+      "ranges": "Error ranges on metrics",
+      "actions": "Recommendations and content",
+      "trial": "Free option"
+    }
   }
 }

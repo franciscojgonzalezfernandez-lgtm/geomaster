@@ -22,6 +22,7 @@
     "language": "Sprache der Oberfläche",
     "skipToContent": "Zum Inhalt springen",
     "blog": "Blog",
+    "compare": "Vergleich",
     "glossary": "Glossar",
     "main": "Hauptnavigation"
   },
@@ -546,5 +547,31 @@
     "jump": "Zu einem Begriff springen",
     "readMore": "Mehr lesen: {title}",
     "count": "{count} Begriffe"
+  },
+  "Compare": {
+    "title": "GEOMASTER im Vergleich",
+    "metaTitle": "GEOMASTER und andere Tools für KI-Sichtbarkeit: ehrliche, datierte Vergleiche",
+    "intro": "Wie sich GEOMASTER von anderen Tools unterscheidet, die Marken in ChatGPT, Gemini und Claude messen. Jede Angabe zu einem anderen Tool stammt von dessen öffentlichen Seiten, mit dem Datum unserer Prüfung.",
+    "pageTitle": "GEOMASTER vs. {tool}",
+    "pageDescription": "GEOMASTER und {tool} im Vergleich: Preis, Prompts, Engines, Sprachen, Fehlerbereiche und Empfehlungen. Angaben von öffentlichen Seiten, geprüft am {date}.",
+    "inShort": "Kurz gesagt",
+    "feature": "Merkmal",
+    "checked": "Angaben zu {tool} sinngemäß von dessen öffentlichen Seiten am {date}. Preise und Funktionen ändern sich: Prüfen Sie die Quellen unten, bevor Sie entscheiden.",
+    "disclosure": "Verfasst vom GEOMASTER-Team. Wir bemühen uns um Fairness, sind aber nicht neutral. Fehler entdeckt? Schreiben Sie an hello@geo-masterizer.com, wir korrigieren ihn.",
+    "sources": "Quellen",
+    "checkedOn": "geprüft am {date}",
+    "readComparison": "Zum Vergleich",
+    "others": "Weitere Vergleiche",
+    "rows": {
+      "focus": "Gedacht für",
+      "price": "Preis",
+      "prompts": "Enthaltene Prompts",
+      "engines": "KI-Engines",
+      "frequency": "Wie oft",
+      "markets": "Länder und Sprachen",
+      "ranges": "Fehlerbereiche bei Kennzahlen",
+      "actions": "Empfehlungen und Inhalte",
+      "trial": "Kostenlose Option"
+    }
   }
 }

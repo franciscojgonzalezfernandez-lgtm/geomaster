@@ -22,6 +22,7 @@
     "language": "Idioma de la interfaz",
     "skipToContent": "Saltar al contenido",
     "blog": "Blog",
+    "compare": "Comparar",
     "glossary": "Glosario",
     "main": "Navegación principal"
   },
@@ -546,5 +547,31 @@
     "jump": "Ir a un término",
     "readMore": "Leer más: {title}",
     "count": "{count} términos"
+  },
+  "Compare": {
+    "title": "GEOMASTER comparado",
+    "metaTitle": "GEOMASTER frente a otras herramientas de visibilidad en IA: comparativas honestas y fechadas",
+    "intro": "En qué se diferencia GEOMASTER de otras herramientas que miden marcas en ChatGPT, Gemini y Claude. Cada dato sobre otra herramienta sale de sus propias páginas públicas, con la fecha en que lo comprobamos.",
+    "pageTitle": "GEOMASTER vs {tool}",
+    "pageDescription": "GEOMASTER y {tool} lado a lado: precio, prompts, motores, idiomas, márgenes de error y recomendaciones. Datos de páginas públicas, comprobados el {date}.",
+    "inShort": "En resumen",
+    "feature": "Aspecto",
+    "checked": "Datos sobre {tool} resumidos de sus páginas públicas el {date}. Precios y funciones cambian: revisa las fuentes de abajo antes de decidir.",
+    "disclosure": "Escrito por el equipo de GEOMASTER. Intentamos ser justos, pero no somos neutrales. ¿Ves un error? Escribe a hello@geo-masterizer.com y lo corregimos.",
+    "sources": "Fuentes",
+    "checkedOn": "comprobado el {date}",
+    "readComparison": "Leer la comparativa",
+    "others": "Otras comparativas",
+    "rows": {
+      "focus": "Pensado para",
+      "price": "Precio",
+      "prompts": "Prompts incluidos",
+      "engines": "Motores de IA",
+      "frequency": "Frecuencia",
+      "markets": "Países e idiomas",
+      "ranges": "Márgenes de error en las métricas",
+      "actions": "Recomendaciones y contenidos",
+      "trial": "Opción gratuita"
+    }
   }
 }

@@ -21,6 +21,9 @@ export async function SiteFooter() {
           <Link href="/glossary" className={ui.link}>
             {tNav("glossary")}
           </Link>
+          <Link href="/compare" className={ui.link}>
+            {tNav("compare")}
+          </Link>
           {/* A route handler, not a page: plain anchor so the client router does not intercept it. */}
           <a href={`/${locale}/blog/rss.xml`} className={ui.link}>
             {t("rss")}
