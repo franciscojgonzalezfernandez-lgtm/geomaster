@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Logo } from "@/components/ui/logo";
 import { ui } from "@/components/ui/styles";
@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 
 /** Footer of the public pages: crawlable links to every public section. */
 export async function SiteFooter() {
-  const [t, tNav] = await Promise.all([getTranslations("Footer"), getTranslations("Nav")]);
+  const [t, tNav, locale] = await Promise.all([getTranslations("Footer"), getTranslations("Nav"), getLocale()]);
   return (
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-fg-3 sm:flex-row sm:items-center sm:px-6">
@@ -18,6 +18,10 @@ export async function SiteFooter() {
           <Link href="/blog" className={ui.link}>
             {tNav("blog")}
           </Link>
+          {/* A route handler, not a page: plain anchor so the client router does not intercept it. */}
+          <a href={`/${locale}/blog/rss.xml`} className={ui.link}>
+            {t("rss")}
+          </a>
           <Link href="/signin" className={ui.link}>
             {t("signIn")}
           </Link>

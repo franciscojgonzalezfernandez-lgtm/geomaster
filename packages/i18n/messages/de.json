@@ -494,7 +494,8 @@
   "Footer": {
     "tagline": "Sichtbarkeit in KI-Antworten für Marken in der Schweiz und im DACH-Raum, in vier Sprachen.",
     "label": "Website",
-    "signIn": "Anmelden"
+    "signIn": "Anmelden",
+    "rss": "RSS-Feed"
   },
   "Blog": {
     "title": "GEO-Blog",

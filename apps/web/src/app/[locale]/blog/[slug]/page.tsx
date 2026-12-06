@@ -29,7 +29,11 @@ async function load(params: Promise<{ slug: string }>): Promise<LocalizedPost> {
 function alternates(post: LocalizedPost): Metadata["alternates"] {
   const paths = postPaths(post.id);
   const fallback = paths[routing.defaultLocale] ?? paths[post.locale];
-  return { canonical: paths[post.locale], languages: { ...paths, ...(fallback ? { "x-default": fallback } : {}) } };
+  return {
+    canonical: paths[post.locale],
+    languages: { ...paths, ...(fallback ? { "x-default": fallback } : {}) },
+    types: { "application/rss+xml": `/${post.locale}/blog/rss.xml` },
+  };
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/blog/[slug]">): Promise<Metadata> {

@@ -494,7 +494,8 @@
   "Footer": {
     "tagline": "Visibilidad en las respuestas de IA para marcas de Suiza y la región DACH, en cuatro idiomas.",
     "label": "Sitio",
-    "signIn": "Iniciar sesión"
+    "signIn": "Iniciar sesión",
+    "rss": "Feed RSS"
   },
   "Blog": {
     "title": "Blog de GEO",
