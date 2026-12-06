@@ -1,20 +1,49 @@
+<div align="center">
+
 # GEOMASTER
 
 **Measure how ChatGPT, Gemini and Claude talk about your brand, then fix what they get wrong.**
 
-GEOMASTER is a GEO (Generative Engine Optimization) visibility SaaS for Swiss and DACH companies. It asks real questions to AI assistants with web search turned on, in EN, DE, FR and ES, extracts which brands they recommend and which pages they cite, and turns the gaps into recommendations whose impact is verified on the next scan.
+A multilingual GEO (Generative Engine Optimization) SaaS for Swiss and DACH companies, built solo and AI-first:<br/>
+Java 25 + Spring Boot 4 domain core, Next.js 16 web, three LLM APIs with web search, statistics you can trust.
+
+[**geo-masterizer.com**](https://geo-masterizer.com) · [Architecture report](docs/architecture-report.md) · [ADRs](docs/adr/) · [Specs](specs/) · [PRD](docs/PRD.md)
 
 [![CI web](https://github.com/franciscojgonzalezfernandez-lgtm/geomaster/actions/workflows/ci-web.yml/badge.svg)](https://github.com/franciscojgonzalezfernandez-lgtm/geomaster/actions/workflows/ci-web.yml)
 [![CI core](https://github.com/franciscojgonzalezfernandez-lgtm/geomaster/actions/workflows/ci-core.yml/badge.svg)](https://github.com/franciscojgonzalezfernandez-lgtm/geomaster/actions/workflows/ci-core.yml)
 [![CI smoke](https://github.com/franciscojgonzalezfernandez-lgtm/geomaster/actions/workflows/ci-smoke.yml/badge.svg)](https://github.com/franciscojgonzalezfernandez-lgtm/geomaster/actions/workflows/ci-smoke.yml)
 [![Deploy core](https://github.com/franciscojgonzalezfernandez-lgtm/geomaster/actions/workflows/deploy-core.yml/badge.svg)](https://github.com/franciscojgonzalezfernandez-lgtm/geomaster/actions/workflows/deploy-core.yml)
 
-| | |
-| --- | --- |
-| **Web** | https://geo-masterizer.com |
-| **Core API** | https://geomaster-core.fly.dev/actuator/health |
-| **Status** | Pre-beta, in production since 2026-11-24 · closed beta 2026-12-14 · public launch 2027-02-15 |
-| **Repository** | Public · built in the open, one spec task per PR |
+![Java 25](https://img.shields.io/badge/Java-25-0a6e99?logo=openjdk&logoColor=white)
+![Spring Boot 4.1](https://img.shields.io/badge/Spring_Boot-4.1-0a6e99?logo=springboot&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-0a2430?logo=nextdotjs&logoColor=white)
+![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-0a6e99?logo=typescript&logoColor=white)
+![Postgres 17 + pgvector](https://img.shields.io/badge/Postgres_17-pgvector-0a6e99?logo=postgresql&logoColor=white)
+![OpenAI · Gemini · Claude](https://img.shields.io/badge/LLMs-OpenAI_·_Gemini_·_Claude-0a2430)
+![i18n](https://img.shields.io/badge/i18n-EN_·_DE_·_FR_·_ES-0b7a43)
+
+<br/>
+
+<a href="https://geo-masterizer.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/landing-dark.png">
+    <img src="docs/assets/readme/landing.png" alt="GEOMASTER landing page: 'AI gives a different answer every time. We measure your odds.' next to a radial chart of answers from Claude, ChatGPT and Gemini" width="100%">
+  </picture>
+</a>
+
+</div>
+
+## At a glance
+
+| 134 | 20 | 12 | 3 | 4 | 15.5k | 110+ |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| merged PRs in 2 months | ADRs | feature specs | LLM APIs in production | UI and measurement languages | lines of Java | test files (JUnit, Vitest, Playwright) |
+
+- **Live in production** since 2026-11-24 on Vercel + Fly.io + Neon, all in Frankfurt. Closed beta 2026-12-14, public launch 2027-02-15.
+- **Real product, real constraints:** plans in CHF and EUR, a hard ceiling of CHF 400/month in losses, break-even at about five paying customers.
+- **Built in the open with AI agents:** one spec task per PR, written decisions for everything, CI decides what merges ([how](#how-it-is-built-ai-first-spec-driven)).
+
+> **For reviewers short on time:** look at the [architecture report](docs/architecture-report.md), one spec end to end ([extraction & analysis](specs/extraction-analysis/)), an ADR that was reversed ([0018](docs/adr/0018-automated-pr-review-auto-approval.md) → [0019](docs/adr/0019-merge-on-green-ci.md)), and the [`ProviderAdapter`](apps/core/src/main/java/com/geomaster/core/providers/ProviderAdapter.java) layer that hides three LLM vendors behind one interface.
 
 ---
 
@@ -28,9 +57,10 @@ Three things make this hard to measure, and they shape the whole design:
 2. **Visibility depends on language and place.** In Switzerland the same business competes in DE, FR and EN. Language, country and region are parameters of every measurement, not an afterthought.
 3. **Knowing is not enough.** Each recommendation comes with literal evidence, a range of potential points (not an optimistic ceiling), and a before/after check on the prompts it affects.
 
-### Why I am building it
+<details>
+<summary><b>Why I am building it</b> (four goals, one project)</summary>
 
-GEOMASTER has four jobs at once, and each one shapes a different part of the project:
+<br/>
 
 | Goal | What it means in practice |
 | --- | --- |
@@ -39,18 +69,42 @@ GEOMASTER has four jobs at once, and each one shapes a different part of the pro
 | **Monetize a growing need** | More and more buying decisions start in an AI assistant, and Swiss/DACH SMEs have no affordable, multilingual tool to measure it. GEOMASTER is a real SaaS with plans in CHF and a hard break-even target, not a demo. |
 | **Learn, as an academic project** | Two things I wanted to master: handling **uncertain, non-deterministic results** with proper statistics (sampling, confidence intervals, minimum sample sizes, versioned measurements), and working in depth with the **three most widely used LLM APIs: OpenAI, Gemini and Claude**, including their web search and grounding tools, structured output, pricing and failure modes, behind one provider layer. |
 
+</details>
+
+## The product
+
+### Dashboard: every number carries its range
+
+The dashboard's data components, here on synthetic data for the dogfooding project. A scan in progress, the GEO Score trend with its 95 % band and a marker where the extractor version changed, the five axes with whiskers, and answers per engine.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/design-system-dark.png">
+  <img src="docs/assets/readme/design-system.png" alt="GEOMASTER dashboard components: scan progress per engine, GEO Score outlook chart with 95% confidence band and projection, GEO Score 32 with CI 26 to 38, five axes with interval whiskers, answers per engine as dot matrices" width="100%">
+</picture>
+
+<sub>Live gallery: [geo-masterizer.com/en/design](https://geo-masterizer.com/en/design). Light and dark themes follow your GitHub setting.</sub>
+
+### Public site: pricing from one source of truth, four languages
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/readme/pricing.png" alt="Pricing page with Free, Starter CHF 59, Pro CHF 169 and Premium CHF 690 plans, monthly/yearly and CHF/EUR switches"></td>
+    <td width="50%"><img src="docs/assets/readme/compare.png" alt="Comparison page GEOMASTER vs GenScore with a dated, sourced feature table"></td>
+  </tr>
+  <tr>
+    <td><sub><b>Pricing</b> is rendered from <a href="packages/plans/plans.json"><code>plans.json</code></a>, the same file core reads to enforce limits. CHF/EUR, monthly/yearly, early-bird.</sub></td>
+    <td><sub><b>Comparison pages</b> against named tools, dated and sourced, in four languages, with JSON-LD. Part of a 12-post blog (48 MDX files) with RSS and <code>llms.txt</code>.</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/assets/readme/landing-de-mobile.png" alt="German landing page on a phone" width="300"><br/>
+  <sub>German landing on mobile. Lighthouse ≥ 90 on every public page is a CI check, mobile and desktop.</sub>
+</p>
+
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Onboarding<br/>crawl site, infer category,<br/>competitors, prompts] --> B[Scan<br/>prompt × engine × language<br/>with web search]
-  B --> C[Extract<br/>brands, positions,<br/>sentiment, citations]
-  C --> D[GEO Score<br/>5 axes + 95 % CI]
-  D --> E[Recommend<br/>evidence, impact range]
-  E --> F[Generate artifact<br/>FAQ, brief, JSON-LD via RAG]
-  F --> G[Verify<br/>next scan measures<br/>affected prompts]
-  G --> D
-```
+<img src="docs/assets/readme/scan-pipeline.svg" alt="The loop: onboard, plan, scan, extract, score, recommend, generate, then verify on the next scan" width="100%">
 
 ### The GEO Score
 
@@ -76,28 +130,12 @@ The rolling window is a deliberate cost trade-off: four weekly scans give repeat
 
 Two deployables in one monorepo. **`apps/web`** (Next.js) owns UI, auth, billing and content. **`apps/core`** (Java + Spring Boot) owns the domain: scans, extraction, scoring, agents and RAG. They share a Postgres database (schema owned by core), an OpenAPI contract and a single plan-limits file.
 
+<img src="docs/assets/readme/architecture.svg" alt="System architecture: user to apps/web on Vercel, typed REST with EdDSA JWT to apps/core on Fly.io, core calls OpenAI, Gemini and Claude, both read Neon Postgres with pgvector, traces to Langfuse, shared packages for plans, API contract, i18n and UI" width="100%">
+
 > 📐 **[Full architecture report](docs/architecture-report.md):** system context, the scan pipeline end to end, the OpenAI, Gemini and Claude connectors side by side, reliability, cost, extraction and evals, data model and CI/CD, with a diagram for each.
 
-```mermaid
-flowchart LR
-  user([User]) --> web
-  subgraph Vercel [Vercel · fra1]
-    web[apps/web · Next.js 16<br/>UI · Better Auth · Stripe · blog]
-  end
-  subgraph Fly [Fly.io · Frankfurt]
-    core[apps/core · Spring Boot 4 · Java 25<br/>scans · extraction · GEO Score<br/>budget guard · RAG]
-  end
-  db[(Neon Postgres 17 + pgvector<br/>EU · Flyway migrations)]
-  web -- "typed REST (OpenAPI)<br/>EdDSA service token" --> core
-  web -- read --> db
-  core -- "read/write<br/>job queue (SKIP LOCKED)" --> db
-  core --> openai[OpenAI<br/>Responses + web_search]
-  core --> gemini[Gemini<br/>Google Search grounding]
-  core --> anthropic[Anthropic<br/>Claude + web_search<br/>Haiku 5.5 extractor]
-  core -. OTLP spans .-> langfuse[Langfuse EU]
-```
-
-### Life of a scan
+<details>
+<summary><b>Life of a scan</b> (sequence diagram)</summary>
 
 ```mermaid
 sequenceDiagram
@@ -120,6 +158,8 @@ sequenceDiagram
   C->>C: ScanFinalizer: scan complete
 ```
 
+</details>
+
 ### Boundaries (enforced, not suggested)
 
 | Rule | Why |
@@ -131,7 +171,23 @@ sequenceDiagram
 | Core API changes regenerate `packages/api-contract` in the same PR | CI fails on contract drift |
 | Every tenant-owned query filters by `account_id` | Isolation between customers is structural, not a convention |
 
-## Key decisions and why
+## Engineering highlights
+
+- **Three LLM vendors, one interface.** An own `ProviderAdapter` over the official SDKs (OpenAI Responses + `web_search`, Gemini + Google Search grounding, Claude + web search). Switching models is configuration; every call records provider, model, version, tokens, searches and real cost.
+- **Idempotent, retry-safe scan units.** A partial scan completes on retry without re-asking what it already has.
+- **A job queue in Postgres** (`FOR UPDATE SKIP LOCKED` with leases), no Kafka or Redis: one less service to run and pay for.
+- **Resilience per provider.** Per-engine concurrency semaphores and a circuit breaker: one provider down never blocks the other two.
+- **Cross-account response cache.** The same prompt, engine, language, location and day runs once, even when several accounts track it.
+- **Extractor evals as a CI gate:** precision ≥ 95 %, recall ≥ 90 % on 131 labelled answers in four languages; the prompt, schema, model and parameters form a fingerprint pinned by a test.
+- **Budget guard.** Every scan is planned through a `BudgetGuard` hook: if the monthly forecast exceeds the loss ceiling, pause the free tool first, then new free scans, never paid scans.
+- **Tenant isolation** through a `TenantContext` populated from a verified EdDSA service token; every repository query is scoped by `account_id`.
+- **Weekly scheduler** with a Postgres advisory lock, safe with more than one instance.
+- **Tests:** JUnit + Testcontainers (real Postgres + pgvector) in core, Vitest and Playwright in web, plus a smoke job that boots core against an ephemeral database and runs Lighthouse on the web.
+
+<details>
+<summary><b>Key decisions and why</b> (ADR index)</summary>
+
+<br/>
 
 All decisions are recorded as ADRs in [`docs/adr/`](docs/adr/). The ones that shape the system most:
 
@@ -146,73 +202,50 @@ All decisions are recorded as ADRs in [`docs/adr/`](docs/adr/). The ones that sh
 | **OpenAPI generated by core, typed client in web** | The Java code is the contract; TypeScript types are generated, and drift fails CI. | [0016](docs/adr/0016-api-contract-openapi.md) |
 | **Vercel + Fly.io, both in Frankfurt; Neon Postgres in the EU** | Data stays in the EU for Swiss nDSG and GDPR; low latency between web, core and database. | [0006](docs/adr/0006-hosting-vercel-flyio-frankfurt.md) |
 | **OpenTelemetry → Langfuse, no prompt text by default** | Traces per scan and per LLM call with cost; customer content is not exported unless explicitly enabled. | [0012](docs/adr/0012-observability-otel-langfuse-sentry.md) |
+| **Fast boot: AOT cache + OTel SDK** | Core boots fast enough to survive cold starts on a small machine. | [0020](docs/adr/0020-core-fast-boot-aot-cache-otel-sdk.md) |
 | **Merge on green CI** | Solo developer at ~10 h/week: CI (tests, contract drift, Lighthouse, evals) is the gate. An earlier agent-review gate was tried and dropped. | [0019](docs/adr/0019-merge-on-green-ci.md) (supersedes [0018](docs/adr/0018-automated-pr-review-auto-approval.md)) |
 
-## In production
+</details>
+
+<details>
+<summary><b>In production and integrations</b></summary>
+
+<br/>
 
 | Piece | Where | How it deploys |
 | --- | --- | --- |
 | Web | Vercel, https://geo-masterizer.com, functions in `fra1` | Vercel GitHub integration on push to `main`; preview per PR |
-| Core | Fly.io `geomaster-core`, Frankfurt, shared-cpu-1x 1 GB, always on (workers poll the queue in-process) | [`deploy-core.yml`](.github/workflows/deploy-core.yml) on push to `main` |
+| Core | Fly.io `geomaster-core`, Frankfurt, shared-cpu-1x 1 GB (workers poll the queue in-process) | [`deploy-core.yml`](.github/workflows/deploy-core.yml) on push to `main` |
 | Database | Neon Postgres 17 (EU). Web uses the pooled URL; core uses direct JDBC. Flyway migrates on core boot | — |
 | Traces | Langfuse EU over OTLP. Spans: `scan.plan`, `scan.unit`, `chat <model>`, `scan.finalize` | — |
 | Secrets | Vercel env and `fly secrets` only; never in the repo | — |
 
 Fixed infrastructure costs are about CHF 100/month, which is the point: break-even at roughly five paying customers.
 
-## Integrations built so far
-
 | Integration | What it does | Status |
 | --- | --- | --- |
-| **OpenAI Responses API** + `web_search` | Measures ChatGPT answers with user location and a hard cap on searches per call | ✅ live in production |
-| **Gemini** + Google Search grounding | Measures Gemini answers; resolves grounding redirects to source URLs; stores the Google Search Suggestions Google requires | ✅ live in production |
-| **Claude** + web search tool | Measures Claude answers with `max_uses` and user location; resumes paused turns | ✅ live in production |
-| **Anthropic — Claude Haiku 5.5** | Structured brand extraction (version fingerprint pinned by a test, grounding check against the literal answer, eval gate in CI) | ✅ live |
+| **OpenAI Responses API** + `web_search` | Measures ChatGPT answers with user location and a hard cap on searches per call | ✅ live |
+| **Gemini** + Google Search grounding | Measures Gemini answers; resolves grounding redirects to source URLs; stores the Google Search Suggestions Google requires | ✅ live |
+| **Claude** + web search tool | Measures Claude answers with `max_uses` and user location; resumes paused turns | ✅ live |
+| **Anthropic — Claude Haiku** | Structured brand extraction with a grounding check against the literal answer and an eval gate in CI | ✅ live |
 | **Better Auth** | Magic-link sign-in (via Resend) and Google OAuth, organizations, JWT plugin with JWKS endpoint | ✅ live |
 | **Langfuse / OpenTelemetry** | Per-scan and per-call traces with cost | ✅ live |
-| **Neon Postgres + pgvector** | Primary store and queue | ✅ live |
-| **Stripe** | Checkout, customer portal, CHF and EUR | 🗓 launch |
+| **Neon Postgres + pgvector** | Primary store, queues and RAG index | ✅ live |
+| **Stripe** | Catalog from `plans.json`, pricing page, billing mirror in core; checkout and portal next | 🚧 in progress |
 | **Resend + React Email** | Scan-complete and weekly digest emails | 🗓 launch |
 
-## Engineering highlights
-
-- **Idempotent, retry-safe scan units.** A partial scan completes on retry without re-asking what it already has.
-- **Resilience per provider.** Per-engine concurrency semaphores and a circuit breaker: one provider down never blocks the other two.
-- **Cross-account response cache.** The same prompt, engine, language, location and day runs once, even when several accounts track it.
-- **Budget guard.** Every scan is planned through a `BudgetGuard` hook. The policy lands before launch: if the monthly forecast exceeds the loss ceiling, pause the free tool first, then new free scans, and never paid scans.
-- **Real cost on every call.** Tokens, web searches and price are stored per `llm_call`, so unit economics come from measurements, not estimates.
-- **Weekly scheduler** with a Postgres advisory lock, so it is safe with more than one instance.
-- **Tenant isolation** through a `TenantContext` populated from the verified service token; every repository query is scoped by `account_id`.
-- **Tests:** JUnit + Testcontainers (real Postgres + pgvector) in core, Vitest and Playwright in web, plus a smoke job that boots core against an ephemeral database and runs Lighthouse on the web.
-- **Extractor evals as a CI gate:** precision ≥ 95 %, recall ≥ 90 % on 131 labelled answers in four languages, plus a monthly fresh run against the live model.
+</details>
 
 ## How it is built: AI-first, spec-driven
 
 GEOMASTER is also a portfolio piece for agentic software development. One person builds it at about 10 hours a week. AI agents write most of the code, and the owner decides what gets built and why. The process exists so that agents can work fast without drifting: every line of code traces back to a written decision, and CI decides what merges.
 
-### The flow
+<img src="docs/assets/readme/delivery-flow.svg" alt="Delivery flow: PRD and ADRs decided by the owner, spec drafted by an agent, Claude Code implements one task per PR in its own worktree, four CI checks decide, green PRs auto-merge and deploy; red goes back to the agent" width="100%">
 
-```mermaid
-flowchart LR
-  subgraph owner["Owner decides"]
-    PRD[PRD<br/>FR-/NFR- IDs]
-    ADR[ADRs<br/>accepted decisions]
-  end
-  subgraph review["Agent proposes, owner approves"]
-    SPEC[Spec<br/>EARS requirements<br/>design · tasks]
-  end
-  subgraph agent["Agent executes"]
-    TASK[One task] --> WT[Isolated git worktree<br/>Claude Code]
-    WT --> PR[PR · refs spec,<br/>task and REQ IDs]
-  end
-  subgraph gate["CI decides"]
-    CI{web · core ·<br/>web-smoke · core-smoke}
-  end
-  PRD --> ADR --> SPEC --> TASK
-  PR --> CI
-  CI -- green --> MERGE[Auto-merge squash<br/>→ deploy]
-  CI -- red --> WT
-```
+<details>
+<summary><b>The flow, step by step</b></summary>
+
+<br/>
 
 | Step | Who | Artifact | What happens |
 | --- | --- | --- | --- |
@@ -224,7 +257,9 @@ flowchart LR
 | 6. Gate | CI | Four required checks | Unit and Testcontainers tests, typecheck and lint, contract drift, a smoke boot against an ephemeral database, and Lighthouse budgets. |
 | 7. Merge and deploy | [`auto-merge.yml`](.github/workflows/auto-merge.yml) | Squash on `main` | Auto-merge is enabled on every non-draft PR; it merges as soon as the checks pass. The merge triggers the Vercel deploy and [`deploy-core.yml`](.github/workflows/deploy-core.yml). |
 
-A real example: commit `feat(core): extraction queue and worker with grounding, cost and spans (extraction-analysis T5)` implements task T5 of [`specs/extraction-analysis/tasks.md`](specs/extraction-analysis/tasks.md), references `REQ-4, REQ-10, REQ-16, REQ-19`, adds migration `V7`, and merged by itself when CI went green.
+A real example: commit `feat(core): extraction queue and worker with grounding, cost and spans (extraction-analysis T5)` implements task T5 of [`specs/extraction-analysis/tasks.md`](specs/extraction-analysis/tasks.md), references `REQ-4, REQ-10, REQ-16, REQ-19`, adds a Flyway migration, and merged by itself when CI went green.
+
+</details>
 
 ### Guardrails that make it safe to let agents merge
 
@@ -241,39 +276,21 @@ The first version of this process ([ADR-0018](docs/adr/0018-automated-pr-review-
 
 ## Roadmap
 
-### Specs in progress
+| Spec | Progress | Status |
+| --- | :-: | --- |
+| [Scan engine](specs/scan-engine/tasks.md) | 14 / 15 | ✅ Three engines live; live provider smoke task left |
+| [Extraction & analysis](specs/extraction-analysis/tasks.md) | 10 / 11 | ✅ Live with eval gate; brands editor left |
+| [GEO Score](specs/geo-score/tasks.md) | 5 / 5 | ✅ Done |
+| [Dashboard](specs/dashboard/tasks.md) | 10 / 10 | ✅ Overview, Prompts, Competitors, Cited pages, Answers |
+| [Recommendations](specs/recommendations/tasks.md) | 9 / 9 | ✅ Done, with lifecycle and verified impact |
+| [Web design](specs/web-design/tasks.md) | 10 / 10 | ✅ Design system, light and dark |
+| [Accounts & projects](specs/accounts-projects/tasks.md) | 14 / 16 | 🚧 Self-service account deletion (nDSG/GDPR) left |
+| [Blog](specs/blog/tasks.md) | 7 / 8 | 🚧 12 posts × 4 languages, glossary, comparisons live |
+| [Onboarding agent](specs/onboarding-agent/tasks.md) | 6 / 10 | 🚧 Prompt suggestions done; profile, competitors, guided flow next |
+| [Billing](specs/billing/tasks.md) | 5 / 10 | 🚧 Catalog, pricing page, billing mirror done; checkout, webhook, portal next |
+| [Artifacts (RAG)](specs/artifacts/tasks.md) | 2 / 9 | 🚧 Schema and crawler done; embeddings, retrieval, generation next |
 
-| Spec | Done | What's left |
-| --- | --- | --- |
-| [Accounts & projects](specs/accounts-projects/tasks.md) | 13 / 15 | Core integration tests for provisioning and tenant isolation; self-service account deletion (nDSG/GDPR) |
-| [Scan engine](specs/scan-engine/tasks.md) | 12 / 13 | `providerSmoke` task against the real APIs |
-| [Extraction & analysis](specs/extraction-analysis/tasks.md) | 10 / 11 | Brands editor in web |
-| [Web design](specs/web-design/tasks.md) | 2 / 10 | Theme toggle, app shell, data components, charts, restyled pages |
-
-### Closed beta (from 2026-12-14)
-
-- [ ] GEO Score with confidence intervals; Overview, Prompts, Competitors and Cited pages views
-- [ ] Onboarding agent: crawl, category, competitors, editable prompt set (< 3 minutes)
-- [ ] Recommendations with evidence, full lifecycle and verified impact
-- [ ] Artifacts generated with RAG: content brief, FAQ block, JSON-LD schema
-- [ ] Lightweight site audit (technical axis)
-- [ ] Internal cost back-office
-- [ ] UI in EN and DE
-
-### Public launch (target 2027-02-15)
-
-- [ ] Stripe billing: four plans, CHF and EUR, monthly and yearly
-- [ ] Free tool: "Does my brand appear in ChatGPT / Gemini / Claude?" × 4 languages, Turnstile-protected
-- [ ] Blog in four languages (MDX) with RSS
-- [ ] Gap analysis with RAG, remaining artifacts (comparison, lead paragraph, `llms.txt`)
-- [ ] Email notifications and weekly digest
-- [ ] Full UI in EN, DE, FR and ES
-
-### Operations
-
-- [x] Custom domain geo-masterizer.com on Vercel
-- [x] Verified sending domain on Resend for production magic links
-- [ ] Environment configuration for Vercel preview deployments
+**Milestones:** closed beta 2026-12-14 · public launch 2027-02-15 (Stripe billing, free "Does my brand appear in ChatGPT?" tool × 4 languages, email digests, full UI in EN/DE/FR/ES).
 
 **Later (designed for, not scheduled):** Perplexity, Copilot and Google AI Overviews; "model memory" mode without search; misinformation detector; Italian; Slack and GA4 integrations; public API; Enterprise SSO.
 
@@ -303,9 +320,9 @@ LLM engines stay disabled locally until you set their key and enable flag (`OPEN
 | `packages/api-contract` | OpenAPI document and generated TypeScript types |
 | `packages/i18n` | UI strings in EN, DE, FR, ES |
 | `packages/ui` | Design tokens and shared components |
-| `docs/` | PRD, architecture overview, ADRs, handoff notes |
+| `docs/` | PRD, architecture overview and report, ADRs, handoff notes |
 | `specs/` | Spec Driven Development, one folder per feature |
 
 ## Author
 
-Built by **Francisco Javier González Fernández** (Gonzalez Fernandez Snowball Effect, Switzerland).
+Built by **Francisco Javier González Fernández** (Gonzalez Fernandez Snowball Effect, Switzerland): product, architecture and engineering, with Claude Code as the implementation team.
