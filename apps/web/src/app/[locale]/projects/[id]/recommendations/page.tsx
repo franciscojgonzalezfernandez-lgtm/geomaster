@@ -9,6 +9,7 @@ import { requireSession } from "@/lib/session";
 
 import { BackLink, ProjectFrame } from "../project-frame";
 import { RecommendationCard } from "./card";
+import { RecFilterBar } from "./rec-filters";
 
 type Core = Awaited<ReturnType<typeof coreFor>>;
 type Lang = "en" | "de" | "fr" | "es";
@@ -37,12 +38,11 @@ async function Recommendations({
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const locale = await currentLocale();
   const session = await requireSession(locale, `/projects/${id}/recommendations`);
-  const [t, tProject, tLang, tEngine, tFilters] = await Promise.all([
+  const [t, tProject, tLang, tEngine] = await Promise.all([
     getTranslations("Recommendations"),
     getTranslations("Project"),
     getTranslations("Languages"),
     getTranslations("Engines"),
-    getTranslations("Filters"),
   ]);
   const core = await coreFor(session);
   const [project, scans] = await Promise.all([
@@ -69,48 +69,16 @@ async function Recommendations({
 
   return (
     <ProjectFrame locale={locale} project={project.data} scans={scans.data} current="recommendations">
-      <form method="get" className="flex flex-wrap items-end gap-3" aria-label={tFilters("label")}>
-        <Select name="status" label={t("filterStatus")} value={filters.status} all={t("filterAll")}
-          options={STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) }))} />
-        {languages.length > 1 && (
-          <Select name="locale" label={tFilters("language")} value={filters.locale} all={tFilters("all")}
-            options={languages.map((l) => ({ value: l, label: tLang(l) }))} />
-        )}
-        <Select name="engine" label={tFilters("engine")} value={filters.engine} all={tFilters("all")}
-          options={(["openai", "gemini", "claude"] as const).map((e) => ({ value: e, label: tEngine(e) }))} />
-        <button type="submit" className={ui.buttonSecondary}>
-          {t("apply")}
-        </button>
-      </form>
+      <RecFilterBar
+        filters={filters}
+        statuses={STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) }))}
+        languages={languages.map((l) => ({ value: l, label: tLang(l) }))}
+        engines={(["openai", "gemini", "claude"] as const).map((e) => ({ value: e, label: tEngine(e) }))}
+      />
       <Suspense key={JSON.stringify(filters)} fallback={<p role="status" className={`${ui.card} ${ui.muted}`}>{tProject("loading")}</p>}>
         <List core={core} locale={locale} projectId={id} filters={filters} />
       </Suspense>
     </ProjectFrame>
-  );
-}
-
-function Select({ name, label, value, all, options }: {
-  name: string;
-  label: string;
-  value?: string;
-  all: string;
-  options: { value: string; label: string }[];
-}) {
-  const id = `rec-${name}`;
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs text-fg-3">
-        {label}
-      </label>
-      <select id={id} name={name} defaultValue={value ?? ""} className={`${ui.input} py-1 text-sm`}>
-        <option value="">{all}</option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </div>
   );
 }
 

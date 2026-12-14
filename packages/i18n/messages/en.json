@@ -465,7 +465,6 @@
     "hiddenByPlan": "{count, plural, one {# more recommendation is available on a paid plan.} other {# more recommendations are available on a paid plan.}}",
     "filterStatus": "Status",
     "filterAll": "All active",
-    "apply": "Apply",
     "status": {
       "open": "Open",
       "in_progress": "In progress",
@@ -479,9 +478,6 @@
       "p2": "Priority 2",
       "p3": "Priority 3"
     },
-    "impact": "Impact: {level}",
-    "effort": "Effort: {level}",
-    "confidence": "Confidence: {level}",
     "level": {
       "low": "low",
       "medium": "medium",
@@ -502,8 +498,10 @@
     "affectedRow": "names you in {hits} of {answers}",
     "seeAnswers": "See answers",
     "citedDomains": "Sources cited in these answers",
-    "statusLabel": "Status",
-    "save": "Update status",
+    "impactWord": "Impact",
+    "effortWord": "Effort",
+    "confidenceWord": "Confidence",
+    "moveTo": "Move to",
     "saved": "Status updated.",
     "errorTransition": "This status change is not possible any more. Reload the page.",
     "errorPlan": "Marking actions done and verifying them is part of the paid plans.",

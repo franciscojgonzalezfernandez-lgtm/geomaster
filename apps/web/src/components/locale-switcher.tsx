@@ -4,6 +4,7 @@ import { useRouter as useNextRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 
+import { Select } from "@/components/ui/select";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { setInterfaceLocale } from "@/lib/locale-action";
@@ -32,18 +33,15 @@ export function LocaleSwitcher({ paths }: { paths?: Record<AppLocale, string> } 
   }
 
   return (
-    <select
-        aria-label={t("language")}
-        value={locale}
-        disabled={pending}
-        onChange={(e) => onChange(e.target.value as AppLocale)}
-        className="rounded-sm border border-line-2 bg-panel px-2 py-1.5 text-sm text-fg"
-      >
-        {routing.locales.map((l) => (
-          <option key={l} value={l} lang={l}>
-            {endonym(l)}
-          </option>
-        ))}
-    </select>
+    <Select
+      hideLabel
+      size="sm"
+      align="end"
+      label={t("language")}
+      value={locale}
+      disabled={pending}
+      options={routing.locales.map((l) => ({ value: l, label: endonym(l), lang: l }))}
+      onChange={(v) => onChange(v as AppLocale)}
+    />
   );
 }

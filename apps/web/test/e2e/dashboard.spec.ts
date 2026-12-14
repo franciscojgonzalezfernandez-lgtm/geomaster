@@ -134,16 +134,16 @@ test("seeded recommendation: Opportunities, detail, status change, axe (recommen
   await expect(page.getByRole("link", { name: "See answers" }).first()).toHaveAttribute("href", /\/answers\?promptId=.+&engine=openai&locale=en$/);
   await checkA11y(page);
 
-  // Status is a text control, not colour only (REQ-21, REQ-23).
+  // Status is a text control, not colour only (REQ-21, REQ-23): one click on the target status.
   const card = page.getByRole("article").filter({ hasText: rec.title });
-  await card.getByRole("combobox", { name: "Status", exact: true }).selectOption({ label: "In progress" });
-  await card.getByRole("button", { name: "Update status" }).click();
+  await card.getByRole("group", { name: "Move to" }).getByRole("button", { name: "In progress" }).click();
   await expect(page.getByText("Status updated.")).toBeVisible();
 
-  // The list, filtered by the new status, shows it in the rail view.
+  // The list, filtered by the new status, shows it in the rail view; the filter applies on change.
   await page.getByRole("link", { name: "Recommendations", exact: true }).click();
-  await page.getByRole("form", { name: "Filters" }).getByRole("combobox", { name: "Status", exact: true }).selectOption({ label: "In progress" });
-  await page.getByRole("button", { name: "Apply" }).click();
+  await page.getByRole("form", { name: "Filters" }).getByRole("combobox", { name: "Status", exact: true }).click();
+  await page.getByRole("option", { name: "In progress" }).click();
+  await expect(page).toHaveURL(/status=in_progress/);
   await expect(page.getByRole("link", { name: rec.title })).toBeVisible();
   await checkA11y(page);
 });

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 
-import { ui } from "@/components/ui/styles";
+import { Select } from "@/components/ui/select";
 import { ENGINES, filterSearch, PERIODS, type Filters } from "@/lib/filters";
 import { TOPICS } from "@/lib/scan-errors";
 
@@ -80,22 +80,5 @@ export function FilterBar({ filters, languages, engineNames, showPeriod = true }
         />
       )}
     </form>
-  );
-}
-
-function Select({ id, label, value, options, onChange }: { id: string; label: string; value: string; options: Option[]; onChange: (v: string) => void }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={ui.input}>
-        {options.map((o) => (
-          <option key={o.value || "all"} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </div>
   );
 }

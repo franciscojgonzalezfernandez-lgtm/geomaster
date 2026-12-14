@@ -97,7 +97,8 @@ test("project page: prompts, localized scan refusal (scan-engine T13) and brands
 
   await page.getByLabel("Prompt", { exact: true }).fill("Best snowboard school in Flumserberg?");
   // The filter bar above also has a "Topic" select; target the prompt form's own.
-  await page.locator("#prompt-topic").selectOption("comparison");
+  await page.locator("#prompt-topic").click();
+  await page.getByRole("option", { name: "Comparison" }).click();
   await page.getByRole("button", { name: "Add prompt" }).click();
   await expect(page.getByRole("heading", { level: 3, name: "Comparison" })).toBeVisible();
   await expect(page.getByText("Best snowboard school in Flumserberg?")).toBeVisible();
@@ -141,7 +142,11 @@ test("new users start in their sign-in language; the switcher persists it (REQ-1
   await expect(page.getByRole("heading", { level: 1, name: "Projekte" })).toBeVisible();
   expect(await interfaceLocale(email)).toBe("de");
 
-  await page.getByLabel("Sprache der Oberfläche").selectOption("fr");
+  // Keyboard path of the select: open, type ahead to "Français", choose.
+  await page.getByRole("combobox", { name: "Sprache der Oberfläche" }).focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("fr");
+  await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/fr\/projects$/);
   await expect(page.getByRole("heading", { level: 1, name: "Projets" })).toBeVisible();
   await expect.poll(() => interfaceLocale(email)).toBe("fr");

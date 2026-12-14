@@ -47,6 +47,7 @@ answer is a dot you can count.
 - REQ-19: WHEN a visitor scrolls down a public page, THE SYSTEM SHALL slide the header out of view, and WHEN they scroll up, reach the top or move keyboard focus into the header, THE SYSTEM SHALL bring it back. WHILE `prefers-reduced-motion: reduce` is set, THE SYSTEM SHALL keep the header in view.
 - REQ-20: WHEN a button is hovered or receives keyboard focus, THE SYSTEM SHALL fill it from below with a token colour whose label contrast stays at least 4.5:1; disabled buttons SHALL NOT react.
 - REQ-21: THE SYSTEM SHALL show FAQ answers in native disclosures that work without JavaScript and keep the full answer text in the served HTML.
+- REQ-23: THE SYSTEM SHALL make signed-in product screens readable at a glance: levels (priority, impact, effort, confidence, sentiment) as a meter or badge whose colour follows its meaning and which also carries a shape or word (REQ-4), languages and engines as compact tags, cards ordered and striped by how much they matter, and counts as an icon with a number; the full wording SHALL stay available to assistive technology and on hover. Choices SHALL use the product's own `Select` (ARIA select-only combobox with arrows, Home/End, type-ahead, Enter/Space, Escape), not the browser's menu, and SHALL apply on change wherever no other input is pending.
 
 ### Language
 - REQ-18: THE SYSTEM SHALL take every user-facing string of these components from `packages/i18n` in EN, DE, FR and ES; numbers, percentages and dates SHALL be formatted per locale.

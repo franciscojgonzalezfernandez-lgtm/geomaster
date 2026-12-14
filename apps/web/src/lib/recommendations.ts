@@ -84,3 +84,35 @@ export function statusProblem(status: number | undefined): "errorTransition" | "
   if (status === 403) return "errorPlan";
   return "errorGeneric";
 }
+
+type Tone = "good" | "warn" | "bad" | "you" | "neutral";
+type Level = "low" | "medium" | "high";
+
+/**
+ * Colour by meaning, not by size (web-design REQ-23): high impact and high confidence are good,
+ * high effort is not.
+ */
+export function levelTone(kind: "impact" | "effort" | "confidence", level: Level): Tone {
+  if (level === "medium") return "warn";
+  if (kind === "effort") return level === "low" ? "good" : "bad";
+  if (kind === "impact") return level === "high" ? "good" : "neutral";
+  return level === "high" ? "good" : "bad";
+}
+
+export function priorityTone(label: string | undefined): Tone {
+  return label === "p1" ? "bad" : label === "p2" ? "warn" : "neutral";
+}
+
+export function statusTone(status: RecStatus): Tone {
+  switch (status) {
+    case "in_progress":
+      return "you";
+    case "done":
+    case "verified":
+      return "good";
+    case "no_impact":
+      return "warn";
+    default:
+      return "neutral";
+  }
+}

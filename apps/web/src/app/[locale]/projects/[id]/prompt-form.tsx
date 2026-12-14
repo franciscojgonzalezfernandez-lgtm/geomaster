@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 
+import { Select } from "@/components/ui/select";
 import { ui } from "@/components/ui/styles";
 import { TOPICS, type AddPromptState } from "@/lib/scan-errors";
 
@@ -47,30 +48,20 @@ export function PromptForm({ action, languages, defaultLanguage }: Props) {
         />
       </div>
       <div className="flex flex-wrap gap-4">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="prompt-locale" className="text-sm font-medium">
-            {t("promptLanguage")}
-          </label>
-          <select id="prompt-locale" name="locale" defaultValue={state.values?.locale ?? defaultLanguage} className={field}>
-            {languages.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="prompt-topic" className="text-sm font-medium">
-            {t("promptTopic")}
-          </label>
-          <select id="prompt-topic" name="topic" defaultValue={state.values?.topic ?? TOPICS[0]} className={field}>
-            {TOPICS.map((topic) => (
-              <option key={topic} value={topic}>
-                {t(`topics.${topic}`)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          id="prompt-locale"
+          name="locale"
+          label={t("promptLanguage")}
+          value={state.values?.locale ?? defaultLanguage}
+          options={languages.map((l) => ({ value: l.code, label: l.name }))}
+        />
+        <Select
+          id="prompt-topic"
+          name="topic"
+          label={t("promptTopic")}
+          value={state.values?.topic ?? TOPICS[0]}
+          options={TOPICS.map((topic) => ({ value: topic, label: t(`topics.${topic}`) }))}
+        />
       </div>
       <div>
         <button
