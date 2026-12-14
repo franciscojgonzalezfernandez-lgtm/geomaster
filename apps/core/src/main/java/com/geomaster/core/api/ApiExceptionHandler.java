@@ -1,5 +1,6 @@
 package com.geomaster.core.api;
 
+import com.geomaster.core.accounts.ActiveSubscriptionException;
 import com.geomaster.core.onboarding.SuggestionsUnavailableException;
 import com.geomaster.core.plans.PlanLimitExceededException;
 import com.geomaster.core.recommendations.RecommendationTransitionException;
@@ -21,6 +22,13 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ForbiddenException.class)
     ProblemDetail forbidden(ForbiddenException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
+    @ExceptionHandler(ActiveSubscriptionException.class)
+    ProblemDetail activeSubscription(ActiveSubscriptionException e) {
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+        p.setProperty("reason", "active_subscription");
+        return p;
     }
 
     @ExceptionHandler(InvalidInputException.class)

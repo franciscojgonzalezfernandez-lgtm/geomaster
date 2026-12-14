@@ -95,6 +95,9 @@ portal_args=(
   -d "features[subscription_update][enabled]=true"
   -d "features[subscription_update][default_allowed_updates][]=price"
   -d "features[subscription_update][proration_behavior]=create_prorations"
+  # Cheaper plan or yearly to monthly: at period end, as the cancellation policy says.
+  -d "features[subscription_update][schedule_at_period_end][conditions][0][type]=decreasing_item_amount"
+  -d "features[subscription_update][schedule_at_period_end][conditions][1][type]=shortening_interval"
   -d "metadata[catalog]=geomaster"
 )
 i=0

@@ -8,6 +8,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.time.Instant;
 import java.util.UUID;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -60,6 +61,20 @@ class BillingApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.planId").value("pro"))
                 .andExpect(jsonPath("$.subscription.status").value("active"))
                 .andExpect(jsonPath("$.subscription.billingInterval").value("month"));
+    }
+
+    @Test
+    void anAccountWhoseSubscriptionWouldRenewCannotBeDeleted() throws Exception {
+        Session s = signIn();
+        apply(s, snapshot(s, evt(), T0, "sub_del", "active", "pro")).andExpect(status().isOk());
+        mvc.perform(delete("/v1/account").header("Authorization", s.token()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.reason").value("active_subscription"));
+
+        // Cancelled at period end: nothing more will be charged, so the owner may leave now.
+        apply(s, snapshot(s, evt(), T0.plusSeconds(10), "sub_del", "active", "pro")
+                .replace("\"cancelAtPeriodEnd\":false", "\"cancelAtPeriodEnd\":true")).andExpect(status().isOk());
+        mvc.perform(delete("/v1/account").header("Authorization", s.token())).andExpect(status().isNoContent());
     }
 
     @Test

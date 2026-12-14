@@ -71,13 +71,19 @@ public class AccountService {
                 .orElseThrow(() -> new NotFoundException("account"));
     }
 
-    /** Delete the current account and all its data (REQ-18). Only an owner may do it. */
+    /**
+     * Delete the current account and all its data (REQ-18). Only an owner may do it, and not while
+     * a subscription would renew: deleting the mirror does not stop Stripe (billing REQ-29).
+     */
     @Transactional
     public void deleteCurrentAccount() {
         Account account = accounts.lockForMember(TenantContext.accountId(), TenantContext.userId())
                 .orElseThrow(() -> new NotFoundException("account"));
         if (!accounts.isOwner(account.id(), TenantContext.userId())) {
             throw new ForbiddenException("only an account owner can delete the account");
+        }
+        if (accounts.hasRenewingSubscription(account.id())) {
+            throw new ActiveSubscriptionException();
         }
         accounts.delete(account.id());
     }

@@ -3,6 +3,6 @@ export const LEGAL_PAGES = ["terms", "privacy", "impressum", "cancellation"] as 
 export type LegalPage = (typeof LEGAL_PAGES)[number];
 
 /** Date of the last change to the legal texts (ISO). Bump it with every edit. */
-export const LEGAL_UPDATED = "2026-12-07";
+export const LEGAL_UPDATED = "2026-12-14";
 
 export const isLegalPage = (value: string): value is LegalPage => (LEGAL_PAGES as readonly string[]).includes(value);

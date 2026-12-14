@@ -71,7 +71,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       success_url: `${base}/${locale}/settings/billing?checkout=success`,
       cancel_url: pricing,
     },
-    { idempotencyKey: `checkout:${accountId}:${price.id}:${minute}` },
+    // Stripe rejects a reused key whose parameters changed, so everything that can vary is in it.
+    { idempotencyKey: ["checkout", accountId, price.id, locale, earlyBird ?? "-", customer ?? "-", minute].join(":") },
   );
   return NextResponse.redirect(checkout.url ?? pricing, 303);
 }

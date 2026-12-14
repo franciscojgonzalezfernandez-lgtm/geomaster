@@ -341,6 +341,8 @@ pnpm dev        # web and core in development mode
 
 Other commands: `pnpm lint` · `pnpm typecheck` · `pnpm test` · `./gradlew :core:build` · `./gradlew :core:bootRun`.
 
+Test payments: put your Stripe **test** key (`sk_test_…`) in `.env`, then run `scripts/stripe-dev.sh` next to `pnpm dev` and pay with card `4242 4242 4242 4242`. Live keys work only in Vercel production.
+
 LLM engines stay disabled locally until you set their key and enable flag (`OPENAI_ENABLED`, `GEMINI_ENABLED`, `CLAUDE_ENABLED`, `EXTRACTOR_ENABLED`).
 
 ## Repository map

@@ -51,6 +51,9 @@ Traces to: FR-BIL-01, FR-BIL-02, FR-BIL-03, FR-BIL-04, FR-ACC-03, NFR-05, NFR-08
 - REQ-23: Stripe secret and webhook keys SHALL live only in server environment variables; test and live mode SHALL differ only by environment, never by code.
 - REQ-24: The Stripe catalog (products, prices, coupon, promotion code, portal configuration) SHALL be created by an idempotent script from `plans.json`, the same for test and live mode.
 - REQ-25: IF the terms of service, privacy policy or Impressum pages do not exist, THEN live-mode checkout SHALL NOT be enabled.
+- REQ-27: THE SYSTEM SHALL accept only a live-mode Stripe key in Vercel production and only a test-mode key everywhere else; IF the key does not match, THEN billing SHALL stay off.
+- REQ-28: A developer SHALL be able to test the whole payment flow locally in Stripe test mode with one script, without handling secrets by hand.
+- REQ-29: IF an account has a subscription that would renew, THEN THE SYSTEM SHALL refuse to delete the account until the subscription is cancelled.
 - REQ-26 (FR-BIL-04): WHILE an account is on Premium, THE SYSTEM SHALL show a link to book the monthly 90-minute consulting session.
 
 ## Out of scope

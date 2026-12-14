@@ -35,6 +35,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProblemDetail"
           description: Not a member of the token's account
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: A subscription would still renew; cancel it first
       summary: Delete the current account and all of its data
       tags:
       - accounts-controller

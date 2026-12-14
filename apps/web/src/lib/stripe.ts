@@ -3,20 +3,25 @@ import "server-only";
 import { billing, lookupKey, type BillingInterval, type Currency, type PaidPlanId } from "@geomaster/plans";
 import Stripe from "stripe";
 
+import { stripeKeyProblem } from "./stripe-key";
+
 let client: Stripe | null = null;
 
-/** Server-only Stripe client (REQ-23). Test or live mode is decided by the key alone. */
+/** Server-only Stripe client (REQ-23). The key decides test or live mode; REQ-27 ties it to the environment. */
 export function stripe(): Stripe {
   if (!client) {
-    const key = process.env.STRIPE_SECRET_KEY;
-    if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
-    client = new Stripe(key, { appInfo: { name: "GEOMASTER", url: "https://geo-masterizer.com" } });
+    const problem = stripeKeyProblem(process.env.STRIPE_SECRET_KEY, process.env.VERCEL_ENV);
+    if (problem) throw new Error(problem);
+    client = new Stripe(process.env.STRIPE_SECRET_KEY!, { appInfo: { name: "GEOMASTER", url: "https://geo-masterizer.com" } });
   }
   return client;
 }
 
 export function billingEnabled(): boolean {
-  return Boolean(process.env.STRIPE_SECRET_KEY);
+  if (!process.env.STRIPE_SECRET_KEY) return false;
+  const problem = stripeKeyProblem(process.env.STRIPE_SECRET_KEY, process.env.VERCEL_ENV);
+  if (problem) console.error(`stripe: billing is off, ${problem}`);
+  return !problem;
 }
 
 /** Stripe price for a plan, interval and currency, found by lookup key (price ids never live in the repo). */
