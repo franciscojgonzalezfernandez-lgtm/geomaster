@@ -9,11 +9,8 @@
     { "id": "enterprise", "selfServe": false, "priceChfMonthly": null, "domains": null, "prompts": null, "engines": 3, "languages": 4, "scanFrequency": "weekly", "competitorsPerDomain": null, "artifactsPerMonth": null, "seats": null, "historyMonths": null, "consultingMinutesPerMonth": null, "recommendationsVisible": null, "recommendationVerification": true }
   ],
   "billing": {
-    "$comment": "Self-serve prices and offers (FR-BIL-02, specs/billing). CHF monthly prices are each plan's priceChfMonthly; annual = monthly x annualMonthsCharged. scripts/stripe-catalog.sh builds the Stripe catalog from this block.",
-    "currencies": ["CHF", "EUR"],
-    "defaultCurrencyByLocale": { "en": "CHF", "de": "CHF", "fr": "CHF", "es": "EUR" },
+    "$comment": "Self-serve prices and offers (FR-BIL-02, specs/billing). Prices are set only in CHF (each plan's priceChfMonthly); Stripe converts at checkout. annual = monthly x annualMonthsCharged. scripts/stripe-catalog.sh builds the Stripe catalog from this block.",
     "annualMonthsCharged": 10,
-    "eurMonthly": { "starter": 59, "pro": 169, "premium": 690 },
     "earlyBird": { "couponId": "earlybird-40-6m", "percentOff": 40, "durationMonths": 6, "maxRedemptions": 20, "promotionCode": "EARLYBIRD", "open": true },
     "consultingBookingUrl": null
   }

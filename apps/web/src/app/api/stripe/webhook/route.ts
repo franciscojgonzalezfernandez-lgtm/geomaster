@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
         status: subscription.status,
         planId: parsed.planId,
         billingInterval: parsed.interval,
-        currency: parsed.currency.toLowerCase(),
+        currency: subscription.currency,
         currentPeriodEnd: periodEnd ? new Date(periodEnd * 1000).toISOString() : undefined,
         cancelAtPeriodEnd: subscription.cancel_at_period_end,
       },

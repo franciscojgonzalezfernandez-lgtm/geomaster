@@ -11,3 +11,4 @@
 - [x] T9 — Legal pages: terms, privacy, Impressum, cancellation policy in 4 languages, drafted for the owner's review (REQ-25)
 - [ ] T10 — Go live: live catalog, live webhook, Vercel production keys (owner), smoke test (REQ-25)
 - [x] T11 — Before live keys: key/environment guard, local payment testing script, webhook retries on any core rejection but 422, portal downgrades at period end, no deletion with a renewing subscription, legal texts match the product (REQ-16, REQ-20, REQ-25, REQ-27..29)
+- [x] T12 — CHF-only prices, charged in the local currency at checkout (Adaptive Pricing); EUR prices archived; `scripts/set-stripe-live-keys.sh` for the owner (REQ-3, REQ-8, REQ-23, REQ-30)

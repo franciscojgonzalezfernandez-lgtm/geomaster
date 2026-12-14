@@ -1,14 +1,12 @@
 import {
   annualMonthsFree,
   billing,
-  defaultCurrency,
   earlyBirdPrice,
   getPlan,
   monthlyPrice,
   paidPlans,
   priceFor,
   type BillingInterval,
-  type Currency,
   type PaidPlanId,
   type Plan,
 } from "@geomaster/plans";
@@ -41,20 +39,12 @@ type RowKey =
   | "seats"
   | "consulting";
 
-/** Which price block shows for the checked interval and currency (literal class names so Tailwind sees them). */
-const SHOW: Record<`${BillingInterval}-${Currency}`, string> = {
-  "month-CHF":
-    "hidden group-has-[#iv-month:checked]/p:group-has-[#cur-CHF:checked]/p:block",
-  "month-EUR":
-    "hidden group-has-[#iv-month:checked]/p:group-has-[#cur-EUR:checked]/p:block",
-  "year-CHF":
-    "hidden group-has-[#iv-year:checked]/p:group-has-[#cur-CHF:checked]/p:block",
-  "year-EUR":
-    "hidden group-has-[#iv-year:checked]/p:group-has-[#cur-EUR:checked]/p:block",
+/** Which price block shows for the checked interval (literal class names so Tailwind sees them). */
+const SHOW: Record<BillingInterval, string> = {
+  month: "hidden group-has-[#iv-month:checked]/p:block",
+  year: "hidden group-has-[#iv-year:checked]/p:block",
 };
-const VARIANTS = (["month", "year"] as const).flatMap((interval) =>
-  billing.currencies.map((currency) => ({ interval, currency })),
-);
+const INTERVALS = ["month", "year"] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale, format] = await Promise.all([
@@ -62,14 +52,9 @@ export async function generateMetadata(): Promise<Metadata> {
     currentLocale(),
     getFormatter(),
   ]);
-  const currency = defaultCurrency(locale);
   const from = paidPlans()[0];
   const description = t("metaDescription", {
-    price: money(
-      format,
-      monthlyPrice(from.id as PaidPlanId, currency),
-      currency,
-    ),
+    price: money(format, monthlyPrice(from.id as PaidPlanId)),
   });
   return {
     title: t("metaTitle"),
@@ -88,18 +73,18 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Formatter = Awaited<ReturnType<typeof getFormatter>>;
 
-/** Whole amounts without decimals, early-bird amounts with cents. */
-function money(format: Formatter, amount: number, currency: Currency): string {
+/** CHF amounts: whole ones without decimals, early-bird ones with cents. */
+function money(format: Formatter, amount: number): string {
   const digits = Number.isInteger(amount) ? 0 : 2;
   return format.number(amount, {
     style: "currency",
-    currency,
+    currency: "CHF",
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
 }
 
-/** Product + Offer per paid plan in both currencies, monthly and yearly, and the FAQ (REQ-5). */
+/** Product + Offer per paid plan in CHF, monthly and yearly, and the FAQ (REQ-5). */
 function pricingJsonLd(
   locale: string,
   faq: { q: string; a: string }[],
@@ -108,21 +93,19 @@ function pricingJsonLd(
   const org = organization(base);
   const products = paidPlans().map((plan) => {
     const id = plan.id as PaidPlanId;
-    const offers = billing.currencies.flatMap((currency) =>
-      (["month", "year"] as const).map((interval) => ({
-        "@type": "Offer",
-        price: priceFor(id, currency, interval),
-        priceCurrency: currency,
-        url: `${base}/${locale}/pricing`,
-        priceSpecification: {
-          "@type": "UnitPriceSpecification",
-          price: priceFor(id, currency, interval),
-          priceCurrency: currency,
-          valueAddedTaxIncluded: false,
-          unitCode: interval === "year" ? "ANN" : "MON",
-        },
-      })),
-    );
+    const offers = INTERVALS.map((interval) => ({
+      "@type": "Offer",
+      price: priceFor(id, interval),
+      priceCurrency: "CHF",
+      url: `${base}/${locale}/pricing`,
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: priceFor(id, interval),
+        priceCurrency: "CHF",
+        valueAddedTaxIncluded: false,
+        unitCode: interval === "year" ? "ANN" : "MON",
+      },
+    }));
     return {
       "@type": "Product",
       name: `${SITE_NAME} ${plan.id}`,
@@ -149,7 +132,6 @@ export default async function PricingPage() {
     getFormatter(),
     currentLocale(),
   ]);
-  const initialCurrency = defaultCurrency(locale);
   const earlyBird = billing.earlyBird;
   const free = getPlan("free");
   const enterprise = getPlan("enterprise");
@@ -286,21 +268,8 @@ export default async function PricingPage() {
               <span className="text-sm font-semibold text-good">
                 {t("yearlySave", { months: annualMonthsFree() })}
               </span>
-              <fieldset className="flex gap-1 rounded-md border border-line-2 bg-panel p-1 sm:ml-auto">
-                <legend className="sr-only">{t("currencyLabel")}</legend>
-                {billing.currencies.map((c) => (
-                  <span key={c} className="contents">
-                    {option(
-                      `cur-${c}`,
-                      "currency",
-                      c,
-                      c,
-                      c === initialCurrency,
-                    )}
-                  </span>
-                ))}
-              </fieldset>
             </div>
+            <p className="max-w-[40em] text-sm text-fg-2">{t("currencyNote")}</p>
 
             {earlyBird.open && (
               <p className="rounded-md border border-you bg-panel px-4 py-3 text-sm text-fg">
@@ -345,21 +314,17 @@ export default async function PricingPage() {
                   <div className="sm:min-h-[7.5rem]">
                     {isFree ? (
                       <p className="font-display text-4xl font-bold whitespace-nowrap">
-                        {money(format, 0, initialCurrency)}
+                        {money(format, 0)}
                       </p>
                     ) : (
-                      VARIANTS.map(({ interval, currency }) => (
+                      INTERVALS.map((interval) => (
                         <div
-                          key={`${interval}-${currency}`}
-                          className={SHOW[`${interval}-${currency}`]}
+                          key={interval}
+                          className={SHOW[interval]}
                         >
                           <p className="flex items-baseline gap-1.5">
                             <span className="font-display text-4xl font-bold whitespace-nowrap">
-                              {money(
-                                format,
-                                priceFor(id, currency, interval),
-                                currency,
-                              )}
+                              {money(format, priceFor(id, interval))}
                             </span>
                             <span className="text-sm text-fg-3">
                               {interval === "year"
@@ -373,9 +338,8 @@ export default async function PricingPage() {
                                 amount: money(
                                   format,
                                   Math.round(
-                                    (priceFor(id, currency, "year") / 12) * 100,
+                                    (priceFor(id, "year") / 12) * 100,
                                   ) / 100,
-                                  currency,
                                 ),
                               })}
                             </p>
@@ -385,8 +349,7 @@ export default async function PricingPage() {
                               {t("earlyBirdPrice", {
                                 amount: money(
                                   format,
-                                  earlyBirdPrice(id, currency, interval),
-                                  currency,
+                                  earlyBirdPrice(id, interval),
                                 ),
                                 months: earlyBird.durationMonths,
                               })}
@@ -404,7 +367,7 @@ export default async function PricingPage() {
                       {t("ctaFree")}
                     </Link>
                   ) : (
-                    // Submits the plan with the chosen interval and currency to checkout, which signs the visitor in first if needed (REQ-7).
+                    // Submits the plan with the chosen interval to checkout, which signs the visitor in first if needed (REQ-7).
                     <button
                       type="submit"
                       name="plan"

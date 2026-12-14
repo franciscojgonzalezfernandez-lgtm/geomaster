@@ -6,7 +6,7 @@ Traces to: FR-BIL-01, FR-BIL-02, FR-BIL-03, FR-BIL-04, FR-ACC-03, NFR-05, NFR-08
 
 - As a visitor, I want a pricing page in my language that compares the plans so that I can pick one without talking to anyone.
 - As an account owner, I want to subscribe, switch plan or interval, update my card and cancel by myself so that billing never needs a support email.
-- As a Swiss customer I want to pay in CHF; as an EU customer I want to pay in EUR, monthly or yearly.
+- As a Swiss customer I want to pay in CHF; as an EU customer I want to pay in EUR at the value of the CHF price, monthly or yearly.
 - As one of the first 20 customers, I want the early-bird discount applied without hunting for a code.
 - As the owner of GEOMASTER, I want plan changes in Stripe to reach the product reliably so that nobody keeps a paid plan they stopped paying for, or loses one they pay for.
 
@@ -15,20 +15,21 @@ Traces to: FR-BIL-01, FR-BIL-02, FR-BIL-03, FR-BIL-04, FR-ACC-03, NFR-05, NFR-08
 ### Pricing page
 
 - REQ-1: THE SYSTEM SHALL serve a public pricing page at `/{locale}/pricing` for EN, DE, FR and ES that lists every self-serve plan and the Enterprise plan, with every limit and price read from `packages/plans/plans.json`.
-- REQ-2: THE SYSTEM SHALL let the visitor switch between monthly and annual billing and between CHF and EUR with plain links (no client JavaScript needed); annual shows the yearly total and the months saved.
-- REQ-3: WHEN no currency is chosen, THE SYSTEM SHALL show CHF for EN, DE and FR and EUR for ES.
+- REQ-2: THE SYSTEM SHALL let the visitor switch between monthly and annual billing (no client JavaScript needed); annual shows the yearly total and the months saved.
+- REQ-3: THE SYSTEM SHALL set and show every price in CHF, in all languages, and say that checkout can charge the local currency.
 - REQ-4: WHILE the early-bird offer is open, THE SYSTEM SHALL show the discounted price for its duration next to the regular price, and the number of months it lasts.
-- REQ-5: THE SYSTEM SHALL publish JSON-LD `Product` + `Offer` nodes for each self-serve paid plan in both currencies, hreflang alternates, and a canonical URL without query parameters.
+- REQ-5: THE SYSTEM SHALL publish JSON-LD `Product` + `Offer` nodes for each self-serve paid plan in CHF, hreflang alternates, and a canonical URL without query parameters.
 - REQ-6: THE SYSTEM SHALL list the pricing page in the sitemap, `llms.txt`, the site header and the footer, and keep Lighthouse ≥ 90 in all four categories on mobile and desktop.
-- REQ-7: WHEN a signed-out visitor picks a paid plan, THE SYSTEM SHALL send them to sign in and then straight to checkout for that plan, interval and currency. WHEN they pick Free, THE SYSTEM SHALL send them to sign up. WHEN they pick Enterprise, THE SYSTEM SHALL open a contact email.
+- REQ-7: WHEN a signed-out visitor picks a paid plan, THE SYSTEM SHALL send them to sign in and then straight to checkout for that plan and interval. WHEN they pick Free, THE SYSTEM SHALL send them to sign up. WHEN they pick Enterprise, THE SYSTEM SHALL open a contact email.
 
 ### Checkout
 
-- REQ-8: WHEN an account owner picks a paid plan, THE SYSTEM SHALL open a Stripe Checkout session in subscription mode for the price with that plan, interval and currency, in the interface language, reusing the account's Stripe customer if one exists.
+- REQ-8: WHEN an account owner picks a paid plan, THE SYSTEM SHALL open a Stripe Checkout session in subscription mode for the price with that plan and interval, in the interface language, reusing the account's Stripe customer if one exists.
 - REQ-9: Checkout SHALL collect the billing address and tax ID, compute tax with Stripe Tax, and accept promotion codes.
 - REQ-10: WHILE the early-bird coupon has redemptions left, THE SYSTEM SHALL apply it automatically at checkout (−40 % for 6 months, first 20 customers).
 - REQ-11: IF the account already has an active subscription, THEN THE SYSTEM SHALL send the owner to the Customer Portal instead of creating a second subscription.
 - REQ-12: WHEN checkout succeeds, THE SYSTEM SHALL return the owner to the billing page with a confirmation; WHEN it is cancelled, to the pricing page with nothing changed.
+- REQ-30: WHEN the buyer is outside Switzerland, THE SYSTEM SHALL let Stripe charge the CHF price converted to the local currency at the current exchange rate (Adaptive Pricing), so GEOMASTER receives the CHF amount.
 
 ### Plan sync
 
@@ -41,7 +42,7 @@ Traces to: FR-BIL-01, FR-BIL-02, FR-BIL-03, FR-BIL-04, FR-ACC-03, NFR-05, NFR-08
 
 ### Self-service
 
-- REQ-19: THE SYSTEM SHALL show the owner a billing page with the current plan, interval, currency, status, renewal or end date, and a button that opens the Stripe Customer Portal.
+- REQ-19: THE SYSTEM SHALL show the owner a billing page with the current plan, interval, status, renewal or end date, and a button that opens the Stripe Customer Portal.
 - REQ-20: The Customer Portal SHALL let the owner switch between self-serve plans and intervals, update the payment method, see and download invoices, and cancel at period end.
 - REQ-21: WHILE a subscription is `past_due`, THE SYSTEM SHALL show a banner in the app asking the owner to update the payment method.
 - REQ-22: Only members with the `owner` role SHALL start checkout or open the portal.

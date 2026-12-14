@@ -31,7 +31,6 @@ export function getPlan(id: PlanId): Plan {
   return plan;
 }
 
-export type Currency = "CHF" | "EUR";
 export type BillingInterval = "month" | "year";
 export type PaidPlanId = "starter" | "pro" | "premium";
 
@@ -46,10 +45,7 @@ export interface EarlyBird {
 }
 
 export interface Billing {
-  currencies: Currency[];
-  defaultCurrencyByLocale: Record<string, Currency>;
   annualMonthsCharged: number;
-  eurMonthly: Record<PaidPlanId, number>;
   earlyBird: EarlyBird;
   consultingBookingUrl: string | null;
 }
@@ -67,26 +63,16 @@ export function isPaidPlanId(id: string): id is PaidPlanId {
   return (PAID_PLAN_IDS as readonly string[]).includes(id);
 }
 
-export function isCurrency(value: string | undefined): value is Currency {
-  return value === "CHF" || value === "EUR";
-}
-
-/** Currency shown when the visitor has not picked one (REQ-3). */
-export function defaultCurrency(locale: string): Currency {
-  return billing.defaultCurrencyByLocale[locale] ?? "CHF";
-}
-
-/** Monthly list price of a paid plan in a currency. */
-export function monthlyPrice(planId: PaidPlanId, currency: Currency): number {
-  if (currency === "EUR") return billing.eurMonthly[planId];
+/** Monthly list price of a paid plan in CHF, the only currency prices are set in (REQ-3). */
+export function monthlyPrice(planId: PaidPlanId): number {
   const chf = getPlan(planId).priceChfMonthly;
   if (chf === null) throw new Error(`Plan ${planId} has no CHF price`);
   return chf;
 }
 
-/** Price charged per billing interval: annual is monthly x annualMonthsCharged (2 months free). */
-export function priceFor(planId: PaidPlanId, currency: Currency, interval: BillingInterval): number {
-  const monthly = monthlyPrice(planId, currency);
+/** CHF price per billing interval: annual is monthly x annualMonthsCharged (2 months free). */
+export function priceFor(planId: PaidPlanId, interval: BillingInterval): number {
+  const monthly = monthlyPrice(planId);
   return interval === "year" ? monthly * billing.annualMonthsCharged : monthly;
 }
 
@@ -96,25 +82,18 @@ export function annualMonthsFree(): number {
 }
 
 /** Price per interval while the early-bird coupon applies, rounded to cents. */
-export function earlyBirdPrice(planId: PaidPlanId, currency: Currency, interval: BillingInterval): number {
-  const full = priceFor(planId, currency, interval);
+export function earlyBirdPrice(planId: PaidPlanId, interval: BillingInterval): number {
+  const full = priceFor(planId, interval);
   return Math.round(full * (100 - billing.earlyBird.percentOff)) / 100;
 }
 
 /** Stripe price lookup key, e.g. `geomaster_pro_chf_year`. Price ids never live in the repo. */
-export function lookupKey(planId: PaidPlanId, currency: Currency, interval: BillingInterval): string {
-  return `geomaster_${planId}_${currency.toLowerCase()}_${interval}`;
+export function lookupKey(planId: PaidPlanId, interval: BillingInterval): string {
+  return `geomaster_${planId}_chf_${interval}`;
 }
 
 /** Inverse of {@link lookupKey}; `null` for keys that are not ours. */
-export function parseLookupKey(
-  key: string,
-): { planId: PaidPlanId; currency: Currency; interval: BillingInterval } | null {
-  const match = /^geomaster_(starter|pro|premium)_(chf|eur)_(month|year)$/.exec(key);
-  if (!match) return null;
-  return {
-    planId: match[1] as PaidPlanId,
-    currency: match[2].toUpperCase() as Currency,
-    interval: match[3] as BillingInterval,
-  };
+export function parseLookupKey(key: string): { planId: PaidPlanId; interval: BillingInterval } | null {
+  const match = /^geomaster_(starter|pro|premium)_chf_(month|year)$/.exec(key);
+  return match ? { planId: match[1] as PaidPlanId, interval: match[2] as BillingInterval } : null;
 }

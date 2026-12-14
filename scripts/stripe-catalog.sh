@@ -6,8 +6,10 @@
 #   STRIPE_PROJECT=geomaster-live scripts/stripe-catalog.sh --live
 #                                         # live mode, after `stripe login --project-name geomaster-live`
 #
-# Creates, per self-serve paid plan: product geomaster_<plan> and four prices (CHF/EUR x month/year)
-# with lookup keys geomaster_<plan>_<chf|eur>_<month|year>; the early-bird coupon and promotion
+# Creates, per self-serve paid plan: product geomaster_<plan> and two CHF prices (month, year)
+# with lookup keys geomaster_<plan>_chf_<month|year>; Stripe converts to the buyer's currency at
+# checkout (Adaptive Pricing), so active prices in any other currency are archived.
+# Also the early-bird coupon and promotion
 # code; and a Customer Portal configuration. Price ids never go into the repo: code finds prices by
 # lookup key. Needs the Stripe CLI and jq. Uses no secret from the environment.
 set -euo pipefail
@@ -53,22 +55,18 @@ for plan in $(jq -r '.plans[] | select(.selfServe and .priceChfMonthly != null a
   product_ids+=("$product")
 
   chf=$(jq -r --arg p "$plan" '.plans[] | select(.id == $p) | .priceChfMonthly' "$PLANS")
-  eur=$(jq -r --arg p "$plan" '.billing.eurMonthly[$p]' "$PLANS")
-  for currency in chf eur; do
-    monthly=$([ "$currency" = chf ] && echo "$chf" || echo "$eur")
-    for interval in month year; do
-      [ "$interval" = month ] && amount=$(( monthly * 100 ))
-      [ "$interval" = year ] && amount=$(( monthly * 100 * annual ))
-      key="geomaster_${plan}_${currency}_${interval}"
-      current=$(s get /v1/prices -d "lookup_keys[]=$key" -d active=true | jq -r '.data[0] // empty | "\(.unit_amount) \(.currency) \(.recurring.interval) \(.product)"')
-      if [ "$current" = "$amount $currency $interval $product" ]; then
-        continue
-      fi
-      s post /v1/prices -d product="$product" -d currency="$currency" -d unit_amount="$amount" \
-        -d "recurring[interval]=$interval" -d tax_behavior=exclusive -d lookup_key="$key" \
-        -d transfer_lookup_key=true -d "metadata[plan_id]=$plan" >/dev/null
-      echo "price $key = $amount $currency/$interval${current:+ (was: $current)}"
-    done
+  for interval in month year; do
+    [ "$interval" = month ] && amount=$(( chf * 100 ))
+    [ "$interval" = year ] && amount=$(( chf * 100 * annual ))
+    key="geomaster_${plan}_chf_${interval}"
+    current=$(s get /v1/prices -d "lookup_keys[]=$key" -d active=true | jq -r '.data[0] // empty | "\(.unit_amount) \(.currency) \(.recurring.interval) \(.product)"')
+    if [ "$current" = "$amount chf $interval $product" ]; then
+      continue
+    fi
+    s post /v1/prices -d product="$product" -d currency=chf -d unit_amount="$amount" \
+      -d "recurring[interval]=$interval" -d tax_behavior=exclusive -d lookup_key="$key" \
+      -d transfer_lookup_key=true -d "metadata[plan_id]=$plan" >/dev/null
+    echo "price $key = $amount chf/$interval${current:+ (was: $current)}"
   done
 done
 
@@ -108,7 +106,7 @@ portal_args=(
 )
 i=0
 for product in "${product_ids[@]}"; do
-  prices=$(s get /v1/prices -d product="$product" -d active=true -d limit=10 | jq -r '.data[].id')
+  prices=$(s get /v1/prices -d product="$product" -d active=true -d currency=chf -d limit=10 | jq -r '.data[].id')
   portal_args+=(-d "features[subscription_update][products][$i][product]=$product")
   for price in $prices; do
     portal_args+=(-d "features[subscription_update][products][$i][prices][]=$price")
@@ -123,5 +121,13 @@ else
   portal=$(s post /v1/billing_portal/configurations -d default_return_url="https://geo-masterizer.com/en/settings/billing" "${portal_args[@]}" | jq -r '.id')
   echo "created portal configuration $portal"
 fi
+
+# Prices in other currencies, left from before CHF-only pricing: archive them now that the portal no longer offers them.
+for product in "${product_ids[@]}"; do
+  for price in $(s get /v1/prices -d product="$product" -d active=true -d limit=100 | jq -r '.data[] | select(.currency != "chf") | .id'); do
+    s post "/v1/prices/$price" -d active=false >/dev/null
+    echo "archived price $price"
+  done
+done
 
 echo "Catalog in sync."

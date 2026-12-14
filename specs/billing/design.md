@@ -30,30 +30,27 @@ A new root block next to `plans` (core's `Plans` reads only `plans`, so its stri
 
 ```json
 "billing": {
-  "currencies": ["CHF", "EUR"],
-  "defaultCurrencyByLocale": { "en": "CHF", "de": "CHF", "fr": "CHF", "es": "EUR" },
   "annualMonthsCharged": 10,
-  "eurMonthly": { "starter": 59, "pro": 169, "premium": 690 },
   "earlyBird": { "couponId": "earlybird-40-6m", "percentOff": 40, "durationMonths": 6, "maxRedemptions": 20, "promotionCode": "EARLYBIRD", "open": true },
   "consultingBookingUrl": null
 }
 ```
 
-TS helpers: `paidPlans()`, `priceFor(planId, currency, interval)` (annual = monthly × `annualMonthsCharged`), `earlyBirdPrice(...)`, `lookupKey(planId, currency, interval)` → `geomaster_<plan>_<chf|eur>_<month|year>`, `planFromLookupKey(key)`. Stripe price ids are never stored in the repo: lookup keys find them, so test and live use the same code.
+TS helpers: `paidPlans()`, `priceFor(planId, interval)` (annual = monthly × `annualMonthsCharged`), `earlyBirdPrice(...)`, `lookupKey(planId, interval)` → `geomaster_<plan>_chf_<month|year>`, `planFromLookupKey(key)`. Stripe price ids are never stored in the repo: lookup keys find them, so test and live use the same code.
 
-EUR prices start equal to the CHF figures (PRD: "equivalent"); changing them is a one-line edit plus a catalog run.
+Prices exist only in CHF (owner decision, 2026-12-14). Checkout sets `adaptive_pricing[enabled]`: Stripe shows and charges a foreign buyer in their local currency at its current rate, and settles the CHF amount to GEOMASTER. The buyer pays the conversion fee (2 to 4 %, inside the rate), can switch back to CHF, and the local amount can change at each renewal. Stripe objects keep `currency: chf`.
 
 ### `scripts/stripe-catalog.sh`
 
-Idempotent, uses the Stripe CLI (`--project-name geomaster` for the test sandbox, `--live` for live). For each self-serve paid plan: product `geomaster_<plan>` (metadata `plan_id`), and four prices (CHF/EUR × month/year) with lookup keys. A price whose amount changed gets a new price and `transfer_lookup_key=true`. Also the early-bird coupon (`percent_off 40`, `duration repeating`, `duration_in_months 6`, `max_redemptions 20`), promotion code `EARLYBIRD`, and a Customer Portal configuration (plan switch between the three products, both intervals, cancel at period end, invoice history, payment method update). Stripe Tax settings are in "Cost and limits".
+Idempotent, uses the Stripe CLI (`--project-name geomaster` for the test sandbox, `--live` for live). For each self-serve paid plan: product `geomaster_<plan>` (metadata `plan_id`), and two prices (CHF, month and year) with lookup keys. A price whose amount changed gets a new price and `transfer_lookup_key=true`. Also the early-bird coupon (`percent_off 40`, `duration repeating`, `duration_in_months 6`, `max_redemptions 20`), promotion code `EARLYBIRD`, and a Customer Portal configuration (plan switch between the three products, both intervals, cancel at period end, invoice history, payment method update). Stripe Tax settings are in "Cost and limits".
 
 ### Web (`apps/web`)
 
 | Piece | What it does |
 | --- | --- |
-| `app/[locale]/pricing/page.tsx` | Server component; reads `searchParams` `interval` and `currency`; renders plan cards + comparison table; JSON-LD via `lib/seo.ts`; strings under `pricing.*` in `packages/i18n` |
+| `app/[locale]/pricing/page.tsx` | Server component; radio inputs switch the interval without client JavaScript; renders plan cards + comparison table; JSON-LD via `lib/seo.ts`; strings under `pricing.*` in `packages/i18n` |
 | `lib/stripe.ts` | `server-only`; Stripe SDK client from `STRIPE_SECRET_KEY`; `priceByLookupKey` cached per request |
-| `api/billing/checkout/route.ts` | POST form (plan, interval, currency). Requires session and `owner` role. Redirects to Portal if a live subscription exists (REQ-11). Creates Checkout Session: `mode=subscription`, `client_reference_id`=account id, `subscription_data.metadata.account_id`, `customer` or `customer_email`, `locale`, `automatic_tax`, `billing_address_collection=required`, `tax_id_collection`, `discounts` = early-bird coupon when open else `allow_promotion_codes` |
+| `api/billing/checkout/route.ts` | POST form (plan, interval). Requires session and `owner` role. Redirects to Portal if a live subscription exists (REQ-11). Creates Checkout Session: `mode=subscription`, `client_reference_id`=account id, `subscription_data.metadata.account_id`, `customer` or `customer_email`, `locale`, `automatic_tax`, `billing_address_collection=required`, `tax_id_collection`, `discounts` = early-bird coupon when open else `allow_promotion_codes` |
 | `api/billing/portal/route.ts` | POST; owner only; Billing Portal session for the account's customer |
 | `api/stripe/webhook/route.ts` | Node runtime, raw body, `constructEvent` with `STRIPE_WEBHOOK_SECRET`; handles `checkout.session.completed`, `customer.subscription.created/updated/deleted`, `invoice.payment_failed`, `invoice.paid`; re-reads the subscription; calls core; 2xx only after core accepts |
 | `app/[locale]/settings/billing/page.tsx` | Billing page (REQ-19), past-due banner source (REQ-21), Premium booking link (REQ-26) |
@@ -119,7 +116,7 @@ All reads filter by `account_id`. No card data is stored anywhere.
 
 ## Testing strategy
 
-- Unit (web, Vitest): price and lookup-key helpers; currency default per locale; pricing page renders every plan and limit from `plans.json` in 4 locales; JSON-LD offers.
+- Unit (web, Vitest): price and lookup-key helpers; pricing page renders every plan and limit from `plans.json` in 4 locales; JSON-LD offers.
 - Unit (core, JUnit): effective-plan rules (grant › status › free); duplicate and out-of-order events; migration applies on Testcontainers Postgres.
 - Contract: `packages/api-contract` regenerated; CI drift check.
 - Integration (manual, test mode): `stripe listen --forward-to localhost:3000/api/stripe/webhook`, `stripe trigger checkout.session.completed`, test cards (success, 3DS, decline).

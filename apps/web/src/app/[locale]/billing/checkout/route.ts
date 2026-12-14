@@ -1,4 +1,4 @@
-import { defaultCurrency, isCurrency, isPaidPlanId, type BillingInterval } from "@geomaster/plans";
+import { isPaidPlanId, type BillingInterval } from "@geomaster/plans";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { isAppLocale, routing } from "@/i18n/routing";
@@ -20,8 +20,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const base = siteUrl();
   const query = request.nextUrl.searchParams;
   const plan = query.get("plan") ?? "";
-  const currencyParam = query.get("currency") ?? undefined;
-  const currency = isCurrency(currencyParam) ? currencyParam : defaultCurrency(locale);
   const interval: BillingInterval = query.get("interval") === "year" ? "year" : "month";
   const pricing = `${base}/${locale}/pricing`;
 
@@ -31,7 +29,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const session = await getSession();
   if (!session) {
-    const next = `/${locale}/billing/checkout?${new URLSearchParams({ plan, interval, currency })}`;
+    const next = `/${locale}/billing/checkout?${new URLSearchParams({ plan, interval })}`;
     return NextResponse.redirect(`${base}/${locale}/signin?${new URLSearchParams({ next })}`, 303);
   }
 
@@ -52,12 +50,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.redirect(await portalUrl(customer, locale, `${base}/${locale}/settings/billing`), 303);
   }
 
-  const [price, earlyBird] = await Promise.all([priceFor(plan, currency, interval), openEarlyBirdCoupon()]);
+  const [price, earlyBird] = await Promise.all([priceFor(plan, interval), openEarlyBirdCoupon()]);
   const minute = Math.floor(Date.now() / 60_000);
   const checkout = await stripe().checkout.sessions.create(
     {
       mode: "subscription",
       line_items: [{ price: price.id, quantity: 1 }],
+      // Prices are in CHF; Stripe charges the buyer's local currency (EUR in the euro zone) at the day's rate (REQ-30).
+      adaptive_pricing: { enabled: true },
       client_reference_id: accountId,
       metadata: { account_id: accountId },
       subscription_data: { metadata: { account_id: accountId } },
