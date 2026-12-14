@@ -21,24 +21,12 @@ import { ui } from "@/components/ui/styles";
 import { localeAlternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import { currentLocale } from "@/lib/locale";
+import { PLAN_FEATURES } from "@/lib/plan-change";
+import { money, planValue } from "@/lib/plan-text";
 import { jsonLd, openGraphBase, organization, SITE_NAME } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 
 const CONTACT_EMAIL = "hello@geo-masterizer.com";
-
-type RowKey =
-  | "domains"
-  | "prompts"
-  | "engines"
-  | "languages"
-  | "scans"
-  | "competitors"
-  | "history"
-  | "recommendations"
-  | "verification"
-  | "artifacts"
-  | "seats"
-  | "consulting";
 
 /** Which price block shows for the checked interval (literal class names so Tailwind sees them). */
 const SHOW: Record<BillingInterval, string> = {
@@ -70,19 +58,6 @@ export async function generateMetadata(): Promise<Metadata> {
       images: `/${locale}/opengraph-image`,
     },
   };
-}
-
-type Formatter = Awaited<ReturnType<typeof getFormatter>>;
-
-/** CHF amounts: whole ones without decimals, early-bird ones with cents. */
-function money(format: Formatter, amount: number): string {
-  const digits = Number.isInteger(amount) ? 0 : 2;
-  return format.number(amount, {
-    style: "currency",
-    currency: "CHF",
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  });
 }
 
 /** Product + Offer per paid plan in CHF, monthly and yearly, and the FAQ (REQ-5). */
@@ -190,52 +165,6 @@ export default async function PricingPage() {
   );
 
   const cards = [free, ...paid];
-  const limit = (n: number | null, unlimited = t("value.custom")) =>
-    n === null ? unlimited : format.number(n);
-  const rows: { key: RowKey; value: (plan: Plan) => string }[] = [
-    { key: "domains", value: (p) => limit(p.domains) },
-    { key: "prompts", value: (p) => limit(p.prompts) },
-    { key: "engines", value: (p) => format.number(p.engines) },
-    { key: "languages", value: (p) => format.number(p.languages) },
-    {
-      key: "scans",
-      value: (p) =>
-        p.scanFrequency === "once" ? t("value.once") : t("value.weekly"),
-    },
-    { key: "competitors", value: (p) => limit(p.competitorsPerDomain) },
-    {
-      key: "history",
-      value: (p) =>
-        p.historyMonths === 0
-          ? t("value.none")
-          : p.historyMonths === null
-            ? t("value.unlimited")
-            : t("value.months", { count: p.historyMonths }),
-    },
-    { key: "recommendations", value: (p) => limit(p.recommendationsVisible) },
-    {
-      key: "verification",
-      value: (p) =>
-        p.recommendationVerification ? t("value.yes") : t("value.no"),
-    },
-    {
-      key: "artifacts",
-      value: (p) =>
-        p.artifactsPerMonth === 0
-          ? t("value.none")
-          : limit(p.artifactsPerMonth),
-    },
-    { key: "seats", value: (p) => limit(p.seats) },
-    {
-      key: "consulting",
-      value: (p) =>
-        p.consultingMinutesPerMonth === 0
-          ? t("value.none")
-          : p.consultingMinutesPerMonth === null
-            ? t("value.custom")
-            : t("value.minutes", { count: p.consultingMinutesPerMonth }),
-    },
-  ];
   const tablePlans = [...cards, enterprise];
 
   return (
@@ -449,19 +378,16 @@ export default async function PricingPage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
-                  <tr
-                    key={row.key}
-                    className="border-b border-line last:border-0"
-                  >
+                {PLAN_FEATURES.map((feature) => (
+                  <tr key={feature} className="border-b border-line last:border-0">
                     <th
                       scope="row"
                       className="px-3 py-2.5 text-left font-normal text-fg-2"
                     >
-                      {t(`row.${row.key}`)}
+                      {t(`row.${feature}`)}
                     </th>
                     {tablePlans.map((plan) => (
-                      <Cell key={plan.id} value={row.value(plan)} />
+                      <Cell key={plan.id} value={planValue(plan, feature, t, format)} />
                     ))}
                   </tr>
                 ))}

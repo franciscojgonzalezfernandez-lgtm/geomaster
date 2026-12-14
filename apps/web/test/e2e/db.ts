@@ -14,6 +14,23 @@ export async function interfaceLocale(email: string): Promise<string | undefined
   return rows[0]?.interface_locale;
 }
 
+/** A live subscription as the Stripe webhook would store it; `free` removes it. */
+export async function seedSubscription(email: string, plan: "free" | "pro"): Promise<void> {
+  const { rows } = await pool.query<{ id: string }>(
+    "SELECT m.account_id AS id FROM account_member m JOIN app_user u ON u.id = m.user_id WHERE u.email = $1",
+    [email],
+  );
+  const id = rows[0]!.id;
+  await pool.query("UPDATE account SET plan_id = $2 WHERE id = $1", [id, plan]);
+  await pool.query("DELETE FROM account_billing WHERE account_id = $1", [id]);
+  if (plan === "free") return;
+  await pool.query(
+    `INSERT INTO account_billing (account_id, stripe_customer_id, stripe_subscription_id, plan_id, billing_interval, currency, status, current_period_end)
+     VALUES ($1, $3, $4, $2, 'month', 'chf', 'active', now() + interval '20 days')`,
+    [id, plan, `cus_${id}`, `sub_${id}`],
+  );
+}
+
 export const closeDb = () => pool.end();
 
 /**

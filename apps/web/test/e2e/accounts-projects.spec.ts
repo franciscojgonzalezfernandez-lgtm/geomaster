@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { signIn, uniqueEmail } from "./auth";
-import { closeDb, interfaceLocale } from "./db";
+import { closeDb, interfaceLocale, seedSubscription } from "./db";
 
 test.afterAll(closeDb);
 
@@ -55,6 +55,21 @@ test("sign in → create project → list (EN)", async ({ page }) => {
   await expect(page.getByText(email)).toBeVisible();
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(axe.violations).toEqual([]);
+
+  // Billing (billing T13): what the plan offers and uses, and a paid subscription's downgrade page.
+  await page.getByRole("link", { name: "Billing", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "What your plan includes" })).toBeVisible();
+  await expect(page.getByText("1 of 1 in use").first()).toBeVisible();
+  await seedSubscription(email, "pro");
+  await page.goto("/en/settings/billing");
+  await page.getByRole("link", { name: "Cancel and go to Free" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Before you leave Pro" })).toBeVisible();
+  await expect(page.getByText("No more answers from Gemini and Claude.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue and cancel" })).toBeVisible();
+  const axeChange = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axeChange.violations).toEqual([]);
+  await seedSubscription(email, "free");
+  await page.goto("/en/settings/account");
 
   const downloading = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download data" }).click();
