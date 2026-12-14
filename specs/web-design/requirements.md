@@ -37,6 +37,7 @@ answer is a dot you can count.
 
 ### Layout and navigation
 - REQ-13: THE SYSTEM SHALL use a side rail for project navigation on wide screens and a horizontally scrolling tab bar under 860 px, with a visible current-page state and a skip link.
+- REQ-22: THE SYSTEM SHALL keep every signed-in page within the screen width from 320 px, in all four languages; below 768 px the app header SHALL move theme, language and sign-out into a menu that closes on Escape, on a tap outside and when focus leaves it.
 - REQ-14: THE SYSTEM SHALL render every page without horizontal page scroll from 360 px wide upwards; wide tables scroll inside their own container.
 
 ### Motion
