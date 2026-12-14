@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { HideOnScroll } from "@/components/hide-on-scroll";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Logo } from "@/components/ui/logo";
 import { ui } from "@/components/ui/styles";
@@ -14,7 +15,7 @@ export async function SiteHeader({ localePaths }: { localePaths?: Partial<Record
   // A locale without this translation lands on its blog index instead of a 404.
   const paths = localePaths && (Object.fromEntries(routing.locales.map((l) => [l, localePaths[l] ?? `/${l}/blog`])) as Record<AppLocale, string>);
   return (
-    <header className="border-b border-line">
+    <HideOnScroll>
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <Link href="/" aria-label="GEOMASTER">
           <Logo />
@@ -40,6 +41,6 @@ export async function SiteHeader({ localePaths }: { localePaths?: Partial<Record
           </span>
         </div>
       </div>
-    </header>
+    </HideOnScroll>
   );
 }

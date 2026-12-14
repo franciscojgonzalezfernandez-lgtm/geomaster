@@ -8,9 +8,9 @@ export const ui = {
   input:
     "rounded-sm border border-line-2 bg-panel px-3 py-2 text-fg placeholder:text-fg-3 focus-visible:border-you focus-visible:outline-none",
   buttonPrimary:
-    "inline-flex items-center justify-center gap-2 rounded-sm bg-you px-4 py-2 text-sm font-semibold text-you-ink transition-[filter] duration-150 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60",
+    "btn-fill btn-fill-fg inline-flex items-center justify-center gap-2 rounded-sm bg-you px-4 py-2 text-sm font-semibold text-you-ink disabled:cursor-not-allowed disabled:opacity-60",
   buttonSecondary:
-    "inline-flex items-center justify-center gap-2 rounded-sm border border-line-2 px-4 py-2 text-sm font-semibold text-fg transition-colors duration-150 hover:bg-panel-2 disabled:cursor-not-allowed disabled:opacity-60",
+    "btn-fill inline-flex items-center justify-center gap-2 rounded-sm border border-line-2 px-4 py-2 text-sm font-semibold text-fg disabled:cursor-not-allowed disabled:opacity-60",
   link: "underline-offset-4 hover:underline",
   error: "text-sm text-bad",
   /** Chart-paper hairline grid for public page grounds. */

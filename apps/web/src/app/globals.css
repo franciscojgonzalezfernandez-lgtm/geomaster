@@ -75,7 +75,83 @@
   }
 
   html {
+    /* Anchors land below the sticky headers. */
+    scroll-padding-top: 5rem;
     scrollbar-color: var(--gm-line-2) var(--gm-bg);
     accent-color: var(--gm-you);
+  }
+}
+
+/* Buttons fill from below on hover and keyboard focus (REQ-20). Unlayered so the label colour wins over `text-*`. */
+.btn-fill {
+  --btn-fill: var(--gm-you);
+  --btn-fill-ink: var(--gm-you-ink);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.btn-fill-fg {
+  --btn-fill: var(--gm-fg);
+  --btn-fill-ink: var(--gm-bg);
+}
+
+.btn-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-fill);
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+
+.btn-fill:focus-visible:not(:disabled) {
+  color: var(--btn-fill-ink);
+
+  &::before {
+    transform: none;
+  }
+}
+
+/* Touch screens keep :hover after a tap, so only real pointers fill. */
+@media (hover: hover) {
+  .btn-fill:hover:not(:disabled) {
+    color: var(--btn-fill-ink);
+
+    &::before {
+      transform: none;
+    }
+  }
+}
+
+/* FAQ answers (REQ-21). Browsers without ::details-content or interpolate-size open without sliding. */
+.disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-fill {
+    transition: color var(--gm-dur-mid) var(--gm-ease-out);
+  }
+
+  .btn-fill::before {
+    transition: transform var(--gm-dur-mid) var(--gm-ease-out);
+  }
+
+  .disclosure {
+    interpolate-size: allow-keywords;
+  }
+
+  .disclosure::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--gm-dur-mid) var(--gm-ease-out),
+      content-visibility var(--gm-dur-mid) allow-discrete;
+  }
+
+  .disclosure[open]::details-content {
+    block-size: auto;
   }
 }

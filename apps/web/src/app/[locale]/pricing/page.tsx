@@ -18,6 +18,7 @@ import type { Metadata } from "next";
 
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Disclosure } from "@/components/ui/disclosure";
 import { ui } from "@/components/ui/styles";
 import { localeAlternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
@@ -513,14 +514,13 @@ export default async function PricingPage() {
           <h2 id="faq-title" className={`${ui.h2} mb-4`}>
             {t("faqTitle")}
           </h2>
-          <dl className="flex flex-col gap-5">
+          <div className="border-t border-line-2">
             {faq.map((item) => (
-              <div key={item.q}>
-                <dt className="font-semibold text-fg">{item.q}</dt>
-                <dd className="mt-1 text-fg-2">{item.a}</dd>
-              </div>
+              <Disclosure key={item.q} summary={item.q}>
+                {item.a}
+              </Disclosure>
             ))}
-          </dl>
+          </div>
         </section>
       </main>
       <SiteFooter />

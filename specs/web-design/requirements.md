@@ -40,9 +40,12 @@ answer is a dot you can count.
 - REQ-14: THE SYSTEM SHALL render every page without horizontal page scroll from 360 px wide upwards; wide tables scroll inside their own container.
 
 ### Motion
-- REQ-15: THE SYSTEM SHALL animate only `transform`, `opacity`, canvas drawing or SVG stroke offsets; content SHALL be visible and complete before any animation starts.
+- REQ-15: THE SYSTEM SHALL animate only `transform`, `opacity`, canvas drawing or SVG stroke offsets; content SHALL be visible and complete before any animation starts. Exceptions: hover and focus colour changes, and the height of a disclosure the user opens or closes (REQ-21).
 - REQ-16: WHILE `prefers-reduced-motion: reduce` is set, THE SYSTEM SHALL show final states without entrance, count-up, sweep or looping animation.
 - REQ-17: THE SYSTEM SHALL load chart and animation code only on the pages that use it, client-side and after first paint, so that public pages keep Lighthouse ≥ 90 in all four categories on mobile and desktop (NFR-09).
+- REQ-19: WHEN a visitor scrolls down a public page, THE SYSTEM SHALL slide the header out of view, and WHEN they scroll up, reach the top or move keyboard focus into the header, THE SYSTEM SHALL bring it back. WHILE `prefers-reduced-motion: reduce` is set, THE SYSTEM SHALL keep the header in view.
+- REQ-20: WHEN a button is hovered or receives keyboard focus, THE SYSTEM SHALL fill it from below with a token colour whose label contrast stays at least 4.5:1; disabled buttons SHALL NOT react.
+- REQ-21: THE SYSTEM SHALL show FAQ answers in native disclosures that work without JavaScript and keep the full answer text in the served HTML.
 
 ### Language
 - REQ-18: THE SYSTEM SHALL take every user-facing string of these components from `packages/i18n` in EN, DE, FR and ES; numbers, percentages and dates SHALL be formatted per locale.
