@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Puts the two live Stripe keys in Vercel Production (specs/billing T12, REQ-23, REQ-27).
-# The owner runs it and pastes the keys; they are read without echo, never printed, never written to
-# disk and never passed as command arguments. The secret key is checked with Stripe first: live mode,
+# The owner runs it and pastes the keys, or lets it read them from a local .env file. They are never
+# printed, never written to disk by this script and never passed as command arguments. The secret key is checked with Stripe first: live mode,
 # the GEOMASTER catalog, and every permission the site needs.
 #
-#   scripts/set-stripe-live-keys.sh            # checks and saves both keys
+#   scripts/set-stripe-live-keys.sh                 # paste both keys
+#   scripts/set-stripe-live-keys.sh --env FILE      # read STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET
 #
 # Real payments start with the next production deployment, so the script asks before starting one.
 set -euo pipefail
@@ -17,6 +18,15 @@ ACCOUNT="acct_1UjlXcDuLAq23ewk"
 command -v jq >/dev/null || { echo "jq is missing (brew install jq)." >&2; exit 1; }
 vercel whoami >/dev/null 2>&1 || { echo "Run 'vercel login' first." >&2; exit 1; }
 
+value() { # value NAME FILE
+  sed -nE "s/^(export )?$1=[\"']?([^\"' ]*).*/\2/p" "$2" | tail -1
+}
+if [ "${1:-}" = "--env" ]; then
+  [ -f "${2:-}" ] || { echo "No such file: ${2:-}" >&2; exit 1; }
+  KEY=$(value STRIPE_SECRET_KEY "$2")
+  WHSEC=$(value STRIPE_WEBHOOK_SECRET "$2")
+  echo "Read both keys from $2 (not shown)."
+else
 cat <<EOF
 1. Restricted key (rk_live_...): https://dashboard.stripe.com/$ACCOUNT/apikeys
    Write: Checkout Sessions, Customer portal. Read: Prices, Coupons, Subscriptions.
@@ -27,8 +37,9 @@ Nothing shows while you paste.
 EOF
 read -rsp "Restricted key: " KEY; echo
 read -rsp "Webhook signing secret: " WHSEC; echo
-[[ "$KEY" =~ ^(rk|sk)_live_[A-Za-z0-9_]+$ ]] || { echo "The first key must start with rk_live_. Nothing was saved." >&2; exit 1; }
-[[ "$WHSEC" =~ ^whsec_[A-Za-z0-9+/=_-]+$ ]] || { echo "The second one must start with whsec_. Nothing was saved." >&2; exit 1; }
+fi
+[[ "$KEY" =~ ^(rk|sk)_live_[A-Za-z0-9_]+$ ]] || { echo "STRIPE_SECRET_KEY must start with rk_live_. Nothing was saved." >&2; exit 1; }
+[[ "$WHSEC" =~ ^whsec_[A-Za-z0-9+/=_-]+$ ]] || { echo "STRIPE_WEBHOOK_SECRET must start with whsec_. Nothing was saved." >&2; exit 1; }
 
 # The key goes to curl through stdin, so it never shows in the process list.
 stripe_api() {
