@@ -26,7 +26,9 @@
     "glossary": "Glosario",
     "main": "Navegación principal",
     "pricing": "Precios",
-    "billing": "Facturación"
+    "billing": "Facturación",
+    "settings": "Ajustes",
+    "account": "Cuenta"
   },
   "SignIn": {
     "title": "Inicia sesión en GEOMASTER",
@@ -763,6 +765,33 @@
     "updateCard": "Actualizar tarjeta",
     "ownerOnly": "Solo la persona propietaria de la cuenta puede gestionar la facturación.",
     "consulting": "Reservar tu sesión mensual de consultoría"
+  },
+  "AccountSettings": {
+    "title": "Cuenta",
+    "loading": "Cargando tu cuenta…",
+    "loadError": "No se pudo cargar tu cuenta. Inténtalo de nuevo en un momento.",
+    "signedInAs": "Sesión iniciada como",
+    "ownerOnly": "Solo la persona propietaria de la cuenta puede descargar los datos o borrar la cuenta.",
+    "exportTitle": "Descargar tus datos",
+    "exportBody": "Un archivo JSON con todo lo que guardamos sobre ti y tus proyectos: prompts, marcas, escaneos con las respuestas completas de las IA, puntuaciones, recomendaciones y tu suscripción.",
+    "exportButton": "Descargar datos",
+    "exportError": "No se pudo crear el archivo. Inténtalo de nuevo en un momento.",
+    "deleteTitle": "Borrar la cuenta",
+    "deleteBody": "Se borran al momento tu cuenta, tus proyectos y todos sus resultados. No se puede deshacer: descarga antes tus datos si quieres conservarlos.",
+    "deleteKept": "Solo conservamos las facturas, durante 10 años, como exige la ley suiza.",
+    "paidUntil": "Tu suscripción está pagada hasta el {date}. Si borras la cuenta ahora, pierdes el tiempo restante.",
+    "toBilling": "Ir a facturación",
+    "confirmLabel": "Escribe tu email para confirmar",
+    "deleteButton": "Borrar la cuenta para siempre",
+    "deleting": "Borrando…",
+    "errors": {
+      "email": "Ese no es el email de esta cuenta.",
+      "subscription": "Cancela antes tu suscripción. Si no, se te seguiría cobrando después de borrar la cuenta.",
+      "failed": "No se pudo borrar la cuenta. No ha cambiado nada. Inténtalo de nuevo en un momento."
+    },
+    "deletedTitle": "Tu cuenta está borrada",
+    "deletedBody": "Se han borrado tus proyectos y todos sus resultados y tu sesión está cerrada. Gracias por probar GEOMASTER.",
+    "deletedHome": "Volver al inicio"
   },
   "Legal": {
     "label": "Legal",

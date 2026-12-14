@@ -1,6 +1,6 @@
 # accounts-projects — Design
 
-Implements: REQ-1..REQ-18 · Constrained by: ADR-0001, ADR-0005, ADR-0017, ADR-0010, ADR-0016
+Implements: REQ-1..REQ-20 · Constrained by: ADR-0001, ADR-0005, ADR-0017, ADR-0010, ADR-0016
 
 ## Overview
 
@@ -59,6 +59,8 @@ Browser → apps/web (Better Auth: magic link / Google; organization + JWT plugi
 - `POST /v1/users/me` — upsert current user from token (first sign-in provisioning, REQ-2/REQ-3).
 - `PATCH /v1/users/me` — set `interface_locale` (REQ-15).
 - `GET /v1/account` — current account + plan.
+- `GET /v1/account/export` — all of the account's data as one JSON file, owner only (REQ-20).
+- `DELETE /v1/account` — delete the account and its user, owner only; 409 while a subscription would renew (REQ-18).
 - `POST /v1/projects` — create project (idempotent on domain, REQ-8..REQ-13).
 - `GET /v1/projects` / `GET /v1/projects/{id}` — list / fetch (account-scoped, REQ-6/REQ-7).
 
@@ -83,6 +85,17 @@ Better Auth tables (created by Flyway, owned-at-rest by web via its Kysely adapt
 the Better Auth user table. The organization plugin reuses business `account` / `account_member`.
 
 Every tenant-owned table carries `account_id` (ADR-0005). Indexes on `project(account_id)`.
+
+### Export and deletion (REQ-18, REQ-20)
+- `AccountExport` holds one SQL statement per section. Postgres turns each row into JSON and core
+  writes it with a cursor to a temporary file inside one read-only, repeatable-read transaction. The
+  file is sent only when complete, so a slow download holds no database connection and an error is a
+  clean 500 instead of a cut-off file. The file is deleted after sending.
+- Web streams it from `GET /[locale]/settings/account/export` as an attachment.
+- Deletion is one transaction: `account` (tables cascade on `account_id`), pending magic links for the
+  email, then `app_user` (sessions and identities cascade) when no other membership is left.
+- What stays: cached AI answers in `llm_call`, which hold no account reference, and invoices in Stripe
+  (10 years, Swiss law). Database backups expire within the 30 days stated in the privacy policy.
 
 ## Error handling and idempotency
 - Token invalid/expired/missing → 401, no DB access (REQ-5).

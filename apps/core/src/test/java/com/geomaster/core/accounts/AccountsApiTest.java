@@ -5,12 +5,18 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -200,6 +206,89 @@ class AccountsApiTest extends ApiTestSupport {
                 .param("p", UUID.fromString(id)).query(Integer.class).single();
         assertEquals(0, languages);
         mvc.perform(get("/v1/account").header("Authorization", s.token())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deletingTheAccountDeletesItsUserUnlessTheyHaveAnotherAccount() throws Exception {
+        Session s = signIn();
+        String email = email(s.userId());
+        db.sql("INSERT INTO auth_session (user_id, token, expires_at) VALUES (:u, :t, now())")
+                .param("u", s.userId()).param("t", "t-" + s.userId()).update();
+        db.sql("INSERT INTO auth_identity (user_id, provider_id, provider_account_id) VALUES (:u, 'google', :t)")
+                .param("u", s.userId()).param("t", "g-" + s.userId()).update();
+        db.sql("INSERT INTO auth_verification (identifier, value, expires_at) VALUES ('link', :v, now()), ('link', :other, now())")
+                .param("v", "{\"email\":\"" + email + "\"}").param("other", "{\"email\":\"x" + email + "\"}").update();
+
+        mvc.perform(delete("/v1/account").header("Authorization", s.token())).andExpect(status().isNoContent());
+
+        assertEquals(0, count("app_user WHERE id = :u", s.userId()));
+        assertEquals(0, count("auth_session WHERE user_id = :u", s.userId()));
+        assertEquals(0, count("auth_identity WHERE user_id = :u", s.userId()));
+        assertEquals(List.of("{\"email\":\"x" + email + "\"}"), db.sql("SELECT value FROM auth_verification WHERE strpos(value, :e) > 0")
+                .param("e", email).query(String.class).list(), "only this user's sign-in links go");
+
+        Session both = signIn();
+        Session other = signIn();
+        db.sql("INSERT INTO account_member (account_id, user_id, role) VALUES (:a, :u, 'member')")
+                .param("a", other.accountId()).param("u", both.userId()).update();
+        mvc.perform(delete("/v1/account").header("Authorization", both.token())).andExpect(status().isNoContent());
+        assertEquals(1, count("app_user WHERE id = :u", both.userId()));
+    }
+
+    private int count(String fromWhere, UUID user) {
+        return db.sql("SELECT count(*) FROM " + fromWhere).param("u", user).query(Integer.class).single();
+    }
+
+    private String email(UUID user) {
+        return db.sql("SELECT email::text FROM app_user WHERE id = :u").param("u", user).query(String.class).single();
+    }
+
+    @Test
+    void ownerExportsOnlyTheirOwnData() throws Exception {
+        Session s = signIn();
+        Session other = signIn();
+        createProject(s, "{\"domain\":\"export-me.ch\",\"languages\":[\"de\"],\"country\":\"CH\",\"region\":\"Z\u00fcrich \\\"City\\\"\"}").andExpect(status().isCreated());
+        createProject(other, "{\"domain\":\"not-yours.ch\",\"languages\":[\"de\"],\"country\":\"CH\"}").andExpect(status().isCreated());
+        db.sql("INSERT INTO auth_session (user_id, token, expires_at) VALUES (:u, :t, now())")
+                .param("u", s.userId()).param("t", "secret-" + s.userId()).update();
+
+        String body = mvc.perform(get("/v1/account/export").header("Authorization", s.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.email").value(email(s.userId())))
+                .andExpect(jsonPath("$.account.your_role").value("owner"))
+                .andExpect(jsonPath("$.subscription").value(nullValue()))
+                .andExpect(jsonPath("$.projects", hasSize(1)))
+                .andExpect(jsonPath("$.projects[0].domain").value("export-me.ch"))
+                .andExpect(jsonPath("$.projects[0].region").value("Z\u00fcrich \"City\""))
+                .andExpect(jsonPath("$.projects[0].languages[0]").value("de"))
+                .andExpect(jsonPath("$.brands[0].kind").value("own"))
+                .andExpect(jsonPath("$.sign_in_sessions", hasSize(1)))
+                .andExpect(jsonPath("$.answers", hasSize(0)))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertFalse(body.contains("secret-") || body.contains("not-yours") || body.contains(other.accountId().toString()));
+
+        UUID member = newUser();
+        db.sql("INSERT INTO account_member (account_id, user_id, role) VALUES (:a, :u, 'member')")
+                .param("a", s.accountId()).param("u", member).update();
+        mvc.perform(get("/v1/account/export").header("Authorization", new Session(member, s.accountId(), "free").token()))
+                .andExpect(status().isForbidden());
+    }
+
+    /** A new tenant table must be exported or added here with a reason (REQ-20). */
+    @Test
+    void everyTenantTableIsExportedOrLeftOutOnPurpose() {
+        Set<String> leftOut = Set.of(
+                "recommendation_run", "prompt_pack_run", "stripe_event",                        // job state
+                "onboarding_llm_call", "recommendation_llm_call", "rag_embedding_call",         // our own costs
+                "rag_chunk");                                                                   // derived from indexed_pages
+        String sql = Arrays.stream(AccountExport.SECTIONS).map(AccountExport.Section::sql).collect(Collectors.joining("\n"));
+        List<String> missing = db.sql("""
+                SELECT table_name FROM information_schema.columns
+                WHERE table_schema = 'public' AND column_name = 'account_id'
+                """).query(String.class).list().stream()
+                .filter(t -> !leftOut.contains(t) && !sql.matches("(?s).*(FROM|JOIN) " + t + "\\b.*"))
+                .toList();
+        assertEquals(List.of(), missing, "tables missing from AccountExport");
     }
 
     @Test

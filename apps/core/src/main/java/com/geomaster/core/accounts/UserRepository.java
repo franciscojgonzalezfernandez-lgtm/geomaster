@@ -35,4 +35,22 @@ public class UserRepository {
                 .query(AppUser.class)
                 .optional();
     }
+
+    /**
+     * Delete the user, with sessions and sign-in identities (cascade) and unused sign-in links, unless
+     * they still belong to another account (REQ-18).
+     */
+    public void deleteIfWithoutAccount(UUID userId) {
+        db.sql("""
+                WITH gone AS (
+                    DELETE FROM app_user u
+                    WHERE u.id = :id AND NOT EXISTS (SELECT 1 FROM account_member m WHERE m.user_id = u.id)
+                    RETURNING u.email
+                )
+                DELETE FROM auth_verification v USING gone
+                WHERE strpos(lower(v.value), '"' || lower(gone.email::text) || '"') > 0
+                """)
+                .param("id", userId)
+                .update();
+    }
 }

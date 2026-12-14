@@ -26,7 +26,9 @@
     "glossary": "Glossaire",
     "main": "Navigation principale",
     "pricing": "Tarifs",
-    "billing": "Facturation"
+    "billing": "Facturation",
+    "settings": "Paramètres",
+    "account": "Compte"
   },
   "SignIn": {
     "title": "Se connecter à GEOMASTER",
@@ -763,6 +765,33 @@
     "updateCard": "Mettre à jour la carte",
     "ownerOnly": "Seul le propriétaire du compte peut gérer la facturation.",
     "consulting": "Réserver votre séance de conseil mensuelle"
+  },
+  "AccountSettings": {
+    "title": "Compte",
+    "loading": "Chargement de votre compte…",
+    "loadError": "Votre compte n’a pas pu être chargé. Réessayez dans un instant.",
+    "signedInAs": "Connecté avec",
+    "ownerOnly": "Seul le propriétaire du compte peut télécharger les données ou supprimer le compte.",
+    "exportTitle": "Télécharger vos données",
+    "exportBody": "Un fichier JSON avec tout ce que nous conservons sur vous et vos projets : prompts, marques, analyses avec les réponses complètes des IA, scores, recommandations et votre abonnement.",
+    "exportButton": "Télécharger les données",
+    "exportError": "Le fichier n’a pas pu être créé. Réessayez dans un instant.",
+    "deleteTitle": "Supprimer le compte",
+    "deleteBody": "Votre compte, vos projets et tous leurs résultats sont supprimés immédiatement. C’est irréversible : téléchargez d’abord vos données si vous voulez les garder.",
+    "deleteKept": "Nous ne gardons que les factures, pendant 10 ans, comme l’exige le droit suisse.",
+    "paidUntil": "Votre abonnement est payé jusqu’au {date}. Si vous supprimez le compte maintenant, vous perdez le temps restant.",
+    "toBilling": "Aller à la facturation",
+    "confirmLabel": "Saisissez votre adresse e-mail pour confirmer",
+    "deleteButton": "Supprimer définitivement le compte",
+    "deleting": "Suppression…",
+    "errors": {
+      "email": "Ce n’est pas l’adresse e-mail de ce compte.",
+      "subscription": "Résiliez d’abord votre abonnement. Sinon, vous continueriez à être débité après la suppression du compte.",
+      "failed": "Le compte n’a pas pu être supprimé. Rien n’a été modifié. Réessayez dans un instant."
+    },
+    "deletedTitle": "Votre compte est supprimé",
+    "deletedBody": "Vos projets et tous leurs résultats sont supprimés et vous êtes déconnecté. Merci d’avoir essayé GEOMASTER.",
+    "deletedHome": "Retour à l’accueil"
   },
   "Legal": {
     "label": "Mentions juridiques",

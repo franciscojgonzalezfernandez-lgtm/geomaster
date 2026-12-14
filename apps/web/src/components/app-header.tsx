@@ -27,8 +27,8 @@ export async function AppHeader() {
         <Link href="/projects" className={`ml-2 text-sm font-medium text-fg-2 hover:text-fg ${ui.link}`}>
           {t("projects")}
         </Link>
-        <Link href="/settings/billing" className={`text-sm font-medium text-fg-2 hover:text-fg ${ui.link}`}>
-          {t("billing")}
+        <Link href="/settings/account" className={`text-sm font-medium text-fg-2 hover:text-fg ${ui.link}`}>
+          {t("settings")}
         </Link>
         <div className="ml-auto flex items-center gap-3">
           <ThemeToggle />

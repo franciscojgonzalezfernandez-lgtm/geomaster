@@ -26,7 +26,9 @@
     "glossary": "Glossar",
     "main": "Hauptnavigation",
     "pricing": "Preise",
-    "billing": "Abrechnung"
+    "billing": "Abrechnung",
+    "settings": "Einstellungen",
+    "account": "Konto"
   },
   "SignIn": {
     "title": "Bei GEOMASTER anmelden",
@@ -763,6 +765,33 @@
     "updateCard": "Karte aktualisieren",
     "ownerOnly": "Nur die Kontoinhaberin oder der Kontoinhaber kann die Abrechnung verwalten.",
     "consulting": "Monatliche Beratung buchen"
+  },
+  "AccountSettings": {
+    "title": "Konto",
+    "loading": "Ihr Konto wird geladen…",
+    "loadError": "Ihr Konto konnte nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+    "signedInAs": "Angemeldet als",
+    "ownerOnly": "Nur die Kontoinhaberin oder der Kontoinhaber kann die Daten herunterladen oder das Konto löschen.",
+    "exportTitle": "Ihre Daten herunterladen",
+    "exportBody": "Eine JSON-Datei mit allem, was wir über Sie und Ihre Projekte speichern: Prompts, Marken, Scans mit den vollständigen KI-Antworten, Scores, Empfehlungen und Ihr Abo.",
+    "exportButton": "Daten herunterladen",
+    "exportError": "Die Datei konnte nicht erstellt werden. Versuchen Sie es gleich noch einmal.",
+    "deleteTitle": "Konto löschen",
+    "deleteBody": "Ihr Konto, Ihre Projekte und alle Ergebnisse werden sofort gelöscht. Das lässt sich nicht rückgängig machen. Laden Sie Ihre Daten vorher herunter, wenn Sie sie behalten möchten.",
+    "deleteKept": "Wir behalten nur die Rechnungen, 10 Jahre lang, wie es das Schweizer Recht verlangt.",
+    "paidUntil": "Ihr Abo ist bis {date} bezahlt. Wenn Sie das Konto jetzt löschen, verfällt die restliche Zeit.",
+    "toBilling": "Zur Abrechnung",
+    "confirmLabel": "Geben Sie zur Bestätigung Ihre E-Mail-Adresse ein",
+    "deleteButton": "Konto endgültig löschen",
+    "deleting": "Wird gelöscht…",
+    "errors": {
+      "email": "Das ist nicht die E-Mail-Adresse dieses Kontos.",
+      "subscription": "Kündigen Sie zuerst Ihr Abo. Sonst würde es auch ohne Konto weiter belastet.",
+      "failed": "Das Konto konnte nicht gelöscht werden. Es wurde nichts geändert. Versuchen Sie es gleich noch einmal."
+    },
+    "deletedTitle": "Ihr Konto ist gelöscht",
+    "deletedBody": "Ihre Projekte und alle Ergebnisse sind gelöscht und Sie sind abgemeldet. Danke, dass Sie GEOMASTER ausprobiert haben.",
+    "deletedHome": "Zur Startseite"
   },
   "Legal": {
     "label": "Rechtliches",

@@ -10,6 +10,8 @@ import { currentLocale } from "@/lib/locale";
 import { requireSession } from "@/lib/session";
 import { LIVE_STATUSES } from "@/lib/stripe";
 
+import { SettingsNav } from "../settings-nav";
+
 type SearchParams = Promise<{ checkout?: string }>;
 type Status = "active" | "trialing" | "past_due" | "canceled" | "unpaid" | "incomplete" | "incomplete_expired" | "paused";
 
@@ -19,6 +21,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Sear
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <h1 className={ui.h1}>{t("title")}</h1>
+      <SettingsNav current="billing" />
       <Suspense fallback={<p role="status">{t("loading")}</p>}>
         <BillingPanel searchParams={searchParams} />
       </Suspense>

@@ -26,7 +26,9 @@
     "glossary": "Glossary",
     "main": "Main",
     "pricing": "Pricing",
-    "billing": "Billing"
+    "billing": "Billing",
+    "settings": "Settings",
+    "account": "Account"
   },
   "SignIn": {
     "title": "Sign in to GEOMASTER",
@@ -763,6 +765,33 @@
     "updateCard": "Update card",
     "ownerOnly": "Only the account owner can manage billing.",
     "consulting": "Book your monthly consulting session"
+  },
+  "AccountSettings": {
+    "title": "Account",
+    "loading": "Loading your account…",
+    "loadError": "Your account could not be loaded. Try again in a moment.",
+    "signedInAs": "Signed in as",
+    "ownerOnly": "Only the account owner can download the data or delete the account.",
+    "exportTitle": "Download your data",
+    "exportBody": "One JSON file with everything we store about you and your projects: prompts, brands, scans with the full AI answers, scores, recommendations and your subscription.",
+    "exportButton": "Download data",
+    "exportError": "The file could not be created. Try again in a moment.",
+    "deleteTitle": "Delete account",
+    "deleteBody": "This deletes your account, your projects and all their results right away. It cannot be undone, so download your data first if you want to keep it.",
+    "deleteKept": "We only keep invoices, for 10 years, as Swiss law requires.",
+    "paidUntil": "Your subscription is paid until {date}. If you delete the account now, you lose the remaining time.",
+    "toBilling": "Go to billing",
+    "confirmLabel": "Type your email address to confirm",
+    "deleteButton": "Delete account for good",
+    "deleting": "Deleting…",
+    "errors": {
+      "email": "This is not the email address of this account.",
+      "subscription": "Cancel your subscription first. Otherwise you would keep being charged after the account is gone.",
+      "failed": "The account could not be deleted. Nothing was changed. Try again in a moment."
+    },
+    "deletedTitle": "Your account is deleted",
+    "deletedBody": "Your projects and all their results are gone and you are signed out. Thank you for trying GEOMASTER.",
+    "deletedHome": "Back to the start page"
   },
   "Legal": {
     "label": "Legal",
