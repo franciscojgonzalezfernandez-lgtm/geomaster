@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 
 import { redirect } from "@/i18n/navigation";
 import { isAppLocale, routing } from "@/i18n/routing";
+import { brandProblem, splitAliases, type BrandFormState } from "@/lib/brands";
 import { coreFor } from "@/lib/core";
 import { statusProblem } from "@/lib/recommendations";
 import { promptProblem, scanRefusal, type AddPromptState, type StartScanState } from "@/lib/scan-errors";
@@ -102,4 +103,81 @@ export async function changeRecommendationStatus(
   if (!data) return { error: statusProblem(response.status) };
   refresh();
   return { saved: true };
+}
+
+/** Add a competitor with optional domain and name aliases (extraction-analysis REQ-2); core enforces the plan limit. */
+export async function addCompetitor(
+  locale: string,
+  projectId: string,
+  _prev: BrandFormState,
+  form: FormData,
+): Promise<BrandFormState> {
+  const name = String(form.get("name") ?? "").trim();
+  if (!name) return { error: "name" };
+  const domain = String(form.get("domain") ?? "").trim();
+  const core = await coreOrSignIn(locale);
+  const { data, error } = await core.POST("/v1/projects/{projectId}/brands", {
+    params: { path: { projectId } },
+    body: { name, ...(domain && { domain }), aliases: splitAliases(String(form.get("aliases") ?? "")) },
+  });
+  if (!data) return brandProblem(error);
+  refresh();
+  return { saved: true };
+}
+
+/** Rename the own brand or a competitor (REQ-1). */
+export async function renameBrand(
+  locale: string,
+  projectId: string,
+  brandId: string,
+  _prev: BrandFormState,
+  form: FormData,
+): Promise<BrandFormState> {
+  const name = String(form.get("name") ?? "").trim();
+  if (!name) return { error: "name" };
+  const core = await coreOrSignIn(locale);
+  const { data, error } = await core.PATCH("/v1/projects/{projectId}/brands/{brandId}", {
+    params: { path: { projectId, brandId } },
+    body: { name },
+  });
+  if (!data) return brandProblem(error);
+  refresh();
+  return { saved: true };
+}
+
+/** Add a name or domain alias to a brand (REQ-1). */
+export async function addAlias(
+  locale: string,
+  projectId: string,
+  brandId: string,
+  _prev: BrandFormState,
+  form: FormData,
+): Promise<BrandFormState> {
+  const value = String(form.get("value") ?? "").trim();
+  const kind = form.get("kind") === "domain" ? "domain" : "name";
+  if (!value) return { error: "alias" };
+  const core = await coreOrSignIn(locale);
+  const { data, error } = await core.POST("/v1/projects/{projectId}/brands/{brandId}/aliases", {
+    params: { path: { projectId, brandId } },
+    body: { kind, value },
+  });
+  if (!data) return brandProblem(error);
+  refresh();
+  return { saved: true };
+}
+
+/** Delete a competitor (REQ-3): new scans stop resolving to it; past mentions keep it. */
+export async function deleteCompetitor(locale: string, projectId: string, brandId: string): Promise<void> {
+  const core = await coreOrSignIn(locale);
+  await core.DELETE("/v1/projects/{projectId}/brands/{brandId}", { params: { path: { projectId, brandId } } });
+  refresh();
+}
+
+/** Delete an alias (REQ-3). */
+export async function deleteAlias(locale: string, projectId: string, brandId: string, aliasId: string): Promise<void> {
+  const core = await coreOrSignIn(locale);
+  await core.DELETE("/v1/projects/{projectId}/brands/{brandId}/aliases/{aliasId}", {
+    params: { path: { projectId, brandId, aliasId } },
+  });
+  refresh();
 }

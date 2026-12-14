@@ -11,6 +11,7 @@ import { parseFilters, scoreQuery } from "@/lib/filters";
 import { currentLocale } from "@/lib/locale";
 import { requireSession } from "@/lib/session";
 
+import { BrandsEditor } from "../brands-editor";
 import { EstimateRow } from "../estimate-row";
 import { FilterBar } from "../filter-bar";
 import { BackLink, ProjectFrame } from "../project-frame";
@@ -79,6 +80,9 @@ async function Competitors({
       />
       <Suspense key={JSON.stringify(filters)} fallback={<p role="status" className={`${ui.card} ${ui.muted}`}>{t("loading")}</p>}>
         <Brands core={core} projectId={id} base={`/projects/${id}`} scope={scoreQuery(filters)} />
+      </Suspense>
+      <Suspense fallback={<p role="status" className={`${ui.card} ${ui.muted}`}>{t("loading")}</p>}>
+        <BrandsEditor core={core} locale={locale} projectId={id} />
       </Suspense>
     </ProjectFrame>
   );

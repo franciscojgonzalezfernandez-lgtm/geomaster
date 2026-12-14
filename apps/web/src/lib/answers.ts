@@ -17,6 +17,7 @@ export type AnswerFilters = {
   topic?: Topic;
   promptId?: string;
   brandId?: string;
+  scanId?: string;
   mentioned?: boolean;
   cursor?: string;
 };
@@ -40,6 +41,7 @@ export function parseAnswerFilters(params: Params): AnswerFilters {
     topic: pick(one(params.topic), TOPICS),
     promptId: match(one(params.promptId), UUID),
     brandId: match(one(params.brandId), UUID),
+    scanId: match(one(params.scanId), UUID),
     mentioned: mentioned === "true" ? true : mentioned === "false" ? false : undefined,
     cursor: match(one(params.cursor), CURSOR),
   };
