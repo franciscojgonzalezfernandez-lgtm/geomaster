@@ -140,3 +140,18 @@ project gets them on its first manual scan.
   the same form opens empty. The first confirmation continues to the project; later ones stay on the page.
 - `ProfileLiveTest` makes one real call (`GEOMASTER_PROVIDER_SMOKE=true` and `ANTHROPIC_API_KEY`).
 - Known limit: two simultaneous first inferences make two calls; the first one stored wins.
+
+## Competitor suggestions (T6, REQ-19)
+
+`POST /v1/projects/{id}/competitor-suggestions` → `{ siteRead, suggestions: [{ name, domain }] }`, closest first.
+
+- One small Claude call (`competitors-v1.txt`, `competitors-schema-v1.json`) in the project's first language,
+  from the home page, the location, the **confirmed** profile and the brands already tracked. Recorded in
+  `onboarding_llm_call` with purpose `competitor_suggestions` (V17). No web search.
+- The model may invent names, so it is told to return fewer rather than guess, `domain` is empty unless it is
+  sure, and nothing is stored: the user reviews first. An empty list is a valid answer (200), not a failure.
+- Core drops proposals whose name or domain key matches a tracked brand or an earlier proposal
+  (`BrandNormalizer`), and blanks malformed domains, so each proposal can be added as it is.
+- 422 `limit=competitorsPerDomain` without a free slot (no model call); 503 as for prompts.
+- Web: a checklist in the brands editor, all ticked and editable. "Add selected" uses the existing
+  `POST …/brands`, one per row; refused rows stay with their reason.

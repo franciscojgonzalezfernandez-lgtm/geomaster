@@ -7,6 +7,15 @@ export type BrandError = "name" | "domain" | "alias" | "taken" | "limit" | "gene
 
 export type BrandFormState = { error?: BrandError; allowed?: number; saved?: boolean };
 
+/** A proposed competitor as the user edits it (onboarding-agent REQ-19). */
+export type CompetitorRow = { name: string; domain: string; picked: boolean; error?: BrandError; allowed?: number };
+
+export type CompetitorSuggestions = { rows?: CompetitorRow[]; siteRead?: boolean; error?: "unavailable" | "limit"; allowed?: number };
+
+export function suggestionRows(suggestions: { name?: string; domain?: string }[] | undefined): CompetitorRow[] {
+  return (suggestions ?? []).map((s) => ({ name: s.name ?? "", domain: s.domain ?? "", picked: true }));
+}
+
 const TAKEN = /already/i;
 
 export function brandProblem(problem: unknown): Pick<BrandFormState, "error" | "allowed"> {

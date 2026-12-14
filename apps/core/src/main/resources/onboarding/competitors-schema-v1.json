@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["competitors"],
+  "properties": {
+    "competitors": {
+      "type": "array",
+      "description": "Real competitors, closest first. Empty when none is known.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "domain"],
+        "properties": {
+          "name": { "type": "string", "description": "The brand as customers write it, without legal form." },
+          "domain": { "type": "string", "description": "Its website host, or an empty string when not sure." }
+        }
+      }
+    }
+  }
+}

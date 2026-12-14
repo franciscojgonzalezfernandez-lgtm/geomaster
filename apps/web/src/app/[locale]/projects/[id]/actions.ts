@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 
 import { redirect } from "@/i18n/navigation";
 import { isAppLocale, routing } from "@/i18n/routing";
-import { brandProblem, splitAliases, type BrandFormState } from "@/lib/brands";
+import { brandProblem, splitAliases, suggestionRows, type BrandFormState, type CompetitorRow, type CompetitorSuggestions } from "@/lib/brands";
 import { profileProblem, profileValues, type ProfileFormState } from "@/lib/business-profile";
 import { coreFor } from "@/lib/core";
 import { statusProblem } from "@/lib/recommendations";
@@ -157,6 +157,34 @@ export async function addCompetitor(
   if (!data) return brandProblem(error);
   refresh();
   return { saved: true };
+}
+
+/** Propose competitors for the plan's free slots (onboarding-agent REQ-19); core stores nothing. */
+export async function suggestCompetitors(locale: string, projectId: string): Promise<CompetitorSuggestions> {
+  const core = await coreOrSignIn(locale);
+  const { data, error } = await core.POST("/v1/projects/{projectId}/competitor-suggestions", {
+    params: { path: { projectId } },
+  });
+  if (data) return { rows: suggestionRows(data.suggestions), siteRead: data.siteRead };
+  const problem = brandProblem(error);
+  return problem.error === "limit" ? { error: "limit", allowed: problem.allowed } : { error: "unavailable" };
+}
+
+/** Add the picked proposals one by one (REQ-19); returns those core refused, each with its reason. */
+export async function addSuggestedCompetitors(locale: string, projectId: string, rows: CompetitorRow[]): Promise<CompetitorRow[]> {
+  const core = await coreOrSignIn(locale);
+  const refused: CompetitorRow[] = [];
+  for (const row of rows) {
+    const name = String(row.name).trim();
+    const domain = String(row.domain).trim();
+    const { data, error } = await core.POST("/v1/projects/{projectId}/brands", {
+      params: { path: { projectId } },
+      body: { name, ...(domain && { domain }), aliases: [] },
+    });
+    if (!data) refused.push({ name, domain, picked: true, ...brandProblem(error) });
+  }
+  if (refused.length < rows.length) refresh();
+  return refused;
 }
 
 /** Rename the own brand or a competitor (REQ-1). */

@@ -5,8 +5,9 @@ import { getTranslations } from "next-intl/server";
 import { ui } from "@/components/ui/styles";
 import type { coreFor } from "@/lib/core";
 
-import { addAlias, addCompetitor, deleteAlias, deleteCompetitor, renameBrand } from "./actions";
+import { addAlias, addCompetitor, addSuggestedCompetitors, deleteAlias, deleteCompetitor, renameBrand, suggestCompetitors } from "./actions";
 import { AliasForm, CompetitorForm, RenameForm } from "./brand-forms";
+import { CompetitorSuggestionsPanel } from "./competitor-suggestions";
 
 type Core = Awaited<ReturnType<typeof coreFor>>;
 type Brand = components["schemas"]["BrandResponse"];
@@ -61,6 +62,11 @@ export async function BrandsEditor({ core, locale, projectId }: { core: Core; lo
         </ul>
       )}
       {full && <p className={ui.muted}>{t("errors.limit", { allowed: allowed ?? 0 })}</p>}
+      <CompetitorSuggestionsPanel
+        suggest={suggestCompetitors.bind(null, locale, projectId)}
+        add={addSuggestedCompetitors.bind(null, locale, projectId)}
+        full={full}
+      />
       <CompetitorForm action={addCompetitor.bind(null, locale, projectId)} full={full} />
     </section>
   );

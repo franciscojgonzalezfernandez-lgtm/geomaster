@@ -239,6 +239,21 @@
     "competitorAdd": "Añadir competidor",
     "competitorDeleteLabel": "Eliminar el competidor {brand}",
     "adding": "Añadiendo…",
+    "suggest": {
+      "title": "Competidores sugeridos",
+      "intro": "GEOMASTER lee tu web y propone marcas que compiten contigo. Revísalas antes de añadirlas.",
+      "button": "Sugerir competidores",
+      "loading": "Buscamos a tus competidores. Tarda unos segundos…",
+      "siteNotRead": "No se pudo leer tu página de inicio, así que estas sugerencias salen solo de tu dominio y tu ubicación.",
+      "pick": "Añadir {brand}",
+      "nameLabel": "Nombre de la sugerencia {n}",
+      "domainLabel": "Dominio de la sugerencia {n}",
+      "add": "Añadir seleccionados",
+      "discard": "Descartar",
+      "none": "No hemos encontrado competidores de los que estemos seguros. Añádelos a mano más abajo.",
+      "added": "{count, plural, one {# competidor añadido.} other {# competidores añadidos.}}",
+      "unavailable": "Las sugerencias no están disponibles ahora mismo. Añade competidores a mano más abajo o inténtalo de nuevo en un momento."
+    },
     "errors": {
       "name": "Escribe un nombre de hasta 120 caracteres con letras o números.",
       "domain": "Escribe un dominio válido, como example.ch.",

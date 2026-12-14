@@ -22,5 +22,7 @@ One task ≈ one PR (< 400 changed lines where possible). 🔑 = needs `ANTHROPI
       `POST …/profile/inference`, suggestions based on the confirmed profile, contract regenerated. (REQ-18)
 - [x] T11 — Web: profile step after project creation (confirm, correct or skip) and a way to edit it later,
       EN/DE/FR/ES strings. Needs T5. (REQ-18)
-- [ ] T6 — Competitor suggestions within `competitorsPerDomain`. (REQ-19)
+- [x] T6 — Competitor suggestions within `competitorsPerDomain`: `V17__competitor_suggestions.sql`,
+      `POST /v1/projects/{projectId}/competitor-suggestions`, contract regenerated; editable checklist in the
+      brands editor, EN/DE/FR/ES strings. Live quality check in T4. (REQ-19)
 - [ ] T7 — Guided first-run flow (profile → competitors → prompts) under 3 minutes p95. (REQ-20)
