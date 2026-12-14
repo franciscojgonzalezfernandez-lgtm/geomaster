@@ -149,6 +149,22 @@ test("new users start in their sign-in language; the switcher persists it (REQ-1
   // The stored language wins over the URL.
   await page.goto("/en/projects");
   await expect(page).toHaveURL(/\/fr\/projects$/);
+
+  // Phones: nothing wider than the screen; the header controls are in a menu (web-design REQ-22).
+  await page.setViewportSize({ width: 320, height: 640 });
+  const signOut = page.getByRole("button", { name: "Se déconnecter" });
+  await expect(signOut).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const menu = page.getByRole("button", { name: "Menu" });
+  await menu.click();
+  await expect(signOut).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.keyboard.press("Escape");
+  await expect(signOut).toBeHidden();
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await signOut.click();
+  await expect(page).toHaveURL(/\/fr\/signin$/);
 });
 
 test("signed-out visitors are sent to sign-in", async ({ page }) => {

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { Link } from "@/i18n/navigation";
 
+import { HeaderMenu } from "./header-menu";
 import { LocaleSwitcher } from "./locale-switcher";
 import { SignOutButton } from "./sign-out-button";
 import { Logo } from "./ui/logo";
@@ -22,22 +23,22 @@ export async function AppHeader() {
       </a>
       <nav className="mx-auto flex h-14 max-w-[1320px] items-center gap-4 px-4 sm:px-6">
         <Link href="/projects" className="text-fg">
-          <Logo />
+          <Logo compact />
         </Link>
-        <Link href="/projects" className={`ml-2 text-sm font-medium text-fg-2 hover:text-fg ${ui.link}`}>
+        <Link href="/projects" className={`text-sm md:ml-2 font-medium text-fg-2 hover:text-fg ${ui.link}`}>
           {t("projects")}
         </Link>
         <Link href="/settings/account" className={`text-sm font-medium text-fg-2 hover:text-fg ${ui.link}`}>
           {t("settings")}
         </Link>
-        <div className="ml-auto flex items-center gap-3">
+        <HeaderMenu label={t("menu")}>
           <ThemeToggle />
           {/* usePathname() is runtime data on dynamic routes such as /projects/[id]. */}
           <Suspense fallback={<span className="w-24" aria-hidden />}>
             <LocaleSwitcher />
           </Suspense>
           <SignOutButton />
-        </div>
+        </HeaderMenu>
       </nav>
     </header>
   );

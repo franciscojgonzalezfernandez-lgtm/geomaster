@@ -24,3 +24,4 @@ Landing motion (owner-approved proposal, 2026-12-14). Each PR branches from `mai
       languages and markets, and the dark "how a scan works" band. (REQ-6, REQ-15, REQ-16, REQ-17, REQ-18)
 - [ ] T12 — Landing "live answer" demo: an answer reveals word by word with the brand mention highlighted,
       labelled as demo data, full text in the DOM; landing FAQ with `Disclosure`. (REQ-15, REQ-16, REQ-17, REQ-18)
+- [x] T13 — App header fits phones: controls in a menu below 768 px. (REQ-22)
