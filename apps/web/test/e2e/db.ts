@@ -198,3 +198,12 @@ export async function seedRecommendation(projectId: string, rivalName: string): 
     c.release();
   }
 }
+
+/** An inferred, not yet confirmed business profile: core has no model key in e2e (onboarding-agent T11). */
+export async function seedInferredProfile(projectId: string): Promise<void> {
+  await pool.query(
+    `INSERT INTO project_profile (project_id, account_id, brand, category, offering, location, site_read)
+     SELECT id, account_id, 'Ride', 'Snowboard school', 'Private lessons', 'Flumserberg', true FROM project WHERE id = $1`,
+    [projectId],
+  );
+}

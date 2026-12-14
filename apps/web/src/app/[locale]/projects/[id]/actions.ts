@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { redirect } from "@/i18n/navigation";
 import { isAppLocale, routing } from "@/i18n/routing";
 import { brandProblem, splitAliases, type BrandFormState } from "@/lib/brands";
+import { profileProblem, profileValues, type ProfileFormState } from "@/lib/business-profile";
 import { coreFor } from "@/lib/core";
 import { statusProblem } from "@/lib/recommendations";
 import { promptProblem, scanRefusal, type AddPromptState, type StartScanState } from "@/lib/scan-errors";
@@ -81,6 +82,39 @@ export async function startPromptPack(locale: string, projectId: string): Promis
   if (!data) return { error: "generic" };
   refresh();
   return {};
+}
+
+/** Infer the business profile from the home page (onboarding-agent REQ-18); core stores it and never infers twice. */
+export async function inferProfile(locale: string, projectId: string): Promise<{ error?: "unavailable" }> {
+  const core = await coreOrSignIn(locale);
+  const { data } = await core.POST("/v1/projects/{projectId}/profile/inference", {
+    params: { path: { projectId } },
+  });
+  if (!data) return { error: "unavailable" };
+  refresh();
+  return {};
+}
+
+/** Confirm or correct the business profile (REQ-18); the first confirmation continues to the project. */
+export async function confirmProfile(
+  locale: string,
+  projectId: string,
+  first: boolean,
+  _prev: ProfileFormState,
+  form: FormData,
+): Promise<ProfileFormState> {
+  const values = profileValues(Object.fromEntries(form));
+  if (!values.brand) return { error: "brand", values };
+  if (!values.category) return { error: "category", values };
+  const core = await coreOrSignIn(locale);
+  const { data, error } = await core.PUT("/v1/projects/{projectId}/profile", {
+    params: { path: { projectId } },
+    body: values,
+  });
+  if (!data) return { error: profileProblem(error), values };
+  if (first) redirect({ href: `/projects/${projectId}`, locale: isAppLocale(locale) ? locale : routing.defaultLocale });
+  refresh();
+  return { saved: true, values: profileValues(data) };
 }
 
 export type RecStatusState = { saved?: boolean; error?: "errorTransition" | "errorPlan" | "errorGeneric" };

@@ -135,4 +135,8 @@ project gets them on its first manual scan.
   callers (endpoint, pack, scan without prompts) share `PromptSuggestionService.suggest`, so all use it.
 - Confirming informs suggestions but does not gate them: REQ-21 asks for a first scan without any extra
   screen, so a user who skips the step gets suggestions from the site alone, as before.
+- Web: creating a project continues to `/projects/{id}/profile`, also linked in the project rail. The page
+  only reads; a server action started on arrival runs the inference, because it is billed. If it fails,
+  the same form opens empty. The first confirmation continues to the project; later ones stay on the page.
+- `ProfileLiveTest` makes one real call (`GEOMASTER_PROVIDER_SMOKE=true` and `ANTHROPIC_API_KEY`).
 - Known limit: two simultaneous first inferences make two calls; the first one stored wins.

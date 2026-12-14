@@ -147,7 +147,8 @@
       "answers": "Answers",
       "competitors": "Competitors",
       "cited": "Cited pages",
-      "recommendations": "Recommendations"
+      "recommendations": "Recommendations",
+      "profile": "Business profile"
     },
     "live": {
       "title": "Scan in progress",
@@ -172,6 +173,37 @@
       }
     },
     "scanAnswers": "Answers and mentions"
+  },
+  "BusinessProfile": {
+    "title": "Business profile",
+    "confirmTitle": "Is this your business?",
+    "intro": "Suggested prompts are based on this description. Correct anything that is wrong.",
+    "reading": "Reading {domain} to describe your business. This can take up to a minute.",
+    "fromSite": "Filled in from {domain}.",
+    "siteNotRead": "Your home page could not be read, so this is a guess from your domain and location. Check it carefully.",
+    "unavailable": "The description could not be filled in automatically. Enter it yourself or skip this step.",
+    "fields": {
+      "brand": "Brand",
+      "category": "Category",
+      "offering": "What you offer (optional)",
+      "location": "Location (optional)"
+    },
+    "hints": {
+      "brand": "The name your customers know.",
+      "category": "What kind of business it is, for example snowboard school.",
+      "offering": "Your main products or services in one sentence.",
+      "location": "The place, region or country you serve."
+    },
+    "confirm": "Confirm",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Saved. New prompt suggestions will use it.",
+    "skip": "Skip for now",
+    "errors": {
+      "required": "Enter a value of up to {max} characters.",
+      "tooLong": "Keep it under {max} characters.",
+      "generic": "The profile could not be saved. Try again in a moment."
+    }
   },
   "Brands": {
     "title": "Brands",

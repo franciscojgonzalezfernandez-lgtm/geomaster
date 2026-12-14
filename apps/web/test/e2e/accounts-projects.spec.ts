@@ -23,7 +23,17 @@ test("sign in → create project → list (EN)", async ({ page }) => {
   await page.getByLabel("Region or city (optional)").fill("Zürich");
   await page.getByRole("button", { name: "Create project" }).click();
 
-  await expect(page).toHaveURL(/\/en\/projects$/);
+  // Next step: the business profile (onboarding-agent T11). Core runs without a model key here, so
+  // the form opens empty and the user fills it in; confirming continues to the project.
+  await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/profile$/);
+  await expect(page.getByRole("heading", { level: 2, name: "Is this your business?" })).toBeVisible();
+  await expect(page.getByText("The description could not be filled in automatically.")).toBeVisible();
+  await page.getByLabel("Brand").fill("Example");
+  await page.getByLabel("Category").fill("Snowboard school");
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(page).toHaveURL(/\/en\/projects\/[^/]+$/);
+
+  await page.goto("/en/projects");
   const card = page.getByRole("listitem").filter({ hasText: "example-e2e.ch" });
   await expect(card).toBeVisible();
   await expect(card).toContainText("English");
@@ -42,7 +52,7 @@ test("project page: prompts, localized scan refusal (scan-engine T13) and brands
   await page.getByRole("link", { name: "New project" }).click();
   await page.getByLabel("Domain").fill("scan-e2e.ch");
   await page.getByRole("button", { name: "Create project" }).click();
-  await page.getByRole("link", { name: "scan-e2e.ch" }).click();
+  await page.getByRole("link", { name: "Skip for now" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "scan-e2e.ch" })).toBeVisible();
   // Overview before any scan: the empty state leads to "Scan now" (dashboard REQ-13).

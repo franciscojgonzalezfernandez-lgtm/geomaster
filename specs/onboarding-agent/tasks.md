@@ -20,7 +20,7 @@ One task ≈ one PR (< 400 changed lines where possible). 🔑 = needs `ANTHROPI
       it runs and survives navigation; localized outcomes in EN/DE/FR/ES. (REQ-24, REQ-26, REQ-27)
 - [x] T5 — Core profile: `V16__project_profile.sql`, inference call, `GET|PUT /v1/projects/{projectId}/profile`,
       `POST …/profile/inference`, suggestions based on the confirmed profile, contract regenerated. (REQ-18)
-- [ ] T11 — Web: profile step after project creation (confirm, correct or skip) and a way to edit it later,
+- [x] T11 — Web: profile step after project creation (confirm, correct or skip) and a way to edit it later,
       EN/DE/FR/ES strings. Needs T5. (REQ-18)
 - [ ] T6 — Competitor suggestions within `competitorsPerDomain`. (REQ-19)
 - [ ] T7 — Guided first-run flow (profile → competitors → prompts) under 3 minutes p95. (REQ-20)

@@ -35,6 +35,7 @@ export async function createProject(
     },
   });
   if (!data) return { ...problemToError(error), values };
-  redirect({ href: "/projects", locale: l });
+  // Next step: confirm what the business is (onboarding-agent REQ-18).
+  redirect({ href: data.id ? `/projects/${data.id}/profile` : "/projects", locale: l });
   return {};
 }

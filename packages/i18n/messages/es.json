@@ -147,7 +147,8 @@
       "answers": "Respuestas",
       "competitors": "Competidores",
       "cited": "Páginas citadas",
-      "recommendations": "Recomendaciones"
+      "recommendations": "Recomendaciones",
+      "profile": "Perfil del negocio"
     },
     "live": {
       "title": "Escaneo en curso",
@@ -172,6 +173,37 @@
       }
     },
     "scanAnswers": "Respuestas y menciones"
+  },
+  "BusinessProfile": {
+    "title": "Perfil del negocio",
+    "confirmTitle": "¿Es este tu negocio?",
+    "intro": "Los prompts sugeridos se basan en esta descripción. Corrige lo que no sea correcto.",
+    "reading": "Leyendo {domain} para describir tu negocio. Puede tardar hasta un minuto.",
+    "fromSite": "Rellenado a partir de {domain}.",
+    "siteNotRead": "No se pudo leer tu página de inicio, así que esto es una estimación a partir de tu dominio y ubicación. Revísalo bien.",
+    "unavailable": "No se pudo rellenar la descripción automáticamente. Escríbela tú o salta este paso.",
+    "fields": {
+      "brand": "Marca",
+      "category": "Categoría",
+      "offering": "Qué ofreces (opcional)",
+      "location": "Ubicación (opcional)"
+    },
+    "hints": {
+      "brand": "El nombre que conocen tus clientes.",
+      "category": "Qué tipo de negocio es, por ejemplo escuela de snowboard.",
+      "offering": "Tus principales productos o servicios en una frase.",
+      "location": "El lugar, la región o el país donde trabajas."
+    },
+    "confirm": "Confirmar",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "saved": "Guardado. Las nuevas sugerencias de prompts lo usarán.",
+    "skip": "Saltar por ahora",
+    "errors": {
+      "required": "Escribe un valor de hasta {max} caracteres.",
+      "tooLong": "Máximo {max} caracteres.",
+      "generic": "No se pudo guardar el perfil. Inténtalo de nuevo en un momento."
+    }
   },
   "Brands": {
     "title": "Marcas",

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { signIn, uniqueEmail } from "./auth";
-import { closeDb, seedRecommendation, seedScoredProject } from "./db";
+import { closeDb, seedInferredProfile, seedRecommendation, seedScoredProject } from "./db";
 
 test.afterAll(closeDb);
 
@@ -32,7 +32,7 @@ test("seeded Overview, drill-down to a Gemini answer with search suggestions, ax
   await page.getByRole("link", { name: "New project" }).click();
   await page.getByLabel("Domain").fill(domain);
   await page.getByRole("button", { name: "Create project" }).click();
-  await expect(page).toHaveURL(/\/en\/projects$/);
+  await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/profile$/);
 
   const seeded = await seedScoredProject(domain);
 
@@ -71,6 +71,21 @@ test("seeded Overview, drill-down to a Gemini answer with search suggestions, ax
   await expect(page.getByRole("heading", { level: 2, name: "Sources the AIs cite" })).toBeVisible();
   await expect(page.getByText("20 of 40 answers cite at least one source.")).toBeVisible();
   await checkA11y(page);
+
+  // Business profile inferred from the site: confirm it, then correct it later (onboarding-agent T11, REQ-18).
+  await seedInferredProfile(seeded.projectId);
+  await page.getByRole("link", { name: "Business profile", exact: true }).click();
+  await expect(page.getByText(`Filled in from ${domain}.`)).toBeVisible();
+  await expect(page.getByLabel("Category")).toHaveValue("Snowboard school");
+  await checkA11y(page);
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(page).toHaveURL(/\/en\/projects\/[^/]+$/);
+  await page.getByRole("link", { name: "Business profile", exact: true }).click();
+  await page.getByLabel("Category").fill("Snowboard and ski school");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Saved. New prompt suggestions will use it.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Category")).toHaveValue("Snowboard and ski school");
 });
 
 test("seeded recommendation: Opportunities, detail, status change, axe (recommendations T8)", async ({ page }) => {
@@ -79,7 +94,7 @@ test("seeded recommendation: Opportunities, detail, status change, axe (recommen
   await page.getByRole("link", { name: "New project" }).click();
   await page.getByLabel("Domain").fill(domain);
   await page.getByRole("button", { name: "Create project" }).click();
-  await expect(page).toHaveURL(/\/en\/projects$/);
+  await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/profile$/);
 
   const seeded = await seedScoredProject(domain);
   const rec = await seedRecommendation(seeded.projectId, seeded.rivalName);
