@@ -147,7 +147,8 @@
       "answers": "Antworten",
       "competitors": "Mitbewerber",
       "cited": "Zitierte Seiten",
-      "recommendations": "Empfehlungen"
+      "recommendations": "Empfehlungen",
+      "profile": "Firmenprofil"
     },
     "live": {
       "title": "Scan läuft",
@@ -172,6 +173,37 @@
       }
     },
     "scanAnswers": "Antworten und Nennungen"
+  },
+  "BusinessProfile": {
+    "title": "Firmenprofil",
+    "confirmTitle": "Ist das Ihr Unternehmen?",
+    "intro": "Die vorgeschlagenen Prompts beruhen auf dieser Beschreibung. Korrigieren Sie, was nicht stimmt.",
+    "reading": "{domain} wird gelesen, um Ihr Unternehmen zu beschreiben. Das kann bis zu einer Minute dauern.",
+    "fromSite": "Ausgefüllt anhand von {domain}.",
+    "siteNotRead": "Ihre Startseite konnte nicht gelesen werden. Die Angaben sind aus Ihrer Domain und Ihrem Standort geschätzt. Prüfen Sie sie genau.",
+    "unavailable": "Die Beschreibung konnte nicht automatisch ausgefüllt werden. Geben Sie sie selbst ein oder überspringen Sie diesen Schritt.",
+    "fields": {
+      "brand": "Marke",
+      "category": "Kategorie",
+      "offering": "Ihr Angebot (optional)",
+      "location": "Standort (optional)"
+    },
+    "hints": {
+      "brand": "Der Name, den Ihre Kundschaft kennt.",
+      "category": "Die Art des Unternehmens, zum Beispiel Snowboardschule.",
+      "offering": "Ihre wichtigsten Produkte oder Dienstleistungen in einem Satz.",
+      "location": "Der Ort, die Region oder das Land, in dem Sie tätig sind."
+    },
+    "confirm": "Bestätigen",
+    "save": "Änderungen speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert. Neue Prompt-Vorschläge verwenden das Profil.",
+    "skip": "Vorerst überspringen",
+    "errors": {
+      "required": "Geben Sie einen Wert mit höchstens {max} Zeichen ein.",
+      "tooLong": "Höchstens {max} Zeichen.",
+      "generic": "Das Profil konnte nicht gespeichert werden. Versuchen Sie es gleich noch einmal."
+    }
   },
   "Brands": {
     "title": "Marken",

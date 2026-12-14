@@ -147,7 +147,8 @@
       "answers": "Réponses",
       "competitors": "Concurrents",
       "cited": "Pages citées",
-      "recommendations": "Recommandations"
+      "recommendations": "Recommandations",
+      "profile": "Profil de l’entreprise"
     },
     "live": {
       "title": "Scan en cours",
@@ -172,6 +173,37 @@
       }
     },
     "scanAnswers": "Réponses et mentions"
+  },
+  "BusinessProfile": {
+    "title": "Profil de l’entreprise",
+    "confirmTitle": "Est-ce bien votre entreprise ?",
+    "intro": "Les prompts suggérés s’appuient sur cette description. Corrigez ce qui est inexact.",
+    "reading": "Lecture de {domain} pour décrire votre entreprise. Cela peut prendre jusqu’à une minute.",
+    "fromSite": "Rempli à partir de {domain}.",
+    "siteNotRead": "Votre page d’accueil n’a pas pu être lue. Ces informations sont estimées d’après votre domaine et votre lieu. Vérifiez-les bien.",
+    "unavailable": "La description n’a pas pu être remplie automatiquement. Saisissez-la vous-même ou passez cette étape.",
+    "fields": {
+      "brand": "Marque",
+      "category": "Catégorie",
+      "offering": "Votre offre (facultatif)",
+      "location": "Lieu (facultatif)"
+    },
+    "hints": {
+      "brand": "Le nom que vos clients connaissent.",
+      "category": "Le type d’entreprise, par exemple école de snowboard.",
+      "offering": "Vos principaux produits ou services en une phrase.",
+      "location": "Le lieu, la région ou le pays que vous desservez."
+    },
+    "confirm": "Confirmer",
+    "save": "Enregistrer les modifications",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré. Les nouvelles suggestions de prompts en tiendront compte.",
+    "skip": "Passer pour l’instant",
+    "errors": {
+      "required": "Saisissez une valeur de {max} caractères maximum.",
+      "tooLong": "{max} caractères maximum.",
+      "generic": "Le profil n’a pas pu être enregistré. Réessayez dans un instant."
+    }
   },
   "Brands": {
     "title": "Marques",
