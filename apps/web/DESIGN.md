@@ -97,8 +97,12 @@ components:
     typography: "{typography.label}"
     rounded: "{rounded.sm}"
     padding: "8px 16px"
+  button-primary-hover:
+    backgroundColor: "{colors.fg}"
+    textColor: "{colors.bg}"
   button-secondary-hover:
-    backgroundColor: "{colors.panel-2}"
+    backgroundColor: "{colors.you}"
+    textColor: "{colors.you-ink}"
   input:
     backgroundColor: "{colors.panel}"
     textColor: "{colors.fg}"
@@ -149,7 +153,8 @@ The system refuses the SaaS default of a row of KPI tiles over a grey card grid.
 - Condensed display face for numerals and headings, plain humanist sans for reading, monospace for data.
 - Hairline grids and rulers instead of shadows; depth comes from panel tone.
 - Intervals everywhere: whiskers, shaded bands, range bars, the projection fan.
-- Motion only where data arrives or is revealed, drawn on canvas or with opacity, and never needed to read it.
+- Motion where data arrives or is revealed, drawn on canvas or with opacity, and as short feedback to the
+  visitor (button fill, public header, FAQ disclosure); never needed to read the page.
 
 ## Colors
 
@@ -240,9 +245,10 @@ The theme toggle's inner buttons use 4px so they nest inside the 6px frame.
 
 ### Buttons
 - **Shape:** gently squared (6px).
-- **Primary** (`ui.buttonPrimary`): `you` fill, `you-ink` text, 14px semibold, 8px × 16px; hover raises
-  brightness 110% over 150ms; disabled 60% opacity, not-allowed cursor.
-- **Secondary** (`ui.buttonSecondary`): transparent with a `line-2` stroke, `fg` text; hover fills `panel-2`.
+- **Primary** (`ui.buttonPrimary`): `you` fill, `you-ink` text, 14px semibold, 8px × 16px; hover and
+  keyboard focus fill it from below with `fg` (label `bg`) over `dur-mid`; disabled 60% opacity, not-allowed cursor.
+- **Secondary** (`ui.buttonSecondary`): transparent with a `line-2` stroke, `fg` text; hover and
+  keyboard focus fill it from below with `you` (label `you-ink`).
 - **Focus:** global `:focus-visible` outline, 2px `you`, offset 3px.
 
 ### Chips

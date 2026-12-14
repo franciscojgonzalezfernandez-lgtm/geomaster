@@ -32,6 +32,7 @@
   --gm-radius-sm: 6px;
   --gm-radius-md: 10px;
   --gm-dur-fast: 160ms;
+  --gm-dur-mid: 320ms;
   --gm-dur-base: 800ms;
   --gm-dur-slow: 1500ms;
   --gm-ease-out: cubic-bezier(0.16, 1, 0.3, 1);

@@ -15,3 +15,12 @@ One task ≈ one PR (< 400 changed lines where possible).
 - [x] T7 — `SearchSuggestions` container for Gemini answers. (REQ-11)
 - [x] T8 — Landing hero, sign-in, projects list, new project restyled; Lighthouse ≥ 90 mobile and desktop. (REQ-17)
 - [x] T9 — Finish review against the direction contract and `DESIGN.md` documenting the shipped system.
+
+Landing motion (owner-approved proposal, 2026-12-14). Each PR branches from `main`.
+
+- [x] T10 — `HideOnScroll` public header, `btn-fill` hover/focus sweep on the shared buttons, `Disclosure`
+      for the pricing FAQ; Playwright checks including reduced motion. (REQ-15, REQ-16, REQ-19, REQ-20, REQ-21)
+- [ ] T11 — Landing sections "statement", "GEO Score with interval" (count-up on demo data), ticker of engines,
+      languages and markets, and the dark "how a scan works" band. (REQ-6, REQ-15, REQ-16, REQ-17, REQ-18)
+- [ ] T12 — Landing "live answer" demo: an answer reveals word by word with the brand mention highlighted,
+      labelled as demo data, full text in the DOM; landing FAQ with `Disclosure`. (REQ-15, REQ-16, REQ-17, REQ-18)

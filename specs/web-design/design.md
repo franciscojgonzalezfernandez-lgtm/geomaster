@@ -31,7 +31,7 @@ system default respected). `apps/web/src/app/globals.css` imports it and maps to
 | Semantic | `good`, `warn`, `bad` |
 | Type | `display` (Saira Condensed), `body` (Barlow), `data` (Azeret Mono) |
 | Shape | radius `sm` 6px, `md` 10px; spacing on Tailwind's 4px scale |
-| Motion | `dur-fast` 160ms, `dur-base` 800ms, `dur-slow` 1500ms, `ease-out-expo` cubic-bezier(.16,1,.3,1) |
+| Motion | `dur-fast` 160ms, `dur-mid` 320ms (hover fill, header, disclosure), `dur-base` 800ms, `dur-slow` 1500ms, `ease-out-expo` cubic-bezier(.16,1,.3,1) |
 
 Colour values (dark / light):
 
