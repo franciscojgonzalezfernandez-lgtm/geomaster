@@ -37,7 +37,7 @@ test("sign in → create project → list (EN)", async ({ page }) => {
   await expect(page.locator("#form-error")).toHaveText("Your plan allows 1 domain. Upgrade to add more.");
 });
 
-test("project page: add and delete prompts, scan refusal is localized (scan-engine T13)", async ({ page }) => {
+test("project page: prompts, localized scan refusal (scan-engine T13) and brands editor (extraction-analysis T10)", async ({ page }) => {
   await signIn(page, "en", uniqueEmail("scan"));
   await page.getByRole("link", { name: "New project" }).click();
   await page.getByLabel("Domain").fill("scan-e2e.ch");
@@ -68,14 +68,9 @@ test("project page: add and delete prompts, scan refusal is localized (scan-engi
 
   await page.getByRole("button", { name: "Delete prompt: Best snowboard school in Flumserberg?" }).click();
   await expect(page.getByText("No prompts yet")).toBeVisible();
-});
 
-test("brands editor: competitor within the plan limit, alias, duplicate refused (extraction-analysis T10)", async ({ page }) => {
-  await signIn(page, "en", uniqueEmail("brands"));
-  await page.getByRole("link", { name: "New project" }).click();
-  await page.getByLabel("Domain").fill("brands-e2e.ch");
-  await page.getByRole("button", { name: "Create project" }).click();
-  await page.getByRole("link", { name: "brands-e2e.ch" }).click();
+  // Brands editor: competitor within the plan limit, alias, duplicate refused (extraction-analysis T10).
+  // Same session on purpose: Better Auth allows few magic links per minute, and every test signs in.
   await page.getByRole("link", { name: "Competitors" }).click();
 
   await expect(page.getByRole("heading", { level: 3, name: "Your brand" })).toBeVisible();

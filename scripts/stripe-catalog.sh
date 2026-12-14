@@ -3,7 +3,8 @@
 # Idempotent: run it again after a price change and only what differs is created.
 #
 #   scripts/stripe-catalog.sh             # test sandbox, Stripe CLI project "geomaster"
-#   scripts/stripe-catalog.sh --live      # live mode (needs `stripe login --project-name geomaster` with live access)
+#   STRIPE_PROJECT=geomaster-live scripts/stripe-catalog.sh --live
+#                                         # live mode, after `stripe login --project-name geomaster-live`
 #
 # Creates, per self-serve paid plan: product geomaster_<plan> and four prices (CHF/EUR x month/year)
 # with lookup keys geomaster_<plan>_<chf|eur>_<month|year>; the early-bird coupon and promotion
@@ -20,9 +21,14 @@ MODE_FLAG=()
 # The Stripe CLI exits 0 on API errors, so turn an error body into a non-zero exit.
 s() {
   local out
-  out=$(stripe --project-name "$PROJECT" ${MODE_FLAG[@]+"${MODE_FLAG[@]}"} "$@")
+  # --live belongs to the subcommand, so it goes last.
+  out=$(stripe --project-name "$PROJECT" "$@" ${MODE_FLAG[@]+"${MODE_FLAG[@]}"})
   if jq -e '.error' <<< "$out" >/dev/null 2>&1; then
     jq -r '.error.message' <<< "$out" >&2
+    return 1
+  fi
+  if ! jq -e 'type == "object"' <<< "$out" >/dev/null 2>&1; then
+    echo "unexpected Stripe CLI output: ${out:-(empty)}" >&2
     return 1
   fi
   printf '%s\n' "$out"
@@ -95,6 +101,9 @@ portal_args=(
   -d "features[subscription_update][enabled]=true"
   -d "features[subscription_update][default_allowed_updates][]=price"
   -d "features[subscription_update][proration_behavior]=create_prorations"
+  # Cheaper plan or yearly to monthly: at period end, as the cancellation policy says.
+  -d "features[subscription_update][schedule_at_period_end][conditions][0][type]=decreasing_item_amount"
+  -d "features[subscription_update][schedule_at_period_end][conditions][1][type]=shortening_interval"
   -d "metadata[catalog]=geomaster"
 )
 i=0

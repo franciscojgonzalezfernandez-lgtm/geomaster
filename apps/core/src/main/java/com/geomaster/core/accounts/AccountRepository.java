@@ -100,6 +100,19 @@ public class AccountRepository {
                 .single();
     }
 
+    /** Whether Stripe would still charge this account: a subscription not ended nor set to end. */
+    public boolean hasRenewingSubscription(UUID accountId) {
+        return db.sql("""
+                SELECT EXISTS (SELECT 1 FROM account_billing
+                               WHERE account_id = :accountId AND stripe_subscription_id IS NOT NULL
+                                 AND status NOT IN ('canceled', 'incomplete_expired')
+                                 AND NOT cancel_at_period_end)
+                """)
+                .param("accountId", accountId)
+                .query(Boolean.class)
+                .single();
+    }
+
     /**
      * Delete the account; every tenant-owned table references {@code account(id)} with
      * {@code ON DELETE CASCADE}, so all of its data goes with it (REQ-18).

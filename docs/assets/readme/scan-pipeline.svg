@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 420" width="1240" height="420" role="img" aria-labelledby="t d">
+  <title id="t">GEOMASTER measure, recommend, verify loop</title>
+  <desc id="d">Seven stages: onboard, plan, scan, extract, score, recommend, generate. The next scan re-measures the prompts a recommendation affects, closing the loop.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#78cdeb" stroke-opacity="0.06"/>
+    </pattern>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5cd6ff"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#53d68e"/>
+    </marker>
+    <style>
+      .sans{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+      .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .h{font-size:22px;font-weight:800;fill:#e3f3f8}
+      .t{font-size:17px;font-weight:700;fill:#e3f3f8}
+      .s{font-size:12.5px;fill:#9fbcc7}
+      .n{font-size:11px;fill:#5cd6ff;letter-spacing:1.2px}
+      .box{fill:#0b202b;stroke:#78cdeb;stroke-opacity:.25;stroke-width:1.2}
+      .core{fill:#0b202b;stroke:#5cd6ff;stroke-width:1.6}
+      .ln{stroke:#5cd6ff;stroke-width:1.6;fill:none}
+    </style>
+  </defs>
+  <rect width="1240" height="420" rx="18" fill="#06131a"/>
+  <rect width="1240" height="420" rx="18" fill="url(#grid)"/>
+  <text x="30" y="50" class="sans h">The loop: measure → recommend → generate → verify</text>
+  <text x="30" y="74" class="sans s" style="font-size:13.5px">Every answer is one sample: prompt × engine × language × run, with web search on. Metrics come from a rolling window of four weekly scans.</text>
+
+  <g class="sans">
+    <rect x="30" y="110" width="154" height="150" rx="12" class="box"/>
+    <text x="46" y="136" class="mono n">01 · ONBOARD</text>
+    <text x="46" y="162" class="t">Agent</text>
+    <text x="46" y="186" class="s">Crawls the site,</text>
+    <text x="46" y="204" class="s">infers category,</text>
+    <text x="46" y="222" class="s">suggests prompts in</text>
+    <text x="46" y="240" class="s">6 intent topics</text>
+
+    <rect x="202" y="110" width="154" height="150" rx="12" class="core"/>
+    <text x="218" y="136" class="mono n">02 · PLAN</text>
+    <text x="218" y="162" class="t">ScanPlanner</text>
+    <text x="218" y="186" class="s">Plan limits from</text>
+    <text x="218" y="204" class="s">plans.json, budget</text>
+    <text x="218" y="222" class="s">guard, shared cache</text>
+    <text x="218" y="240" class="s">across accounts</text>
+
+    <rect x="374" y="110" width="154" height="150" rx="12" class="core"/>
+    <text x="390" y="136" class="mono n">03 · SCAN</text>
+    <text x="390" y="162" class="t">ScanWorker</text>
+    <text x="390" y="186" class="s">SKIP LOCKED claims,</text>
+    <text x="390" y="204" class="s">idempotent units,</text>
+    <text x="390" y="222" class="s">circuit breaker per</text>
+    <text x="390" y="240" class="s">provider</text>
+
+    <rect x="546" y="110" width="154" height="150" rx="12" class="core"/>
+    <text x="562" y="136" class="mono n">04 · EXTRACT</text>
+    <text x="562" y="162" class="t">Extractor</text>
+    <text x="562" y="186" class="s">Claude Haiku, JSON</text>
+    <text x="562" y="204" class="s">schema: brands,</text>
+    <text x="562" y="222" class="s">position, sentiment,</text>
+    <text x="562" y="240" class="s">cited URLs</text>
+
+    <rect x="718" y="110" width="154" height="150" rx="12" class="core"/>
+    <text x="734" y="136" class="mono n">05 · SCORE</text>
+    <text x="734" y="162" class="t">GEO Score</text>
+    <text x="734" y="186" class="s">5 weighted axes,</text>
+    <text x="734" y="204" class="s">Wilson + bootstrap</text>
+    <text x="734" y="222" class="s">95 % intervals,</text>
+    <text x="734" y="240" class="s">n &lt; 30 → no number</text>
+
+    <rect x="890" y="110" width="154" height="150" rx="12" class="core"/>
+    <text x="906" y="136" class="mono n">06 · RECOMMEND</text>
+    <text x="906" y="162" class="t">Actions</text>
+    <text x="906" y="186" class="s">Literal evidence,</text>
+    <text x="906" y="204" class="s">affected prompts,</text>
+    <text x="906" y="222" class="s">a points range, not</text>
+    <text x="906" y="240" class="s">a ceiling</text>
+
+    <rect x="1062" y="110" width="154" height="150" rx="12" class="box"/>
+    <text x="1078" y="136" class="mono n">07 · GENERATE</text>
+    <text x="1078" y="162" class="t">Artifacts</text>
+    <text x="1078" y="186" class="s">FAQ, brief, JSON-LD</text>
+    <text x="1078" y="204" class="s">grounded with RAG</text>
+    <text x="1078" y="222" class="s">on pgvector, never</text>
+    <text x="1078" y="240" class="s">from scratch</text>
+  </g>
+
+  <path d="M184 185H196" class="ln" marker-end="url(#a)"/>
+  <path d="M356 185H368" class="ln" marker-end="url(#a)"/>
+  <path d="M528 185H540" class="ln" marker-end="url(#a)"/>
+  <path d="M700 185H712" class="ln" marker-end="url(#a)"/>
+  <path d="M872 185H884" class="ln" marker-end="url(#a)"/>
+  <path d="M1044 185H1056" class="ln" marker-end="url(#a)"/>
+
+  <!-- verify loop -->
+  <path d="M1139 260V318Q1139 330 1127 330H463Q451 330 451 318V266" fill="none" stroke="#53d68e" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#g)"/>
+  <rect x="640" y="316" width="300" height="28" rx="14" fill="#06131a" stroke="#53d68e" stroke-opacity=".7"/>
+  <text x="790" y="335" text-anchor="middle" class="sans" style="font-size:13px;font-weight:700;fill:#53d68e">VERIFY · next scan re-measures the change</text>
+
+  <g class="sans" style="font-size:12.5px">
+    <rect x="30" y="372" width="12" height="12" rx="3" fill="#0b202b" stroke="#5cd6ff" stroke-width="1.6"/>
+    <text x="50" y="383" fill="#9fbcc7">runs in apps/core on Postgres queues</text>
+    <rect x="320" y="372" width="12" height="12" rx="3" fill="#0b202b" stroke="#78cdeb" stroke-opacity=".4"/>
+    <text x="340" y="383" fill="#9fbcc7">LLM agent with RAG</text>
+    <text x="1210" y="383" text-anchor="end" class="mono" fill="#6b8691" style="font-size:11.5px">every call stores provider · model · version · tokens · searches · cost</text>
+  </g>
+</svg>

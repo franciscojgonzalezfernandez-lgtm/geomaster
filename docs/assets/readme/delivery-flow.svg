@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 380" width="1240" height="380" role="img" aria-labelledby="t d">
+  <title id="t">GEOMASTER AI-first, spec-driven delivery flow</title>
+  <desc id="d">The owner writes the PRD and accepts ADRs; an agent drafts specs the owner approves; Claude Code implements one task per PR in its own git worktree; four required CI checks decide; green PRs auto-merge and deploy.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#78cdeb" stroke-opacity="0.06"/>
+    </pattern>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5cd6ff"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#ff7f7f"/>
+    </marker>
+    <style>
+      .sans{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+      .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .h{font-size:22px;font-weight:800;fill:#e3f3f8}
+      .t{font-size:16px;font-weight:700;fill:#e3f3f8}
+      .s{font-size:12.5px;fill:#9fbcc7}
+      .lane{font-size:11px;letter-spacing:1.2px}
+      .box{fill:#0b202b;stroke:#78cdeb;stroke-opacity:.25;stroke-width:1.2}
+      .ln{stroke:#5cd6ff;stroke-width:1.6;fill:none}
+    </style>
+  </defs>
+  <rect width="1240" height="380" rx="18" fill="#06131a"/>
+  <rect width="1240" height="380" rx="18" fill="url(#grid)"/>
+  <text x="30" y="50" class="sans h">How it is built: spec-driven, agent-implemented, CI-gated</text>
+  <text x="30" y="74" class="sans s" style="font-size:13.5px">One person, ~10 h/week. Every line of code traces to a requirement ID; CI, not a person, decides what merges.</text>
+
+  <!-- lanes -->
+  <g class="mono lane">
+    <text x="30" y="112" fill="#ffc857">OWNER DECIDES</text>
+    <text x="370" y="112" fill="#9fbcc7">AGENT DRAFTS</text>
+    <text x="560" y="112" fill="#5cd6ff">AGENT EXECUTES</text>
+    <text x="905" y="112" fill="#53d68e">CI DECIDES</text>
+  </g>
+
+  <g class="sans">
+    <rect x="30" y="124" width="150" height="120" rx="12" class="box" style="stroke:#ffc857;stroke-opacity:.7"/>
+    <text x="46" y="152" class="t">PRD</text>
+    <text x="46" y="176" class="s">Requirements with</text>
+    <text x="46" y="194" class="s">stable IDs</text>
+    <text x="46" y="222" class="mono s" style="fill:#ffc857;font-size:11px">FR-SCN-05</text>
+
+    <rect x="200" y="124" width="150" height="120" rx="12" class="box" style="stroke:#ffc857;stroke-opacity:.7"/>
+    <text x="216" y="152" class="t">ADRs</text>
+    <text x="216" y="176" class="s">20 ADRs; never</text>
+    <text x="216" y="194" class="s">contradicted, only</text>
+    <text x="216" y="212" class="s">superseded</text>
+
+    <rect x="370" y="124" width="170" height="120" rx="12" class="box"/>
+    <text x="386" y="152" class="t">Spec</text>
+    <text x="386" y="176" class="s">EARS requirements,</text>
+    <text x="386" y="194" class="s">design, tasks sized</text>
+    <text x="386" y="212" class="s">to one PR each</text>
+    <text x="386" y="232" class="mono s" style="font-size:11px">WHEN … SHALL …</text>
+
+    <rect x="560" y="124" width="160" height="120" rx="12" class="box" style="stroke:#5cd6ff;stroke-opacity:1"/>
+    <text x="576" y="152" class="t">Claude Code</text>
+    <text x="576" y="176" class="s">One task, own git</text>
+    <text x="576" y="194" class="s">worktree, code +</text>
+    <text x="576" y="212" class="s">tests + contract</text>
+
+    <rect x="740" y="124" width="145" height="120" rx="12" class="box" style="stroke:#5cd6ff;stroke-opacity:1"/>
+    <text x="756" y="152" class="t">Pull request</text>
+    <text x="756" y="176" class="s">&lt; 400 lines,</text>
+    <text x="756" y="194" class="s">Conventional</text>
+    <text x="756" y="212" class="s">Commit, Refs: T5,</text>
+    <text x="756" y="230" class="s">REQ-4</text>
+
+    <rect x="905" y="124" width="150" height="120" rx="12" class="box" style="stroke:#53d68e;stroke-opacity:1"/>
+    <text x="921" y="152" class="t">4 checks</text>
+    <text x="921" y="176" class="mono s" style="font-size:11.5px">web · core</text>
+    <text x="921" y="194" class="mono s" style="font-size:11.5px">web-smoke</text>
+    <text x="921" y="212" class="mono s" style="font-size:11.5px">core-smoke</text>
+    <text x="921" y="232" class="s" style="font-size:11.5px">+ Lighthouse, evals</text>
+
+    <rect x="1075" y="124" width="135" height="120" rx="12" fill="#0d2a22" stroke="#53d68e" stroke-width="1.6"/>
+    <text x="1091" y="152" class="t">Ship</text>
+    <text x="1091" y="176" class="s">Auto-merge</text>
+    <text x="1091" y="194" class="s">(squash), deploy</text>
+    <text x="1091" y="212" class="s">Vercel + Fly.io</text>
+  </g>
+
+  <path d="M180 184H194" class="ln" marker-end="url(#a)"/>
+  <path d="M350 184H364" class="ln" marker-end="url(#a)"/>
+  <path d="M540 184H554" class="ln" marker-end="url(#a)"/>
+  <path d="M720 184H734" class="ln" marker-end="url(#a)"/>
+  <path d="M885 184H899" class="ln" marker-end="url(#a)"/>
+  <path d="M1055 184H1069" stroke="#53d68e" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+
+  <!-- red loop -->
+  <path d="M980 244V282Q980 292 970 292H650Q640 292 640 282V250" fill="none" stroke="#ff7f7f" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#r)"/>
+  <text x="810" y="312" text-anchor="middle" class="sans" style="font-size:12.5px;fill:#ff7f7f">red → the agent fixes it in the same worktree</text>
+
+  <g class="sans" style="font-size:12.5px;fill:#9fbcc7">
+    <text x="30" y="352">Guardrails: CLAUDE.md boundaries · contract drift fails CI · extractor fingerprint pinned by a test · Testcontainers on real Postgres · owner can stop any PR by drafting it</text>
+  </g>
+</svg>

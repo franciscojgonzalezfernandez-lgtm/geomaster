@@ -27,6 +27,9 @@ export async function AppHeader() {
         <Link href="/projects" className={`ml-2 text-sm font-medium text-fg-2 hover:text-fg ${ui.link}`}>
           {t("projects")}
         </Link>
+        <Link href="/settings/billing" className={`text-sm font-medium text-fg-2 hover:text-fg ${ui.link}`}>
+          {t("billing")}
+        </Link>
         <div className="ml-auto flex items-center gap-3">
           <ThemeToggle />
           {/* usePathname() is runtime data on dynamic routes such as /projects/[id]. */}

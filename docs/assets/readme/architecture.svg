@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 740" width="1220" height="740" role="img" aria-labelledby="t d">
+  <title id="t">GEOMASTER system architecture</title>
+  <desc id="d">The browser talks only to apps/web on Vercel. Web calls apps/core on Fly.io over typed REST with a signed service token. Core is the only component that calls OpenAI, Gemini and Claude, and owns the Postgres schema and job queues.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#78cdeb" stroke-opacity="0.06"/>
+    </pattern>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5cd6ff"/>
+    </marker>
+    <marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#6b8691"/>
+    </marker>
+    <style>
+      .sans{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+      .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+      .h{font-size:22px;font-weight:800;fill:#e3f3f8;letter-spacing:.3px}
+      .t{font-size:17px;font-weight:700;fill:#e3f3f8}
+      .s{font-size:13px;fill:#9fbcc7}
+      .b{font-size:13.5px;fill:#cfe6ee}
+      .tag{font-size:11px;fill:#5cd6ff;letter-spacing:1.2px}
+      .lbl{font-size:11.5px;fill:#9fbcc7}
+      .box{fill:#0b202b;stroke:#78cdeb;stroke-opacity:.22;stroke-width:1.2}
+      .hero{fill:#0b202b;stroke:#5cd6ff;stroke-width:1.6}
+      .ln{stroke:#5cd6ff;stroke-width:1.6;fill:none}
+      .dn{stroke:#6b8691;stroke-width:1.4;fill:none;stroke-dasharray:5 5}
+    </style>
+  </defs>
+  <rect width="1220" height="740" rx="18" fill="#06131a"/>
+  <rect width="1220" height="740" rx="18" fill="url(#grid)"/>
+
+  <text x="40" y="52" class="sans h">System architecture</text>
+  <text x="40" y="76" class="sans s">Two deployables, one monorepo, everything in Frankfurt (EU data residency for Swiss nDSG and GDPR)</text>
+
+  <!-- user -->
+  <rect x="30" y="208" width="132" height="48" rx="24" class="box"/>
+  <text x="96" y="237" text-anchor="middle" class="sans t" style="font-size:15px">User</text>
+  <path d="M162 232H214" class="ln" marker-end="url(#a)"/>
+
+  <!-- web -->
+  <rect x="218" y="110" width="300" height="250" rx="12" class="hero"/>
+  <text x="238" y="137" class="mono tag">VERCEL · FRA1</text>
+  <text x="238" y="166" class="sans t">apps/web</text>
+  <text x="238" y="186" class="sans s">Next.js 16 · TypeScript strict · Tailwind v4</text>
+  <g class="sans b">
+    <text x="238" y="220">• UI in EN · DE · FR · ES (next-intl)</text>
+    <text x="238" y="246">• Better Auth: magic link + Google</text>
+    <text x="238" y="272">• Stripe billing in CHF and EUR</text>
+    <text x="238" y="298">• Blog, landings, SSR, Lighthouse ≥ 90</text>
+    <text x="238" y="324">• Never calls an LLM</text>
+  </g>
+
+  <!-- core -->
+  <rect x="640" y="110" width="320" height="250" rx="12" class="hero"/>
+  <text x="660" y="137" class="mono tag">FLY.IO · FRANKFURT</text>
+  <text x="660" y="166" class="sans t">apps/core</text>
+  <text x="660" y="186" class="sans s">Java 25 · Spring Boot 4.1 · virtual threads</text>
+  <g class="sans b">
+    <text x="660" y="220">• Scan planner + queue workers</text>
+    <text x="660" y="246">• Structured extraction (Claude Haiku)</text>
+    <text x="660" y="272">• GEO Score with 95 % intervals</text>
+    <text x="660" y="298">• Recommendations · agents · RAG</text>
+    <text x="660" y="324">• Budget guard · cost per call</text>
+  </g>
+
+  <!-- web <-> core -->
+  <path d="M518 196H634" class="ln" marker-end="url(#a)"/>
+  <text x="576" y="178" text-anchor="middle" class="sans lbl">typed REST</text>
+  <text x="576" y="191" text-anchor="middle" class="mono lbl" style="font-size:10.5px">OpenAPI</text>
+  <path d="M640 270H524" class="dn" marker-end="url(#n)"/>
+  <text x="576" y="258" text-anchor="middle" class="sans lbl">EdDSA JWT</text>
+  <text x="576" y="290" text-anchor="middle" class="mono lbl" style="font-size:10.5px">JWKS</text>
+
+  <!-- engines -->
+  <text x="1010" y="104" class="mono tag">MEASURED ENGINES</text>
+  <rect x="1010" y="116" width="180" height="70" rx="10" class="box"/>
+  <text x="1026" y="144" class="sans t" style="font-size:15px">OpenAI</text>
+  <text x="1026" y="166" class="sans s">Responses + web_search</text>
+  <rect x="1010" y="200" width="180" height="70" rx="10" class="box"/>
+  <text x="1026" y="228" class="sans t" style="font-size:15px">Google Gemini</text>
+  <text x="1026" y="250" class="sans s">Search grounding</text>
+  <rect x="1010" y="284" width="180" height="70" rx="10" class="box"/>
+  <text x="1026" y="312" class="sans t" style="font-size:15px">Anthropic Claude</text>
+  <text x="1026" y="334" class="sans s">Messages + web search</text>
+  <path d="M960 151H1004" class="ln" marker-end="url(#a)"/>
+  <path d="M960 235H1004" class="ln" marker-end="url(#a)"/>
+  <path d="M960 319H1004" class="ln" marker-end="url(#a)"/>
+
+  <!-- database -->
+  <rect x="400" y="440" width="420" height="120" rx="12" class="box" style="stroke:#53d68e;stroke-opacity:.7"/>
+  <text x="420" y="467" class="mono tag" style="fill:#53d68e">NEON · EU</text>
+  <text x="420" y="494" class="sans t">Postgres 17 + pgvector</text>
+  <text x="420" y="518" class="sans b">Schema owned by Flyway · SKIP LOCKED job queues</text>
+  <text x="420" y="540" class="sans b">RAG vectors next to tenant data · account_id on every query</text>
+  <path d="M400 360L470 434" class="ln" marker-end="url(#a)"/>
+  <text x="392" y="404" text-anchor="end" class="sans lbl">auth tables · reads</text>
+  <path d="M790 360L745 434" class="ln" marker-end="url(#a)"/>
+  <text x="790" y="404" class="sans lbl">read/write · queues</text>
+
+  <!-- web side services -->
+  <rect x="30" y="440" width="150" height="54" rx="10" class="box"/>
+  <text x="46" y="464" class="sans t" style="font-size:15px">Stripe</text>
+  <text x="46" y="483" class="sans s">CHF · EUR billing</text>
+  <rect x="30" y="506" width="150" height="54" rx="10" class="box"/>
+  <text x="46" y="530" class="sans t" style="font-size:15px">Resend</text>
+  <text x="46" y="549" class="sans s">magic-link email</text>
+  <path d="M260 360L186 462" class="ln" marker-end="url(#a)"/>
+  <path d="M270 360L186 528" class="ln" marker-end="url(#a)"/>
+
+  <!-- observability -->
+  <rect x="1010" y="440" width="180" height="120" rx="10" class="box"/>
+  <text x="1026" y="467" class="mono tag" style="fill:#9fbcc7">OBSERVABILITY</text>
+  <text x="1026" y="494" class="sans t" style="font-size:15px">Langfuse EU</text>
+  <text x="1026" y="516" class="sans s">OTLP spans per scan</text>
+  <text x="1026" y="536" class="sans s">and per LLM call, with</text>
+  <text x="1026" y="552" class="sans s">tokens and real cost</text>
+  <path d="M930 360L1004 470" class="dn" marker-end="url(#n)"/>
+
+  <!-- shared packages -->
+  <rect x="30" y="600" width="1160" height="110" rx="12" fill="#081b24" stroke="#78cdeb" stroke-opacity=".18"/>
+  <text x="50" y="628" class="mono tag">SHARED PACKAGES · pnpm + Turborepo + Gradle</text>
+  <g class="sans">
+    <rect x="50" y="642" width="262" height="50" rx="8" class="box"/>
+    <text x="66" y="664" class="b" style="font-weight:700">packages/plans</text>
+    <text x="66" y="682" class="s">plans.json · the only plan limits</text>
+    <rect x="330" y="642" width="262" height="50" rx="8" class="box"/>
+    <text x="346" y="664" class="b" style="font-weight:700">packages/api-contract</text>
+    <text x="346" y="682" class="s">OpenAPI + generated TS types</text>
+    <rect x="610" y="642" width="262" height="50" rx="8" class="box"/>
+    <text x="626" y="664" class="b" style="font-weight:700">packages/i18n</text>
+    <text x="626" y="682" class="s">UI strings in EN · DE · FR · ES</text>
+    <rect x="890" y="642" width="280" height="50" rx="8" class="box"/>
+    <text x="906" y="664" class="b" style="font-weight:700">packages/ui</text>
+    <text x="906" y="682" class="s">design tokens · light and dark</text>
+  </g>
+</svg>
