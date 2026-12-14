@@ -9,7 +9,8 @@ import { HANDLED, subscriptionIdOf } from "@/lib/stripe-events";
 /**
  * Stripe webhook (specs/billing T7, REQ-13..16): verifies the signature, re-reads the subscription
  * from Stripe so the latest state wins, and forwards a snapshot to core as an owner of the account.
- * 400 for a bad signature, 503 when core is unreachable (Stripe retries), 200 otherwise.
+ * 400 for a bad signature, 503 when core did not take the snapshot (Stripe retries for days), 200
+ * once it is applied, or when a retry could not change the outcome.
  */
 export async function POST(request: NextRequest) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -63,9 +64,11 @@ export async function POST(request: NextRequest) {
   } catch {
     return new NextResponse("core unreachable", { status: 503 });
   }
-  if (response.status >= 500) return new NextResponse("core error", { status: 503 });
   if (!response.ok) {
     console.error("stripe webhook: core rejected snapshot", { event: event.id, status: response.status });
+    // Only 422 (an invalid snapshot) is final. An expired key or a permission problem is fixable,
+    // and acknowledging it would leave a customer who paid without the plan.
+    if (response.status !== 422) return new NextResponse("core rejected the snapshot", { status: 503 });
   }
   return NextResponse.json({ received: true });
 }
