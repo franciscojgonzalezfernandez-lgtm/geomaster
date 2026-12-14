@@ -1,6 +1,6 @@
 import "server-only";
 
-import { billing, lookupKey, type BillingInterval, type PaidPlanId } from "@geomaster/plans";
+import { billing, lookupKey, parseLookupKey, type BillingInterval, type PaidPlanId } from "@geomaster/plans";
 import Stripe from "stripe";
 
 import { stripeKeyProblem } from "./stripe-key";
@@ -70,4 +70,64 @@ export async function portalUrl(customer: string, locale: keyof typeof CHECKOUT_
     configuration: await portalConfigurationId(),
   });
   return session.url;
+}
+
+/**
+ * A portal page that confirms one plan change (specs/billing REQ-33): the new price, or cancellation
+ * for `free`. Stripe applies cheaper plans and cancellations at the end of the paid period. If Stripe
+ * will not open that page (for example, a change is already scheduled), the portal's home page opens.
+ */
+export async function planChangeUrl(
+  subscription: { customer: string; id: string },
+  change: { to: "free" | PaidPlanId; interval: BillingInterval },
+  locale: keyof typeof CHECKOUT_LOCALE,
+  returnUrl: string,
+  doneUrl: string,
+): Promise<string> {
+  try {
+    const flow = { after_completion: { type: "redirect" as const, redirect: { return_url: doneUrl } } };
+    const base = {
+      customer: subscription.customer,
+      locale: CHECKOUT_LOCALE[locale],
+      return_url: returnUrl,
+      configuration: await portalConfigurationId(),
+    };
+    if (change.to === "free") {
+      const session = await stripe().billingPortal.sessions.create({
+        ...base,
+        flow_data: { ...flow, type: "subscription_cancel", subscription_cancel: { subscription: subscription.id } },
+      });
+      return session.url;
+    }
+    const [price, current] = await Promise.all([priceFor(change.to, change.interval), stripe().subscriptions.retrieve(subscription.id)]);
+    const item = current.items.data[0];
+    if (!item) throw new Error("subscription without items");
+    const session = await stripe().billingPortal.sessions.create({
+      ...base,
+      flow_data: {
+        ...flow,
+        type: "subscription_update_confirm",
+        subscription_update_confirm: { subscription: subscription.id, items: [{ id: item.id, price: price.id, quantity: 1 }] },
+      },
+    });
+    return session.url;
+  } catch (e) {
+    console.error(`stripe: no plan change page, opening the portal instead: ${e instanceof Error ? e.message : e}`);
+    return portalUrl(subscription.customer, locale, returnUrl);
+  }
+}
+
+/** The smaller plan a subscription already moves to at the end of the period, if the owner chose one (REQ-35). */
+export async function scheduledPlan(subscriptionId: string): Promise<PaidPlanId | null> {
+  try {
+    const { schedule } = await stripe().subscriptions.retrieve(subscriptionId, { expand: ["schedule.phases.items.price"] });
+    if (!schedule || typeof schedule === "string") return null;
+    const next = schedule.phases.find((phase) => phase.start_date * 1000 > Date.now());
+    const price = next?.items[0]?.price;
+    const key = price && typeof price === "object" && "lookup_key" in price ? price.lookup_key : null;
+    return key ? (parseLookupKey(key)?.planId ?? null) : null;
+  } catch (e) {
+    console.error(`stripe: scheduled plan not read: ${e instanceof Error ? e.message : e}`);
+    return null;
+  }
 }

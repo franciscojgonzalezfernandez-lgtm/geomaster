@@ -47,6 +47,12 @@ Traces to: FR-BIL-01, FR-BIL-02, FR-BIL-03, FR-BIL-04, FR-ACC-03, NFR-05, NFR-08
 - REQ-21: WHILE a subscription is `past_due`, THE SYSTEM SHALL show a banner in the app asking the owner to update the payment method.
 - REQ-22: Only members with the `owner` role SHALL start checkout or open the portal.
 
+- REQ-31: THE SYSTEM SHALL show on the billing page everything the plan includes, with how much of each limit the account uses, and mark features that are in the plan but not yet in the product as "coming soon".
+- REQ-32: THE SYSTEM SHALL show the owner of a paid subscription the other self-serve plans and Free, with every limit that goes up or down compared with the current plan.
+- REQ-33: WHEN the owner picks another plan, THE SYSTEM SHALL open the Stripe page that confirms that one change. A smaller plan or cancellation SHALL go first through a page that lists every loss.
+- REQ-34: THE downgrade page SHALL list every limit that goes down, the ones that affect the account's current use first, what stays, and the date of the change. It SHALL offer keeping the plan and continuing side by side, and SHALL NOT claim a loss of something the product does not have or that core does not apply.
+- REQ-35: WHILE a smaller plan or cancellation is scheduled, THE SYSTEM SHALL show it with its date and a way to undo it.
+
 ### Security and operations
 
 - REQ-23: Stripe secret and webhook keys SHALL live only in server environment variables; test and live mode SHALL differ only by environment, never by code.

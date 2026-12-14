@@ -254,6 +254,13 @@ The theme toggle's inner buttons use 4px so they nest inside the 6px frame.
 ### Chips
 - **Style** (`ui.chip`): `line-2` stroke, `fg-2` data text 12px; status of a project or scan, beta notice.
 
+### Badges, tags and icons
+- **Badge** (`Badge`): full-round tint (10%) of `good`, `warn`, `bad`, `you` or `line` with an icon and a word; state and counts.
+- **Tag** (`Tag`): compact data-type value (DE, ChatGPT); `gone` strikes it through in `bad`.
+- **Stripe** (`STRIPE`): 4px left edge on a card that says how much it matters; most critical cards come first.
+- **Icons** (`Icon`, `IconTile`): own 24px line set, always next to a word. Tiles take one tint per kind of feature: measuring `you`, knowing `rival-1`, acting `good`, people `rival-2`. Outside charts only.
+- **Coverage dial** (`CoverageDial`): one sector per AI engine, one ring per language, lit where a plan measures; dashed `bad` where a smaller plan stops.
+
 ### Cards
 - **Corner:** 10px. **Background:** `panel`. **Border:** 1px `line`. **Padding:** 16px (24px for forms).
   No shadow.
