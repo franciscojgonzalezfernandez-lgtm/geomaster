@@ -26,6 +26,26 @@ async function checkA11y(page: Page) {
   }
 }
 
+/** Project rail: pinned tabs under 860 px, a side rail with a gap from 860 px (web-design REQ-13). */
+async function checkRail(page: Page) {
+  const original = page.viewportSize()!;
+  const rail = page.getByRole("navigation", { name: "Project", exact: true });
+  // The tabs stay under the 56 px top bar while the page scrolls.
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+  expect(await page.evaluate(() => window.scrollY)).toBe(300);
+  await expect.poll(async () => Math.round((await rail.boundingBox())!.y)).toBeLessThanOrEqual(57);
+  expect((await rail.boundingBox())!.y).toBeGreaterThanOrEqual(56);
+  for (const width of [860, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const box = (await rail.boundingBox())!;
+    const content = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+    expect(box.x, `rail inset at ${width}px`).toBeGreaterThan(0);
+    expect(content.x - (box.x + box.width), `rail gap at ${width}px`).toBeGreaterThan(0);
+  }
+  await page.setViewportSize(original);
+}
+
 test("seeded Overview, drill-down to a Gemini answer with search suggestions, axe (dashboard T10)", async ({ page }) => {
   const domain = `dash-${Date.now()}-${Math.floor(Math.random() * 1e4)}.ch`;
   await signIn(page, "en", uniqueEmail("dash"));
@@ -78,6 +98,7 @@ test("seeded Overview, drill-down to a Gemini answer with search suggestions, ax
   await expect(page.getByText(`Filled in from ${domain}.`)).toBeVisible();
   await expect(page.getByLabel("Category")).toHaveValue("Snowboard school");
   await checkA11y(page);
+  await checkRail(page);
   await page.getByRole("button", { name: "Confirm" }).click();
   await expect(page).toHaveURL(/\/en\/projects\/[^/]+$/);
   await page.getByRole("link", { name: "Business profile", exact: true }).click();

@@ -39,7 +39,8 @@ export async function ProjectFrame({
   const live = scans.find((s) => isActiveScan(s.status));
 
   return (
-    <div className="grid gap-6 min-[860px]:grid-cols-[220px_minmax(0,1fr)]">
+    // Flex, not grid, under `rail:`: a sticky grid item cannot leave its own row, so the tabs would not pin.
+    <div className="flex flex-col gap-6 rail:grid rail:grid-cols-[220px_minmax(0,1fr)]">
       <ProjectRail
         label={t("nav.label")}
         title={project.domain ?? ""}

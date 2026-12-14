@@ -219,7 +219,7 @@ columns of counts line up (`tabular-nums` on `.font-data`, tables and progress).
 
 - App: sticky top bar (h 56px), content max width 1320px with 16px (mobile) / 24px (≥ 640px) gutters.
   The project rail is a horizontal scroll strip under the bar below 860px and a sticky left column
-  from 860px.
+  from 860px (the `rail:` breakpoint).
 - Public pages: max width 1152px; the landing hero is one column below 1024px and `1.1fr 1fr` (copy |
   radar) from 1024px. Sign-in is a single 384px column centred on the chart-paper grid.
 - Chart-paper ground (`ui.paper`): 48px hairline grid in `grid` on public pages only.

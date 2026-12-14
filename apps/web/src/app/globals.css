@@ -16,6 +16,10 @@
 /* Design tokens from packages/ui mapped into Tailwind utilities (specs/web-design REQ-1):
    bg-panel, text-fg-2, border-line, text-you, font-display, font-data, rounded-md, ease-out-expo… */
 @theme inline {
+  /* 860px, where the project tabs become a side rail (`rail:`). In rem like the default breakpoints:
+     Tailwind cannot order px against rem, so `min-[860px]:` rules came before `sm:` ones and lost. */
+  --breakpoint-rail: 53.75rem;
+
   --color-bg: var(--gm-bg);
   --color-rail: var(--gm-rail);
   --color-panel: var(--gm-panel);
