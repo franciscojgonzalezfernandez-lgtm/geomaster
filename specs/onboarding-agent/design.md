@@ -118,3 +118,21 @@ exactly as before. The web "Scan now" button is unchanged; on a first scan its p
 prompts are being prepared, since the request can take up to a minute. The weekly scheduler does not
 auto-suggest: it only picks projects that already have active prompts (`WeeklyScanScheduler`), and a
 project gets them on its first manual scan.
+
+## Business profile (T5, T11, REQ-18)
+
+`project_profile` (V16) holds at most one profile per project; `confirmed_at IS NULL` means inferred only.
+
+| Endpoint | Behaviour |
+| --- | --- |
+| `GET /v1/projects/{id}/profile` | `{ profile }`, null when none |
+| `POST /v1/projects/{id}/profile/inference` | One small Claude call (`profile-v1.txt`, the `profile` object of `schema-v1.json`) in the project's first language. A stored profile is returned without a call, so reloads cost nothing. 503 `suggestions_unavailable` on failure |
+| `PUT /v1/projects/{id}/profile` | Confirms or corrects; works without a prior inference. `brand` and `category` required, each field one line of at most 200 characters, else 422 with `field` |
+
+- The call goes through `PromptSuggester` (same model, adapter and prices) and is recorded in
+  `onboarding_llm_call` with purpose `profile_inference`.
+- Only a **confirmed** profile reaches the suggestion instruction, as JSON marked as data. All three
+  callers (endpoint, pack, scan without prompts) share `PromptSuggestionService.suggest`, so all use it.
+- Confirming informs suggestions but does not gate them: REQ-21 asks for a first scan without any extra
+  screen, so a user who skips the step gets suggestions from the site alone, as before.
+- Known limit: two simultaneous first inferences make two calls; the first one stored wins.

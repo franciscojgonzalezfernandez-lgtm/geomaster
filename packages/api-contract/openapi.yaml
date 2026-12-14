@@ -721,6 +721,121 @@ paths:
         \ each)"
       tags:
       - score-controller
+  /v1/projects/{projectId}/profile:
+    get:
+      operationId: getProfile
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectProfileResponse"
+          description: Profile (null when none)
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project in this account
+      summary: "The project's business profile, if any"
+      tags:
+      - profile-controller
+    put:
+      operationId: confirmProfile
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmProfileRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessProfileResponse"
+          description: The confirmed profile
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project in this account
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or too long value (field)
+      summary: Confirm or correct the business profile; later prompt suggestions are
+        based on it
+      tags:
+      - profile-controller
+  /v1/projects/{projectId}/profile/inference:
+    post:
+      operationId: inferProfile
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessProfileResponse"
+          description: The stored profile
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project in this account
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Inference unavailable (reason = suggestions_unavailable)
+      summary: Infer the business profile from the home page and store it for the
+        user to confirm; a stored profile is returned without a new model call
+      tags:
+      - profile-controller
   /v1/projects/{projectId}/prompt-pack:
     get:
       operationId: getPromptPack
@@ -2008,6 +2123,21 @@ components:
             $ref: "#/components/schemas/BrandResponse"
         own:
           $ref: "#/components/schemas/BrandResponse"
+    BusinessProfileResponse:
+      type: object
+      properties:
+        brand:
+          type: string
+        category:
+          type: string
+        confirmed:
+          type: boolean
+        location:
+          type: string
+        offering:
+          type: string
+        siteRead:
+          type: boolean
     Change:
       type: object
       properties:
@@ -2106,6 +2236,17 @@ components:
         windowEndScanId:
           type: string
           format: uuid
+    ConfirmProfileRequest:
+      type: object
+      properties:
+        brand:
+          type: string
+        category:
+          type: string
+        location:
+          type: string
+        offering:
+          type: string
     CreateAliasRequest:
       type: object
       properties:
@@ -2376,6 +2517,11 @@ components:
           type: string
         offering:
           type: string
+    ProjectProfileResponse:
+      type: object
+      properties:
+        profile:
+          $ref: "#/components/schemas/BusinessProfileResponse"
     ProjectResponse:
       type: object
       properties:
