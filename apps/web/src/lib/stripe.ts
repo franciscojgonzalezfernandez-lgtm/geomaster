@@ -1,6 +1,6 @@
 import "server-only";
 
-import { billing, lookupKey, type BillingInterval, type Currency, type PaidPlanId } from "@geomaster/plans";
+import { billing, lookupKey, type BillingInterval, type PaidPlanId } from "@geomaster/plans";
 import Stripe from "stripe";
 
 import { stripeKeyProblem } from "./stripe-key";
@@ -24,9 +24,9 @@ export function billingEnabled(): boolean {
   return !problem;
 }
 
-/** Stripe price for a plan, interval and currency, found by lookup key (price ids never live in the repo). */
-export async function priceFor(planId: PaidPlanId, currency: Currency, interval: BillingInterval): Promise<Stripe.Price> {
-  const key = lookupKey(planId, currency, interval);
+/** Stripe price (CHF) for a plan and interval, found by lookup key (price ids never live in the repo). */
+export async function priceFor(planId: PaidPlanId, interval: BillingInterval): Promise<Stripe.Price> {
+  const key = lookupKey(planId, interval);
   const { data } = await stripe().prices.list({ lookup_keys: [key], active: true, limit: 1 });
   if (!data[0]) throw new Error(`No active Stripe price with lookup key ${key}; run scripts/stripe-catalog.sh`);
   return data[0];

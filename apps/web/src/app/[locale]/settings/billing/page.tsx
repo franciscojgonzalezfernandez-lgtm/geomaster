@@ -77,8 +77,6 @@ async function BillingPanel({ searchParams }: { searchParams: SearchParams }) {
           <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
             <dt className="text-fg-3">{t("interval")}</dt>
             <dd>{sub.billingInterval === "year" ? t("year") : t("month")}</dd>
-            <dt className="text-fg-3">{t("currency")}</dt>
-            <dd>{sub.currency?.toUpperCase()}</dd>
             {sub.currentPeriodEnd && (
               <>
                 <dt className="sr-only">{t("status")}</dt>
