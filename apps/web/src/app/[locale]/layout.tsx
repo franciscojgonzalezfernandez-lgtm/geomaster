@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Azeret_Mono, Barlow, Saira_Condensed } from "next/font/google";
 import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
-import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { ClientMessages } from "@/i18n/client-messages";
 import { isAppLocale, routing } from "@/i18n/routing";
 import { currentLocale } from "@/lib/locale";
 import { openGraphBase, SITE_NAME } from "@/lib/seo";
@@ -57,7 +57,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <ClientMessages scope="shared">{children}</ClientMessages>
       </body>
     </html>
   );

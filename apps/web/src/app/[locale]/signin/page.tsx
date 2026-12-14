@@ -8,6 +8,7 @@ import { Logo } from "@/components/ui/logo";
 import { ui } from "@/components/ui/styles";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { localeAlternates } from "@/i18n/alternates";
+import { ClientMessages } from "@/i18n/client-messages";
 import { Link, redirect } from "@/i18n/navigation";
 import { isAppLocale, routing } from "@/i18n/routing";
 import { currentLocale } from "@/lib/locale";
@@ -54,7 +55,9 @@ export default async function SignInPage() {
             <h1 className={ui.h1}>{t("title")}</h1>
             <p className="text-fg-2">{t("subtitle")}</p>
           </div>
-          <SignInForm googleEnabled={googleEnabled} />
+          <ClientMessages scope="signin">
+            <SignInForm googleEnabled={googleEnabled} />
+          </ClientMessages>
         </div>
       </div>
     </main>
