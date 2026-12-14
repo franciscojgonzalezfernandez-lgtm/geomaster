@@ -1,5 +1,6 @@
 package com.geomaster.core.scan;
 
+import com.geomaster.core.providers.Engine;
 import com.geomaster.core.tenant.TenantContext;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -23,18 +24,40 @@ public class ScanReadRepository {
 
     private static final String COLUMNS = """
             id, project_id, status, status_reason, trigger, samples, units_total, units_done, units_failed,
-            cost_chf, created_at, started_at, finished_at, versions::text AS versions
+            cost_chf, created_at, started_at, finished_at, versions::text AS versions,
+            CASE
+              WHEN status NOT IN ('completed', 'partial', 'failed') OR units_failed = 0 THEN 'none'
+              WHEN created_at <= now() - make_interval(days => :repairDays) THEN 'stopped'
+              WHEN repair_attempts < :repairMax AND EXISTS (
+                     SELECT 1 FROM scan_unit u WHERE u.scan_id = scan.id AND u.status = 'failed'
+                       AND u.fail_kind IS NULL AND u.engine = ANY(CAST(:engines AS text[]))) THEN 'scheduled'
+              WHEN EXISTS (
+                     SELECT 1 FROM scan_unit u WHERE u.scan_id = scan.id AND u.status = 'failed'
+                       AND u.fail_kind = 'provider_credit' AND u.engine = ANY(CAST(:engines AS text[])))
+                THEN 'waiting_for_provider'
+              ELSE 'stopped'
+            END AS retry
             """;
 
     private final JdbcClient db;
     private final JsonMapper json = JsonMapper.builder().build();
 
-    public ScanReadRepository(JdbcClient db) {
+    private final ScanWorker worker;
+
+    public ScanReadRepository(JdbcClient db, ScanWorker worker) {
         this.db = db;
+        this.worker = worker;
+    }
+
+    /** The repairer's limits, so {@code retry} says what the repairer will really do (REQ-22). */
+    private JdbcClient.StatementSpec scans(String sql) {
+        return db.sql(sql)
+                .param("repairDays", ScanRepairer.MAX_AGE_DAYS).param("repairMax", ScanRepairer.SPACING.size())
+                .param("engines", worker.engines().stream().map(Engine::id).toArray(String[]::new));
     }
 
     public Optional<ScanView> find(UUID scanId) {
-        return db.sql("SELECT " + COLUMNS + " FROM scan WHERE id = :id AND account_id = :a")
+        return scans("SELECT " + COLUMNS + " FROM scan WHERE id = :id AND account_id = :a")
                 .param("id", scanId).param("a", TenantContext.accountId())
                 .query(this::row).optional()
                 .map(r -> r.withEngines(progress(List.of(r.id())).getOrDefault(r.id(), List.of())));
@@ -47,7 +70,7 @@ public class ScanReadRepository {
 
     /** The project's scans, newest first. */
     public List<ScanView> listForProject(UUID projectId, int limit) {
-        List<Row> rows = db.sql("SELECT " + COLUMNS + " FROM scan WHERE project_id = :p AND account_id = :a"
+        List<Row> rows = scans("SELECT " + COLUMNS + " FROM scan WHERE project_id = :p AND account_id = :a"
                         + " ORDER BY created_at DESC LIMIT :limit")
                 .param("p", projectId).param("a", TenantContext.accountId()).param("limit", limit)
                 .query(this::row).list();
@@ -94,7 +117,7 @@ public class ScanReadRepository {
             ScanView v = view;
             return new ScanView(v.id(), v.projectId(), v.status(), v.statusReason(), v.trigger(), v.samples(),
                     v.unitsTotal(), v.unitsDone(), v.unitsFailed(), v.costChf(), v.createdAt(), v.startedAt(),
-                    v.finishedAt(), List.copyOf(withModels));
+                    v.finishedAt(), v.retry(), List.copyOf(withModels));
         }
     }
 
@@ -113,6 +136,7 @@ public class ScanReadRepository {
                 rs.getObject("created_at", OffsetDateTime.class),
                 rs.getObject("started_at", OffsetDateTime.class),
                 rs.getObject("finished_at", OffsetDateTime.class),
+                rs.getString("retry"),
                 List.of());
         return new Row(v, models(rs.getString("versions")));
     }

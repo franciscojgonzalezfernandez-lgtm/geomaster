@@ -216,7 +216,14 @@ async function OutlookCard({
         <p className={ui.muted}>{t("basedOn", { answers: s.answers ?? 0, scans: s.window?.length ?? 0 })}</p>
         {(notes.partialScans > 0 || notes.withoutData > 0) && (
           <p className="text-sm text-warn">
-            {notes.partialScans > 0 && t("partialScans", { count: notes.partialScans })}
+            {notes.partialScans > 0 && (
+              <>
+                {t("partialScans", { count: notes.partialScans })}{" "}
+                <Link href={`/projects/${projectId}/prompts#scans-heading`} className={ui.link}>
+                  {t("partialScansWhy")}
+                </Link>
+              </>
+            )}
             {notes.partialScans > 0 && notes.withoutData > 0 && " "}
             {notes.withoutData > 0 && t("withoutData", { count: notes.withoutData })}
           </p>

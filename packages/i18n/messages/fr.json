@@ -108,6 +108,8 @@
     "retryFailed": "Relancer les réponses manquantes",
     "retrying": "Relance…",
     "retryHint": "{count, plural, one {# réponse manque. Nous la relançons automatiquement dans les prochaines heures, ou vous pouvez la relancer maintenant.} other {# réponses manquent. Nous les relançons automatiquement dans les prochaines heures, ou vous pouvez les relancer maintenant.}}",
+    "retryWaiting": "{count, plural, one {# réponse manque : {engine} est indisponible de notre côté pour le moment. Nous la récupérons dès son retour.} other {# réponses manquent : {engine} est indisponible de notre côté pour le moment. Nous les récupérons dès son retour.}}",
+    "retryStopped": "{count, plural, one {# réponse manque et les relances automatiques sont terminées. Vous pouvez encore la relancer maintenant.} other {# réponses manquent et les relances automatiques sont terminées. Vous pouvez encore les relancer maintenant.}}",
     "refusals": {
       "already_active": "Une analyse est déjà en cours pour ce projet.",
       "frequency": "Votre offre ne permet pas encore une nouvelle analyse.",
@@ -258,7 +260,8 @@
     "emptyBody": "Lancez votre premier scan pour mesurer comment ChatGPT, Gemini et Claude mentionnent votre marque. Pas encore de prompts ? GEOMASTER les propose pour vous.",
     "emptyScanning": "Votre premier scan est en cours. Le score s’affichera ici une fois terminé.",
     "basedOn": "Sur la base de {answers, plural, one {# réponse} other {# réponses}} {scans, plural, one {du dernier scan} other {des # derniers scans}}.",
-    "partialScans": "{count, plural, one {# analyse de cette période a des réponses manquantes ; elles sont relancées automatiquement.} other {# analyses de cette période ont des réponses manquantes ; elles sont relancées automatiquement.}}",
+    "partialScans": "{count, plural, one {# analyse de cette période a des réponses manquantes.} other {# analyses de cette période ont des réponses manquantes.}}",
+    "partialScansWhy": "Voir pourquoi",
     "withoutData": "{count, plural, one {# réponse n’a pas encore de données.} other {# réponses n’ont pas encore de données.}}",
     "trendAfterSecond": "L’évolution s’affiche après votre deuxième scan.",
     "latestOnly": "Votre plan n’affiche que le dernier résultat. Passez à un plan supérieur pour voir l’évolution.",

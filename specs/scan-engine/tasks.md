@@ -23,3 +23,5 @@ recorded fixtures).
       progress per engine (auto-refresh while active) in EN/DE/FR/ES. Answers stay in `dashboard`. (REQ-1, REQ-2, REQ-16, REQ-17)
 - [x] T14 — Scan repair: `V14__scan_repair.sql`, `ScanRepairer` (automatic sweep every 10 min + `POST /v1/scans/{id}/retry`), re-analysis without double cost; contract regenerated. (REQ-19, REQ-20, REQ-21)
 - [x] T15 — Web: a finished scan with failures shows its results with a note ("N answers missing, retried automatically") and a "Retry failed answers" button, in EN/DE/FR/ES. (REQ-20)
+- [x] T16 — Out-of-credit answers: `V18__scan_unit_fail_kind.sql`, `ProviderException.outOfCredit`, repair on proof of credit or a daily probe,
+      `ScanView.retry`; web notes worded by it in EN/DE/FR/ES; contract regenerated. (REQ-22)

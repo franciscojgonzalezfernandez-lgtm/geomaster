@@ -40,3 +40,13 @@ export function promptProblem(problem: unknown): Pick<AddPromptState, "error" | 
 export function isActiveScan(status: string | undefined): boolean {
   return (ACTIVE_SCAN_STATUSES as readonly (string | undefined)[]).includes(status);
 }
+
+/**
+ * Message for a finished scan's missing answers, by what core will really do with them
+ * (scan-engine REQ-22). An unknown or absent state promises nothing.
+ */
+export function retryHintKey(retry: string | undefined): "retryHint" | "retryWaiting" | "retryStopped" {
+  if (retry === "scheduled") return "retryHint";
+  if (retry === "waiting_for_provider") return "retryWaiting";
+  return "retryStopped";
+}

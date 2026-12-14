@@ -10,7 +10,7 @@ import { coreFor } from "@/lib/core";
 import { parseFilters, scoreQuery } from "@/lib/filters";
 import { currentLocale } from "@/lib/locale";
 import { packView } from "@/lib/prompt-pack";
-import { isActiveScan, TOPICS, type Topic } from "@/lib/scan-errors";
+import { isActiveScan, retryHintKey, TOPICS, type Topic } from "@/lib/scan-errors";
 import { requireSession } from "@/lib/session";
 
 import { addPrompt, deletePrompt, retryScan, startPromptPack, startScan } from "../actions";
@@ -137,7 +137,15 @@ async function PromptsDetail({
                 )}
                 {!isActiveScan(s.status) && (s.unitsFailed ?? 0) > 0 && s.id && (
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                    <p className={`text-sm ${muted}`}>{t("retryHint", { count: s.unitsFailed ?? 0 })}</p>
+                    <p className={`text-sm ${muted}`}>
+                      {t(retryHintKey(s.retry), {
+                        count: s.unitsFailed ?? 0,
+                        engine: format.list(
+                          (s.engines ?? []).filter((e) => (e.failed ?? 0) > 0).map((e) => tEngine((e.engine ?? "openai") as Engine)),
+                          { type: "conjunction" },
+                        ),
+                      })}
+                    </p>
                     <RetryButton action={retryScan.bind(null, locale, s.id)} />
                   </div>
                 )}
