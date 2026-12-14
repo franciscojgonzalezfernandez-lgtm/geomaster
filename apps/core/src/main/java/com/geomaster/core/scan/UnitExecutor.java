@@ -15,7 +15,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
+import com.geomaster.core.providers.Engine;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Optional;
@@ -46,6 +48,8 @@ public final class UnitExecutor {
      * other samples' siblings) wait for the first call instead of paying for a duplicate (FR-SCN-04).
      */
     private final ConcurrentHashMap<String, ReentrantLock> inFlight = new ConcurrentHashMap<>();
+    private static final Duration CREDIT_ALERT_EVERY = Duration.ofMinutes(10);
+    private final ConcurrentHashMap<Engine, Long> creditAlert = new ConcurrentHashMap<>();
 
     public UnitExecutor(ScanQueueRepository queue, ScanFinalizer finalizer, LlmCallRepository calls,
                         CostCalculator costs, ProvidersProperties providers, ScanWorkerProperties props, Clock clock,
@@ -105,6 +109,9 @@ public final class UnitExecutor {
                     u.promptText(), u.locale(), u.country(), u.region(), engine.maxSearches()));
         } catch (ProviderException e) {
             telemetry.callFailed(call, e);
+            if (e.outOfCredit()) {
+                return outOfCredit(u, e.getMessage());
+            }
             return failed(u, e.getMessage(), e.retryable());
         } catch (RuntimeException e) {
             telemetry.callFailed(call, e);
@@ -127,6 +134,17 @@ public final class UnitExecutor {
         // A unit that fails for good must be visible in the logs, not only in scan_unit.last_error (NFR-10).
         log.warn("Unit {} on {} failed after attempt {} ({}): {}", u.id(), u.engine().id(), u.attempt(),
                 retryable ? "retries exhausted" : "not retryable", error);
-        return queue.markFailed(u, error) ? Outcome.FAILED : Outcome.LOST_LEASE;
+        return queue.markFailed(u, error, false) ? Outcome.FAILED : Outcome.LOST_LEASE;
+    }
+
+    /** The owner must top the provider account up: say it loudly, but not once per unit (REQ-22). */
+    private Outcome outOfCredit(ClaimedUnit u, String error) {
+        long now = clock.millis();
+        Long last = creditAlert.put(u.engine(), now);
+        if (last == null || now - last > CREDIT_ALERT_EVERY.toMillis()) {
+            log.error("Provider {} is out of credit: its answers fail until the account is topped up ({})",
+                    u.engine().id(), error);
+        }
+        return queue.markFailed(u, error, true) ? Outcome.FAILED : Outcome.LOST_LEASE;
     }
 }

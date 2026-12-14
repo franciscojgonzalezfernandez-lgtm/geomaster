@@ -133,6 +133,10 @@ public final class ClaudeAdapter implements ProviderAdapter {
         } catch (AnthropicServiceException e) {
             // Never propagate the body: it may echo the request.
             String detail = e.errorType().map(Object::toString).orElse("error");
+            if (e.statusCode() == 400 && String.valueOf(e.getMessage()).contains("credit balance")) {
+                // Read, never stored: the body only tells a top-up apart from a bad request.
+                throw ProviderException.outOfCredit("HTTP 400: claude " + detail + "/credit_balance", e);
+            }
             throw ProviderException.fromStatus(e.statusCode(), "claude " + detail, e);
         } catch (AnthropicIoException e) {
             throw new ProviderException("claude I/O error: " + e.getClass().getSimpleName(), true, e);

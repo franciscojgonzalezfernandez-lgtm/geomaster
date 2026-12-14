@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isActiveScan, promptProblem, scanRefusal, SCAN_REFUSALS } from "@/lib/scan-errors";
+import { isActiveScan, promptProblem, retryHintKey, scanRefusal, SCAN_REFUSALS } from "@/lib/scan-errors";
 
 describe("core 409 → scan refusal (scan-engine REQ-16)", () => {
   it("maps every reason core sends", () => {
@@ -40,5 +40,14 @@ describe("active scans drive auto-refresh (REQ-17)", () => {
     for (const s of ["completed", "partial", "failed", undefined]) {
       expect(isActiveScan(s)).toBe(false);
     }
+  });
+});
+
+describe("missing-answers note (scan-engine REQ-22)", () => {
+  it("promises a retry only when core has one due", () => {
+    expect(retryHintKey("scheduled")).toBe("retryHint");
+    expect(retryHintKey("waiting_for_provider")).toBe("retryWaiting");
+    expect(retryHintKey("stopped")).toBe("retryStopped");
+    expect(retryHintKey(undefined)).toBe("retryStopped");
   });
 });

@@ -108,6 +108,8 @@
     "retryFailed": "Retry missing answers",
     "retrying": "Retrying…",
     "retryHint": "{count, plural, one {# answer is missing. We retry it automatically over the next hours, or you can retry now.} other {# answers are missing. We retry them automatically over the next hours, or you can retry now.}}",
+    "retryWaiting": "{count, plural, one {# answer is missing: {engine} is unavailable on our side right now. We fetch it as soon as it is back.} other {# answers are missing: {engine} is unavailable on our side right now. We fetch them as soon as it is back.}}",
+    "retryStopped": "{count, plural, one {# answer is missing and automatic retries have ended. You can still retry it now.} other {# answers are missing and automatic retries have ended. You can still retry them now.}}",
     "refusals": {
       "already_active": "A scan is already running for this project.",
       "frequency": "Your plan does not allow another scan yet.",
@@ -258,7 +260,8 @@
     "emptyBody": "Run your first scan to measure how ChatGPT, Gemini and Claude mention your brand. No prompts yet? GEOMASTER suggests them for you.",
     "emptyScanning": "Your first scan is running. The score appears here when it finishes.",
     "basedOn": "Based on {answers, plural, one {# answer} other {# answers}} from the last {scans, plural, one {# scan} other {# scans}}.",
-    "partialScans": "{count, plural, one {# scan in this window is missing some answers; they are retried automatically.} other {# scans in this window are missing some answers; they are retried automatically.}}",
+    "partialScans": "{count, plural, one {# scan in this window is missing some answers.} other {# scans in this window are missing some answers.}}",
+    "partialScansWhy": "See why",
     "withoutData": "{count, plural, one {# answer has no data yet.} other {# answers have no data yet.}}",
     "trendAfterSecond": "The trend appears after your second scan.",
     "latestOnly": "Your plan shows the latest result only. Upgrade to see the trend.",

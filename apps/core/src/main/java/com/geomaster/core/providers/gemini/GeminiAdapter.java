@@ -73,6 +73,10 @@ public final class GeminiAdapter implements ProviderAdapter {
             response = client.models.generateContent(model, request.promptText(), config());
         } catch (ApiException e) {
             // Never propagate the provider's message: it may echo the prompt.
+            if (e.code() == 402) {
+                // Prepaid credits ran out: heals only with a top-up, not with a retry.
+                throw ProviderException.outOfCredit("HTTP 402: gemini " + statusOf(e), e);
+            }
             throw ProviderException.fromStatus(e.code(), "gemini " + statusOf(e), e);
         } catch (GenAiIOException e) {
             throw new ProviderException("gemini I/O error: " + e.getClass().getSimpleName(), true, e);

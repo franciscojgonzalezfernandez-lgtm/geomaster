@@ -7,6 +7,7 @@ import com.geomaster.core.providers.FakeAdapter;
 import com.geomaster.core.providers.ProviderAdapter;
 import com.geomaster.core.providers.ProviderAnswer;
 import com.geomaster.core.providers.ProviderException;
+import com.geomaster.core.tenant.TenantContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,6 +61,9 @@ class ScanRepairTest {
 
     @Autowired
     ScanRepairer repairer;
+
+    @Autowired
+    ScanReadRepository reads;
 
     @Autowired
     JdbcClient db;
@@ -210,5 +214,69 @@ class ScanRepairTest {
         ScanRefusedException none = assertThrows(ScanRefusedException.class, () -> repairer.retryNow(f.scan(), f.account()));
         assertEquals(ScanRefusedException.Reason.NOTHING_TO_RETRY, none.reason());
         assertFalse("running".equals(scan(f).get("status")));
+    }
+
+    /** Both answers fail because the provider account has no credit (REQ-22). */
+    Fixture outOfCreditScan() {
+        Fixture f = fixture();
+        unit(f, Engine.OPENAI, 1);
+        unit(f, Engine.OPENAI, 2);
+        BEHAVIOUR.put(Engine.OPENAI, req -> {
+            throw ProviderException.outOfCredit("openai insufficient_quota", null);
+        });
+        drain();
+        assertEquals("failed", scan(f).get("status"));
+        return f;
+    }
+
+    String retryState(Fixture f) {
+        return TenantContext.supply(new TenantContext.Tenant(null, f.account(), null),
+                () -> reads.find(f.scan()).orElseThrow().retry());
+    }
+
+    @Test
+    void answersThatFailedForLackOfCreditWaitForTheProviderAndSpendNoRepairs() {
+        Fixture f = outOfCreditScan();
+        assertEquals(2, db.sql("SELECT count(*) FROM scan_unit WHERE scan_id = :s AND fail_kind = 'provider_credit'")
+                .param("s", f.scan()).query(Integer.class).single());
+        finishedAgo(f, "2 days");
+
+        assertEquals(0, repairer.repairDue(), "the engine has not answered since: retrying would fail again");
+        assertEquals(0, ((Number) scan(f).get("repair_attempts")).intValue());
+        assertEquals("waiting_for_provider", retryState(f));
+
+        db.sql("UPDATE scan_unit SET finished_at = now() - interval '25 hours' WHERE scan_id = :s").param("s", f.scan()).update();
+        assertEquals(1, repairer.repairDue(), "one probe a day");
+        drain();
+        assertEquals("failed", scan(f).get("status"), "still no credit");
+        assertEquals(0, ((Number) scan(f).get("repair_attempts")).intValue());
+        assertEquals(0, repairer.repairDue(), "the next probe is a day away");
+
+        // The engine answers something else (credit is back): the waiting answers are reopened, even
+        // on a scan whose ordinary repairs are used up, and without counting as one.
+        BEHAVIOUR.clear();
+        db.sql("UPDATE scan SET repair_attempts = 4 WHERE id = :s").param("s", f.scan()).update();
+        db.sql("""
+                INSERT INTO llm_call (cache_key, engine, model, locale, prompt_sha256, answer_text, cost_chf, price_version, latency_ms)
+                VALUES ('k', 'openai', 'fake-openai', 'de', repeat('0', 64), 'ok', 0, 'test', 1)
+                """).update();
+        assertEquals(1, repairer.repairDue());
+        drain();
+
+        Map<String, Object> done = scan(f);
+        assertEquals("completed", done.get("status"));
+        assertEquals(4, ((Number) done.get("repair_attempts")).intValue());
+        assertEquals("none", retryState(f));
+    }
+
+    @Test
+    void retryStateSaysWhatTheRepairerWillDo() {
+        Fixture f = partialScan();
+        assertEquals("scheduled", retryState(f));
+        db.sql("UPDATE scan SET repair_attempts = 4 WHERE id = :s").param("s", f.scan()).update();
+        assertEquals("stopped", retryState(f), "repairs used up");
+        db.sql("UPDATE scan SET repair_attempts = 0, created_at = now() - interval '8 days' WHERE id = :s")
+                .param("s", f.scan()).update();
+        assertEquals("stopped", retryState(f), "too old to repair");
     }
 }

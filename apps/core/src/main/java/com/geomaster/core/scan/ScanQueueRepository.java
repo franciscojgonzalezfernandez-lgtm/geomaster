@@ -121,13 +121,14 @@ public class ScanQueueRepository {
 
     /** Give up on the unit (permanent error or attempts exhausted). */
     @Transactional
-    public boolean markFailed(ClaimedUnit u, String error) {
+    public boolean markFailed(ClaimedUnit u, String error, boolean outOfCredit) {
         int n = db.sql("""
                 UPDATE scan_unit
-                SET status = 'failed', locked_until = NULL, last_error = :error, finished_at = now()
+                SET status = 'failed', locked_until = NULL, last_error = :error, finished_at = now(),
+                    fail_kind = CASE WHEN :credit THEN 'provider_credit' END
                 WHERE id = :id AND account_id = :account AND status = 'running' AND attempts = :attempt
                 """)
-                .param("error", truncate(error))
+                .param("error", truncate(error)).param("credit", outOfCredit)
                 .param("id", u.id()).param("account", u.accountId()).param("attempt", u.attempt())
                 .update();
         if (n == 1) {

@@ -28,6 +28,12 @@ import java.util.UUID;
  * <p>Each scan is reopened in its own transaction under a {@code FOR UPDATE SKIP LOCKED} row lock, and
  * the state is checked again under that lock, so concurrent sweeps and a manual retry never reopen the
  * same scan twice. Background code: every query takes the scan's account explicitly (NFR-05).
+ *
+ * <p>Answers that failed because our provider account had no credit ({@code fail_kind =
+ * 'provider_credit'}) follow their own rule (REQ-22): retrying them on the schedule above would fail
+ * the same way and use the scan's repairs up. They are reopened once the engine has answered anything
+ * after they failed, which proves the credit is back, or once a day as a probe, and neither count
+ * towards the cap nor are held by it.
  */
 @Component
 public class ScanRepairer {
@@ -35,11 +41,20 @@ public class ScanRepairer {
     private static final Logger log = LoggerFactory.getLogger(ScanRepairer.class);
 
     /** Only recent scans are repaired: an older report has been read and superseded. */
-    static final int MAX_AGE_DAYS = 7;
+    public static final int MAX_AGE_DAYS = 7;
     /** Spacing of automatic repairs after the scan last finished; its length caps them (REQ-19). */
-    static final List<Duration> SPACING = List.of(
+    public static final List<Duration> SPACING = List.of(
             Duration.ofMinutes(30), Duration.ofHours(2), Duration.ofHours(6), Duration.ofHours(24));
     static final int BATCH = 20;
+    /**
+     * REQ-22: unit {@code u} failed for lack of provider credit and either its engine has answered
+     * since (the credit is back) or a day has passed (one probe a day finds a top-up nobody else used).
+     */
+    private static final String CREDIT_IS_BACK = """
+             u.fail_kind = 'provider_credit'
+             AND (u.finished_at <= now() - interval '24 hours'
+                  OR EXISTS (SELECT 1 FROM llm_call c WHERE c.engine = u.engine AND c.created_at > u.finished_at))
+            """;
 
     /** What a reopen did; {@code units} and {@code extractions} are the counts put back in their queues. */
     public record Reopened(int units, int extractions) {
@@ -117,17 +132,21 @@ public class ScanRepairer {
                 WHERE s.status IN ('completed', 'partial', 'failed')
                   AND s.finished_at IS NOT NULL
                   AND s.created_at > now() - make_interval(days => :days)
-                  AND s.repair_attempts < :max
-                  AND s.finished_at <= now() - make_interval(secs => (CAST(:spacing AS int[]))[s.repair_attempts + 1])
                   AND NOT EXISTS (SELECT 1 FROM scan o WHERE o.project_id = s.project_id
                                   AND o.status IN ('queued', 'running'))
-                  AND (EXISTS (SELECT 1 FROM scan_unit u
-                               WHERE u.scan_id = s.id AND u.status = 'failed'
-                                 AND u.engine = ANY(CAST(:engines AS text[])))
+                  AND ((s.repair_attempts < :max
+                        AND s.finished_at <= now() - make_interval(secs => (CAST(:spacing AS int[]))[s.repair_attempts + 1])
+                        AND (EXISTS (SELECT 1 FROM scan_unit u
+                                     WHERE u.scan_id = s.id AND u.status = 'failed' AND u.fail_kind IS NULL
+                                       AND u.engine = ANY(CAST(:engines AS text[])))
+                             OR EXISTS (SELECT 1 FROM scan_unit u
+                                        JOIN answer_extraction e ON e.llm_call_id = u.llm_call_id
+                                                                AND e.extractor_version = :version
+                                        WHERE u.scan_id = s.id AND u.status = 'done' AND e.status = 'failed')))
                        OR EXISTS (SELECT 1 FROM scan_unit u
-                                  JOIN answer_extraction e ON e.llm_call_id = u.llm_call_id
-                                                          AND e.extractor_version = :version
-                                  WHERE u.scan_id = s.id AND u.status = 'done' AND e.status = 'failed'))
+                                  WHERE u.scan_id = s.id AND u.status = 'failed'
+                                    AND u.engine = ANY(CAST(:engines AS text[])) AND""" + CREDIT_IS_BACK + """
+                                  ))
                 ORDER BY s.finished_at
                 LIMIT :batch
                 """)
@@ -140,27 +159,43 @@ public class ScanRepairer {
 
     /** Runs in the caller's transaction; an empty {@link Reopened} when the scan is locked, open or clean. */
     private Reopened reopen(UUID scanId, UUID accountId, String[] engines, String version, boolean automatic) {
-        Boolean analysed = db.sql("""
-                SELECT analysed_at IS NOT NULL FROM scan
+        record Locked(boolean analysed, int repairs) {}
+        Locked locked = db.sql("""
+                SELECT analysed_at IS NOT NULL, repair_attempts FROM scan
                 WHERE id = :s AND account_id = :a AND status IN ('completed', 'partial', 'failed')
                   AND finished_at IS NOT NULL
-                  AND (NOT :automatic OR repair_attempts < :max)
                 FOR UPDATE SKIP LOCKED
                 """)
-                .param("s", scanId).param("a", accountId).param("automatic", automatic).param("max", SPACING.size())
-                .query(Boolean.class).optional().orElse(null);
-        if (analysed == null) {
+                .param("s", scanId).param("a", accountId)
+                .query((rs, i) -> new Locked(rs.getBoolean(1), rs.getInt(2))).optional().orElse(null);
+        if (locked == null) {
             return new Reopened(0, 0);
         }
-        int units = db.sql("""
-                UPDATE scan_unit
-                SET status = 'pending', attempts = 0, next_attempt_at = now(), locked_until = NULL, finished_at = NULL
-                WHERE scan_id = :s AND account_id = :a AND status = 'failed'
-                  AND engine = ANY(CAST(:engines AS text[]))
+        boolean analysed = locked.analysed();
+        // A manual retry takes everything; an automatic one takes ordinary failures while the cap
+        // allows, and out-of-credit ones only once their engine answers again (REQ-22).
+        boolean ordinary = !automatic || locked.repairs() < SPACING.size();
+        List<String> kinds = db.sql("""
+                UPDATE scan_unit u
+                SET status = 'pending', attempts = 0, next_attempt_at = now(), locked_until = NULL, finished_at = NULL,
+                    fail_kind = NULL
+                FROM scan_unit prev
+                WHERE prev.id = u.id
+                  AND u.scan_id = :s AND u.account_id = :a AND u.status = 'failed'
+                  AND u.engine = ANY(CAST(:engines AS text[]))
+                  AND (NOT :automatic
+                       OR (u.fail_kind IS NULL AND :ordinary)
+                       OR (""" + CREDIT_IS_BACK + """
+                       ))
+                RETURNING coalesce(prev.fail_kind, '')
                 """)
-                .param("s", scanId).param("a", accountId).param("engines", engines).update();
+                .param("s", scanId).param("a", accountId).param("engines", engines)
+                .param("automatic", automatic).param("ordinary", ordinary)
+                .query(String.class).list();
+        int units = kinds.size();
+        boolean countsAsRepair = automatic && ordinary;
         // Extractions hang off the shared answer cache: a retried one also serves other scans sharing it.
-        int extractions = version == null ? 0 : db.sql("""
+        int extractions = version == null || !ordinary ? 0 : db.sql("""
                 UPDATE answer_extraction e
                 SET status = 'queued', status_reason = NULL, attempts = 0, next_attempt_at = now(), locked_until = NULL
                 FROM scan_unit u
@@ -186,7 +221,7 @@ public class ScanRepairer {
         }
         db.sql("""
                 UPDATE scan
-                SET repair_attempts = repair_attempts + CASE WHEN :automatic THEN 1 ELSE 0 END,
+                SET repair_attempts = repair_attempts + CASE WHEN :counts THEN 1 ELSE 0 END,
                     last_repair_at = now(),
                     status = CASE WHEN :units > 0 THEN 'running' ELSE status END,
                     status_reason = CASE WHEN :units > 0 THEN NULL ELSE status_reason END,
@@ -194,7 +229,8 @@ public class ScanRepairer {
                     units_failed = units_failed - :units
                 WHERE id = :s AND account_id = :a
                 """)
-                .param("automatic", automatic).param("units", units).param("s", scanId).param("a", accountId)
+                .param("counts", countsAsRepair && (extractions > 0 || kinds.contains("")))
+                .param("units", units).param("s", scanId).param("a", accountId)
                 .update();
         return new Reopened(units, extractions);
     }

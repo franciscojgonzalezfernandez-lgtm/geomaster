@@ -3019,6 +3019,8 @@ components:
         projectId:
           type: string
           format: uuid
+        retry:
+          type: string
         samples:
           type: integer
           format: int32

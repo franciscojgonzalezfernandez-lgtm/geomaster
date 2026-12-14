@@ -53,7 +53,7 @@ public final class OpenAiAdapter implements ProviderAdapter {
             String detail = e.type().orElse("error") + e.code().map(c -> "/" + c).orElse("");
             if (e.type().filter(INSUFFICIENT_QUOTA::equals).isPresent()) {
                 // A 429 that will not heal by itself: no credits left. Fail fast instead of retrying.
-                throw new ProviderException("openai " + detail, false, e);
+                throw ProviderException.outOfCredit("openai " + detail, e);
             }
             throw ProviderException.fromStatus(e.statusCode(), "openai " + detail, e);
         } catch (OpenAIIoException e) {
