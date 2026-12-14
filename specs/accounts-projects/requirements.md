@@ -47,7 +47,8 @@ Postgres with `account_id` tenant isolation.
 
 ### Data residency and account lifecycle (NFR-06)
 - REQ-17: THE SYSTEM SHALL store all account and project data in an EU/CH region (ADR-0005, ADR-0006).
-- REQ-18: WHEN a user requests account deletion, THE SYSTEM SHALL remove the account and all data owned by its `account_id` (self-service export/delete; export detail deferred to a later spec).
+- REQ-18: WHEN an owner confirms account deletion in the account settings by typing their email address, THE SYSTEM SHALL remove the account, all data owned by its `account_id`, and, unless they belong to another account, their user record with its sessions, sign-in links and provider identities, and then sign them out. IF a subscription would still renew, THEN THE SYSTEM SHALL refuse and point to the billing settings (billing REQ-29).
+- REQ-20: WHEN an owner asks for a copy of their data, THE SYSTEM SHALL return one JSON file with their user record and everything the account owns (projects, brands, prompts, scans with the literal answers, scores, recommendations, artifacts, subscription), without secrets, tokens or internal cost records. A new table with an `account_id` SHALL fail a test until it is exported or listed as left out.
 
 ## Out of scope
 

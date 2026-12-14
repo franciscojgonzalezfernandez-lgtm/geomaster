@@ -28,7 +28,8 @@ Ordered so the slice is demonstrable end-to-end as early as possible.
       persisting `interface_locale`; all strings in `packages/i18n` EN/DE/FR/ES. (REQ-15, REQ-16; NFR-08)
 - [x] T11 — Web tests: Vitest (plan-limit helper, token shape), Playwright (sign-in → create →
       list), Lighthouse CI ≥ 0.9 on `/[locale]/signin`. (NFR-09; ADR-0013)
-- [ ] T12 — Account deletion endpoint + UI removing all data for the `account_id`. (REQ-18; NFR-06)
+- [x] T12 — Account settings page: download all data (`GET /v1/account/export`) and delete the account
+      and its user. (REQ-18, REQ-20; NFR-06)
 - [x] T13 — Core smoke job: boot core against ephemeral pgvector Postgres, assert `/actuator/health`
       UP (actuator already in `build.gradle.kts`). Done in `.github/workflows/ci-smoke.yml`. (ADR-0013)
 - [x] T14 — Web smoke currently asserts `/` 200 (`ci-smoke.yml`); switch target to `/[locale]/signin`

@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.io.IOException;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.UUID;
 
 /** Current user and account (REQ-2, REQ-3, REQ-15). Identity always comes from the service token. */
@@ -39,9 +44,11 @@ public class AccountsController {
     public record UpdateUserRequest(String interfaceLocale) {}
 
     private final AccountService service;
+    private final AccountExport export;
 
-    public AccountsController(AccountService service) {
+    public AccountsController(AccountService service, AccountExport export) {
         this.service = service;
+        this.export = export;
     }
 
     /** First-sign-in provisioning: 201 when the personal account was created, 200 when it existed. */
@@ -75,7 +82,32 @@ public class AccountsController {
         return AccountResponse.of(service.currentAccount());
     }
 
-    @Operation(summary = "Delete the current account and all of its data")
+    /**
+     * Built in a temporary file and sent only when complete: a slow download then holds no database
+     * connection, and a failure is an error response instead of a cut-off file.
+     */
+    @Operation(summary = "All data of the current account as one JSON file")
+    @ApiResponse(responseCode = "200", description = "The export", content = @Content(mediaType = "application/json", schema = @Schema(type = "object")))
+    @ApiResponse(responseCode = "401", description = "Missing or invalid service token", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "403", description = "Caller is not an owner", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Not a member of the token's account", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @GetMapping("/account/export")
+    public void export(HttpServletResponse response) throws IOException {
+        Path file = Files.createTempFile("geomaster-export-", ".json");
+        try {
+            try (Writer out = Files.newBufferedWriter(file)) {
+                export.writeTo(out);
+            }
+            response.setContentType("application/json");
+            response.setContentLengthLong(Files.size(file));
+            response.setHeader("Cache-Control", "no-store");
+            Files.copy(file, response.getOutputStream());
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    @Operation(summary = "Delete the current account, all of its data and the owner's user record")
     @ApiResponse(responseCode = "204", description = "Account deleted")
     @ApiResponse(responseCode = "401", description = "Missing or invalid service token", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "403", description = "Caller is not an owner", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))

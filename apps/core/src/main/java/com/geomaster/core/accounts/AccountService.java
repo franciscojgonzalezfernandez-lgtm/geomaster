@@ -72,7 +72,7 @@ public class AccountService {
     }
 
     /**
-     * Delete the current account and all its data (REQ-18). Only an owner may do it, and not while
+     * Delete the current account, all its data and the owner's user record (REQ-18). Only an owner may do it, and not while
      * a subscription would renew: deleting the mirror does not stop Stripe (billing REQ-29).
      */
     @Transactional
@@ -86,5 +86,6 @@ public class AccountService {
             throw new ActiveSubscriptionException();
         }
         accounts.delete(account.id());
+        users.deleteIfWithoutAccount(TenantContext.userId());
     }
 }

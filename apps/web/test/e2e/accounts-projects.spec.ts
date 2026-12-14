@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { signIn, uniqueEmail } from "./auth";
@@ -45,6 +48,34 @@ test("sign in → create project → list (EN)", async ({ page }) => {
   await page.getByLabel("Domain").fill("second-e2e.ch");
   await page.getByRole("button", { name: "Create project" }).click();
   await expect(page.locator("#form-error")).toHaveText("Your plan allows 1 domain. Upgrade to add more.");
+
+  // Account settings (T12): download everything, then delete the account. Same session on purpose, see above.
+  await page.getByRole("link", { name: "Settings" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Account" })).toBeVisible();
+  await expect(page.getByText(email)).toBeVisible();
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axe.violations).toEqual([]);
+
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download data" }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/^geomaster-export-\d{4}-\d{2}-\d{2}\.json$/);
+  const data = JSON.parse(await readFile(await download.path(), "utf8"));
+  expect(data.user.email).toBe(email);
+  expect(data.projects.map((p: { domain: string }) => p.domain)).toEqual(["example-e2e.ch"]);
+  expect(data.business_profiles[0].brand).toBe("Example");
+
+  const remove = page.getByRole("button", { name: "Delete account for good" });
+  await page.getByLabel("Type your email address to confirm").fill("someone-else@example.com");
+  await expect(remove).toBeDisabled();
+  await page.getByLabel("Type your email address to confirm").fill(email);
+  await remove.click();
+  await expect(page).toHaveURL(/\/en\/account-deleted$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Your account is deleted" })).toBeVisible();
+  expect(await interfaceLocale(email)).toBeUndefined();
+  expect((await page.context().cookies()).filter((c) => c.name.includes("session_token"))).toEqual([]);
+  await page.goto("/en/projects");
+  await expect(page).toHaveURL(/\/en\/signin$/);
 });
 
 test("project page: prompts, localized scan refusal (scan-engine T13) and brands editor (extraction-analysis T10)", async ({ page }) => {
