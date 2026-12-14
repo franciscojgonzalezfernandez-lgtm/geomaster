@@ -8,6 +8,7 @@ import com.geomaster.core.plans.Plans;
 import com.geomaster.core.prompts.Prompt;
 import com.geomaster.core.prompts.PromptRepository;
 import com.geomaster.core.prompts.PromptService;
+import com.geomaster.core.providers.CostCalculator;
 import com.geomaster.core.providers.StructuredResult;
 import com.geomaster.core.tenant.TenantContext;
 import org.slf4j.Logger;
@@ -15,7 +16,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -51,10 +51,12 @@ public class PromptSuggestionService {
     private final SuggestionsProperties props;
     private final OnboardingCallRepository calls;
     private final PromptService promptService;
+    private final ProfileRepository profiles;
 
     public PromptSuggestionService(ProjectService projects, AccountRepository accounts, PromptRepository prompts, Plans plans,
                                    ObjectProvider<PromptSuggester> suggester, SiteReader siteReader,
-                                   SuggestionsProperties props, OnboardingCallRepository calls, PromptService promptService) {
+                                   SuggestionsProperties props, OnboardingCallRepository calls, PromptService promptService,
+                                   ProfileRepository profiles) {
         this.projects = projects;
         this.accounts = accounts;
         this.prompts = prompts;
@@ -64,6 +66,7 @@ public class PromptSuggestionService {
         this.props = props;
         this.calls = calls;
         this.promptService = promptService;
+        this.profiles = profiles;
     }
 
     /**
@@ -117,26 +120,28 @@ public class PromptSuggestionService {
         }
         String domain = view.project().domain();
         SiteReader.Page page = siteReader.read(domain);
+        PromptSuggester.Profile confirmed = profiles.find(projectId).filter(p -> p.confirmedAt() != null)
+                .map(ProfileRepository.Stored::profile).orElse(null); // REQ-18: an unconfirmed guess is not used
 
         Map<String, Future<PromptSuggester.Result>> running = new LinkedHashMap<>();
         Map<String, Long> started = new LinkedHashMap<>();
         try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
             for (var e : perLanguage.entrySet()) {
                 PromptSuggester.Request request = new PromptSuggester.Request(e.getKey(), domain, view.project().country(),
-                        view.project().region(), page.text(), perTopic(e.getValue()), existing.getOrDefault(e.getKey(), List.of()));
+                        view.project().region(), page.text(), perTopic(e.getValue()), existing.getOrDefault(e.getKey(), List.of()), confirmed);
                 started.put(e.getKey(), System.nanoTime());
                 running.put(e.getKey(), pool.submit(() -> s.suggest(request)));
             }
         }
 
-        PromptSuggester.Profile profile = null;
+        PromptSuggester.Profile profile = confirmed;
         List<PromptSuggester.Suggestion> out = new ArrayList<>();
         for (var e : running.entrySet()) {
             String locale = e.getKey();
             long latencyMs = 0;
             try {
                 PromptSuggester.Result r = e.getValue().get();
-                record(projectId, locale, s, r.call(), r.cost() == null ? BigDecimal.ZERO : r.cost().chf(), "ok", 0);
+                record(projectId, locale, s, r.call(), r.cost(), "ok", 0);
                 List<PromptSuggester.Suggestion> kept = keep(r.suggestions(), perTopic(perLanguage.get(locale)),
                         taken.computeIfAbsent(locale, k -> new HashSet<>()));
                 out.addAll(kept);
@@ -146,10 +151,10 @@ public class PromptSuggestionService {
             } catch (ExecutionException ex) {
                 latencyMs = (System.nanoTime() - started.get(locale)) / 1_000_000;
                 if (ex.getCause() instanceof SuggestionException se) {
-                    record(projectId, locale, s, se.call(), se.cost() == null ? BigDecimal.ZERO : se.cost().chf(), se.outcome(), latencyMs);
+                    record(projectId, locale, s, se.call(), se.cost(), se.outcome(), latencyMs);
                     log.warn("prompt suggestions failed for project {} locale {}: {} ({})", projectId, locale, se.outcome(), se.getMessage());
                 } else {
-                    record(projectId, locale, s, null, BigDecimal.ZERO, "error", latencyMs);
+                    record(projectId, locale, s, null, null, "error", latencyMs);
                     log.warn("prompt suggestions failed for project {} locale {}", projectId, locale, ex.getCause());
                 }
             } catch (InterruptedException ex) {
@@ -163,12 +168,9 @@ public class PromptSuggestionService {
         return new Suggestions(page.read(), profile, List.copyOf(out));
     }
 
-    private void record(UUID projectId, String locale, PromptSuggester s, StructuredResult call, BigDecimal cost,
+    private void record(UUID projectId, String locale, PromptSuggester s, StructuredResult call, CostCalculator.Cost cost,
                         String outcome, long fallbackLatencyMs) {
-        calls.record(new OnboardingCallRepository.Call(projectId, locale, s.model(),
-                call == null ? null : call.model(),
-                call == null ? 0 : call.inputTokens(), call == null ? 0 : call.outputTokens(), cost, s.priceVersion(),
-                call == null ? fallbackLatencyMs : call.latency().toMillis(), outcome));
+        calls.record(OnboardingCallRepository.Call.of("prompt_suggestions", projectId, locale, s, call, cost, outcome, fallbackLatencyMs));
     }
 
     /** Free slots split evenly across languages, capped per language; zero-sized languages are left out (REQ-2). */

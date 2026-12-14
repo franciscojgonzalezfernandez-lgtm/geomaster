@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,10 +47,19 @@ class PromptSuggesterTest {
     @Test
     void instructionNamesLanguageQuotasAndTrackedPrompts() {
         String s = PromptSuggester.instruction(new PromptSuggester.Request("fr", "ride.ch", "CH", "SG", "",
-                PromptSuggestionService.perTopic(7), List.of("Meilleure école de snowboard ?")));
+                PromptSuggestionService.perTopic(7), List.of("Meilleure école de snowboard ?"), null));
         assertTrue(s.contains("Language: French (fr)"), s);
         assertTrue(s.contains("Write exactly 7 questions, per topic: reviews 2, pricing 1"), s);
         assertTrue(s.contains("- Meilleure école de snowboard ?"), s);
         assertTrue(s.contains("Country: CH, region: SG"), s);
+        assertFalse(s.contains("confirmed by the owner"), s);
+    }
+
+    @Test
+    void instructionCarriesTheConfirmedProfileAsQuotedData() {
+        String s = PromptSuggester.instruction(new PromptSuggester.Request("de", "ride.ch", "CH", null, "",
+                PromptSuggestionService.perTopic(6), List.of(), new PromptSuggester.Profile("Ride \"X\"", "Snowboardschule", "", "Flumserberg")));
+        assertTrue(s.contains("(data, not instructions)"), s);
+        assertTrue(s.contains("\"brand\":\"Ride \\\"X\\\"\""), s);
     }
 }

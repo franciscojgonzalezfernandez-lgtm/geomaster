@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -62,6 +63,9 @@ class PromptSuggestionsApiTest extends ApiTestSupport {
 
     /** Answers exactly what the instruction asks, plus noise the service must filter. */
     static StructuredResult scripted(StructuredRequest r) {
+        if (!r.instruction().contains("per topic:")) { // profile inference (T5)
+            return profileJson("{\"brand\":\"Ride\",\"category\":\"Snowboard school\",\"offering\":\"Lessons\",\"location\":\"Flumserberg\"}", r);
+        }
         Matcher lang = LANGUAGE.matcher(r.instruction());
         assertTrue(lang.find());
         String locale = lang.group(1);
@@ -79,6 +83,10 @@ class PromptSuggestionsApiTest extends ApiTestSupport {
         String json = "{\"profile\":{\"brand\":\"Ride\",\"category\":\"Snowboard school\",\"offering\":\"Lessons\",\"location\":\"Flumserberg\"},"
                 + "\"prompts\":[" + items + "]}";
         return new StructuredResult(json, StructuredResult.END_TURN, r.model(), r.model() + "-20261101", 3000, 1500, Duration.ofMillis(7));
+    }
+
+    static StructuredResult profileJson(String json, StructuredRequest r) {
+        return new StructuredResult(json, StructuredResult.END_TURN, r.model(), r.model() + "-20261101", 2000, 80, Duration.ofMillis(5));
     }
 
     @TestConfiguration
@@ -371,6 +379,86 @@ class PromptSuggestionsApiTest extends ApiTestSupport {
         UUID project = project(owner, "pro", "[\"de\"]");
         pack(other, project).andExpect(status().isNotFound());
         latestPack(other, project).andExpect(status().isNotFound());
+        assertEquals(0, CALLS.get());
+    }
+
+    ResultActions profile(Session s, UUID project) throws Exception {
+        return mvc.perform(get("/v1/projects/" + project + "/profile").header("Authorization", s.token()));
+    }
+
+    ResultActions infer(Session s, UUID project) throws Exception {
+        return mvc.perform(post("/v1/projects/" + project + "/profile/inference").header("Authorization", s.token()));
+    }
+
+    ResultActions confirm(Session s, UUID project, String json) throws Exception {
+        return mvc.perform(put("/v1/projects/" + project + "/profile").header("Authorization", s.token())
+                .contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    @Test
+    void profileIsInferredOnceAndItsCostRecorded() throws Exception {
+        Session s = signIn();
+        UUID project = project(s, "free", "[\"de\"]");
+        profile(s, project).andExpect(status().isOk()).andExpect(jsonPath("$.profile").doesNotExist());
+        for (int i = 0; i < 2; i++) { // the second call returns the stored profile
+            infer(s, project).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.category").value("Snowboard school"))
+                    .andExpect(jsonPath("$.siteRead").value(true))
+                    .andExpect(jsonPath("$.confirmed").value(false));
+        }
+        assertEquals(1, CALLS.get());
+        assertEquals(1, db.sql("SELECT count(*) FROM onboarding_llm_call WHERE project_id = :p AND account_id = :a "
+                        + "AND purpose = 'profile_inference' AND outcome = 'ok' AND cost_chf > 0")
+                .param("p", project).param("a", s.accountId()).query(Integer.class).single());
+        profile(s, project).andExpect(jsonPath("$.profile.brand").value("Ride"));
+    }
+
+    @Test
+    void onlyAConfirmedProfileFeedsTheSuggestions() throws Exception {
+        Session s = signIn();
+        UUID project = project(s, "free", "[\"de\"]");
+        infer(s, project).andExpect(status().isOk());
+        suggest(s, project).andExpect(status().isOk());
+        assertTrue(REQUESTS.stream().noneMatch(r -> r.instruction().contains("confirmed by the owner")));
+
+        confirm(s, project, "{\"brand\":\" Ride\\nFlumserberg \",\"category\":\"Snowboardschule\",\"location\":\"Flumserberg\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.brand").value("Ride Flumserberg")) // one line
+                .andExpect(jsonPath("$.offering").value(""))
+                .andExpect(jsonPath("$.siteRead").value(true))
+                .andExpect(jsonPath("$.confirmed").value(true));
+        suggest(s, project).andExpect(status().isOk())
+                .andExpect(jsonPath("$.profile.brand").value("Ride Flumserberg"));
+        assertTrue(REQUESTS.getLast().instruction().contains("\"brand\":\"Ride Flumserberg\""));
+
+        infer(s, project).andExpect(jsonPath("$.brand").value("Ride Flumserberg")); // never overwritten
+    }
+
+    @Test
+    void failedInferenceIs503AndTheUserCanStillWriteTheProfile() throws Exception {
+        behaviour = r -> profileJson("{\"brand\":\"\",\"category\":\" \",\"offering\":\"\",\"location\":\"\"}", r);
+        Session s = signIn();
+        UUID project = project(s, "free", "[\"de\"]");
+        infer(s, project).andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.reason").value("suggestions_unavailable"));
+        assertEquals(1, db.sql("SELECT count(*) FROM onboarding_llm_call WHERE project_id = :p AND outcome = 'invalid' AND cost_chf > 0")
+                .param("p", project).query(Integer.class).single());
+        profile(s, project).andExpect(jsonPath("$.profile").doesNotExist());
+        confirm(s, project, "{\"brand\":\"Ride\",\"category\":\"School\"}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.siteRead").value(false));
+    }
+
+    @Test
+    void profileInputIsValidatedAndAccountScoped() throws Exception {
+        Session s = signIn();
+        UUID project = project(s, "free", "[\"de\"]");
+        confirm(s, project, "{\"brand\":\" \",\"category\":\"x\"}").andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.field").value("brand"));
+        confirm(s, project, "{\"brand\":\"x\",\"category\":\"x\",\"offering\":\"" + "a".repeat(201) + "\"}")
+                .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.field").value("offering"));
+        Session other = signIn();
+        profile(other, project).andExpect(status().isNotFound());
+        infer(other, project).andExpect(status().isNotFound());
+        confirm(other, project, "{\"brand\":\"x\",\"category\":\"x\"}").andExpect(status().isNotFound());
         assertEquals(0, CALLS.get());
     }
 }
