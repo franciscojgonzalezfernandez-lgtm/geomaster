@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState, useId } from "react";
 
+import { Select } from "@/components/ui/select";
 import { ui } from "@/components/ui/styles";
 import type { BrandFormState } from "@/lib/brands";
 
@@ -56,15 +57,16 @@ export function AliasForm({ action, brand }: { action: Action; brand: string }) 
   return (
     <form action={formAction} className="flex flex-col gap-1">
       <div className="flex flex-wrap items-end gap-2">
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${id}-kind`} className="text-sm font-medium">
-            {t("aliasKind")}
-          </label>
-          <select id={`${id}-kind`} name="kind" defaultValue="name" className={ui.input}>
-            <option value="name">{t("kinds.name")}</option>
-            <option value="domain">{t("kinds.domain")}</option>
-          </select>
-        </div>
+        <Select
+          id={`${id}-kind`}
+          name="kind"
+          label={t("aliasKind")}
+          value="name"
+          options={[
+            { value: "name", label: t("kinds.name") },
+            { value: "domain", label: t("kinds.domain") },
+          ]}
+        />
         <div className="flex flex-col gap-1">
           <label htmlFor={`${id}-value`} className="text-sm font-medium">
             {t("aliasValue")}

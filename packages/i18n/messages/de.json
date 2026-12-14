@@ -462,7 +462,6 @@
     "hiddenByPlan": "{count, plural, one {# weitere Empfehlung ist in einem bezahlten Plan verfügbar.} other {# weitere Empfehlungen sind in einem bezahlten Plan verfügbar.}}",
     "filterStatus": "Status",
     "filterAll": "Alle aktiven",
-    "apply": "Anwenden",
     "status": {
       "open": "Offen",
       "in_progress": "In Arbeit",
@@ -476,9 +475,6 @@
       "p2": "Priorität 2",
       "p3": "Priorität 3"
     },
-    "impact": "Wirkung: {level}",
-    "effort": "Aufwand: {level}",
-    "confidence": "Sicherheit: {level}",
     "level": {
       "low": "niedrig",
       "medium": "mittel",
@@ -499,8 +495,10 @@
     "affectedRow": "nennt Sie in {hits} von {answers}",
     "seeAnswers": "Antworten ansehen",
     "citedDomains": "In diesen Antworten zitierte Quellen",
-    "statusLabel": "Status",
-    "save": "Status aktualisieren",
+    "impactWord": "Wirkung",
+    "effortWord": "Aufwand",
+    "confidenceWord": "Sicherheit",
+    "moveTo": "Ändern zu",
     "saved": "Status aktualisiert.",
     "errorTransition": "Diese Statusänderung ist nicht mehr möglich. Laden Sie die Seite neu.",
     "errorPlan": "Maßnahmen als erledigt markieren und prüfen ist Teil der bezahlten Pläne.",

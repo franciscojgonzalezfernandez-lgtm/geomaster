@@ -1,49 +1,47 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useId } from "react";
+import { useActionState } from "react";
 
 import { ui } from "@/components/ui/styles";
 import type { RecStatus } from "@/lib/recommendations";
 
 import type { RecStatusState } from "../actions";
 
-/** Status select for one recommendation (REQ-21, REQ-22): only the allowed moves; status is text, not colour (REQ-23). */
+/**
+ * One-click status moves for a recommendation (REQ-21, REQ-22): a button per allowed target, named
+ * by the status it leads to (status is text, not colour: REQ-23).
+ */
 export function StatusControl({
   action,
-  status,
   targets,
 }: {
   action: (prev: RecStatusState, form: FormData) => Promise<RecStatusState>;
-  status: RecStatus;
   targets: RecStatus[];
 }) {
   const t = useTranslations("Recommendations");
-  const id = useId();
   const [state, formAction, pending] = useActionState(action, {});
+  if (targets.length === 0) return null;
   return (
-    <form action={formAction} className="flex flex-wrap items-end gap-2">
-      <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-xs text-fg-3">
-          {t("statusLabel")}
-        </label>
-        <select id={id} name="status" defaultValue="" className={`${ui.input} py-1 text-sm`} disabled={targets.length === 0}>
-          <option value="" disabled>
-            {t(`status.${status}`)}
-          </option>
-          {targets.map((s) => (
-            <option key={s} value={s}>
-              {t(`status.${s}`)}
-            </option>
-          ))}
-        </select>
-      </div>
-      <button type="submit" disabled={pending || targets.length === 0} className={`${ui.buttonSecondary} py-1`}>
-        {t("save")}
-      </button>
-      <p aria-live="polite" className="basis-full text-xs">
+    <form action={formAction} className="flex flex-wrap items-center gap-2">
+      <span className="text-xs text-fg-3">{t("moveTo")}</span>
+      <span role="group" aria-label={t("moveTo")} className="flex flex-wrap overflow-hidden rounded-full border border-line-2">
+        {targets.map((s) => (
+          <button
+            key={s}
+            type="submit"
+            name="status"
+            value={s}
+            disabled={pending}
+            className="border-l border-line-2 px-3 py-1 text-sm text-fg-2 transition-colors duration-(--gm-dur-fast) first:border-l-0 hover:bg-panel-2 hover:text-fg focus-visible:bg-panel-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-you disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {t(`status.${s}`)}
+          </button>
+        ))}
+      </span>
+      <span aria-live="polite" className="text-xs">
         {state.error ? <span className={ui.error}>{t(state.error)}</span> : state.saved ? <span className="text-fg-3">{t("saved")}</span> : null}
-      </p>
+      </span>
     </form>
   );
 }

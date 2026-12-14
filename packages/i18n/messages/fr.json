@@ -462,7 +462,6 @@
     "hiddenByPlan": "{count, plural, one {# recommandation de plus est disponible avec un plan payant.} other {# recommandations de plus sont disponibles avec un plan payant.}}",
     "filterStatus": "Statut",
     "filterAll": "Toutes les actives",
-    "apply": "Appliquer",
     "status": {
       "open": "Ouverte",
       "in_progress": "En cours",
@@ -476,9 +475,6 @@
       "p2": "Priorité 2",
       "p3": "Priorité 3"
     },
-    "impact": "Impact : {level}",
-    "effort": "Effort : {level}",
-    "confidence": "Confiance : {level}",
     "level": {
       "low": "faible",
       "medium": "moyen",
@@ -499,8 +495,10 @@
     "affectedRow": "vous cite dans {hits} sur {answers}",
     "seeAnswers": "Voir les réponses",
     "citedDomains": "Sources citées dans ces réponses",
-    "statusLabel": "Statut",
-    "save": "Mettre à jour le statut",
+    "impactWord": "Impact",
+    "effortWord": "Effort",
+    "confidenceWord": "Confiance",
+    "moveTo": "Passer à",
     "saved": "Statut mis à jour.",
     "errorTransition": "Ce changement de statut n’est plus possible. Rechargez la page.",
     "errorPlan": "Marquer les actions comme faites et les vérifier fait partie des plans payants.",

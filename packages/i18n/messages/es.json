@@ -462,7 +462,6 @@
     "hiddenByPlan": "{count, plural, one {# recomendación más está disponible en un plan de pago.} other {# recomendaciones más están disponibles en un plan de pago.}}",
     "filterStatus": "Estado",
     "filterAll": "Todas las activas",
-    "apply": "Aplicar",
     "status": {
       "open": "Abierta",
       "in_progress": "En curso",
@@ -476,9 +475,6 @@
       "p2": "Prioridad 2",
       "p3": "Prioridad 3"
     },
-    "impact": "Impacto: {level}",
-    "effort": "Esfuerzo: {level}",
-    "confidence": "Confianza: {level}",
     "level": {
       "low": "bajo",
       "medium": "medio",
@@ -499,8 +495,10 @@
     "affectedRow": "te nombra en {hits} de {answers}",
     "seeAnswers": "Ver respuestas",
     "citedDomains": "Fuentes citadas en estas respuestas",
-    "statusLabel": "Estado",
-    "save": "Actualizar estado",
+    "impactWord": "Impacto",
+    "effortWord": "Esfuerzo",
+    "confidenceWord": "Confianza",
+    "moveTo": "Mover a",
     "saved": "Estado actualizado.",
     "errorTransition": "Este cambio de estado ya no es posible. Recarga la página.",
     "errorPlan": "Marcar acciones como hechas y verificarlas forma parte de los planes de pago.",
