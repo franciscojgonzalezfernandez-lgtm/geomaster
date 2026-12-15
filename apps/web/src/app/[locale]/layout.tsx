@@ -13,10 +13,11 @@ import { themeInitScript } from "@/lib/theme";
 
 import "../globals.css";
 
-// Direction "Prognose" (specs/web-design REQ-5): self-hosted at build, latin-ext for DE and FR.
-const display = Saira_Condensed({ variable: "--font-saira-condensed", subsets: ["latin", "latin-ext"], weight: ["600", "700"] });
-const body = Barlow({ variable: "--font-barlow", subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"] });
-const data = Azeret_Mono({ variable: "--font-azeret-mono", subsets: ["latin", "latin-ext"] });
+// Direction "Prognose" (specs/web-design REQ-5): self-hosted at build. `subsets` only picks what is
+// preloaded; DE, FR and ES accents are in "latin", and "latin-ext" still loads on demand.
+const display = Saira_Condensed({ variable: "--font-saira-condensed", subsets: ["latin"], weight: ["600", "700"] });
+const body = Barlow({ variable: "--font-barlow", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+const data = Azeret_Mono({ variable: "--font-azeret-mono", subsets: ["latin"] });
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

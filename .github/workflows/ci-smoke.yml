@@ -87,6 +87,8 @@ jobs:
             core.log
             apps/web/test-results/
             apps/web/.lighthouseci/
+          # The Lighthouse reports live in a dot-folder, which upload-artifact skips by default.
+          include-hidden-files: true
           retention-days: 7
 
   core-smoke:
