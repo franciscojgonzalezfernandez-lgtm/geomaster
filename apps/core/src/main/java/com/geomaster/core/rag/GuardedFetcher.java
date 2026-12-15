@@ -13,6 +13,9 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 
 /**
@@ -95,8 +98,9 @@ public class GuardedFetcher {
                     if (!acceptType.test(type)) {
                         return Result.failed(uri, status, "wrong_type");
                     }
-                    String text = new String(body.readNBytes(maxBytes), StandardCharsets.UTF_8);
-                    return new Result(true, uri, status, type, text, null);
+                    byte[] bytes = readWithin(body, maxBytes);
+                    return bytes == null ? Result.failed(uri, status, "io_error")
+                            : new Result(true, uri, status, type, new String(bytes, StandardCharsets.UTF_8), null);
                 }
             }
             return Result.failed(uri, 0, "too_many_redirects");
@@ -105,6 +109,25 @@ public class GuardedFetcher {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return Result.failed(uri, 0, "io_error");
+        }
+    }
+
+    /** The request timeout ends with the headers; this one stops a body that stalls or drips. Null when it ran out. */
+    private byte[] readWithin(InputStream body, int maxBytes) throws IOException {
+        AtomicBoolean late = new AtomicBoolean();
+        CompletableFuture<Void> watchdog = CompletableFuture.runAsync(() -> {
+            late.set(true);
+            try {
+                body.close(); // wakes the blocked read
+            } catch (IOException ignored) {
+                // the read fails or ends either way
+            }
+        }, CompletableFuture.delayedExecutor(timeout.toMillis(), TimeUnit.MILLISECONDS));
+        try {
+            byte[] bytes = body.readNBytes(maxBytes);
+            return late.get() ? null : bytes;
+        } finally {
+            watchdog.cancel(false);
         }
     }
 

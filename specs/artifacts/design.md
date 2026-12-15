@@ -5,7 +5,7 @@ Implements: REQ-1..REQ-22  ·  Constrained by: ADR-0004 (job queue), ADR-0005 (F
 ## Overview
 
 ```
-scan analysed ─▶ IndexJob.enqueueCited(scan)          weekly sweep ─▶ IndexJob.enqueueOwn(project)
+cited sweep ─▶ IndexJob.enqueueCited()                own-site sweep ─▶ IndexJob.enqueueOwn(limit)
                          │                                                 │
                          ▼                                                 ▼
                  index_page rows (pending) ── IndexWorker (SKIP LOCKED) ─────────────────────────
@@ -37,7 +37,7 @@ plans that allow artifacts, so Free and Starter cost nothing.
 | `SiteCrawler` | Sitemap (`/sitemap.xml`, sitemap index) then home-page links, same domain + subdomains; `robots.txt` parsed for `GEOMASTER-rag`; delegates fetch to `SiteReader` guards (SSRF, redirects, size, timeout) |
 | `Chunker` | Pure: HTML → sections by `h1`–`h3`; merges short sections, splits long ones on paragraphs; page language from `<html lang>` then a stop-word detector over EN/DE/FR/ES |
 | `EmbeddingProvider` | New interface in `providers`: `embed(List<String>, purpose) → EmbeddingResult(vectors, model, tokens)`. First implementation `OpenAiEmbeddingProvider` (reuses `OPENAI_API_KEY`); model chosen by the T2 eval |
-| `IndexJob` / `IndexWorker` | Enqueue pages; claim with SKIP LOCKED and lease; hash-skip unchanged pages (REQ-5); record `rag_embedding_call` (REQ-6) |
+| `IndexJob` / `IndexWorker` | Sweeps every 10 min enqueue due sites and the newest analysed scan's most-cited URLs outside the client's site, competitors included since gap briefs need them (polled, not called by the analysis, so a failure never reaches a scan or score); claim with SKIP LOCKED and lease, one page at a time per project; hash-skip unchanged pages unless the embedding model changed (REQ-5); duplicate content or redirect target → `skipped`; outages are retried and keep the old chunks, 4xx and robots refusals drop them; record `rag_embedding_call` (REQ-6) |
 | `HybridRetriever` | Two queries (cosine top 30, `ts_rank_cd` top 30) filtered by account, project, locale; RRF with k = 60; ensures ≥ 2 own chunks when present (REQ-7) |
 
 ### Core (`com.geomaster.core.artifacts`)

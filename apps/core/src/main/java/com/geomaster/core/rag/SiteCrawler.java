@@ -2,8 +2,10 @@ package com.geomaster.core.rag;
 
 import java.net.URI;
 import java.util.ArrayDeque;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -31,12 +33,14 @@ public class SiteCrawler {
     private static final Pattern NOT_HTML = Pattern.compile(
             ".*\\.(pdf|jpe?g|png|gif|webp|svg|avif|mp4|mp3|zip|docx?|xlsx?|pptx?|ics|xml|json|css|js)$");
 
-    /** {@code ok} = HTML fetched; {@code reason} otherwise ({@code robots_disallowed} or a fetcher reason). */
+    /** {@code ok} = HTML fetched; {@code reason} otherwise ({@code robots_disallowed},
+     * {@code robots_unavailable} when robots.txt could not be read, or a fetcher reason). */
     public record Fetched(boolean ok, URI url, String html, String reason) {}
 
     private final GuardedFetcher fetcher;
     private final Function<String, String> originOf;
     private final Map<String, RobotsTxt> robots = new HashMap<>();
+    private final Set<RobotsTxt> unavailable = Collections.newSetFromMap(new IdentityHashMap<>());
 
     public SiteCrawler(GuardedFetcher fetcher) {
         this(fetcher, domain -> "https://" + domain);
@@ -96,12 +100,12 @@ public class SiteCrawler {
     /** The HTML of {@code url}, allowed only on {@code domain} (or its subdomains) and by its robots.txt. */
     public Fetched fetch(URI url, String domain) {
         if (!robotsFor(url).allows(pathAndQuery(url))) {
-            return new Fetched(false, url, "", "robots_disallowed");
+            return new Fetched(false, url, "", refusal(url));
         }
         GuardedFetcher.Result r = fetcher.fetch(url, h -> GuardedFetcher.onDomain(h, domain),
                 t -> t.isEmpty() || t.contains("text/html") || t.contains("application/xhtml"), MAX_HTML_BYTES);
         if (r.ok() && !robotsFor(r.finalUri()).allows(pathAndQuery(r.finalUri()))) {
-            return new Fetched(false, r.finalUri(), "", "robots_disallowed"); // redirected into a disallowed path
+            return new Fetched(false, r.finalUri(), "", refusal(r.finalUri())); // redirected into a disallowed path
         }
         return new Fetched(r.ok(), r.finalUri(), r.body(), r.reason());
     }
@@ -121,8 +125,18 @@ public class SiteCrawler {
             if (r.ok()) {
                 return RobotsTxt.parse(r.body());
             }
-            return r.status() >= 400 && r.status() < 500 ? RobotsTxt.allowAll() : RobotsTxt.disallowAll();
+            if (r.status() >= 400 && r.status() < 500) {
+                return RobotsTxt.allowAll();
+            }
+            RobotsTxt closed = RobotsTxt.disallowAll();
+            unavailable.add(closed);
+            return closed;
         });
+    }
+
+    /** A site that is down is not a site that refuses us: the first is worth another try. */
+    private String refusal(URI url) {
+        return unavailable.contains(robotsFor(url)) ? "robots_unavailable" : "robots_disallowed";
     }
 
     private void addPage(Set<URI> found, String href, URI base, String domain) {
