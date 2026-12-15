@@ -45,10 +45,12 @@ class ArtifactPropertiesTest {
 
     @Test
     void artifactDefaultsAllowTheBetaSchemaTypes() {
-        ArtifactProperties p = new ArtifactProperties(null, null, null, null, null);
+        ArtifactProperties p = new ArtifactProperties(null, null, null, null, null, null, null, null);
         assertFalse(p.enabled());
         assertEquals("claude-sonnet-5-5", p.model());
         assertTrue(p.schemaTypes().containsAll(java.util.List.of("FAQPage", "LocalBusiness")));
-        assertThrows(IllegalArgumentException.class, () -> new ArtifactProperties(true, null, 100, null, null));
+        assertThrows(IllegalArgumentException.class, () -> new ArtifactProperties(true, null, 100, null, null, null, null, PRICES));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ArtifactProperties(true, null, null, null, null, null, null, null));
     }
 }

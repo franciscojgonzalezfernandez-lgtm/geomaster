@@ -1,5 +1,6 @@
 package com.geomaster.core.artifacts;
 
+import com.geomaster.core.providers.ProvidersProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.List;
@@ -13,10 +14,14 @@ import java.util.List;
  * @param maxOutputTokens  output cap per generation, bounds cost (REQ-18)
  * @param maxAttempts      attempts before an artifact stays {@code failed} (REQ-11)
  * @param schemaTypes      JSON-LD {@code @type}s a schema artifact may use (REQ-12)
+ * @param effort           generator effort ({@code low} … {@code max})
+ * @param thinking         {@code adaptive} or {@code disabled}
+ * @param prices           generator list prices, required when enabled (REQ-14, REQ-18)
  */
 @ConfigurationProperties("geomaster.artifacts")
 public record ArtifactProperties(Boolean enabled, String model, Integer maxOutputTokens, Integer maxAttempts,
-                                 List<String> schemaTypes) {
+                                 List<String> schemaTypes, String effort, String thinking,
+                                 ProvidersProperties.Prices prices) {
 
     static final List<String> DEFAULT_SCHEMA_TYPES = List.of("FAQPage", "Organization", "LocalBusiness",
             "SportsActivityLocation", "Product", "Service", "Offer", "Place", "PostalAddress");
@@ -27,8 +32,13 @@ public record ArtifactProperties(Boolean enabled, String model, Integer maxOutpu
         maxOutputTokens = maxOutputTokens == null ? 4000 : maxOutputTokens;
         maxAttempts = maxAttempts == null ? 2 : maxAttempts;
         schemaTypes = schemaTypes == null || schemaTypes.isEmpty() ? DEFAULT_SCHEMA_TYPES : List.copyOf(schemaTypes);
+        effort = effort == null ? "medium" : effort;
+        thinking = thinking == null ? "adaptive" : thinking;
         if (maxOutputTokens < 500 || maxAttempts < 1) {
             throw new IllegalArgumentException("geomaster.artifacts: max-output-tokens >= 500, max-attempts >= 1");
+        }
+        if (enabled && prices == null) {
+            throw new IllegalArgumentException("geomaster.artifacts is enabled but has no prices");
         }
     }
 }
