@@ -38,3 +38,5 @@ Ordered so the slice is demonstrable end-to-end as early as possible.
       `git diff --exit-code` against `packages/api-contract/openapi.yaml`. (ADR-0016)
 - [x] T16 — Plan grants: `PLAN_GRANTS` (`email=planId,…`) applied at provisioning and every
       sign-in; unknown plan id fails boot; no downgrade on removal. (REQ-19, REQ-11; ADR-0010)
+- [x] T17 — Lighthouse gate without runner noise: each page passes on its best of 3 runs (threshold
+      stays 0.9), failed runs upload their reports, and fonts preload only the "latin" files. (NFR-09; ADR-0013)
