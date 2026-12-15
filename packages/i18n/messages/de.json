@@ -118,6 +118,7 @@
       "no_prompts": "Für dieses Projekt konnten keine Prompts vorbereitet werden. Erfassen Sie einen und scannen Sie erneut.",
       "no_engines": "Für Ihren Plan ist derzeit keine KI-Engine verfügbar.",
       "nothing_to_retry": "In diesem Scan gibt es nichts mehr zu wiederholen.",
+      "domain_limit": "Ihr Plan misst nur Ihre ältesten Projekte. Wechseln Sie in einen größeren Plan, um dieses zu scannen.",
       "generic": "Der Scan konnte nicht gestartet werden. Versuchen Sie es gleich noch einmal."
     },
     "promptsTitle": "Prompts",
@@ -821,7 +822,7 @@
       "alternativeButton": "Mit {plan} vergleichen",
       "loss": {
         "domains": "Platz für weniger Marken.",
-        "domainsOver": "Alle {used} Projekte bleiben, aber es kommt keines mehr dazu.",
+        "domainsOver": "{limit, plural, one {Wir messen nur das älteste Ihrer {used} Projekte. Die anderen bleiben lesbar.} other {Wir messen nur die # ältesten Ihrer {used} Projekte. Die anderen bleiben lesbar.}}",
         "prompts": "Weniger Kundenfragen pro Woche.",
         "promptsOver": "Wir messen nur die {limit} ältesten Ihrer {used}.",
         "engines": "Keine Antworten mehr von {names}.",

@@ -96,6 +96,8 @@ public class ScanPlanner {
             throw new ScanRefusedException(ScanRefusedException.Reason.PROJECT_INACTIVE, "project is " + projectStatus);
         }
 
+        requireWithinDomainLimit(accountId, projectId, plan);
+
         BudgetGuard.Decision decision = budget.allowScan(accountId, planId);
         if (!decision.allowed()) {
             throw new ScanRefusedException(ScanRefusedException.Reason.BUDGET, decision.reason());
@@ -151,6 +153,25 @@ public class ScanPlanner {
             throw new IllegalStateException("planned " + units + " units but inserted " + inserted);
         }
         return new ScanPlan(scanId, engines, locales, prompts.size(), samples, units);
+    }
+
+    /**
+     * REQ-23: an account scans only as many projects as its plan has domains, the oldest first (same
+     * rule as prompts). Archived projects do not count, as when creating a project (accounts REQ-12).
+     */
+    private void requireWithinDomainLimit(UUID accountId, UUID projectId, Plan plan) {
+        if (plan.domains() == null) {
+            return;
+        }
+        int rank = db.sql("""
+                SELECT count(*) FROM project o, project p
+                WHERE p.id = :p AND p.account_id = :a AND o.account_id = :a AND o.status <> 'archived'
+                  AND (o.created_at, o.id) <= (p.created_at, p.id)
+                """).param("p", projectId).param("a", accountId).query(Integer.class).single();
+        if (rank > plan.domains()) {
+            throw new ScanRefusedException(ScanRefusedException.Reason.DOMAIN_LIMIT,
+                    "plan " + plan.id() + " measures the " + plan.domains() + " oldest projects");
+        }
     }
 
     private void requireNoActiveScan(UUID accountId, UUID projectId) {

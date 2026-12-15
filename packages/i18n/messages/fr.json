@@ -118,6 +118,7 @@
       "no_prompts": "Impossible de préparer des prompts pour ce projet. Ajoutez-en un, puis relancez le scan.",
       "no_engines": "Aucun moteur d'IA n'est disponible pour votre offre en ce moment.",
       "nothing_to_retry": "Il n’y a plus rien à relancer dans cette analyse.",
+      "domain_limit": "Votre offre ne mesure que vos projets les plus anciens. Passez à une offre supérieure pour analyser celui-ci.",
       "generic": "L'analyse n'a pas pu être lancée. Réessayez dans un instant."
     },
     "promptsTitle": "Prompts",
@@ -821,7 +822,7 @@
       "alternativeButton": "Comparer avec {plan}",
       "loss": {
         "domains": "De la place pour moins de marques.",
-        "domainsOver": "Vos {used} projets restent, mais vous ne pouvez plus en ajouter.",
+        "domainsOver": "{limit, plural, one {Nous ne mesurons que le plus ancien de vos {used} projets. Les autres restent consultables.} other {Nous ne mesurons que les # plus anciens de vos {used} projets. Les autres restent consultables.}}",
         "prompts": "Moins de questions de clients par semaine.",
         "promptsOver": "Nous ne mesurons que les {limit} plus anciens de vos {used}.",
         "engines": "Plus de réponses de {names}.",

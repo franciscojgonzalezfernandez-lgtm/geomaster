@@ -118,6 +118,7 @@
       "no_prompts": "We couldn't prepare prompts for this project. Add one, then scan again.",
       "no_engines": "No AI engine is available for your plan right now.",
       "nothing_to_retry": "Nothing left to retry in this scan.",
+      "domain_limit": "Your plan measures only your oldest projects. Move up a plan to scan this one.",
       "generic": "The scan could not be started. Try again in a moment."
     },
     "promptsTitle": "Prompts",
@@ -821,7 +822,7 @@
       "alternativeButton": "Compare with {plan}",
       "loss": {
         "domains": "Room for fewer brands.",
-        "domainsOver": "All {used} projects stay, but you cannot add another.",
+        "domainsOver": "{limit, plural, one {We measure only the oldest of your {used} projects. The rest stay readable.} other {We measure only the # oldest of your {used} projects. The rest stay readable.}}",
         "prompts": "Fewer customer questions each week.",
         "promptsOver": "We measure only the {limit} oldest of your {used}.",
         "engines": "No more answers from {names}.",

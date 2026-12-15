@@ -92,7 +92,7 @@ async function ChangePlan({ searchParams }: { searchParams: SearchParams }) {
     const limit = featureSize(next, feature);
     switch (feature) {
       case "domains":
-        return used ? t("change.loss.domainsOver", { used }) : t("change.loss.domains");
+        return used ? t("change.loss.domainsOver", { used, limit }) : t("change.loss.domains");
       case "prompts":
         return used ? t("change.loss.promptsOver", { used, limit }) : t("change.loss.prompts");
       case "engines":
