@@ -137,6 +137,11 @@ public final class Plans {
         return allowed == null || allowed > 0;
     }
 
+    /** Ids of the plans for which {@link #allowsArtifacts} holds. */
+    public List<String> idsAllowingArtifacts() {
+        return byId.keySet().stream().filter(this::allowsArtifacts).sorted().toList();
+    }
+
     /** Reject when the account would generate more artifacts this month than allowed (artifacts REQ-17). */
     public void requireArtifacts(String planId, int artifactsThisMonthAfterCreate) {
         require(planId, "artifactsPerMonth", get(planId).artifactsPerMonth(), artifactsThisMonthAfterCreate);

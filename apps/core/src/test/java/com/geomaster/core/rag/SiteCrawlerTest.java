@@ -105,7 +105,7 @@ class SiteCrawlerTest {
     void serverErrorOnRobotsDisallowsEverything() {
         route("/robots.txt", "503", "text/plain", "busy");
         route("/ok", "200", "text/html", "<p>public</p>");
-        assertEquals("robots_disallowed", crawler(true).fetch(URI.create(base + "/ok"), "127.0.0.1").reason());
+        assertEquals("robots_unavailable", crawler(true).fetch(URI.create(base + "/ok"), "127.0.0.1").reason());
     }
 
     @Test
@@ -132,5 +132,18 @@ class SiteCrawlerTest {
 
         assertTrue(c.fetchCited(URI.create(base + "/article")).ok());
         assertEquals("not_allowed", c.fetchCited(URI.create(base + "/jump")).reason());
+    }
+
+    @Test
+    void aBodyThatStallsEndsWithTheTimeout() {
+        server.createContext("/stall", ex -> {
+            ex.getResponseHeaders().add("Content-Type", "text/html");
+            ex.sendResponseHeaders(200, 1000);
+            ex.getResponseBody().write("<html>".getBytes(StandardCharsets.UTF_8));
+            ex.getResponseBody().flush(); // and never the rest
+        });
+        SiteCrawler.Fetched f = org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(Duration.ofSeconds(10),
+                () -> crawler(true).fetch(URI.create(base + "/stall"), "127.0.0.1"));
+        assertEquals("io_error", f.reason());
     }
 }
