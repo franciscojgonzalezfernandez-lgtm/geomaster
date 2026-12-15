@@ -88,7 +88,7 @@ export function CompetitorSuggestionsPanel({
                       maxLength={120}
                       disabled={saving}
                       onChange={(e) => edit(i, { name: e.target.value })}
-                      aria-label={t("suggest.nameLabel", { n: i + 1 })}
+                      aria-label={t("suggest.nameLabel", { row: i + 1 })}
                       aria-invalid={r.error ? true : undefined}
                       aria-describedby={r.error ? `suggestion-${i}-error` : undefined}
                       className={`${ui.input} min-w-0`}
@@ -99,7 +99,7 @@ export function CompetitorSuggestionsPanel({
                       disabled={saving}
                       placeholder="example.ch"
                       onChange={(e) => edit(i, { domain: e.target.value })}
-                      aria-label={t("suggest.domainLabel", { n: i + 1 })}
+                      aria-label={t("suggest.domainLabel", { row: i + 1 })}
                       className={`${ui.input} min-w-0`}
                     />
                   </div>
