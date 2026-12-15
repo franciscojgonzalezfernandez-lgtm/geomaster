@@ -975,5 +975,13 @@
       "engines": "{count, plural, one {# KI} other {# KIs}}",
       "rivals": "{count, plural, =0 {noch keine Wettbewerber} one {# Wettbewerber} other {# Wettbewerber}}"
     }
+  },
+  "Upgrade": {
+    "title": "Was ein Plan zusätzlich bringt",
+    "measured": "Ihr Gratis-Scan hat gemessen:",
+    "engines": "{count, plural, one {# KI} other {# KIs}}",
+    "languages": "{count, plural, one {# Sprache} other {# Sprachen}}",
+    "once": "einmal",
+    "freeScan": "Gratis"
   }
 }

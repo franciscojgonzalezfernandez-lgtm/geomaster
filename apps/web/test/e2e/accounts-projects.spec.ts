@@ -53,6 +53,7 @@ test("sign in → create project → list (EN)", async ({ page }) => {
   await page.getByRole("link", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/setup\/scan$/);
   await expect(page.getByRole("heading", { level: 2, name: "Ready to measure" })).toBeVisible();
+  await expect(page.getByText("Free", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Scan now" })).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations).toEqual([]);
   await page.getByRole("link", { name: "Later" }).click();

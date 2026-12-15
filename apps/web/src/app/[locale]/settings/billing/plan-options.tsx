@@ -19,6 +19,7 @@ export async function PlanOptions({
   switchable,
   canBuy,
   locale,
+  headless = false,
 }: {
   current: PlanId;
   interval: BillingInterval;
@@ -26,6 +27,8 @@ export async function PlanOptions({
   switchable: boolean;
   canBuy: boolean;
   locale: string;
+  /** The caller brings its own heading (the upgrade showcase on Overview). */
+  headless?: boolean;
 }) {
   const [t, tPrice, tPlan, format] = await Promise.all([
     getTranslations("Billing"),
@@ -68,10 +71,12 @@ export async function PlanOptions({
   };
 
   return (
-    <section aria-labelledby="change-plan" className="flex flex-col gap-4">
-      <h2 id="change-plan" className={ui.h2}>
-        {t("changeTitle")}
-      </h2>
+    <section aria-labelledby={headless ? undefined : "change-plan"} aria-label={headless ? t("changeTitle") : undefined} className="flex flex-col gap-4">
+      {!headless && (
+        <h2 id="change-plan" className={ui.h2}>
+          {t("changeTitle")}
+        </h2>
+      )}
       <ul className="grid gap-4 md:grid-cols-3">
         {options.map((id) => {
           const plan = getPlan(id);

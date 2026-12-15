@@ -975,5 +975,13 @@
       "engines": "{count, plural, one {# engine} other {# engines}}",
       "rivals": "{count, plural, =0 {no competitors yet} one {# competitor} other {# competitors}}"
     }
+  },
+  "Upgrade": {
+    "title": "What a plan adds",
+    "measured": "Your free scan measured",
+    "engines": "{count, plural, one {# AI engine} other {# AI engines}}",
+    "languages": "{count, plural, one {# language} other {# languages}}",
+    "once": "once",
+    "freeScan": "Free"
   }
 }

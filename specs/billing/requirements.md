@@ -61,6 +61,7 @@ Traces to: FR-BIL-01, FR-BIL-02, FR-BIL-03, FR-BIL-04, FR-ACC-03, NFR-05, NFR-08
 - REQ-27: THE SYSTEM SHALL accept only a live-mode Stripe key in Vercel production and only a test-mode key everywhere else; IF the key does not match, THEN billing SHALL stay off.
 - REQ-28: A developer SHALL be able to test the whole payment flow locally in Stripe test mode with one script, without handling secrets by hand.
 - REQ-29: IF an account has a subscription that would renew, THEN THE SYSTEM SHALL refuse to delete the account until the subscription is cancelled.
+- REQ-36: WHILE the account is on Free and the project has a finished scan, THE SYSTEM SHALL show on the project Overview what the free scan measured and what each self-serve paid plan adds to it, every value read from `packages/plans/plans.json`, with one action per plan (checkout when payments are on, the pricing page otherwise). The first-scan step SHALL mark the scan as free on the Free plan (owner decision 2026-12-15).
 - REQ-26 (FR-BIL-04): WHILE an account is on Premium, THE SYSTEM SHALL show a link to book the monthly 90-minute consulting session.
 
 ## Out of scope

@@ -13,3 +13,6 @@
 - [x] T11 — Before live keys: key/environment guard, local payment testing script, webhook retries on any core rejection but 422, portal downgrades at period end, no deletion with a renewing subscription, legal texts match the product (REQ-16, REQ-20, REQ-25, REQ-27..29)
 - [x] T12 — CHF-only prices, charged in the local currency at checkout (Adaptive Pricing); EUR prices archived; `scripts/set-stripe-live-keys.sh` for the owner (REQ-3, REQ-8, REQ-23, REQ-30)
 - [x] T13 — Billing page shows what the plan offers and what is in use, plan cards, and a downgrade page that lists every loss before Stripe (REQ-31..35)
+- [x] T14 — Upgrade showcase after the free scan: Overview shows, for Free accounts with a finished scan, what was
+      measured and the paid plan cards of the billing page (`PlanOptions`, headless); "Free" badge on the first-scan step;
+      EN/DE/FR/ES. (REQ-36)
