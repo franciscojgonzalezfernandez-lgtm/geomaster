@@ -1,11 +1,12 @@
 import type { components } from "@geomaster/api-contract";
+import { getPlan } from "@geomaster/plans";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { InsufficientData, RangeStat } from "@/components/ui/data";
 import { Outlook } from "@/components/ui/outlook";
 import { ui } from "@/components/ui/styles";
-import { Badge } from "@/components/ui/badge";
+import { Badge, Tag } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { coreFor } from "@/lib/core";
@@ -15,6 +16,9 @@ import { outlookSeries, windowNotes } from "@/lib/overview";
 import { pointsScale } from "@/lib/recommendations";
 import { isActiveScan } from "@/lib/scan-errors";
 import { requireSession } from "@/lib/session";
+import { billingEnabled } from "@/lib/stripe";
+
+import { PlanOptions } from "../../settings/billing/plan-options";
 
 import { startScan } from "./actions";
 import { Breakdown } from "./breakdown";
@@ -90,7 +94,38 @@ async function Overview({
       <Suspense fallback={<CardLoading />}>
         <Opportunities core={core} locale={locale} projectId={id} />
       </Suspense>
+      {scans.data.some((s) => s.status === "completed" || s.status === "partial") && (
+        <Suspense fallback={null}>
+          <UpgradeShowcase core={core} locale={locale} />
+        </Suspense>
+      )}
     </ProjectFrame>
+  );
+}
+
+/**
+ * After the free scan (billing T14, REQ-36): what each paid plan adds to what was just measured. Free
+ * accounts only; the plan cards are the ones on the billing page, so every value comes from plans.json.
+ */
+async function UpgradeShowcase({ core, locale }: { core: Core; locale: string }) {
+  const [t, account] = await Promise.all([getTranslations("Upgrade"), core.GET("/v1/account")]);
+  if (!account.data || (account.data.planId ?? "free") !== "free") return null;
+  const free = getPlan("free");
+  return (
+    <section aria-labelledby="upgrade-heading" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <h2 id="upgrade-heading" className={ui.h2}>
+          {t("title")}
+        </h2>
+        <p className="flex flex-wrap items-center gap-2 text-sm text-fg-2">
+          {t("measured")}
+          <Tag>{t("engines", { count: free.engines })}</Tag>
+          <Tag>{t("languages", { count: free.languages })}</Tag>
+          <Tag>{t("once")}</Tag>
+        </p>
+      </div>
+      <PlanOptions current="free" interval="month" switchable={false} canBuy={billingEnabled()} locale={locale} headless />
+    </section>
   );
 }
 

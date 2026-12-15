@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { SetupSteps } from "@/components/setup-steps";
-import { Tag } from "@/components/ui/badge";
+import { Badge, Tag } from "@/components/ui/badge";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
 import { coreFor } from "@/lib/core";
@@ -38,7 +38,12 @@ async function SetupScan({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const locale = await currentLocale();
   const session = await requireSession(locale, `/projects/${id}/setup/scan`);
-  const [t, tProject, tLang] = await Promise.all([getTranslations("Setup"), getTranslations("Project"), getTranslations("Languages")]);
+  const [t, tProject, tLang, tUpgrade] = await Promise.all([
+    getTranslations("Setup"),
+    getTranslations("Project"),
+    getTranslations("Languages"),
+    getTranslations("Upgrade"),
+  ]);
   const core = await coreFor(session);
   const path = { params: { path: { projectId: id } } };
   const [project, scans, brands, account] = await Promise.all([
@@ -72,9 +77,16 @@ async function SetupScan({ params }: { params: Promise<{ id: string }> }) {
       <section aria-labelledby="setup-heading" className={`${ui.card} flex max-w-3xl flex-col gap-6 p-6`}>
         <SetupSteps current="scan" />
         <div className="flex flex-col gap-2">
-          <h2 id="setup-heading" className={ui.h2}>
-            {t("scan.title")}
-          </h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 id="setup-heading" className={ui.h2}>
+              {t("scan.title")}
+            </h2>
+            {plan.id === "free" && (
+              <Badge tone="good" icon="check">
+                {tUpgrade("freeScan")}
+              </Badge>
+            )}
+          </div>
           <p className="text-fg-2">{t("scan.intro")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

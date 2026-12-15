@@ -62,6 +62,11 @@ test("seeded Overview, drill-down to a Gemini answer with search suggestions, ax
   await expect(page.getByRole("heading", { level: 2, name: "Five axes" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "By engine" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Share of voice" })).toBeVisible();
+  // Free account with a finished scan: what each paid plan adds (billing T14, REQ-36).
+  await expect(page.getByRole("heading", { level: 2, name: "What a plan adds" })).toBeVisible();
+  const plans = page.getByRole("region", { name: "What a plan adds" });
+  await expect(plans.getByRole("heading", { level: 3, name: "Starter" })).toBeVisible();
+  await expect(plans.getByRole("heading", { level: 3, name: "Pro", exact: true })).toBeVisible();
   await checkA11y(page);
 
   // Drill-down from the Gemini engine to its answers (REQ-17).

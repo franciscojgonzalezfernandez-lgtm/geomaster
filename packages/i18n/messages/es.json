@@ -975,5 +975,13 @@
       "engines": "{count, plural, one {# IA} other {# IA}}",
       "rivals": "{count, plural, =0 {aún sin competidores} one {# competidor} other {# competidores}}"
     }
+  },
+  "Upgrade": {
+    "title": "Lo que añade un plan",
+    "measured": "Tu escaneo gratis ha medido",
+    "engines": "{count, plural, one {# IA} other {# IA}}",
+    "languages": "{count, plural, one {# idioma} other {# idiomas}}",
+    "once": "una vez",
+    "freeScan": "Gratis"
   }
 }
