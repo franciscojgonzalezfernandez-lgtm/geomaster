@@ -127,7 +127,6 @@
     "promptTopic": "Tema",
     "promptAdd": "Añadir prompt",
     "promptAdding": "Añadiendo…",
-    "promptDelete": "Eliminar",
     "promptDeleteLabel": "Eliminar prompt: {text}",
     "promptErrors": {
       "text": "Escribe un prompt de hasta 2.000 caracteres.",
@@ -176,7 +175,9 @@
         "generic": "Algo ha fallado. Inténtalo de nuevo en un momento."
       }
     },
-    "scanAnswers": "Respuestas y menciones"
+    "scanAnswers": "Respuestas y menciones",
+    "scanFailed": "{failed, plural, one {# respuesta fallida} other {# respuestas fallidas}}",
+    "scanCost": "Coste: {amount}"
   },
   "BusinessProfile": {
     "title": "Perfil del negocio",
@@ -207,7 +208,9 @@
       "required": "Escribe un valor de hasta {max} caracteres.",
       "tooLong": "Máximo {max} caracteres.",
       "generic": "No se pudo guardar el perfil. Inténtalo de nuevo en un momento."
-    }
+    },
+    "stateConfirmed": "Confirmado",
+    "statePending": "Por confirmar"
   },
   "Brands": {
     "title": "Marcas",
@@ -420,7 +423,11 @@
     "extraction": {
       "pending": "Las menciones aún se están analizando.",
       "failed": "No se pudieron analizar las menciones de esta respuesta."
-    }
+    },
+    "notAnalysed": "Aún sin analizar",
+    "rivalsNamed": "{count, plural, one {# competidor nombrado} other {# competidores nombrados}}",
+    "sourcesCited": "{count, plural, one {# fuente citada} other {# fuentes citadas}}",
+    "model": "Modelo"
   },
   "PromptsView": {
     "loadError": "No se pudieron cargar los resultados de los prompts. Inténtalo de nuevo en un momento.",
@@ -432,14 +439,20 @@
     "hits": "te nombra en {hits} de {answers}",
     "first": "{brand} es la más nombrada en primer lugar",
     "firstYou": "Tú ({brand}) eres la más nombrada en primer lugar",
-    "noBrand": "Ninguna marca nombrada"
+    "noBrand": "Ninguna marca nombrada",
+    "legend": "Por motor: respuestas que te nombran y la marca más nombrada en primer lugar."
   },
   "CompetitorsView": {
     "loadError": "No se pudieron cargar las cifras de competidores. Inténtalo de nuevo en un momento.",
     "scanning": "Las cifras aparecerán aquí cuando se analice el primer escaneo.",
     "noData": "Aún no hay cifras. Lanza un escaneo para comparar marcas.",
-    "insufficientCell": "Datos insuficientes ({count})",
-    "you": "{brand} (tú)",
+    "youBadge": "Tú",
+    "interval": "Rango del 95 % {low}–{high}",
+    "fewAnswers": "Datos insuficientes: {count} respuestas por ahora, el número aparece a partir de {min}.",
+    "fewMentions": "Datos insuficientes: {count} menciones de marcas por ahora, el número aparece a partir de {min}.",
+    "noRivalsTitle": "Aún no sigues a ningún competidor",
+    "noRivalsBody": "Añade las marcas con las que compites para ver tu cuota de voz frente a ellas.",
+    "noRivalsAction": "Añadir competidores",
     "meanPosition": "posición media {position}",
     "mentionRate": "Tasa de mención",
     "mentions": "{count, plural, one {# respuesta la nombra} other {# respuestas la nombran}}",

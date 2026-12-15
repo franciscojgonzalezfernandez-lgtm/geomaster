@@ -17,13 +17,3 @@ export function intervalBox(low: number, high: number, max = 100): { left: numbe
 }
 
 export const isSufficient = (answers: number, min = MIN_ANSWERS) => answers >= min;
-
-/** Dots for a matrix: hits first, so "25 of 96" can be counted at a glance. Hits are clamped to 0..total. */
-export function dotStates(total: number, hits: number): boolean[] {
-  const n = Math.max(0, Math.floor(total));
-  const h = Math.min(n, Math.max(0, Math.floor(hits)));
-  return Array.from({ length: n }, (_, i) => i < h);
-}
-
-/** Largest matrix drawn dot by dot; above it the component shows the counts only. */
-export const MAX_DOTS = 600;

@@ -18,8 +18,8 @@ export function ProfileForm({ action, skipHref, initial, confirmed, notice }: Sh
   const [state, formAction, pending] = useActionState(action, {});
   const values = state.values ?? initial;
   return (
-    <form action={formAction} className="flex flex-col gap-5">
-      {notice && <p className="text-sm text-fg-2">{notice}</p>}
+    <form action={formAction} className="grid gap-5 sm:grid-cols-2">
+      {notice && <p className="text-sm text-fg-2 sm:col-span-2">{notice}</p>}
       {PROFILE_FIELDS.map((f) => {
         const required = f === "brand" || f === "category";
         const invalid = state.error === f;
@@ -34,7 +34,7 @@ export function ProfileForm({ action, skipHref, initial, confirmed, notice }: Sh
           className: ui.input,
         };
         return (
-          <div key={f} className="flex flex-col gap-1">
+          <div key={f} className={`flex flex-col gap-1 ${f === "offering" ? "sm:col-span-2" : ""}`}>
             <label htmlFor={props.id} className="font-medium text-fg">
               {t(`fields.${f}`)}
             </label>
@@ -51,16 +51,16 @@ export function ProfileForm({ action, skipHref, initial, confirmed, notice }: Sh
         );
       })}
       {state.error === "generic" && (
-        <p role="alert" className={ui.error}>
+        <p role="alert" className={`${ui.error} sm:col-span-2`}>
           {t("errors.generic")}
         </p>
       )}
       {state.saved && !pending && (
-        <p role="status" className="text-sm text-good">
+        <p role="status" className="text-sm text-good sm:col-span-2">
           {t("saved")}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
         <button type="submit" disabled={pending} className={ui.buttonPrimary}>
           {pending ? t("saving") : confirmed ? t("save") : t("confirm")}
         </button>

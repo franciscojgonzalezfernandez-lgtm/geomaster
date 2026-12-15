@@ -2,7 +2,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import type { Metadata } from "next";
 
-import { DotMatrix, InsufficientData, RangeBar, RangeStat, ShareBars, WhiskerRow, WhiskerScale, type ShareRow } from "@/components/ui/data";
+import { HitsBar, InsufficientData, RangeBar, RangeStat, ShareBars, WhiskerRow, WhiskerScale, type ShareRow } from "@/components/ui/data";
 import { Outlook } from "@/components/ui/outlook";
 import { SearchSuggestions } from "@/components/ui/search-suggestions";
 import { ScanStrip } from "@/components/ui/scan-strip";
@@ -107,7 +107,7 @@ export default async function DesignGallery() {
             {ENGINES.map((e) => (
               <div key={e.key} className="flex flex-col gap-2">
                 <h3 className="font-display text-lg font-bold tracking-wide">{tEngine(e.key)}</h3>
-                <DotMatrix total={e.total} hits={e.hits} />
+                <HitsBar total={e.total} hits={e.hits} />
               </div>
             ))}
           </div>

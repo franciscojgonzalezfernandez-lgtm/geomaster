@@ -127,7 +127,6 @@
     "promptTopic": "Thème",
     "promptAdd": "Ajouter le prompt",
     "promptAdding": "Ajout…",
-    "promptDelete": "Supprimer",
     "promptDeleteLabel": "Supprimer le prompt : {text}",
     "promptErrors": {
       "text": "Rédigez un prompt de 2 000 caractères maximum.",
@@ -176,7 +175,9 @@
         "generic": "Une erreur s’est produite. Réessayez dans un instant."
       }
     },
-    "scanAnswers": "Réponses et mentions"
+    "scanAnswers": "Réponses et mentions",
+    "scanFailed": "{failed, plural, one {# réponse en échec} other {# réponses en échec}}",
+    "scanCost": "Coût : {amount}"
   },
   "BusinessProfile": {
     "title": "Profil de l’entreprise",
@@ -207,7 +208,9 @@
       "required": "Saisissez une valeur de {max} caractères maximum.",
       "tooLong": "{max} caractères maximum.",
       "generic": "Le profil n’a pas pu être enregistré. Réessayez dans un instant."
-    }
+    },
+    "stateConfirmed": "Confirmé",
+    "statePending": "À confirmer"
   },
   "Brands": {
     "title": "Marques",
@@ -420,7 +423,11 @@
     "extraction": {
       "pending": "Les mentions sont encore en cours d'analyse.",
       "failed": "Les mentions de cette réponse n'ont pas pu être analysées."
-    }
+    },
+    "notAnalysed": "Pas encore analysée",
+    "rivalsNamed": "{count, plural, one {# concurrent cité} other {# concurrents cités}}",
+    "sourcesCited": "{count, plural, one {# source citée} other {# sources citées}}",
+    "model": "Modèle"
   },
   "PromptsView": {
     "loadError": "Les résultats des prompts n'ont pas pu être chargés. Réessayez dans un instant.",
@@ -432,14 +439,20 @@
     "hits": "vous cite dans {hits} sur {answers}",
     "first": "{brand} cité en premier le plus souvent",
     "firstYou": "Vous ({brand}) cité en premier le plus souvent",
-    "noBrand": "Aucune marque citée"
+    "noBrand": "Aucune marque citée",
+    "legend": "Par moteur : les réponses qui vous citent et la marque citée en premier le plus souvent."
   },
   "CompetitorsView": {
     "loadError": "Les chiffres des concurrents n'ont pas pu être chargés. Réessayez dans un instant.",
     "scanning": "Les chiffres apparaîtront ici dès que le premier scan sera analysé.",
     "noData": "Pas encore de chiffres. Lancez un scan pour comparer les marques.",
-    "insufficientCell": "Données insuffisantes ({count})",
-    "you": "{brand} (vous)",
+    "youBadge": "Vous",
+    "interval": "Intervalle à 95 % {low}–{high}",
+    "fewAnswers": "Données insuffisantes : {count} réponses pour l’instant, un chiffre apparaît à partir de {min}.",
+    "fewMentions": "Données insuffisantes : {count} mentions de marques pour l’instant, un chiffre apparaît à partir de {min}.",
+    "noRivalsTitle": "Aucun concurrent suivi pour l’instant",
+    "noRivalsBody": "Ajoutez les marques avec lesquelles vous êtes en concurrence pour voir votre part de voix face à elles.",
+    "noRivalsAction": "Ajouter des concurrents",
     "meanPosition": "position moyenne {position}",
     "mentionRate": "Taux de mention",
     "mentions": "{count, plural, one {# réponse la cite} other {# réponses la citent}}",

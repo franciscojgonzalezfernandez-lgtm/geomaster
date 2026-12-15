@@ -3,6 +3,9 @@ import { getPlan, type PlanId } from "@geomaster/plans";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { Badge, STRIPE, Tag, type Tone } from "@/components/ui/badge";
+import { Icon } from "@/components/ui/icons";
+import { Count } from "@/components/ui/meter";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
 import { answersHref } from "@/lib/answers";
@@ -27,6 +30,14 @@ type Prompt = components["schemas"]["PromptResponse"];
 type Lang = "en" | "de" | "fr" | "es";
 type Engine = "openai" | "gemini" | "claude";
 type ScanStatus = "queued" | "running" | "completed" | "partial" | "failed";
+
+/** How a scan went, as the colour of its card edge and status badge. */
+function scanTone(s: Scan): Tone {
+  if (s.status === "failed") return "bad";
+  if (s.status === "partial" || (s.unitsFailed ?? 0) > 0) return "warn";
+  if (s.status === "completed") return "good";
+  return "you";
+}
 
 const muted = ui.muted;
 const card = ui.card;
@@ -117,24 +128,34 @@ async function PromptsDetail({
         ) : (
           <ul className="grid gap-3">
             {scans.data.map((s: Scan) => (
-              <li key={s.id} className={card}>
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="font-data text-sm font-medium">
+              <li key={s.id} className={`${card} ${STRIPE[scanTone(s)]}`}>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <time dateTime={s.createdAt} className="font-data text-sm font-medium">
                     {s.createdAt ? format.dateTime(new Date(s.createdAt), { dateStyle: "medium", timeStyle: "short" }) : null}
-                  </span>
-                  <span className={ui.chip}>
+                  </time>
+                  <Badge tone={scanTone(s)} icon={s.status === "completed" ? "check" : undefined}>
                     {t(`scanStatus.${(s.status ?? "queued") as ScanStatus}`)}
-                  </span>
+                  </Badge>
+                  <Count
+                    icon={<Icon name="answers" className="size-3.5" />}
+                    value={`${s.unitsDone ?? 0} / ${s.unitsTotal ?? 0}`}
+                    text={t("scanProgress", { done: s.unitsDone ?? 0, total: s.unitsTotal ?? 0, failed: 0 })}
+                  />
+                  {(s.unitsFailed ?? 0) > 0 && <Badge tone="warn">{t("scanFailed", { failed: s.unitsFailed ?? 0 })}</Badge>}
+                  {s.costChf != null && (
+                    <Count
+                      icon={<Icon name="card" className="size-3.5" />}
+                      value={format.number(s.costChf, { style: "currency", currency: "CHF", maximumFractionDigits: 2 })}
+                      text={t("scanCost", { amount: format.number(s.costChf, { style: "currency", currency: "CHF", maximumFractionDigits: 2 }) })}
+                    />
+                  )}
+                  {!isActiveScan(s.status) && (s.unitsDone ?? 0) > 0 && s.id && (
+                    <Link href={answersHref(`/projects/${id}`, { scanId: s.id })} className={`inline-flex items-center gap-1 text-sm text-fg-2 sm:ml-auto ${ui.link}`}>
+                      {t("scanAnswers")}
+                      <Icon name="arrow" className="size-3.5" />
+                    </Link>
+                  )}
                 </div>
-                <p className={`mt-1 ${muted}`}>
-                  {t("scanProgress", { done: s.unitsDone ?? 0, total: s.unitsTotal ?? 0, failed: s.unitsFailed ?? 0 })}
-                  {s.costChf != null && ` · ${format.number(s.costChf, { style: "currency", currency: "CHF", maximumFractionDigits: 2 })}`}
-                </p>
-                {!isActiveScan(s.status) && (s.unitsDone ?? 0) > 0 && s.id && (
-                  <Link href={answersHref(`/projects/${id}`, { scanId: s.id })} className={`mt-2 inline-block text-sm text-fg-2 ${ui.link}`}>
-                    {t("scanAnswers")}
-                  </Link>
-                )}
                 {!isActiveScan(s.status) && (s.unitsFailed ?? 0) > 0 && s.id && (
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <p className={`text-sm ${muted}`}>
@@ -149,16 +170,16 @@ async function PromptsDetail({
                     <RetryButton action={retryScan.bind(null, locale, s.id)} />
                   </div>
                 )}
-                <ul className="mt-3 grid gap-2">
+                <ul className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-3">
                   {(s.engines ?? []).map((e) => {
                     const total = e.total ?? 0;
                     const finished = (e.done ?? 0) + (e.failed ?? 0);
                     const engine = tEngine((e.engine ?? "openai") as Engine);
                     return (
                       <li key={e.engine} className="grid gap-1 text-sm">
-                        <div className="flex justify-between gap-2">
-                          <span>{engine}</span>
-                          <span className={muted}>
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="font-semibold">{engine}</span>
+                          <span className={`font-data text-xs ${(e.failed ?? 0) > 0 ? "text-warn" : "text-fg-3"}`}>
                             {t("engineProgress", { done: e.done ?? 0, total, failed: e.failed ?? 0 })}
                           </span>
                         </div>
@@ -166,7 +187,7 @@ async function PromptsDetail({
                           value={finished}
                           max={Math.max(total, 1)}
                           aria-label={t("engineProgressLabel", { engine })}
-                          className="h-2 w-full accent-you"
+                          className="h-1.5 w-full accent-you"
                         />
                       </li>
                     );
@@ -196,21 +217,25 @@ async function PromptsDetail({
         ) : (
           TOPICS.filter((topic) => byTopic(topic).length > 0).map((topic) => (
             <div key={topic} className="flex flex-col gap-2">
-              <h3 className="text-sm font-semibold tracking-wide text-fg-2 uppercase">{t(`topics.${topic}`)}</h3>
+              <h3 className="flex items-baseline gap-2 text-sm font-semibold tracking-wide text-fg-2 uppercase">
+                {t(`topics.${topic}`)}
+                <span className="font-data text-xs font-normal text-fg-3">{byTopic(topic).length}</span>
+              </h3>
               <ul className="grid gap-2">
                 {byTopic(topic).map((q: Prompt) => (
-                  <li key={q.id} className={`${card} flex items-start justify-between gap-4`}>
-                    <div className="flex flex-col gap-1">
-                      <span>{q.text}</span>
-                      <span className={muted}>{tLang((q.locale ?? "en") as Lang)}</span>
-                    </div>
+                  <li key={q.id} className={`${card} flex items-center gap-3 py-2.5`}>
+                    <Tag title={tLang((q.locale ?? "en") as Lang)}>{(q.locale ?? "en").toUpperCase()}</Tag>
+                    <span className="min-w-0 flex-1">{q.text}</span>
                     <form action={deletePrompt.bind(null, locale, id, q.id!)}>
                       <button
                         type="submit"
                         aria-label={t("promptDeleteLabel", { text: q.text ?? "" })}
-                        className="text-sm text-fg-2 underline underline-offset-4 hover:text-bad"
+                        title={t("promptDeleteLabel", { text: q.text ?? "" })}
+                        className="grid size-8 place-items-center rounded-sm text-fg-3 hover:bg-bad/10 hover:text-bad"
                       >
-                        {t("promptDelete")}
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="size-4">
+                          <path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l1 12.5h9l1-12.5M9.5 7V4.5h5V7" />
+                        </svg>
                       </button>
                     </form>
                   </li>

@@ -1,7 +1,8 @@
 import type { components } from "@geomaster/api-contract";
 import { getFormatter, getTranslations } from "next-intl/server";
 
-import { DotMatrix, InsufficientData, ShareBars, WhiskerRow, WhiskerScale } from "@/components/ui/data";
+import { HitsBar, InsufficientData, ShareBars, WhiskerRow, WhiskerScale } from "@/components/ui/data";
+import { Icon } from "@/components/ui/icons";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
 import { answersHref, type AnswerFilters } from "@/lib/answers";
@@ -17,7 +18,7 @@ const sufficient = (e: Estimate | undefined): e is Estimate & { value: number; l
 
 /**
  * Overview breakdown (dashboard T3): the five axes as WhiskerRows with weights (REQ-10), each
- * engine's answers as a DotMatrix with its presence range, and share of voice as ShareBars (REQ-11).
+ * engine's answers as a HitsBar with its presence range, and share of voice as ShareBars (REQ-11).
  * Insufficient figures show InsufficientData with the count (REQ-12).
  */
 export async function Breakdown({ summary, base, scope }: { summary: Summary; base: string; scope: AnswerFilters }) {
@@ -63,7 +64,7 @@ export async function Breakdown({ summary, base, scope }: { summary: Summary; ba
       </section>
 
       <div className="grid gap-6 min-[1100px]:grid-cols-2">
-        <section aria-labelledby="engines-heading" className={`${ui.card} flex flex-col gap-5`}>
+        <section aria-labelledby="engines-heading" className={`${ui.card} flex flex-col gap-4`}>
           <h2 id="engines-heading" className={ui.h2}>
             {t("enginesTitle")}
           </h2>
@@ -73,20 +74,26 @@ export async function Breakdown({ summary, base, scope }: { summary: Summary; ba
             (summary.engines ?? []).map((e) => {
               const name = tEngine((e.engine ?? "openai") as Engine);
               return (
-                <div key={e.engine} className="flex flex-col gap-3">
+                <div key={e.engine} className="flex flex-col gap-2 border-t border-line pt-4 first:border-t-0 first:pt-0">
                   <h3 className="flex flex-wrap items-baseline justify-between gap-2 font-semibold">
                     <span>{name}</span>
                     {e.model && <span className="font-data text-xs font-normal text-fg-3">{e.model}</span>}
                   </h3>
-                  <DotMatrix total={e.answers ?? 0} hits={e.hits ?? 0} />
+                  <HitsBar total={e.answers ?? 0} hits={e.hits ?? 0}>
+                    <Link
+                      href={answersHref(base, { ...scope, engine: e.engine })}
+                      aria-label={t("engineAnswers", { engine: name })}
+                      title={t("engineAnswers", { engine: name })}
+                      className="grid size-7 shrink-0 place-items-center rounded-sm border border-line-2 text-fg-2 hover:bg-panel-2 hover:text-fg"
+                    >
+                      <Icon name="arrow" className="size-4" />
+                    </Link>
+                  </HitsBar>
                   {sufficient(e.presence) ? (
                     <WhiskerRow label={t("axes.presence")} value={e.presence.value} low={e.presence.low} high={e.presence.high} kind="percent" />
                   ) : (
                     <InsufficientData count={e.presence?.n ?? e.answers ?? 0} min={min} />
                   )}
-                  <Link href={answersHref(base, { ...scope, engine: e.engine })} className={`text-sm text-fg-2 ${ui.link}`}>
-                    {t("engineAnswers", { engine: name })}
-                  </Link>
                 </div>
               );
             })

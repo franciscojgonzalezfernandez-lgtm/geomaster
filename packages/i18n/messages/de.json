@@ -127,7 +127,6 @@
     "promptTopic": "Thema",
     "promptAdd": "Prompt hinzufügen",
     "promptAdding": "Wird hinzugefügt…",
-    "promptDelete": "Löschen",
     "promptDeleteLabel": "Prompt löschen: {text}",
     "promptErrors": {
       "text": "Schreiben Sie einen Prompt mit höchstens 2.000 Zeichen.",
@@ -176,7 +175,9 @@
         "generic": "Etwas ist schiefgelaufen. Versuchen Sie es gleich noch einmal."
       }
     },
-    "scanAnswers": "Antworten und Nennungen"
+    "scanAnswers": "Antworten und Nennungen",
+    "scanFailed": "{failed, plural, one {# fehlgeschlagene Antwort} other {# fehlgeschlagene Antworten}}",
+    "scanCost": "Kosten: {amount}"
   },
   "BusinessProfile": {
     "title": "Firmenprofil",
@@ -207,7 +208,9 @@
       "required": "Geben Sie einen Wert mit höchstens {max} Zeichen ein.",
       "tooLong": "Höchstens {max} Zeichen.",
       "generic": "Das Profil konnte nicht gespeichert werden. Versuchen Sie es gleich noch einmal."
-    }
+    },
+    "stateConfirmed": "Bestätigt",
+    "statePending": "Noch zu bestätigen"
   },
   "Brands": {
     "title": "Marken",
@@ -420,7 +423,11 @@
     "extraction": {
       "pending": "Die Nennungen werden noch analysiert.",
       "failed": "Die Nennungen dieser Antwort konnten nicht analysiert werden."
-    }
+    },
+    "notAnalysed": "Noch nicht analysiert",
+    "rivalsNamed": "{count, plural, one {# Wettbewerber genannt} other {# Wettbewerber genannt}}",
+    "sourcesCited": "{count, plural, one {# Quelle zitiert} other {# Quellen zitiert}}",
+    "model": "Modell"
   },
   "PromptsView": {
     "loadError": "Die Prompt-Ergebnisse konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
@@ -432,14 +439,20 @@
     "hits": "nennt Sie in {hits} von {answers}",
     "first": "{brand} am häufigsten zuerst genannt",
     "firstYou": "Sie ({brand}) am häufigsten zuerst genannt",
-    "noBrand": "Keine Marke genannt"
+    "noBrand": "Keine Marke genannt",
+    "legend": "Pro Engine: Antworten, die Sie nennen, und die am häufigsten zuerst genannte Marke."
   },
   "CompetitorsView": {
     "loadError": "Die Mitbewerber-Zahlen konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
     "scanning": "Zahlen erscheinen hier, sobald der erste Scan analysiert ist.",
     "noData": "Noch keine Zahlen. Starten Sie einen Scan, um Marken zu vergleichen.",
-    "insufficientCell": "Zu wenig Daten ({count})",
-    "you": "{brand} (Sie)",
+    "youBadge": "Sie",
+    "interval": "95-%-Bereich {low}–{high}",
+    "fewAnswers": "Zu wenig Daten: bisher {count} Antworten, eine Zahl erscheint ab {min}.",
+    "fewMentions": "Zu wenig Daten: bisher {count} Markennennungen, eine Zahl erscheint ab {min}.",
+    "noRivalsTitle": "Noch keine Wettbewerber erfasst",
+    "noRivalsBody": "Fügen Sie die Marken hinzu, mit denen Sie konkurrieren, um Ihren Share of Voice im Vergleich zu sehen.",
+    "noRivalsAction": "Wettbewerber hinzufügen",
     "meanPosition": "durchschnittliche Position {position}",
     "mentionRate": "Nennungsrate",
     "mentions": "{count, plural, one {# Antwort nennt sie} other {# Antworten nennen sie}}",

@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { Badge, STRIPE } from "@/components/ui/badge";
+import { IconTile } from "@/components/ui/icons";
 import { ui } from "@/components/ui/styles";
 import { profileValues } from "@/lib/business-profile";
 import { coreFor } from "@/lib/core";
@@ -63,12 +65,22 @@ async function ProfileDetail({ params }: { params: Promise<{ id: string }> }) {
   const form = { action: confirmProfile.bind(null, locale, id, !confirmed), skipHref: `/projects/${id}` };
   return (
     <ProjectFrame locale={locale} project={project.data} scans={scans.data} current="profile">
-      <section aria-labelledby="profile-heading" className={`${ui.card} flex max-w-2xl flex-col gap-6 p-6`}>
-        <div className="flex flex-col gap-2">
-          <h2 id="profile-heading" className={ui.h2}>
-            {confirmed ? t("title") : t("confirmTitle")}
-          </h2>
-          <p className="text-fg-2">{t("intro")}</p>
+      <section aria-labelledby="profile-heading" className={`${ui.card} ${STRIPE[!profile ? "neutral" : confirmed ? "good" : "warn"]} flex max-w-3xl flex-col gap-6 p-6`}>
+        <div className="flex items-start gap-3">
+          <IconTile name="domains" />
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h2 id="profile-heading" className={ui.h2}>
+                {confirmed ? t("title") : t("confirmTitle")}
+              </h2>
+              {profile && (
+                <Badge tone={confirmed ? "good" : "warn"} icon={confirmed ? "check" : undefined}>
+                  {t(confirmed ? "stateConfirmed" : "statePending")}
+                </Badge>
+              )}
+            </div>
+            <p className={ui.muted}>{t("intro")}</p>
+          </div>
         </div>
         {profile ? (
           <ProfileForm
