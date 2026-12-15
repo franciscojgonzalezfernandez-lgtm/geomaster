@@ -38,7 +38,7 @@ plans that allow artifacts, so Free and Starter cost nothing.
 | `Chunker` | Pure: HTML → sections by `h1`–`h3`; merges short sections, splits long ones on paragraphs; page language from `<html lang>` then a stop-word detector over EN/DE/FR/ES |
 | `EmbeddingProvider` | New interface in `providers`: `embed(List<String>, purpose) → EmbeddingResult(vectors, model, tokens)`. First implementation `OpenAiEmbeddingProvider` (reuses `OPENAI_API_KEY`); model chosen by the T2 eval |
 | `IndexJob` / `IndexWorker` | Sweeps every 10 min enqueue due sites and the newest analysed scan's most-cited URLs outside the client's site, competitors included since gap briefs need them (polled, not called by the analysis, so a failure never reaches a scan or score); claim with SKIP LOCKED and lease, one page at a time per project; hash-skip unchanged pages unless the embedding model changed (REQ-5); duplicate content or redirect target → `skipped`; outages are retried and keep the old chunks, 4xx and robots refusals drop them; record `rag_embedding_call` (REQ-6) |
-| `HybridRetriever` | Two queries (cosine top 30, `ts_rank_cd` top 30) filtered by account, project, locale; RRF with k = 60; ensures ≥ 2 own chunks when present (REQ-7) |
+| `HybridRetriever` | Two queries (cosine top 30 over chunks of the current embedding model, exact scan inside the project because the shared HNSW index filters after the scan; `ts_rank_cd` top 30 on any stemmed query word) filtered by account, project, locale; RRF with k = 60; ensures ≥ 2 own chunks when present, fetching them by vector if neither list holds them (REQ-7). No own chunks in the locale and `geomaster.rag.cross-language-fallback` on (default): vector-only across all locales (eval below) |
 
 ### Core (`com.geomaster.core.artifacts`)
 
@@ -99,6 +99,8 @@ absolute terms: re-embedding a 40-page site is about USD 0.007 with the large mo
 The literal rule above picks the small model; the decision (model, and whether T5 falls back to
 vector-only cross-language retrieval when the artifact's language has no own chunks) is open with
 the owner. Until then the default stays `text-embedding-3-small`.
+T5 ships the cross-language fallback switched on (`RAG_CROSS_LANGUAGE_FALLBACK=false` restores the
+literal REQ-7 behaviour); the owner can still decide otherwise.
 
 ## API
 
