@@ -68,7 +68,6 @@
     "languages": "Messsprachen",
     "languagesHint": "{max, plural, one {Ihr Plan misst eine Sprache. Wählen Sie sie hier; mit einem höheren Plan messen Sie mehr.} other {Wählen Sie bis zu # Sprachen.}}",
     "country": "Land",
-    "countryPlaceholder": "Land wählen",
     "region": "Region oder Ort (optional)",
     "regionHint": "Zum Beispiel Zürich oder Flumserberg.",
     "submit": "Projekt erstellen",

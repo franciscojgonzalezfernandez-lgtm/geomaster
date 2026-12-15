@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
+import { Select } from "@/components/ui/select";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
@@ -89,28 +90,13 @@ export function ProjectForm({ action, maxLanguages, defaultLanguage, countries }
         </div>
       </fieldset>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="country" className="font-medium text-fg">
-          {t("country")}
-        </label>
-        <select
-          id="country"
-          name="country"
-          required
-          defaultValue={state.values?.country ?? "CH"}
-          aria-invalid={errorFor("country") ? true : undefined}
-          className={field}
-        >
-          <option value="" disabled>
-            {t("countryPlaceholder")}
-          </option>
-          {countries.map((c) => (
-            <option key={c.code} value={c.code}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        id="country"
+        name="country"
+        label={t("country")}
+        value={state.values?.country ?? "CH"}
+        options={countries.map((c) => ({ value: c.code, label: c.name, lead: <span className="font-data text-xs text-fg-3">{c.code}</span> }))}
+      />
 
       <div className="flex flex-col gap-1">
         <label htmlFor="region" className="font-medium text-fg">

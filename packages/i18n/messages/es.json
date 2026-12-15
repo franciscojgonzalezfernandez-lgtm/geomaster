@@ -68,7 +68,6 @@
     "languages": "Idiomas de medición",
     "languagesHint": "{max, plural, one {Tu plan mide un idioma. Elígelo aquí; mejora tu plan para medir más.} other {Elige hasta # idiomas.}}",
     "country": "País",
-    "countryPlaceholder": "Elige un país",
     "region": "Región o ciudad (opcional)",
     "regionHint": "Por ejemplo Zúrich o Flumserberg.",
     "submit": "Crear proyecto",
