@@ -1747,7 +1747,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProblemDetail"
           description: "Scan not started; `reason` is one of already_active, frequency,\
-            \ budget, project_inactive, no_prompts, no_engines"
+            \ budget, project_inactive, no_prompts, no_engines, domain_limit"
       summary: Start a scan of the project now (queued; the workers run it)
       tags:
       - scans-controller

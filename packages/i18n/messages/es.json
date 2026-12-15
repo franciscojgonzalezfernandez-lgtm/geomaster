@@ -117,6 +117,7 @@
       "no_prompts": "No pudimos preparar prompts para este proyecto. Añade uno y vuelve a escanear.",
       "no_engines": "Ahora mismo no hay ningún motor de IA disponible para tu plan.",
       "nothing_to_retry": "No queda nada por reintentar en este escaneo.",
+      "domain_limit": "Tu plan solo mide tus proyectos más antiguos. Pasa a un plan superior para escanear este.",
       "generic": "No se pudo iniciar el escaneo. Inténtalo de nuevo en un momento."
     },
     "promptsTitle": "Prompts",
@@ -848,7 +849,7 @@
       "alternativeButton": "Comparar con {plan}",
       "loss": {
         "domains": "Espacio para menos marcas.",
-        "domainsOver": "Tus {used} proyectos se quedan, pero no puedes añadir más.",
+        "domainsOver": "{limit, plural, one {Solo medimos el más antiguo de tus {used} proyectos. Los demás siguen visibles.} other {Solo medimos los # más antiguos de tus {used} proyectos. Los demás siguen visibles.}}",
         "prompts": "Menos preguntas de clientes por semana.",
         "promptsOver": "Solo medimos los {limit} más antiguos de tus {used}.",
         "engines": "Sin más respuestas de {names}.",
