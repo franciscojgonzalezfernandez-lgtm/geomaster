@@ -961,7 +961,13 @@
     "later": "Más tarde",
     "competitors": {
       "title": "¿Con quién compites?",
-      "intro": "Marca las marcas con las que quieres compararte. Podrás cambiarlas después."
+      "intro": "Los encontramos analizando tu negocio. Quita los que no encajen; podrás cambiarlos después.",
+      "detecting": "Analizando tu negocio para encontrar a tus competidores…",
+      "detectingHint": "Tarda unos segundos.",
+      "none": "No hemos encontrado competidores de los que estemos seguros. Añade uno tú o continúa sin ellos.",
+      "unavailable": "Ahora mismo no hemos podido analizar tu negocio. Añade un competidor tú o continúa; podrás volver a pedirlo en la página Competidores.",
+      "found": "Competidores que hemos encontrado",
+      "addAnother": "Añadir otro"
     },
     "scan": {
       "title": "Listo para medir",

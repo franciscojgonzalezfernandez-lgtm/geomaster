@@ -63,6 +63,7 @@ profile, competitor suggestions and the guided first-run flow follow (T5–T7).
 - REQ-18: WHEN a project is created, THE SYSTEM SHALL show the inferred profile for the user to confirm or correct before suggesting (FR-ONB-01).
 - REQ-19: WHEN a user asks for competitor suggestions, THE SYSTEM SHALL propose real competitors, at most as many as the plan's free `competitorsPerDomain` slots, none matching a brand already tracked, and SHALL store only those the user accepts after editing them (FR-ONB-02). IF no slot is free, THEN THE SYSTEM SHALL not call any LLM.
 - REQ-20: THE SYSTEM SHALL complete the onboarding (crawl, profile, competitors, prompts) in under 3 minutes at p95 (FR-ONB-05).
+- REQ-28: WHEN a user reaches the competitors step of the first run and the project tracks no competitor, THE SYSTEM SHALL detect competitors (REQ-19 proposals) and store them within the plan's free `competitorsPerDomain` slots without asking the user to type or confirm, SHALL show what it stored, and SHALL let the user remove any of them or add one by hand. IF none is found or detection is unavailable, THEN THE SYSTEM SHALL say so and offer the manual form (FR-ONB-02; owner decision 2026-12-15: REQ-19's review step stays only for "Suggest competitors" on the Competitors page).
 
 ## Out of scope
 

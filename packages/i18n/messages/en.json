@@ -961,7 +961,13 @@
     "later": "Later",
     "competitors": {
       "title": "Who do you compete with?",
-      "intro": "Tick the brands to compare yourself with. You can change them later."
+      "intro": "We find them by analysing your business. Remove any that do not fit; you can change them later.",
+      "detecting": "Analysing your business to find your competitors…",
+      "detectingHint": "This takes a few seconds.",
+      "none": "We could not find competitors we are sure of. Add one yourself or continue without.",
+      "unavailable": "We could not analyse your business right now. Add a competitor yourself or continue; you can ask again later on the Competitors page.",
+      "found": "Competitors we found",
+      "addAnother": "Add another"
     },
     "scan": {
       "title": "Ready to measure",

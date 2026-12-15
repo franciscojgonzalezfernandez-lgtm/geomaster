@@ -174,3 +174,8 @@ A project that has never been scanned is in setup. Three steps, each a page unde
 - Budget for REQ-20: profile inference, competitor proposals and prompt suggestions are one small model call
   each; the user's own reading time is the rest. The p95 can only be measured with live calls, so it is
   recorded in T4's live check, not asserted in CI.
+- **T12, REQ-28 (2026-12-15):** step 2 no longer shows the review checklist. On arrival, while the project
+  tracks no competitor, `detectCompetitors` asks core for proposals and adds each through `POST …/brands`;
+  the page then lists what was stored, each with a remove button, and the manual form sits under "Add
+  another". An invented brand is the accepted risk: it is visible at once and one click removes it. Detection
+  runs again on a later arrival only while the list is still empty.

@@ -181,6 +181,19 @@ export async function suggestCompetitors(locale: string, projectId: string): Pro
   return problem.error === "limit" ? { error: "limit", allowed: problem.allowed } : { error: "unavailable" };
 }
 
+/**
+ * Detect the competitors and store them without a review step (onboarding-agent REQ-28, first run only).
+ * Core already limits the proposals to the plan's free slots and drops brands that are tracked.
+ */
+export async function detectCompetitors(locale: string, projectId: string): Promise<{ added: number; error?: "unavailable" }> {
+  const found = await suggestCompetitors(locale, projectId);
+  if (found.error === "unavailable") return { added: 0, error: "unavailable" };
+  const rows = found.rows ?? [];
+  if (rows.length === 0) return { added: 0 };
+  const refused = await addSuggestedCompetitors(locale, projectId, rows);
+  return { added: rows.length - refused.length };
+}
+
 /** Add the picked proposals one by one (REQ-19); returns those core refused, each with its reason. */
 export async function addSuggestedCompetitors(locale: string, projectId: string, rows: CompetitorRow[]): Promise<CompetitorRow[]> {
   const core = await coreOrSignIn(locale);
