@@ -24,6 +24,11 @@ public interface BudgetGuard {
         return Decision.allow();
     }
 
+    /** Asked when an artifact is requested (artifacts REQ-18). A refusal answers 503 {@code reason=budget_paused}. */
+    default Decision allowArtifact(UUID accountId) {
+        return Decision.allow();
+    }
+
     /** {@code reason} is a stable code shown to the user when a scan is refused (e.g. {@code free_scans_paused}). */
     record Decision(boolean allowed, String reason) {
 
