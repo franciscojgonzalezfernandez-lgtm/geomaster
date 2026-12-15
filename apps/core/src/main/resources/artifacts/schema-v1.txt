@@ -1,0 +1,7 @@
+Artifact: schema.org structured data as one JSON-LD object.
+- "jsonld": a string holding one valid JSON object with "@context": "https://schema.org" and an
+  "@type" from the allowed list in the instruction (nested objects too; an FAQPage also uses
+  Question and Answer). Not wrapped in a script tag or code fence.
+- Every name, url, address part, price and FAQ answer in it must be stated in an "own" chunk, with
+  the same spelling and numbers. Leave out a property the "own" chunks do not support.
+- "sources": the ids of the chunks the data comes from.

@@ -30,7 +30,7 @@ import java.util.function.Supplier;
 
 /**
  * Artifacts and RAG wiring (artifacts design). The embedding provider exists only while
- * {@code geomaster.rag.enabled=true}; so do the index worker (T4) and the retriever (T5); the generator and API follow in T6–T7.
+ * {@code geomaster.rag.enabled=true}; so do the index worker (T4) and the retriever (T5); the generator (T6) gets its bean with the service and API in T7.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties({RagProperties.class, IndexWorkerProperties.class, ArtifactProperties.class})

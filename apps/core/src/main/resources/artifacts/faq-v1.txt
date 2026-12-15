@@ -1,0 +1,5 @@
+Artifact: FAQ block to paste into the business's site.
+- 5 to 10 items. Each "question" is one a customer would ask an assistant, close to the affected
+  questions of the recommendation. Each "answer" is at most 80 words, complete on its own, and names
+  the business where natural.
+- Answers state only what "own" chunks support. Skip a question the document cannot answer.

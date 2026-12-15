@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["jsonld", "sources"],
+  "properties": {
+    "jsonld": { "type": "string", "description": "One JSON-LD object serialised as a string." },
+    "sources": { "type": "array", "items": { "type": "string" }, "description": "Ids (c… or e…) from the document." }
+  }
+}

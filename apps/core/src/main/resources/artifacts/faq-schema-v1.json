@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["items"],
+  "properties": {
+    "items": {
+      "type": "array",
+      "description": "5 to 10 items.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "answer", "sources"],
+        "properties": {
+          "question": { "type": "string" },
+          "answer": { "type": "string", "description": "At most 80 words." },
+          "sources": { "type": "array", "items": { "type": "string" }, "description": "Ids (c… or e…) from the document." }
+        }
+      }
+    }
+  }
+}

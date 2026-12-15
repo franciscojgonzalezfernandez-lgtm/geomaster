@@ -1,0 +1,8 @@
+Artifact: content brief for the writer of one new or improved page.
+- "title": working title of the page. "audience": who it is for. "searchIntent": what the reader
+  asks an assistant and wants to decide.
+- "keyMessages": 3 to 5 points the page must make. "outline": 4 to 8 headings, each with 2 to 4
+  points the section must cover. "facts": facts about the business the writer must include, from
+  "own" chunks only.
+- "sourcesToEarn": third-party pages worth being mentioned on, with why. Each "url" must be the url
+  of a "cited" chunk in the document, copied exactly; leave the list empty when none fits.
