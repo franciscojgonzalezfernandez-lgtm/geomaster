@@ -61,6 +61,17 @@ export async function startScan(locale: string, projectId: string, _prev: StartS
   return {};
 }
 
+/** The first scan, started from the guided first run (onboarding-agent T7): on success the user lands on the project. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the previous state first
+export async function startFirstScan(locale: string, projectId: string, _prev: StartScanState): Promise<StartScanState> {
+  const core = await coreOrSignIn(locale);
+  const { data, error } = await core.POST("/v1/projects/{projectId}/scans", {
+    params: { path: { projectId } },
+  });
+  if (!data) return { error: scanRefusal(error) };
+  return redirect({ href: `/projects/${projectId}`, locale: isAppLocale(locale) ? locale : routing.defaultLocale });
+}
+
 /** Retry a finished scan's failed answers now (REQ-20); its report is rebuilt when they finish. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the previous state first
 export async function retryScan(locale: string, scanId: string, _prev: StartScanState): Promise<StartScanState> {
@@ -95,11 +106,11 @@ export async function inferProfile(locale: string, projectId: string): Promise<{
   return {};
 }
 
-/** Confirm or correct the business profile (REQ-18); the first confirmation continues to the project. */
+/** Confirm or correct the business profile (REQ-18); the first confirmation continues to `continueTo`: the next setup step (T7) or the project. */
 export async function confirmProfile(
   locale: string,
   projectId: string,
-  first: boolean,
+  continueTo: string | null,
   _prev: ProfileFormState,
   form: FormData,
 ): Promise<ProfileFormState> {
@@ -112,7 +123,7 @@ export async function confirmProfile(
     body: values,
   });
   if (!data) return { error: profileProblem(error), values };
-  if (first) redirect({ href: `/projects/${projectId}`, locale: isAppLocale(locale) ? locale : routing.defaultLocale });
+  if (continueTo) redirect({ href: continueTo, locale: isAppLocale(locale) ? locale : routing.defaultLocale });
   refresh();
   return { saved: true, values: profileValues(data) };
 }

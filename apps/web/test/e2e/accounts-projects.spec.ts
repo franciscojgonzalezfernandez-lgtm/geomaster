@@ -27,13 +27,27 @@ test("sign in → create project → list (EN)", async ({ page }) => {
   await page.getByRole("button", { name: "Create project" }).click();
 
   // Next step: the business profile (onboarding-agent T11). Core runs without a model key here, so
-  // the form opens empty and the user fills it in; confirming continues to the project.
+  // the form opens empty and the user fills it in; confirming continues to the next setup step.
   await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/profile$/);
   await expect(page.getByRole("heading", { level: 2, name: "Is this your business?" })).toBeVisible();
   await expect(page.getByText("The description could not be filled in automatically.")).toBeVisible();
   await page.getByLabel("Brand").fill("Example");
   await page.getByLabel("Category").fill("Snowboard school");
   await page.getByRole("button", { name: "Confirm" }).click();
+
+  // Guided first run (onboarding-agent T7): competitors, then the first scan; every step can be skipped.
+  await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/setup\/competitors$/);
+  await expect(page.getByRole("heading", { level: 2, name: "Who do you compete with?" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Project setup" }).locator('[aria-current="step"]')).toContainText("Competitors");
+  // No model key here: the proposals fail and the manual form is right below.
+  await expect(page.getByText("Suggestions are not available right now.")).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations).toEqual([]);
+  await page.getByRole("link", { name: "Skip for now" }).click();
+  await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/setup\/scan$/);
+  await expect(page.getByRole("heading", { level: 2, name: "Ready to measure" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Scan now" })).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations).toEqual([]);
+  await page.getByRole("link", { name: "Later" }).click();
   await expect(page).toHaveURL(/\/en\/projects\/[^/]+$/);
 
   await page.goto("/en/projects");
@@ -98,7 +112,11 @@ test("project page: prompts, localized scan refusal (scan-engine T13) and brands
   await page.getByRole("link", { name: "New project" }).click();
   await page.getByLabel("Domain").fill("scan-e2e.ch");
   await page.getByRole("button", { name: "Create project" }).click();
+  // Skip the whole guided first run: profile, competitors, first scan.
   await page.getByRole("link", { name: "Skip for now" }).click();
+  await expect(page).toHaveURL(/\/setup\/competitors$/);
+  await page.getByRole("link", { name: "Skip for now" }).click();
+  await page.getByRole("link", { name: "Later" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "scan-e2e.ch" })).toBeVisible();
   // Overview before any scan: the empty state leads to "Scan now" (dashboard REQ-13).

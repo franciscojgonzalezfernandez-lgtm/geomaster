@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { Badge, STRIPE } from "@/components/ui/badge";
 import { IconTile } from "@/components/ui/icons";
+import { SetupSteps } from "@/components/setup-steps";
 import { ui } from "@/components/ui/styles";
 import { profileValues } from "@/lib/business-profile";
 import { coreFor } from "@/lib/core";
@@ -62,10 +63,14 @@ async function ProfileDetail({ params }: { params: Promise<{ id: string }> }) {
 
   const profile = stored.data.profile;
   const confirmed = profile?.confirmed ?? false;
-  const form = { action: confirmProfile.bind(null, locale, id, !confirmed), skipHref: `/projects/${id}` };
+  // A project that has never been scanned is still in its guided first run (T7): the next step is competitors.
+  const setup = !confirmed && scans.data.length === 0;
+  const next = setup ? `/projects/${id}/setup/competitors` : `/projects/${id}`;
+  const form = { action: confirmProfile.bind(null, locale, id, confirmed ? null : next), skipHref: next };
   return (
     <ProjectFrame locale={locale} project={project.data} scans={scans.data} current="profile">
       <section aria-labelledby="profile-heading" className={`${ui.card} ${STRIPE[!profile ? "neutral" : confirmed ? "good" : "warn"]} flex max-w-3xl flex-col gap-6 p-6`}>
+        {setup && <SetupSteps current="profile" />}
         <div className="flex items-start gap-3">
           <IconTile name="domains" />
           <div className="flex min-w-0 flex-col gap-1.5">

@@ -155,3 +155,22 @@ project gets them on its first manual scan.
 - 422 `limit=competitorsPerDomain` without a free slot (no model call); 503 as for prompts.
 - Web: a checklist in the brands editor, all ticked and editable. "Add selected" uses the existing
   `POST …/brands`, one per row; refused rows stay with their reason.
+
+## Guided first run (T7, REQ-20)
+
+A project that has never been scanned is in setup. Three steps, each a page under the project, each skippable:
+
+| Step | Route | What happens |
+| --- | --- | --- |
+| 1 Profile | `/projects/{id}/profile` | As T11. Confirm or skip continues to step 2 while the project has no scan |
+| 2 Competitors | `/projects/{id}/setup/competitors` | The T6 checklist, asked for once on arrival; a clean add continues to step 3. The manual form is below it, for when the model is unavailable |
+| 3 First scan | `/projects/{id}/setup/scan` | What will be measured (languages, engines of the plan, competitors) and "Scan now". Starting it lands on the project, where progress shows |
+
+- No prompt step: the first scan writes the prompts when there are none (REQ-21), so a third form would only
+  add time. Prompts stay editable on the Prompts page.
+- Web only: no new endpoint, migration or model call. `SetupSteps` is the shared step bar (`aria-current="step"`,
+  done steps carry a check and a spoken "done").
+- A profile confirmed later (project already scanned) goes back to the project, as before.
+- Budget for REQ-20: profile inference, competitor proposals and prompt suggestions are one small model call
+  each; the user's own reading time is the rest. The p95 can only be measured with live calls, so it is
+  recorded in T4's live check, not asserted in CI.

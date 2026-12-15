@@ -947,5 +947,27 @@
         "description": "So kündigen Sie ein GEOMASTER-Abonnement, ab wann es gilt, Rückerstattungen und das 14-tägige Widerrufsrecht für EU-Konsumenten."
       }
     }
+  },
+  "Setup": {
+    "label": "Projekt einrichten",
+    "done": "erledigt",
+    "steps": {
+      "profile": "Profil",
+      "competitors": "Wettbewerber",
+      "scan": "Erster Scan"
+    },
+    "continue": "Weiter",
+    "skip": "Vorerst überspringen",
+    "later": "Später",
+    "competitors": {
+      "title": "Mit wem stehen Sie im Wettbewerb?",
+      "intro": "Wählen Sie die Marken, mit denen Sie sich vergleichen möchten. Das lässt sich später ändern."
+    },
+    "scan": {
+      "title": "Bereit zum Messen",
+      "intro": "GEOMASTER schreibt die Fragen Ihrer Kunden und stellt sie jeder KI. Die ersten Ergebnisse kommen in wenigen Minuten.",
+      "engines": "{count, plural, one {# KI} other {# KIs}}",
+      "rivals": "{count, plural, =0 {noch keine Wettbewerber} one {# Wettbewerber} other {# Wettbewerber}}"
+    }
   }
 }
