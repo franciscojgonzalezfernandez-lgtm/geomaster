@@ -1,6 +1,6 @@
 import { useFormatter, useTranslations } from "next-intl";
 
-import { dotStates, intervalBox, MAX_DOTS, MIN_ANSWERS, scalePct } from "@/lib/ranges";
+import { intervalBox, MIN_ANSWERS, scalePct } from "@/lib/ranges";
 
 /**
  * Static data components of the "Prognose" design (specs/web-design T4). Server components:
@@ -94,31 +94,28 @@ export function WhiskerScale({ max = 100 }: { max?: number }) {
   );
 }
 
-/** One dot per answer, filled when it names you, with the count written out (REQ-8). */
-export function DotMatrix({ total, hits }: { total: number; hits: number }) {
+/**
+ * Answers that name you out of all answers, on one line: the count written out and one bar whose
+ * filled part is the share (REQ-8). `children` sits at the end of the line (a link to the answers).
+ */
+export function HitsBar({ total, hits, children }: { total: number; hits: number; children?: React.ReactNode }) {
   const t = useTranslations("Data");
   const summary = t("ofAnswers", { hits, total });
+  const share = total > 0 ? Math.min(100, Math.max(0, (hits / total) * 100)) : 0;
   return (
-    <figure className="flex flex-col gap-2">
-      {total <= MAX_DOTS && (
-        <div className="grid grid-cols-[repeat(12,minmax(0,1fr))] gap-1" role="img" aria-label={summary}>
-          {dotStates(total, hits).map((hit, i) => (
-            <span key={i} className={`aspect-square rounded-full border-[1.5px] ${hit ? "border-you bg-you" : "border-neutral"}`} />
-          ))}
-        </div>
-      )}
-      <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-3">
-        <span className="font-data text-fg-2">{summary}</span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full bg-you" aria-hidden="true" />
-          {t("namesYou")}
+    <div className="flex items-center gap-3" title={summary}>
+      <p className="shrink-0 font-data leading-none">
+        <span aria-hidden="true">
+          <span className="text-xl font-semibold text-you">{hits}</span>
+          <span className="text-xs text-fg-3"> / {total}</span>
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full border-[1.5px] border-neutral" aria-hidden="true" />
-          {t("namesOthers")}
-        </span>
-      </figcaption>
-    </figure>
+        <span className="sr-only">{summary}</span>
+      </p>
+      <span aria-hidden="true" className="h-2 min-w-0 flex-1 overflow-hidden rounded-full border border-line-2">
+        <span className="block h-full bg-you" style={{ width: `${share}%` }} />
+      </span>
+      {children}
+    </div>
   );
 }
 

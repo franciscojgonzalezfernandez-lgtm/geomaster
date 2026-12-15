@@ -35,7 +35,7 @@ the score summary does not cover; web wires every endpoint to the existing compo
 ### Web: Overview (FR-DSH-01)
 - REQ-9: WHEN a user opens a project with an analysed scan, THE SYSTEM SHALL show in the first viewport the GEO Score numeral with its 95 % range (`RangeStat`) and the outlook plume (`Outlook`) with its version markers and, when present, the projection.
 - REQ-10: THE SYSTEM SHALL show the five axes as `WhiskerRow`s on one `WhiskerScale`, with weights; the technical axis SHALL say "pending audit" while its status is `pending`.
-- REQ-11: THE SYSTEM SHALL show each engine's answers as a `DotMatrix` (answers, hits) with the presence range, and share of voice per brand as `ShareBars` with the own brand in the `you` series.
+- REQ-11: THE SYSTEM SHALL show each engine's answers as a `HitsBar` (answers, hits) with the presence range, and share of voice per brand as `ShareBars` with the own brand in the `you` series.
 - REQ-12: IF a figure is insufficient, THEN THE SYSTEM SHALL show `InsufficientData` with the count and the threshold instead of a number.
 - REQ-13: WHEN the project has no analysed scan, THE SYSTEM SHALL show an empty state that leads to "Scan now" (or the live `ScanStrip` when a scan runs) instead of empty charts.
 - REQ-14: WHEN the window contains a partial scan or answers without data, THE SYSTEM SHALL say so next to the score with the counts.
@@ -43,7 +43,7 @@ the score summary does not cover; web wires every endpoint to the existing compo
 ### Web: views, filters, answers
 - REQ-15: THE SYSTEM SHALL offer engine, language, topic and period filters on every result view, kept in the URL so that a filtered view can be shared and reloaded (FR-DSH-05); period applies to the outlook, the others to every figure.
 - REQ-16: THE SYSTEM SHALL provide Prompts (FR-DSH-02), Competitors (FR-DSH-03) and Cited pages (FR-DSH-04) views in the project rail, built from REQ-4..REQ-6 with the same components.
-- REQ-17: WHEN a user activates a number, dot matrix or bar, THE SYSTEM SHALL open the answers behind it (REQ-1 with the matching filters), showing the answer text with the brand mentions highlighted.
+- REQ-17: WHEN a user activates a number or bar, THE SYSTEM SHALL open the answers behind it (REQ-1 with the matching filters), showing the answer text with the brand mentions highlighted.
 - REQ-18: WHEN the UI shows a Gemini answer with `searchSuggestionsHtml`, THE SYSTEM SHALL render it with `SearchSuggestions` next to the answer, never restyled, never omitted (FR-SCN-07).
 - REQ-19: THE SYSTEM SHALL render answer text as plain text (no HTML from the provider other than the sandboxed search suggestions).
 - REQ-20: THE SYSTEM SHALL take every new string from `packages/i18n` in EN, DE, FR and ES and format numbers and dates per locale (NFR-08), and SHALL meet WCAG 2.1 AA: every chart has a text equivalent (NFR-07).

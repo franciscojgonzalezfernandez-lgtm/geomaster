@@ -65,7 +65,7 @@ Server components unless marked *client*. All strings come from props or `next-i
 | `Card` | surface with title, sub line, optional action link | 13 |
 | `RangeStat` | big estimate + "95% CI a–b" text + CI strip on a 0–100 ruler | 6 |
 | `WhiskerRow` | label, weight, dot-and-whisker on a shared scale, value + range | 6 |
-| `DotMatrix` | one dot per answer, filled = names you, count written out | 8 |
+| `HitsBar` | answers that name you out of all answers: count written out and one bar, one line per engine | 8 |
 | `InsufficientData` | warning badge + "n of 30" text instead of a number | 7 |
 | `ShareBars` | horizontal share-of-voice bars with whiskers, "You" tag | 4, 6 |
 | `RangeBar` | recommendation point range on a shared scale | 12 |

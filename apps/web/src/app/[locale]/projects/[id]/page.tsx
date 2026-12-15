@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { InsufficientData, RangeStat } from "@/components/ui/data";
 import { Outlook } from "@/components/ui/outlook";
 import { ui } from "@/components/ui/styles";
+import { Badge } from "@/components/ui/badge";
+import { Icon } from "@/components/ui/icons";
 import { Link } from "@/i18n/navigation";
 import { coreFor } from "@/lib/core";
 import { parseFilters, periodFrom, scoreQuery, type Filters } from "@/lib/filters";
@@ -213,19 +215,28 @@ async function OutlookCard({
         ) : (
           <InsufficientData count={score.n ?? s.answers ?? 0} min={s.minAnswers ?? undefined} />
         )}
-        <p className={ui.muted}>{t("basedOn", { answers: s.answers ?? 0, scans: s.window?.length ?? 0 })}</p>
-        {(notes.partialScans > 0 || notes.withoutData > 0) && (
-          <p className="text-sm text-warn">
-            {notes.partialScans > 0 && (
-              <>
-                {t("partialScans", { count: notes.partialScans })}{" "}
-                <Link href={`/projects/${projectId}/prompts#scans-heading`} className={ui.link}>
-                  {t("partialScansWhy")}
-                </Link>
-              </>
-            )}
-            {notes.partialScans > 0 && notes.withoutData > 0 && " "}
-            {notes.withoutData > 0 && t("withoutData", { count: notes.withoutData })}
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1" title={t("basedOn", { answers: s.answers ?? 0, scans: s.window?.length ?? 0 })}>
+          <span className="sr-only">{t("basedOn", { answers: s.answers ?? 0, scans: s.window?.length ?? 0 })}</span>
+          <span aria-hidden="true" className="inline-flex items-center gap-1 font-data text-xs text-fg-2">
+            <Icon name="answers" className="size-3.5" />
+            {format.number(s.answers ?? 0)}
+          </span>
+          <span aria-hidden="true" className="inline-flex items-center gap-1 font-data text-xs text-fg-2">
+            <Icon name="scans" className="size-3.5" />
+            {s.window?.length ?? 0}
+          </span>
+        </p>
+        {notes.partialScans > 0 && (
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <Badge tone="warn">{t("partialScans", { count: notes.partialScans })}</Badge>
+            <Link href={`/projects/${projectId}/prompts#scans-heading`} className={`text-fg-2 ${ui.link}`}>
+              {t("partialScansWhy")}
+            </Link>
+          </p>
+        )}
+        {notes.withoutData > 0 && (
+          <p>
+            <Badge tone="neutral">{t("withoutData", { count: notes.withoutData })}</Badge>
           </p>
         )}
       </div>

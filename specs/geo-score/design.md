@@ -108,7 +108,7 @@ Package `com.geomaster.core.score`.
 | --- | --- |
 | `score` | `RangeStat` (value, low, high; `kind="score"`); `InsufficientData` when `!sufficient` |
 | `axes[]` | `WhiskerRow` per axis (+ `WhiskerScale`); `pending` T shows a text note, no whisker |
-| `engines[]` | `DotMatrix` (`total = answers`, `hits`) and a `WhiskerRow` for presence |
+| `engines[]` | `HitsBar` (`total = answers`, `hits`) and a `WhiskerRow` for presence |
 | `shareOfVoice[]` | `ShareBars` rows (`share`, `low`, `high`; series `you` for own, `rival-1..3` then `neutral`) |
 | `history.points` / `markers` / `projection` | `Outlook` (`OutlookPoint`, `OutlookMarker`, `OutlookProjection` in `lib/outlook.ts`) |
 

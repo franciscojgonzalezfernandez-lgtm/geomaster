@@ -1,7 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { Badge, STRIPE, Tag, type Tone } from "@/components/ui/badge";
 import { ShareBars } from "@/components/ui/data";
+import { Icon } from "@/components/ui/icons";
+import { Count } from "@/components/ui/meter";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
 import { answersHref, type AnswerFilters } from "@/lib/answers";
@@ -17,6 +20,9 @@ import { BackLink, ProjectFrame } from "../project-frame";
 type Core = Awaited<ReturnType<typeof coreFor>>;
 type Engine = "openai" | "gemini" | "claude";
 type Lang = "en" | "de" | "fr" | "es";
+
+/** Whose page the AIs cite: yours, a rival's, or someone else's. */
+const CLASS_TONE: Record<CitationClass, Tone> = { own: "you", competitor: "warn", third_party: "neutral" };
 
 export default function CitedPage({ params, searchParams }: PageProps<"/[locale]/projects/[id]/cited">) {
   return (
@@ -117,7 +123,16 @@ async function Domains({ core, projectId, filters, cls }: { core: Core; projectI
         <h2 id="cited-heading" className={ui.h2}>
           {t("title")}
         </h2>
-        <p className={ui.muted}>{t("summary", { cited: v.answersWithCitations ?? 0, answers: v.answers ?? 0 })}</p>
+        <p className="flex items-center gap-3" title={t("summary", { cited: v.answersWithCitations ?? 0, answers: v.answers ?? 0 })}>
+          <span className="shrink-0 font-data leading-none" aria-hidden="true">
+            <span className="text-xl font-semibold text-you">{v.answersWithCitations ?? 0}</span>
+            <span className="text-xs text-fg-3"> / {v.answers ?? 0}</span>
+          </span>
+          <span aria-hidden="true" className="h-2 max-w-xs min-w-0 flex-1 overflow-hidden rounded-full border border-line-2">
+            <span className="block h-full bg-you" style={{ width: `${(v.answers ?? 0) > 0 ? ((v.answersWithCitations ?? 0) / (v.answers ?? 1)) * 100 : 0}%` }} />
+          </span>
+          <span className="sr-only">{t("summary", { cited: v.answersWithCitations ?? 0, answers: v.answers ?? 0 })}</span>
+        </p>
       </div>
       <nav aria-label={t("classLabel")} className="flex flex-wrap gap-2 text-sm">
         {[undefined, ...CLASSES].map((c) => (
@@ -136,14 +151,19 @@ async function Domains({ core, projectId, filters, cls }: { core: Core; projectI
       ) : (
         <>
           <ShareBars rows={rows.slice(0, 10)} />
-          <ul className="flex flex-col divide-y divide-line">
-            {domains.map((d) => (
-              <li key={d.domain} className="flex flex-col gap-1 py-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <ul className="flex flex-col gap-2">
+            {domains.map((d) => {
+              const kind = parseClass(d.domainClass) ?? "third_party";
+              return (
+              <li key={d.domain} className={`${STRIPE[CLASS_TONE[kind]]} flex flex-col gap-1.5 rounded-sm border border-line py-2.5 pr-3 pl-3`}>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   <span className="font-semibold break-all">{d.domain}</span>
-                  <span className="font-data text-xs text-fg-3">
-                    {t(`class.${parseClass(d.domainClass) ?? "third_party"}`)} · {t("answers", { count: d.answers ?? 0 })} ·{" "}
-                    {(d.engines ?? []).map((e) => tEngine(e as Engine)).join(", ")}
+                  <Badge tone={CLASS_TONE[kind]}>{t(`class.${kind}`)}</Badge>
+                  <Count icon={<Icon name="answers" className="size-3.5" />} value={d.answers ?? 0} text={t("answers", { count: d.answers ?? 0 })} />
+                  <span className="flex flex-wrap gap-1.5 sm:ml-auto">
+                    {(d.engines ?? []).map((e) => (
+                      <Tag key={e}>{tEngine(e as Engine)}</Tag>
+                    ))}
                   </span>
                 </div>
                 <ul className="flex flex-col gap-0.5 text-sm">
@@ -162,7 +182,8 @@ async function Domains({ core, projectId, filters, cls }: { core: Core; projectI
                   </Link>
                 )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         </>
       )}

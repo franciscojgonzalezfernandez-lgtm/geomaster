@@ -127,7 +127,6 @@
     "promptTopic": "Topic",
     "promptAdd": "Add prompt",
     "promptAdding": "Adding…",
-    "promptDelete": "Delete",
     "promptDeleteLabel": "Delete prompt: {text}",
     "promptErrors": {
       "text": "Write a prompt of up to 2,000 characters.",
@@ -176,7 +175,9 @@
         "generic": "Something went wrong. Try again in a moment."
       }
     },
-    "scanAnswers": "Answers and mentions"
+    "scanAnswers": "Answers and mentions",
+    "scanFailed": "{failed, plural, one {# failed answer} other {# failed answers}}",
+    "scanCost": "Cost: {amount}"
   },
   "BusinessProfile": {
     "title": "Business profile",
@@ -207,7 +208,9 @@
       "required": "Enter a value of up to {max} characters.",
       "tooLong": "Keep it under {max} characters.",
       "generic": "The profile could not be saved. Try again in a moment."
-    }
+    },
+    "stateConfirmed": "Confirmed",
+    "statePending": "To confirm"
   },
   "Brands": {
     "title": "Brands",
@@ -405,7 +408,11 @@
     "extraction": {
       "pending": "Mentions are still being analysed.",
       "failed": "Mentions could not be analysed for this answer."
-    }
+    },
+    "notAnalysed": "Not analysed yet",
+    "rivalsNamed": "{count, plural, one {# competitor named} other {# competitors named}}",
+    "sourcesCited": "{count, plural, one {# source cited} other {# sources cited}}",
+    "model": "Model"
   },
   "PromptsView": {
     "loadError": "The prompt results could not be loaded. Try again in a moment.",
@@ -417,14 +424,20 @@
     "hits": "names you in {hits} of {answers}",
     "first": "{brand} named first most often",
     "firstYou": "You ({brand}) named first most often",
-    "noBrand": "No brand named"
+    "noBrand": "No brand named",
+    "legend": "Per engine: answers that name you, and the brand named first most often."
   },
   "CompetitorsView": {
     "loadError": "The competitor figures could not be loaded. Try again in a moment.",
     "scanning": "Figures appear here once the first scan is analysed.",
     "noData": "No figures yet. Run a scan to compare brands.",
-    "insufficientCell": "Not enough data ({count})",
-    "you": "{brand} (you)",
+    "youBadge": "You",
+    "interval": "95% range {low}–{high}",
+    "fewAnswers": "Not enough data: {count} answers so far, a number appears from {min}.",
+    "fewMentions": "Not enough data: {count} brand mentions so far, a number appears from {min}.",
+    "noRivalsTitle": "No competitors tracked yet",
+    "noRivalsBody": "Add the brands you compete with to see your share of voice against them.",
+    "noRivalsAction": "Add competitors",
     "meanPosition": "average position {position}",
     "mentionRate": "Mention rate",
     "mentions": "{count, plural, one {# answer names it} other {# answers name it}}",

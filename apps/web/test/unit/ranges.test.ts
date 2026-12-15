@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dotStates, intervalBox, isSufficient, MIN_ANSWERS, scalePct } from "@/lib/ranges";
+import { intervalBox, isSufficient, MIN_ANSWERS, scalePct } from "@/lib/ranges";
 
 describe("ranges helpers (specs/web-design)", () => {
   it("places values on the scale and clamps them", () => {
@@ -21,14 +21,5 @@ describe("ranges helpers (specs/web-design)", () => {
     expect(MIN_ANSWERS).toBe(30);
     expect(isSufficient(29)).toBe(false);
     expect(isSufficient(30)).toBe(true);
-  });
-
-  it("fills hits first and never overflows (REQ-8)", () => {
-    const dots = dotStates(96, 25);
-    expect(dots).toHaveLength(96);
-    expect(dots.filter(Boolean)).toHaveLength(25);
-    expect(dots.slice(0, 25).every(Boolean)).toBe(true);
-    expect(dotStates(10, 40).filter(Boolean)).toHaveLength(10);
-    expect(dotStates(-3, 2)).toEqual([]);
   });
 });

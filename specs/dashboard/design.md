@@ -65,7 +65,7 @@ display rounding.
 | `score.score` | `RangeStat` (104 px numeral, CI strip) / `InsufficientData` | Overview outlook card, left |
 | `history.points`, `markers`, `projection` | `Outlook` (`OutlookPoint.label` = localized scan date; `OutlookMarker.label` from `changes`) | Overview outlook card, right |
 | `score.axes[]` | `WhiskerRow` + `WhiskerScale` | Overview, "Five axes" |
-| `score.engines[]` | `DotMatrix` + presence `WhiskerRow` | Overview, "By engine" |
+| `score.engines[]` | `HitsBar` + presence `WhiskerRow` | Overview, "By engine" |
 | `score.shareOfVoice[]` | `ShareBars` (`you`, then `rival-1..3`, rest `neutral`) | Overview, Competitors |
 | `prompts.topics[]` | `WhiskerRow` per topic + sentiment text | Prompts |
 | `competitors.brands[].byEngine/byLocale` | `WhiskerRow`s in a table that scrolls in its own container | Competitors |
@@ -83,7 +83,7 @@ display rounding.
   more", answer text as plain text with mention spans (`<mark>` with brand label, not colour only),
   citations as links (`rel="noopener nofollow"`), `SearchSuggestions` directly under every Gemini
   answer that has it; `searchSuggestionsMissing` shows a neutral note.
-- **Drill-down links** (REQ-17): every `RangeStat`, `WhiskerRow`, `DotMatrix` and `ShareBars`
+- **Drill-down links** (REQ-17): every `RangeStat`, `WhiskerRow`, `HitsBar` and `ShareBars`
   row is wrapped in a link to `/answers` with the matching filters (`engine`, `locale`, `topic`,
   `mentioned`, `brandId`).
 - **i18n**: new namespaces `Overview`, `PromptsView`, `CompetitorsView`, `CitedPages`, `Answers`,

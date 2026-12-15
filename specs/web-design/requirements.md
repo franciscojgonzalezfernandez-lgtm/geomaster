@@ -29,7 +29,7 @@ answer is a dot you can count.
 ### Data display
 - REQ-6: WHEN the UI shows a proportion or score with an interval, THE SYSTEM SHALL draw the estimate and its 95% interval on the same scale and print both as text (for example "20% · 16–25").
 - REQ-7: IF a breakdown has fewer than 30 answers, THEN THE SYSTEM SHALL show "Not enough data" with the current count and the threshold instead of a number (PRD measurement rules).
-- REQ-8: WHEN the UI shows mention results for an engine, THE SYSTEM SHALL be able to show them as a dot matrix, one dot per answer, filled when the answer names the brand, with the count written out ("25 of 96").
+- REQ-8: WHEN the UI shows mention results for an engine, THE SYSTEM SHALL be able to show them on one line per engine: the count written out ("25 of 96") and one bar filled to that share. (Changed 2026-12-15: the dot per answer took a screen of scroll at 270 answers.)
 - REQ-9: WHEN the UI shows the GEO Score trend, THE SYSTEM SHALL draw the score line with its 95% band and mark formula, extractor or model version changes on the time axis (NFR-13).
 - REQ-10: WHILE a scan is queued or running, THE SYSTEM SHALL show a live scan strip with answers done, total and failed per engine, announced politely to screen readers.
 - REQ-11: WHEN the UI shows a grounded Gemini answer, THE SYSTEM SHALL render its Google Search Suggestions next to it (FR-SCN-07).
