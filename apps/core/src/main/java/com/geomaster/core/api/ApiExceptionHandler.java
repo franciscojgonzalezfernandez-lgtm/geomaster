@@ -66,6 +66,15 @@ public class ApiExceptionHandler {
         return p;
     }
 
+    /** artifacts REQ-17..REQ-19: a stable {@code limit} or {@code reason} code the web translates. */
+    @ExceptionHandler(com.geomaster.core.artifacts.ArtifactRefusedException.class)
+    ProblemDetail artifactRefused(com.geomaster.core.artifacts.ArtifactRefusedException e) {
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(e.kind().status(), e.getMessage());
+        p.setTitle("Artifact not generated");
+        p.setProperty(e.kind().property(), e.kind().code());
+        return p;
+    }
+
     /** onboarding-agent REQ-11: no suggestion could be produced; nothing was stored. */
     @ExceptionHandler(SuggestionsUnavailableException.class)
     ProblemDetail suggestionsUnavailable(SuggestionsUnavailableException e) {

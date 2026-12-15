@@ -413,6 +413,155 @@ paths:
       summary: One literal answer with mentions and citations (deep links)
       tags:
       - answers-controller
+  /v1/projects/{projectId}/artifacts/{artifactId}:
+    get:
+      operationId: getArtifact
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: artifactId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtifactDetail"
+          description: Artifact
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project or artifact in this account
+      summary: "One artifact with its content, the user's edit, sources and cost"
+      tags:
+      - artifacts-controller
+    patch:
+      operationId: editArtifact
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: artifactId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArtifactEdit"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtifactDetail"
+          description: Artifact after the edit
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project or artifact in this account
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: reason=not_ready
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Edit too large
+      summary: Save or clear the user's edit; the generated version is kept
+      tags:
+      - artifacts-controller
+  /v1/projects/{projectId}/artifacts/{artifactId}/regenerate:
+    post:
+      operationId: regenerateArtifact
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: artifactId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtifactSummary"
+          description: "Accepted: the new version, status generating"
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: limit=artifacts
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project or artifact in this account
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: reason=already_generating
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: reason=budget_paused or artifacts_disabled
+      summary: Write a new version of the artifact; counts against the monthly limit
+      tags:
+      - artifacts-controller
   /v1/projects/{projectId}/brands:
     get:
       operationId: list_2
@@ -1423,6 +1572,113 @@ paths:
         \ dismissed → open"
       tags:
       - recommendations-controller
+  /v1/projects/{projectId}/recommendations/{recommendationId}/artifacts:
+    get:
+      operationId: listArtifacts
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: recommendationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtifactList"
+          description: List
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project or recommendation in this account
+      summary: "A recommendation's artifacts, every version, with the types it offers\
+        \ and the month's remaining count"
+      tags:
+      - artifacts-controller
+    post:
+      operationId: createArtifact
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: recommendationId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArtifactCreate"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArtifactSummary"
+          description: "Accepted: status generating"
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: "limit=artifacts: the month's allowance is used"
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project or recommendation in this account
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: reason=already_generating
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: "Unknown type, or reason=type_not_allowed for this recommendation"
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: reason=budget_paused or artifacts_disabled
+      summary: "Ask for a brief, FAQ or schema from a recommendation; written in the\
+        \ background, poll getArtifact"
+      tags:
+      - artifacts-controller
   /v1/projects/{projectId}/scans:
     get:
       operationId: listScans
@@ -2102,6 +2358,117 @@ components:
         unitId:
           type: string
           format: uuid
+    ArtifactCreate:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - brief
+          - faq
+          - schema
+    ArtifactDetail:
+      type: object
+      properties:
+        content:
+          type: object
+          additionalProperties: {}
+          description: "As generated; per type: brief, faq or schema (jsonld string)"
+        costChf:
+          type: number
+        editedContent:
+          type: object
+          additionalProperties: {}
+        model:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/ArtifactSource"
+        summary:
+          $ref: "#/components/schemas/ArtifactSummary"
+    ArtifactEdit:
+      type: object
+      properties:
+        editedContent:
+          type: object
+          additionalProperties: {}
+          description: "The user's version, same shape as content"
+    ArtifactList:
+      type: object
+      properties:
+        allowedTypes:
+          type: array
+          items:
+            type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ArtifactSummary"
+        perMonth:
+          type: integer
+          format: int32
+        remainingThisMonth:
+          type: integer
+          format: int32
+    ArtifactSource:
+      type: object
+      properties:
+        excerpt:
+          type: string
+        id:
+          type: string
+        kind:
+          type: string
+          enum:
+          - own
+          - cited
+          - answer
+        url:
+          type: string
+    ArtifactSummary:
+      type: object
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        edited:
+          type: boolean
+        finishedAt:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        locale:
+          type: string
+          enum:
+          - en
+          - de
+          - fr
+          - es
+        reason:
+          type: string
+          description: "Why it failed: invalid_output, ungrounded, refusal, provider_error,\
+            \ max_attempts"
+        recommendationId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - generating
+          - ready
+          - failed
+        type:
+          type: string
+          enum:
+          - brief
+          - faq
+          - schema
+        version:
+          type: integer
+          format: int32
     AxisView:
       type: object
       properties:

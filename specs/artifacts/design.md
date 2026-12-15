@@ -48,8 +48,8 @@ plans that allow artifacts, so Free and Starter cost nothing.
 | `ArtifactTypes` | Recommendation type → allowed artifact types (table below); output JSON schema per type from `classpath:artifacts/` |
 | `ArtifactGenerator` | Builds the bounded input (≤ 6 answer quotes `e1…` × 600 chars, chunks `c1…` × 3,000 chars, as an untrusted document block), one `extractStructured` call per attempt with the type's schema (`classpath:artifacts/<type>-v1.json`, prompt `prompt-v1.txt`), strict parsing; a wrong shape or a grounding problem is retried with the problems listed, up to `maxAttempts` (2) calls, then `failed` (`invalid_output`, `ungrounded`, `refusal`); a provider exception returns `error` for the queue to retry; tokens and cost summed over attempts |
 | `GroundingCheck` | Pure: shape per type (FAQ 5–10 items, answers ≤ 80 words), every claim-bearing item names ≥ 1 given source id, brief `sourcesToEarn` only cited URLs; JSON-LD parses, `@type` in the allow list (plus `Question`/`Answer` inside `FAQPage`), exact facts (name, address parts, email, currency) found in own chunks or equal to the brand, URLs on the client's domain or own pages, telephone by its last 9 digits, every number in any other value present in own chunks; 12-consecutive-word overlap with cited chunks (REQ-11..REQ-13) |
-| `ArtifactService` | Plan limit per calendar month, budget guard, one-generating rule, versioning |
-| `ArtifactWorker` | Claims `generating` artifacts (SKIP LOCKED), runs the generator (which owns the grounding retry), retries provider errors with backoff |
+| `ArtifactService` | Plan limit per calendar month (ready and counted plus still generating, checked and inserted under a per-account advisory lock), budget guard, one-generating rule, versioning; while `geomaster.artifacts.enabled` is off the API answers 503 `artifacts_disabled` |
+| `ArtifactWorker` | Polls every 5 s, claims up to 4 `generating` artifacts (SKIP LOCKED, 5-min lease, `attempts` as claim token), loads the recommendation's text in the artifact's language, prompts, quotes and cited domains, retrieves passages (none while RAG is off), runs the generator (which owns the grounding retry); provider or retrieval errors retry after 1 and 5 min, the third fails with `provider_error`; tokens and cost add up across attempts. Off with `geomaster.artifacts.worker-enabled=false` (tests) |
 | `ArtifactsController` | Endpoints below |
 
 ### Recommendation type → artifact types (beta)
@@ -104,10 +104,10 @@ literal REQ-7 behaviour); the owner can still decide otherwise.
 
 ## API
 
-- `POST /v1/projects/{projectId}/recommendations/{recId}/artifacts` `{ "type": "faq" }` → 202 `ArtifactSummary`; 403 `limit=artifacts`; 409 `reason=already_generating`; 422 `reason=type_not_allowed`; 503 `reason=budget_paused`.
-- `GET /v1/projects/{projectId}/recommendations/{recId}/artifacts` → `{ items: [ArtifactSummary], remainingThisMonth }`.
+- `POST /v1/projects/{projectId}/recommendations/{recId}/artifacts` `{ "type": "faq" }` → 202 `ArtifactSummary`; 403 `limit=artifacts`; 409 `reason=already_generating`; 422 `reason=type_not_allowed`; 503 `reason=budget_paused` or `artifacts_disabled`.
+- `GET /v1/projects/{projectId}/recommendations/{recId}/artifacts` → `{ items: [ArtifactSummary], allowedTypes, perMonth, remainingThisMonth }` (every version, newest first per type; null counts when the plan has no limit).
 - `GET /v1/projects/{projectId}/artifacts/{artifactId}` → `ArtifactDetail` (content, editedContent, sources[], status, failure reason, version, cost).
-- `PATCH /v1/projects/{projectId}/artifacts/{artifactId}` `{ editedContent }` → detail.
+- `PATCH /v1/projects/{projectId}/artifacts/{artifactId}` `{ editedContent }` → detail (`null` clears the edit); 409 `reason=not_ready` unless ready; 422 above 64,000 characters.
 - `POST /v1/projects/{projectId}/artifacts/{artifactId}/regenerate` → 202 new version (counts against the limit).
 - Record names prefixed `Artifact…` (unique springdoc schema names).
 
@@ -140,7 +140,7 @@ artifact(id, account_id, project_id, recommendation_id, type ('brief'|'faq'|'sch
   UNIQUE INDEX (recommendation_id, type) WHERE status = 'generating'     -- REQ-19
 ```
 
-Monthly usage = `count(*) FROM artifact WHERE account_id = ? AND counted AND created_at >= month start`
+Monthly usage = `count(*) FROM artifact WHERE account_id = ? AND (counted OR status = 'generating') AND created_at >= month start` (a request being written holds its place; a failure frees it)
 (REQ-17). Every query filters by `account_id` (NFR-05).
 
 ## Error handling and idempotency
