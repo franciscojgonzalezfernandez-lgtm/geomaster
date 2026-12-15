@@ -39,10 +39,18 @@ test("sign in → create project → list (EN)", async ({ page }) => {
   await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/setup\/competitors$/);
   await expect(page.getByRole("heading", { level: 2, name: "Who do you compete with?" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Project setup" }).locator('[aria-current="step"]')).toContainText("Competitors");
-  // No model key here: the proposals fail and the manual form is right below.
-  await expect(page.getByText("Suggestions are not available right now.")).toBeVisible();
+  // Competitors are detected on arrival (T12). No model key here, so detection fails and the manual form
+  // opens; a competitor added by hand shows in the same list a detected one would.
+  await expect(page.getByText("We could not analyse your business right now.")).toBeVisible();
+  await page.getByLabel("Name", { exact: true }).fill("Rival School");
+  await page.getByLabel("Domain (optional)").fill("rival-school.ch");
+  await page.getByRole("button", { name: "Add competitor" }).click();
+  const found = page.getByRole("list", { name: "Competitors we found" });
+  await expect(found.getByText("Rival School")).toBeVisible();
+  await expect(found.getByText("rival-school.ch")).toBeVisible();
+  await expect(found.getByRole("button", { name: "Delete competitor Rival School" })).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()).violations).toEqual([]);
-  await page.getByRole("link", { name: "Skip for now" }).click();
+  await page.getByRole("link", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/setup\/scan$/);
   await expect(page.getByRole("heading", { level: 2, name: "Ready to measure" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Scan now" })).toBeVisible();

@@ -961,7 +961,13 @@
     "later": "Plus tard",
     "competitors": {
       "title": "Qui sont vos concurrents ?",
-      "intro": "Cochez les marques auxquelles vous comparer. Vous pourrez les modifier plus tard."
+      "intro": "Nous les trouvons en analysant votre activité. Retirez ceux qui ne conviennent pas ; vous pourrez les modifier plus tard.",
+      "detecting": "Nous analysons votre activité pour trouver vos concurrents…",
+      "detectingHint": "Cela prend quelques secondes.",
+      "none": "Nous n’avons pas trouvé de concurrents dont nous soyons sûrs. Ajoutez-en un vous-même ou continuez sans.",
+      "unavailable": "Nous n’avons pas pu analyser votre activité pour l’instant. Ajoutez un concurrent vous-même ou continuez ; vous pourrez réessayer plus tard sur la page Concurrents.",
+      "found": "Concurrents trouvés",
+      "addAnother": "En ajouter un autre"
     },
     "scan": {
       "title": "Prêt à mesurer",

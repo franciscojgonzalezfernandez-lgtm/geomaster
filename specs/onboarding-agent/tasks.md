@@ -28,3 +28,6 @@ One task ≈ one PR (< 400 changed lines where possible). 🔑 = needs `ANTHROPI
 - [x] T7 — Guided first-run flow: step bar on the profile step, `/projects/{id}/setup/competitors` (proposals asked
       for on arrival) and `/projects/{id}/setup/scan` (first scan, which writes the prompts); every step can be
       skipped; EN/DE/FR/ES. Web only. The 3-minute p95 is measured in the live check of T4. (REQ-20)
+- [x] T12 — First run detects competitors: step 2 stores the proposals on arrival (`detectCompetitors`), lists them with
+      a remove button and folds the manual form under "Add another"; falls back to the form when nothing is found.
+      Web only. (REQ-28)

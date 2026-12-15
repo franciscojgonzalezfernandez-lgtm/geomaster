@@ -3,16 +3,19 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { SetupSteps } from "@/components/setup-steps";
+import { Tag } from "@/components/ui/badge";
+import { Icon } from "@/components/ui/icons";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
 import { coreFor } from "@/lib/core";
 import { currentLocale } from "@/lib/locale";
 import { requireSession } from "@/lib/session";
 
-import { addCompetitor, addSuggestedCompetitors, suggestCompetitors } from "../../actions";
+import { addCompetitor, deleteCompetitor, detectCompetitors } from "../../actions";
 import { CompetitorForm } from "../../brand-forms";
-import { CompetitorSuggestionsPanel } from "../../competitor-suggestions";
 import { BackLink, ProjectFrame } from "../../project-frame";
+
+import { DetectCompetitors } from "./detect";
 
 export default function SetupCompetitorsPage({ params }: PageProps<"/[locale]/projects/[id]/setup/competitors">) {
   return (
@@ -28,15 +31,15 @@ async function Loading() {
 }
 
 /**
- * Step 2 of the guided first run (onboarding-agent T7, REQ-20): competitors are proposed on arrival and
- * the user ticks the ones to track. The page only reads; the panel asks for the proposals, since that
- * is a billed model call. Skipping is always possible.
+ * Step 2 of the guided first run (onboarding-agent T7, T12; REQ-20, REQ-28): the competitors are detected
+ * and stored on arrival, and the user only removes what is wrong. The page only reads; a client
+ * component starts the detection, since it is a billed model call. Typing one in is optional.
  */
 async function SetupCompetitors({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const locale = await currentLocale();
   const session = await requireSession(locale, `/projects/${id}/setup/competitors`);
-  const [t, tProject] = await Promise.all([getTranslations("Setup"), getTranslations("Project")]);
+  const [t, tProject, tBrands] = await Promise.all([getTranslations("Setup"), getTranslations("Project"), getTranslations("Brands")]);
   const core = await coreFor(session);
   const path = { params: { path: { projectId: id } } };
   const [project, scans, brands, account] = await Promise.all([
@@ -63,9 +66,10 @@ async function SetupCompetitors({ params }: { params: Promise<{ id: string }> })
   }
 
   const allowed = getPlan((account.data?.planId ?? "free") as PlanId).competitorsPerDomain;
-  const tracked = brands.data.competitors?.length ?? 0;
-  const full = allowed !== null && tracked >= allowed;
+  const competitors = brands.data.competitors ?? [];
+  const full = allowed !== null && competitors.length >= allowed;
   const next = `/projects/${id}/setup/scan`;
+  const manual = <CompetitorForm action={addCompetitor.bind(null, locale, id)} full={full} />;
   return (
     <ProjectFrame locale={locale} project={project.data} scans={scans.data} current="competitors">
       <section aria-labelledby="setup-heading" className={`${ui.card} flex max-w-3xl flex-col gap-6 p-6`}>
@@ -76,17 +80,43 @@ async function SetupCompetitors({ params }: { params: Promise<{ id: string }> })
           </h2>
           <p className="text-fg-2">{t("competitors.intro")}</p>
         </div>
-        <CompetitorSuggestionsPanel
-          suggest={suggestCompetitors.bind(null, locale, id)}
-          add={addSuggestedCompetitors.bind(null, locale, id)}
-          full={full}
-          auto
-          doneHref={next}
-        />
-        <CompetitorForm action={addCompetitor.bind(null, locale, id)} full={full} />
+        {competitors.length === 0 ? (
+          <DetectCompetitors detect={detectCompetitors.bind(null, locale, id)}>{manual}</DetectCompetitors>
+        ) : (
+          <>
+            <ul aria-label={t("competitors.found")} className="flex flex-col divide-y divide-line rounded-md border border-line">
+              {competitors.map((c) => {
+                const domain = c.aliases?.find((a) => a.kind === "domain")?.value;
+                return (
+                  <li key={c.id} className="flex items-center gap-3 px-3 py-2">
+                    <span className="min-w-0 flex-1 truncate font-semibold">{c.name}</span>
+                    {domain && <Tag>{domain}</Tag>}
+                    <form action={deleteCompetitor.bind(null, locale, id, c.id ?? "")}>
+                      <button
+                        type="submit"
+                        aria-label={tBrands("competitorDeleteLabel", { brand: c.name ?? "" })}
+                        title={tBrands("competitorDeleteLabel", { brand: c.name ?? "" })}
+                        className="grid size-8 place-items-center rounded-sm text-fg-3 hover:bg-line hover:text-bad"
+                      >
+                        <Icon name="trash" className="size-4" />
+                      </button>
+                    </form>
+                  </li>
+                );
+              })}
+            </ul>
+            {allowed !== null && <p className={ui.muted}>{tBrands("usage", { used: competitors.length, allowed })}</p>}
+            {!full && (
+              <details>
+                <summary className="cursor-pointer text-sm text-fg-2 underline underline-offset-4 hover:text-fg">{t("competitors.addAnother")}</summary>
+                <div className="pt-4">{manual}</div>
+              </details>
+            )}
+          </>
+        )}
         <div>
-          <Link href={next} className="text-sm text-fg-2 underline underline-offset-4 hover:text-fg">
-            {tracked > 0 ? t("continue") : t("skip")}
+          <Link href={next} className={competitors.length > 0 ? ui.buttonPrimary : "text-sm text-fg-2 underline underline-offset-4 hover:text-fg"}>
+            {competitors.length > 0 ? t("continue") : t("skip")}
           </Link>
         </div>
       </section>

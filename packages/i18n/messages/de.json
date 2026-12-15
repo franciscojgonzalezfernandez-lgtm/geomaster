@@ -961,7 +961,13 @@
     "later": "Später",
     "competitors": {
       "title": "Mit wem stehen Sie im Wettbewerb?",
-      "intro": "Wählen Sie die Marken, mit denen Sie sich vergleichen möchten. Das lässt sich später ändern."
+      "intro": "Wir finden sie, indem wir Ihr Geschäft analysieren. Entfernen Sie, was nicht passt; später lässt sich alles ändern.",
+      "detecting": "Wir analysieren Ihr Geschäft und suchen Ihre Wettbewerber…",
+      "detectingHint": "Das dauert ein paar Sekunden.",
+      "none": "Wir haben keine Wettbewerber gefunden, bei denen wir sicher sind. Fügen Sie selbst einen hinzu oder fahren Sie ohne fort.",
+      "unavailable": "Wir konnten Ihr Geschäft gerade nicht analysieren. Fügen Sie selbst einen Wettbewerber hinzu oder fahren Sie fort; auf der Seite Wettbewerber können Sie es später erneut versuchen.",
+      "found": "Gefundene Wettbewerber",
+      "addAnother": "Weiteren hinzufügen"
     },
     "scan": {
       "title": "Bereit zum Messen",
