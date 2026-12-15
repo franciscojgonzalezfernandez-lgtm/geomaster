@@ -133,6 +133,10 @@ test("project page: prompts, localized scan refusal (scan-engine T13) and brands
   await expect(page.getByRole("heading", { level: 3, name: "Your brand" })).toBeVisible();
   await expect(page.getByText("0 of 3 competitors on your plan")).toBeVisible();
 
+  // Core has no model key in CI: suggestions say so and the form below still works (onboarding-agent T6).
+  await page.getByRole("button", { name: "Suggest competitors" }).click();
+  await expect(page.getByText("Suggestions are not available right now.")).toBeVisible();
+
   const add = page.locator("form").filter({ has: page.getByRole("heading", { name: "Add a competitor" }) });
   await add.getByLabel("Name", { exact: true }).fill("Snowboard Heroes");
   await add.getByLabel("Domain (optional)").fill("snowboard-heroes.ch");

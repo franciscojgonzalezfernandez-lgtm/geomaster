@@ -239,6 +239,21 @@
     "competitorAdd": "Add competitor",
     "competitorDeleteLabel": "Delete competitor {brand}",
     "adding": "Adding…",
+    "suggest": {
+      "title": "Suggested competitors",
+      "intro": "GEOMASTER reads your site and proposes brands that compete with you. Check them before you add them.",
+      "button": "Suggest competitors",
+      "loading": "Looking for your competitors. This takes a few seconds…",
+      "siteNotRead": "Your home page could not be read, so these come from your domain and location only.",
+      "pick": "Add {brand}",
+      "nameLabel": "Name of suggestion {row}",
+      "domainLabel": "Domain of suggestion {row}",
+      "add": "Add selected",
+      "discard": "Discard",
+      "none": "No competitors found that we are sure of. Add them by hand below.",
+      "added": "{count, plural, one {# competitor added.} other {# competitors added.}}",
+      "unavailable": "Suggestions are not available right now. Add competitors by hand below, or try again in a moment."
+    },
     "errors": {
       "name": "Enter a name of up to 120 characters with letters or digits.",
       "domain": "Enter a valid domain, like example.ch.",

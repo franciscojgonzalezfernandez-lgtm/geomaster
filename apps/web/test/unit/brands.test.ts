@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { brandProblem, splitAliases } from "@/lib/brands";
+import { brandProblem, splitAliases, suggestionRows } from "@/lib/brands";
 
 describe("brands editor (extraction-analysis T10)", () => {
   it("maps the plan limit with its allowed count", () => {
@@ -19,6 +19,14 @@ describe("brands editor (extraction-analysis T10)", () => {
   it("falls back to a generic error", () => {
     expect(brandProblem(undefined)).toEqual({ error: "generic" });
     expect(brandProblem({ field: "brandId" })).toEqual({ error: "generic" });
+  });
+
+  it("ticks every proposed competitor and leaves an unknown domain empty (onboarding-agent T6)", () => {
+    expect(suggestionRows([{ name: "Board Heroes", domain: "board-heroes.ch" }, { name: "Alpin" }])).toEqual([
+      { name: "Board Heroes", domain: "board-heroes.ch", picked: true },
+      { name: "Alpin", domain: "", picked: true },
+    ]);
+    expect(suggestionRows(undefined)).toEqual([]);
   });
 
   it("splits aliases on commas and new lines", () => {

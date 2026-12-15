@@ -63,6 +63,9 @@ class PromptSuggestionsApiTest extends ApiTestSupport {
 
     /** Answers exactly what the instruction asks, plus noise the service must filter. */
     static StructuredResult scripted(StructuredRequest r) {
+        if (r.instruction().contains("competitors.")) { // T6
+            return profileJson(competitors, r);
+        }
         if (!r.instruction().contains("per topic:")) { // profile inference (T5)
             return profileJson("{\"brand\":\"Ride\",\"category\":\"Snowboard school\",\"offering\":\"Lessons\",\"location\":\"Flumserberg\"}", r);
         }
@@ -84,6 +87,8 @@ class PromptSuggestionsApiTest extends ApiTestSupport {
                 + "\"prompts\":[" + items + "]}";
         return new StructuredResult(json, StructuredResult.END_TURN, r.model(), r.model() + "-20261101", 3000, 1500, Duration.ofMillis(7));
     }
+
+    static volatile String competitors = "";
 
     static StructuredResult profileJson(String json, StructuredRequest r) {
         return new StructuredResult(json, StructuredResult.END_TURN, r.model(), r.model() + "-20261101", 2000, 80, Duration.ofMillis(5));
@@ -459,6 +464,84 @@ class PromptSuggestionsApiTest extends ApiTestSupport {
         profile(other, project).andExpect(status().isNotFound());
         infer(other, project).andExpect(status().isNotFound());
         confirm(other, project, "{\"brand\":\"x\",\"category\":\"x\"}").andExpect(status().isNotFound());
+        assertEquals(0, CALLS.get());
+    }
+
+    ResultActions suggestCompetitors(Session s, UUID project) throws Exception {
+        return mvc.perform(post("/v1/projects/" + project + "/competitor-suggestions").header("Authorization", s.token()));
+    }
+
+    ResultActions addCompetitor(Session s, UUID project, String name) throws Exception {
+        return mvc.perform(post("/v1/projects/" + project + "/brands").header("Authorization", s.token())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"" + name + "\"}"));
+    }
+
+    @Test
+    void competitorsAreNewCleanAndNotStored() throws Exception {
+        Session s = signIn();
+        UUID project = project(s, "pro", "[\"de\"]");
+        String domain = db.sql("SELECT domain FROM project WHERE id = :p").param("p", project).query(String.class).single();
+        addCompetitor(s, project, "Skischule Nord").andExpect(status().isCreated());
+        confirm(s, project, "{\"brand\":\"Ride\",\"category\":\"Snowboardschule\"}").andExpect(status().isOk());
+        competitors = """
+                {"competitors":[
+                  {"name":"Board Heroes","domain":"https://www.Board-Heroes.ch/kurse"},
+                  {"name":"SKISCHULE  Nord AG","domain":""},
+                  {"name":"Us","domain":"%s"},
+                  {"name":"Board Heroes GmbH","domain":""},
+                  {"name":"Heroes Shop","domain":"boardheroes.com"},
+                  {"name":"Alpin\\nSchule","domain":"not a domain"},
+                  {"name":"***","domain":""},
+                  {"name":" ","domain":"x.ch"}]}
+                """.formatted(domain);
+        suggestCompetitors(s, project).andExpect(status().isOk())
+                .andExpect(jsonPath("$.siteRead").value(true))
+                .andExpect(jsonPath("$.suggestions", hasSize(2)))
+                .andExpect(jsonPath("$.suggestions[0].name").value("Board Heroes"))
+                .andExpect(jsonPath("$.suggestions[0].domain").value("board-heroes.ch"))
+                .andExpect(jsonPath("$.suggestions[1].name").value("Alpin Schule"))
+                .andExpect(jsonPath("$.suggestions[1].domain").doesNotExist());
+
+        String instruction = REQUESTS.getLast().instruction();
+        assertTrue(instruction.contains("- Skischule Nord\n") && instruction.contains("\"category\":\"Snowboardschule\""), instruction);
+        assertTrue(instruction.contains("at most " + (plans.get("pro").competitorsPerDomain() - 1) + " competitors"), instruction);
+        assertEquals(1, db.sql("SELECT count(*) FROM brand WHERE project_id = :p AND kind = 'competitor'")
+                .param("p", project).query(Integer.class).single());
+        assertEquals(1, db.sql("SELECT count(*) FROM onboarding_llm_call WHERE project_id = :p AND account_id = :a "
+                        + "AND purpose = 'competitor_suggestions' AND outcome = 'ok' AND cost_chf > 0")
+                .param("p", project).param("a", s.accountId()).query(Integer.class).single());
+    }
+
+    @Test
+    void competitorsFitTheFreeSlotsAndAFullPlanCallsNoModel() throws Exception {
+        Session s = signIn();
+        UUID project = project(s, "free", "[\"de\"]");
+        int max = plans.get("free").competitorsPerDomain();
+        for (int i = 1; i < max; i++) {
+            addCompetitor(s, project, "Rival " + i).andExpect(status().isCreated());
+        }
+        competitors = "{\"competitors\":[{\"name\":\"One\",\"domain\":\"\"},{\"name\":\"Two\",\"domain\":\"\"}]}";
+        suggestCompetitors(s, project).andExpect(status().isOk()).andExpect(jsonPath("$.suggestions", hasSize(1)));
+        addCompetitor(s, project, "One").andExpect(status().isCreated());
+        CALLS.set(0);
+        suggestCompetitors(s, project).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.limit").value("competitorsPerDomain")).andExpect(jsonPath("$.allowed").value(max));
+        assertEquals(0, CALLS.get());
+    }
+
+    @Test
+    void competitorsMayBeEmptyFailOrBelongToAnotherAccount() throws Exception {
+        Session s = signIn();
+        UUID project = project(s, "free", "[\"de\"]");
+        competitors = "{\"competitors\":[]}";
+        suggestCompetitors(s, project).andExpect(status().isOk()).andExpect(jsonPath("$.suggestions", hasSize(0)));
+        competitors = "{\"oops\":1}";
+        suggestCompetitors(s, project).andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.reason").value("suggestions_unavailable"));
+        assertEquals(1, db.sql("SELECT count(*) FROM onboarding_llm_call WHERE project_id = :p AND outcome = 'invalid' AND cost_chf > 0")
+                .param("p", project).query(Integer.class).single());
+        CALLS.set(0);
+        suggestCompetitors(signIn(), project).andExpect(status().isNotFound());
         assertEquals(0, CALLS.get());
     }
 }
