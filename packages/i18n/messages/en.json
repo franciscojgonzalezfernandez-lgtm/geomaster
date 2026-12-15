@@ -947,5 +947,27 @@
         "description": "How to cancel a GEOMASTER subscription, when it takes effect, refunds and the 14-day right of withdrawal for EU consumers."
       }
     }
+  },
+  "Setup": {
+    "label": "Project setup",
+    "done": "done",
+    "steps": {
+      "profile": "Profile",
+      "competitors": "Competitors",
+      "scan": "First scan"
+    },
+    "continue": "Continue",
+    "skip": "Skip for now",
+    "later": "Later",
+    "competitors": {
+      "title": "Who do you compete with?",
+      "intro": "Tick the brands to compare yourself with. You can change them later."
+    },
+    "scan": {
+      "title": "Ready to measure",
+      "intro": "GEOMASTER writes the questions your customers ask and puts them to each engine. The first results arrive in a few minutes.",
+      "engines": "{count, plural, one {# engine} other {# engines}}",
+      "rivals": "{count, plural, =0 {no competitors yet} one {# competitor} other {# competitors}}"
+    }
   }
 }

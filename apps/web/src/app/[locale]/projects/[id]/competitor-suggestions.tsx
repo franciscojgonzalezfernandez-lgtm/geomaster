@@ -1,25 +1,33 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { ui } from "@/components/ui/styles";
+import { useRouter } from "@/i18n/navigation";
 import type { CompetitorRow, CompetitorSuggestions } from "@/lib/brands";
 
 /**
  * "Suggest competitors" (onboarding-agent T6, REQ-19): the proposals are a checklist the user edits;
- * only the ticked ones are added. Rows core refuses stay, each with its reason.
+ * only the ticked ones are added. Rows core refuses stay, each with its reason. In the guided first run
+ * (T7) the proposals are asked for on arrival (`auto`) and a clean add continues to `doneHref`.
  */
 export function CompetitorSuggestionsPanel({
   suggest,
   add,
   full,
+  auto = false,
+  doneHref,
 }: {
   suggest: () => Promise<CompetitorSuggestions>;
   add: (rows: CompetitorRow[]) => Promise<CompetitorRow[]>;
   full: boolean;
+  auto?: boolean;
+  doneHref?: string;
 }) {
   const t = useTranslations("Brands");
+  const router = useRouter();
+  const started = useRef(false);
   const [result, setResult] = useState<CompetitorSuggestions>({});
   const [added, setAdded] = useState(0);
   const [loading, startLoading] = useTransition();
@@ -37,6 +45,7 @@ export function CompetitorSuggestionsPanel({
     startSaving(async () => {
       try {
         const refused = await add(picked);
+        if (refused.length === 0 && doneHref) return router.push(doneHref);
         setAdded(picked.length - refused.length);
         // Unticked rows go too: the user decided on the whole list.
         setResult(refused.length > 0 ? { ...result, rows: refused } : {});
@@ -44,6 +53,13 @@ export function CompetitorSuggestionsPanel({
         setResult({ ...result, rows: rows.map((r) => (r.picked ? { ...r, error: "generic" } : r)) });
       }
     });
+
+  useEffect(() => {
+    if (!auto || full || started.current) return; // React runs effects twice in development; this one is billed
+    started.current = true;
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once on arrival; `load` is a new function every render
+  }, [auto, full]);
 
   const edit = (index: number, change: Partial<CompetitorRow>) =>
     setResult({ ...result, rows: rows.map((r, i) => (i === index ? { ...r, error: undefined, ...change } : r)) });

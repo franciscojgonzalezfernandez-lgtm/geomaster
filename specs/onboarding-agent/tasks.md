@@ -25,4 +25,6 @@ One task ≈ one PR (< 400 changed lines where possible). 🔑 = needs `ANTHROPI
 - [x] T6 — Competitor suggestions within `competitorsPerDomain`: `V17__competitor_suggestions.sql`,
       `POST /v1/projects/{projectId}/competitor-suggestions`, contract regenerated; editable checklist in the
       brands editor, EN/DE/FR/ES strings. Live quality check in T4. (REQ-19)
-- [ ] T7 — Guided first-run flow (profile → competitors → prompts) under 3 minutes p95. (REQ-20)
+- [x] T7 — Guided first-run flow: step bar on the profile step, `/projects/{id}/setup/competitors` (proposals asked
+      for on arrival) and `/projects/{id}/setup/scan` (first scan, which writes the prompts); every step can be
+      skipped; EN/DE/FR/ES. Web only. The 3-minute p95 is measured in the live check of T4. (REQ-20)
