@@ -10,6 +10,7 @@ import com.geomaster.core.providers.ProvidersProperties;
 import com.geomaster.core.rag.Chunker;
 import com.geomaster.core.rag.Embeddings;
 import com.geomaster.core.rag.GuardedFetcher;
+import com.geomaster.core.rag.HybridRetriever;
 import com.geomaster.core.rag.IndexJob;
 import com.geomaster.core.rag.IndexRepository;
 import com.geomaster.core.rag.IndexWorker;
@@ -17,6 +18,7 @@ import com.geomaster.core.rag.IndexWorkerProperties;
 import com.geomaster.core.rag.RagProperties;
 import com.geomaster.core.rag.SiteCrawler;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -28,7 +30,7 @@ import java.util.function.Supplier;
 
 /**
  * Artifacts and RAG wiring (artifacts design). The embedding provider exists only while
- * {@code geomaster.rag.enabled=true}; so does the index worker (T4); the retriever, generator and API follow in T5–T7.
+ * {@code geomaster.rag.enabled=true}; so do the index worker (T4) and the retriever (T5); the generator and API follow in T6–T7.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties({RagProperties.class, IndexWorkerProperties.class, ArtifactProperties.class})
@@ -64,5 +66,13 @@ public class ArtifactsConfig {
         Supplier<SiteCrawler> crawlers = () -> new SiteCrawler(fetcher);
         return new IndexWorker(new IndexJob(pages, plans, rag, crawlers), pages, crawlers,
                 new Chunker(rag.chunkMinTokens(), rag.chunkMaxTokens()), embeddings, rag.embeddingModel(), budget, plans, worker);
+    }
+
+    /** Picks the chunks an artifact is written from (T5). */
+    @Bean
+    @ConditionalOnProperty(prefix = "geomaster.rag", name = "enabled", havingValue = "true")
+    HybridRetriever hybridRetriever(Embeddings embeddings, JdbcClient db, RagProperties rag,
+                                    @Value("${geomaster.rag.cross-language-fallback:true}") boolean crossLanguageFallback) {
+        return new HybridRetriever(embeddings, db, rag.embeddingModel(), rag.maxChunks(), crossLanguageFallback);
     }
 }
