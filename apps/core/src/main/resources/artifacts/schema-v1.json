@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "jsonld",
+    "sources"
+  ],
+  "properties": {
+    "jsonld": {
+      "type": "string",
+      "description": "The JSON-LD document as a JSON string, with @context https://schema.org."
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ids of the passages (c\u2026) or answer quotes (e\u2026) this rests on."
+    }
+  }
+}

@@ -46,10 +46,10 @@ plans that allow artifacts, so Free and Starter cost nothing.
 | --- | --- |
 | `ArtifactProperties` | `geomaster.artifacts.*`: enabled, model (`claude-sonnet-5-5`), maxOutputTokens, prices, allowed JSON-LD types |
 | `ArtifactTypes` | Recommendation type → allowed artifact types (table below); output JSON schema per type from `classpath:artifacts/` |
-| `ArtifactGenerator` | Builds the bounded input, one `extractStructured` call, strict parsing |
-| `GroundingCheck` | Pure: unknown source ids, JSON-LD parse + `@type` allow list + facts found in own chunks, 12-consecutive-word overlap with cited chunks (REQ-11..REQ-13) |
+| `ArtifactGenerator` | Builds the bounded input (≤ 6 answer quotes `e1…` × 600 chars, chunks `c1…` × 3,000 chars, as an untrusted document block), one `extractStructured` call per attempt with the type's schema (`classpath:artifacts/<type>-v1.json`, prompt `prompt-v1.txt`), strict parsing; a wrong shape or a grounding problem is retried with the problems listed, up to `maxAttempts` (2) calls, then `failed` (`invalid_output`, `ungrounded`, `refusal`); a provider exception returns `error` for the queue to retry; tokens and cost summed over attempts |
+| `GroundingCheck` | Pure: shape per type (FAQ 5–10 items, answers ≤ 80 words), every claim-bearing item names ≥ 1 given source id, brief `sourcesToEarn` only cited URLs; JSON-LD parses, `@type` in the allow list (plus `Question`/`Answer` inside `FAQPage`), exact facts (name, address parts, email, currency) found in own chunks or equal to the brand, URLs on the client's domain or own pages, telephone by its last 9 digits, every number in any other value present in own chunks; 12-consecutive-word overlap with cited chunks (REQ-11..REQ-13) |
 | `ArtifactService` | Plan limit per calendar month, budget guard, one-generating rule, versioning |
-| `ArtifactWorker` | Claims `generating` artifacts (SKIP LOCKED), retry once on grounding failure, then `failed` |
+| `ArtifactWorker` | Claims `generating` artifacts (SKIP LOCKED), runs the generator (which owns the grounding retry), retries provider errors with backoff |
 | `ArtifactsController` | Endpoints below |
 
 ### Recommendation type → artifact types (beta)
@@ -147,7 +147,7 @@ Monthly usage = `count(*) FROM artifact WHERE account_id = ? AND counted AND cre
 
 - Index and artifact work both use the ADR-0004 pattern: claim with `FOR UPDATE SKIP LOCKED`, lease, retry with backoff, 3 attempts.
 - A page that fails to fetch is `failed` with a reason and retried at the next refresh; it never blocks the scan or the score.
-- Generation: grounding failure → one retry with the violations listed; second failure → `failed`, `counted = false` (REQ-11).
+- Generation: grounding failure → one retry inside `ArtifactGenerator` with the violations listed; second failure → `failed`, `counted = false` (REQ-11).
 - Budget guard: new default methods `BudgetGuard.allowArtifact(accountId)` (checked at request time) and `allowIndexing(accountId)` (indexing defers when refused), allow-all until `budget-guard-backoffice` lands.
 
 ## Cost and limits

@@ -1,0 +1,135 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "audience",
+    "searchIntent",
+    "keyMessages",
+    "outline",
+    "facts",
+    "sourcesToEarn"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Working title of the page to write, at most 90 characters."
+    },
+    "audience": {
+      "type": "string",
+      "description": "Who the page is for, one sentence."
+    },
+    "searchIntent": {
+      "type": "string",
+      "description": "The question the page answers, one sentence."
+    },
+    "keyMessages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "sources"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "A message the page must get across, one sentence."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the passages (c\u2026) or answer quotes (e\u2026) this rests on."
+          }
+        }
+      }
+    },
+    "outline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "heading",
+          "points"
+        ],
+        "properties": {
+          "heading": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "sources"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "What this section says, one sentence."
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Ids of the passages (c\u2026) or answer quotes (e\u2026) this rests on."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "sources"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "A fact from the business's own pages to use on the page."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the passages (c\u2026) or answer quotes (e\u2026) this rests on."
+          }
+        }
+      }
+    },
+    "sourcesToEarn": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "why"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL of a cited passage, exactly as given."
+          },
+          "why": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
