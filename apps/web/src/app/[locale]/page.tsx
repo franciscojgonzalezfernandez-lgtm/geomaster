@@ -4,6 +4,10 @@ import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 
 import { HeroRadar } from "@/components/hero-radar";
+import { ScanBand } from "@/components/landing/scan-band";
+import { ScoreDemo, type ScoreDemoData } from "@/components/landing/score-demo";
+import { Statement } from "@/components/landing/statement";
+import { Ticker } from "@/components/landing/ticker";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ui } from "@/components/ui/styles";
@@ -54,6 +58,31 @@ const DEMO: RadarEngine[] = [
   { label: "Gemini", done: 15, failed: 1, total: 24 },
   { label: "Claude", done: 13, failed: 0, total: 24 },
 ];
+
+/** Demo GEO Score for the landing card; labelled as demo data on the page. */
+const SCORE_DEMO: ScoreDemoData = {
+  score: 47,
+  low: 41,
+  high: 53,
+  engines: [
+    { label: "ChatGPT", percent: 42 },
+    { label: "Gemini", percent: 35 },
+    { label: "Claude", percent: 51 },
+  ],
+};
+
+const SCAN_STEPS = ["questions", "ask", "count", "act"] as const;
+
+/** Engines, measurement languages and markets for the ticker, named in the visitor's language. */
+function tickerItems(locale: string): string[] {
+  const languages = new Intl.DisplayNames([locale], { type: "language" });
+  const regions = new Intl.DisplayNames([locale], { type: "region" });
+  return [
+    ...DEMO.map((engine) => engine.label),
+    ...routing.locales.map((code) => languages.of(code) ?? code),
+    ...["CH", "DE", "AT", "ES"].map((code) => regions.of(code) ?? code),
+  ];
+}
 
 /** Landing (specs/web-design T8): headline, domain field and the live answer radar on demo data. */
 export default async function Home() {
@@ -121,6 +150,26 @@ export default async function Home() {
             </figcaption>
           </figure>
         </section>
+
+        <Ticker label={t("tickerLabel")} pause={t("tickerPause")} items={tickerItems(locale)} />
+        <Statement id="statement" text={t("statement")} />
+        <ScoreDemo
+          data={SCORE_DEMO}
+          locale={locale}
+          labels={{
+            title: t("scoreTitle"),
+            lede: t("scoreLede"),
+            score: t("scoreLabel"),
+            range: t("scoreRange", { low: SCORE_DEMO.low, high: SCORE_DEMO.high }),
+            demo: t("demo"),
+            engines: t("scoreEngines"),
+          }}
+        />
+        <ScanBand
+          id="scan-title"
+          title={t("scanTitle")}
+          steps={SCAN_STEPS.map((step) => ({ title: t(`scan.${step}.title`), body: t(`scan.${step}.body`) }))}
+        />
       </main>
       <SiteFooter />
     </>

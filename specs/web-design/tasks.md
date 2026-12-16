@@ -20,8 +20,9 @@ Landing motion (owner-approved proposal, 2026-12-14). Each PR branches from `mai
 
 - [x] T10 — `HideOnScroll` public header, `btn-fill` hover/focus sweep on the shared buttons, `Disclosure`
       for the pricing FAQ; Playwright checks including reduced motion. (REQ-15, REQ-16, REQ-19, REQ-20, REQ-21)
-- [ ] T11 — Landing sections "statement", "GEO Score with interval" (count-up on demo data), ticker of engines,
+- [x] T11 — Landing sections "statement", "GEO Score with interval" (count-up on demo data), ticker of engines,
       languages and markets, and the dark "how a scan works" band. (REQ-6, REQ-15, REQ-16, REQ-17, REQ-18)
+      The band grows in by scale only (REQ-15 allows no animated corner radius); the ticker has a pause checkbox (WCAG 2.2.2).
 - [ ] T12 — Landing "live answer" demo: an answer reveals word by word with the brand mention highlighted,
       labelled as demo data, full text in the DOM; landing FAQ with `Disclosure`. (REQ-15, REQ-16, REQ-17, REQ-18)
 - [x] T13 — App header fits phones: controls in a menu below 768 px. (REQ-22)

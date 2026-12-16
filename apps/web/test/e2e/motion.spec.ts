@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
 
 /** Public page motion (specs/web-design T10). The pricing page is long enough to scroll and has the FAQ. */
 test.describe("public page motion", () => {
@@ -43,5 +44,46 @@ test.describe("public page motion", () => {
     await expect(answer).toBeVisible();
     await page.keyboard.press("Enter");
     await expect(answer).not.toBeVisible();
+  });
+});
+
+/** Serious or critical WCAG 2.1 A/AA violations. */
+async function axeViolations(page: Page) {
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  return result.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+/** Landing sections (specs/web-design T11): content complete without motion, ticker can pause, axe clean. */
+test.describe("landing sections", () => {
+  test("score counts up when scrolled to; the ticker pauses", async ({ page }) => {
+    await page.goto("/en");
+    const score = page.getByRole("region", { name: "A score with its range" });
+    await expect(score.getByText("95 % interval 41–53")).toBeVisible();
+    await score.scrollIntoViewIfNeeded();
+    await expect(score.getByText("47", { exact: true })).toBeVisible();
+    await expect(score.getByRole("list", { name: "Answers that name you, by engine" }).getByRole("listitem")).toHaveCount(3);
+
+    const ticker = page.getByRole("region", { name: "What we measure" });
+    await expect(ticker.getByRole("list", { name: "What we measure" }).getByText("German", { exact: true })).toBeAttached();
+    await ticker.getByLabel("Pause the moving list").check();
+    const row = ticker.getByRole("list", { name: "What we measure" });
+    expect(await row.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe("paused");
+  });
+
+  test("reduced motion shows final states; axe clean in both themes", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/de");
+    await expect(page.getByRole("region", { name: "Ein Score mit Spannweite" }).getByText("47", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "So läuft ein Scan" })).toBeVisible();
+    const ticker = page.getByRole("region", { name: "Was wir messen" });
+    expect(await ticker.locator("ul").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      // Colours transition on theme change; measure contrast once they settle (nothing loops here).
+      await page.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished.catch(() => undefined))));
+      expect(await axeViolations(page), `axe (${scheme})`).toEqual([]);
+    }
   });
 });
