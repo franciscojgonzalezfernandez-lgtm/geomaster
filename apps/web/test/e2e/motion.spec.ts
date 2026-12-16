@@ -72,11 +72,31 @@ test.describe("landing sections", () => {
     expect(await row.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe("paused");
   });
 
+  test("demo answer reveals with the brand highlighted; landing FAQ opens (T12)", async ({ page }) => {
+    await page.goto("/en");
+    const answer = page.getByRole("region", { name: "What an answer looks like" });
+    // Full text is in the served HTML whatever the animation does.
+    await expect(answer.getByRole("figure")).toContainText("are other options.");
+    await answer.scrollIntoViewIfNeeded();
+    const brand = answer.locator("mark");
+    await expect(brand).toHaveText("Ride Flumserberg");
+    await expect(answer.getByRole("listitem").last()).toHaveCSS("opacity", "1");
+    await answer.getByRole("button", { name: "Replay the answer" }).click();
+    await expect(answer.getByRole("listitem").last()).toHaveCSS("opacity", "1");
+
+    const faq = page.getByRole("region", { name: "Questions" });
+    await faq.getByText("Which engines do you test?").click();
+    await expect(faq.getByText(/through their official APIs/)).toBeVisible();
+    const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
+    expect(ld).toContain('"FAQPage"');
+  });
+
   test("reduced motion shows final states; axe clean in both themes", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/de");
     await expect(page.getByRole("region", { name: "Ein Score mit Spannweite" }).getByText("47", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "So läuft ein Scan" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "So sieht eine Antwort aus" }).getByRole("button")).toHaveCount(0);
     const ticker = page.getByRole("region", { name: "Was wir messen" });
     expect(await ticker.locator("ul").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
     for (const scheme of ["light", "dark"] as const) {

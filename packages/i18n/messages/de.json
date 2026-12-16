@@ -41,6 +41,24 @@
         "title": "Was als Nächstes zu tun ist",
         "body": "Massnahmen mit Belegen, und der nächste Scan zeigt, ob sie gewirkt haben."
       }
+    },
+    "answerTitle": "So sieht eine Antwort aus",
+    "answerLede": "Jede Woche beantwortet jede KI die Fragen Ihrer Kunden. Wir speichern die wörtliche Antwort, markieren, wen sie nennt und in welcher Reihenfolge, und halten fest, welche Seiten sie zitiert.",
+    "answerQuestion": "Beste Snowboardschule in Flumserberg?",
+    "answerText": "Für Kurse in Flumserberg wird [Ride Flumserberg] oft für kleine Gruppen und englischsprachige Lehrer empfohlen. ((Alpin Snowboard Academy)) und ((Snowpark School Tannenboden)) sind weitere Optionen.",
+    "answerCited": "Zitiert:",
+    "answerReplay": "Antwort erneut abspielen",
+    "answerBrand": "Ihre Marke",
+    "faqTitle": "Fragen",
+    "faq": {
+      "q1": "Warum hat mein Score eine Spannweite?",
+      "a1": "KI-Antworten ändern sich von Lauf zu Lauf. Vier wöchentliche Scans liefern wiederholte Stichproben, deshalb trägt jede Zahl ihr 95-%-Intervall, statt Genauigkeit vorzutäuschen.",
+      "q2": "Welche KIs testen Sie?",
+      "a2": "ChatGPT, Gemini und Claude, über ihre offiziellen APIs mit Websuche, auf Englisch, Deutsch, Französisch und Spanisch.",
+      "q3": "Sehen meine Kunden dasselbe?",
+      "a3": "Ähnlich, nicht identisch: Wir messen die APIs mit Websuche, die von dem abweichen können, was eine einzelne Person in der App sieht. Weil jede Frage jede Woche wiederholt wird, ist der Trend verlässlich.",
+      "q4": "Was bekomme ich ausser einem Score?",
+      "a4": "Massnahmen mit den wörtlichen Belegen dahinter, fertige Inhalte für die Lücken, und der nächste Scan zeigt, ob jede Massnahme gewirkt hat."
     }
   },
   "Nav": {

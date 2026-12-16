@@ -41,6 +41,24 @@
         "title": "What to do next",
         "body": "Actions with evidence, and the next scan shows whether they worked."
       }
+    },
+    "answerTitle": "What an answer looks like",
+    "answerLede": "Every week each engine answers your customers' questions. We keep the literal answer, mark who it names and in what order, and note the pages it cites.",
+    "answerQuestion": "Best snowboard school in Flumserberg?",
+    "answerText": "For lessons in Flumserberg, [Ride Flumserberg] is often recommended for small groups and English-speaking instructors. ((Alpin Snowboard Academy)) and ((Snowpark School Tannenboden)) are other options.",
+    "answerCited": "Cited:",
+    "answerReplay": "Replay the answer",
+    "answerBrand": "Your brand",
+    "faqTitle": "Questions",
+    "faq": {
+      "q1": "Why does my score have a range?",
+      "a1": "AI answers change from one run to the next. Four weekly scans give repeated samples, so every number carries its 95 % interval instead of pretending to be exact.",
+      "q2": "Which engines do you test?",
+      "a2": "ChatGPT, Gemini and Claude, through their official APIs with web search on, in English, German, French and Spanish.",
+      "q3": "Is this what my customers see?",
+      "a3": "Close, not identical: we measure the APIs with web search, which can differ from what one person sees in the app. Repeating every question every week is what makes the trend reliable.",
+      "q4": "What do I get besides a score?",
+      "a4": "Actions with the literal evidence behind them, ready-to-use content for the gaps, and the next scan shows whether each action worked."
     }
   },
   "Nav": {

@@ -41,6 +41,24 @@
         "title": "Qué hacer después",
         "body": "Acciones con evidencia, y el siguiente escaneo muestra si funcionaron."
       }
+    },
+    "answerTitle": "Así es una respuesta",
+    "answerLede": "Cada semana cada IA responde a las preguntas de tus clientes. Guardamos la respuesta literal, marcamos a quién nombra y en qué orden, y anotamos las páginas que cita.",
+    "answerQuestion": "¿Mejor escuela de snowboard en Flumserberg?",
+    "answerText": "Para clases en Flumserberg, [Ride Flumserberg] se recomienda a menudo por sus grupos reducidos y monitores que hablan inglés. ((Alpin Snowboard Academy)) y ((Snowpark School Tannenboden)) son otras opciones.",
+    "answerCited": "Citadas:",
+    "answerReplay": "Repetir la respuesta",
+    "answerBrand": "Tu marca",
+    "faqTitle": "Preguntas",
+    "faq": {
+      "q1": "¿Por qué mi puntuación tiene un rango?",
+      "a1": "Las respuestas de la IA cambian de una ejecución a otra. Cuatro escaneos semanales dan muestras repetidas, así que cada número lleva su intervalo del 95 % en lugar de fingir exactitud.",
+      "q2": "¿Qué IA probáis?",
+      "a2": "ChatGPT, Gemini y Claude, mediante sus API oficiales con búsqueda web, en inglés, alemán, francés y español.",
+      "q3": "¿Es lo que ven mis clientes?",
+      "a3": "Parecido, no idéntico: medimos las API con búsqueda web, que pueden diferir de lo que ve una persona en la app. Repetir cada pregunta cada semana es lo que hace fiable la tendencia.",
+      "q4": "¿Qué obtengo además de una puntuación?",
+      "a4": "Acciones con la evidencia literal detrás, contenido listo para usar para cubrir los huecos, y el siguiente escaneo muestra si cada acción funcionó."
     }
   },
   "Nav": {

@@ -41,6 +41,24 @@
         "title": "Que faire ensuite",
         "body": "Des actions appuyées sur des preuves, et le scan suivant montre si elles ont fonctionné."
       }
+    },
+    "answerTitle": "À quoi ressemble une réponse",
+    "answerLede": "Chaque semaine, chaque IA répond aux questions de vos clients. Nous conservons la réponse littérale, marquons qui elle cite et dans quel ordre, et notons les pages qu’elle cite.",
+    "answerQuestion": "Meilleure école de snowboard à Flumserberg ?",
+    "answerText": "Pour des cours à Flumserberg, [Ride Flumserberg] est souvent recommandée pour ses petits groupes et ses moniteurs anglophones. ((Alpin Snowboard Academy)) et ((Snowpark School Tannenboden)) sont d’autres options.",
+    "answerCited": "Cité :",
+    "answerReplay": "Rejouer la réponse",
+    "answerBrand": "Votre marque",
+    "faqTitle": "Questions",
+    "faq": {
+      "q1": "Pourquoi mon score a-t-il une fourchette ?",
+      "a1": "Les réponses des IA changent d’une exécution à l’autre. Quatre scans hebdomadaires donnent des échantillons répétés : chaque chiffre porte son intervalle à 95 % au lieu de feindre l’exactitude.",
+      "q2": "Quelles IA testez-vous ?",
+      "a2": "ChatGPT, Gemini et Claude, via leurs API officielles avec la recherche web, en anglais, allemand, français et espagnol.",
+      "q3": "Est-ce ce que voient mes clients ?",
+      "a3": "Proche, pas identique : nous mesurons les API avec recherche web, qui peuvent différer de ce qu’une personne voit dans l’application. Répéter chaque question chaque semaine rend la tendance fiable.",
+      "q4": "Qu’est-ce que j’obtiens en plus d’un score ?",
+      "a4": "Des actions appuyées sur les preuves littérales, des contenus prêts à l’emploi pour combler les écarts, et le scan suivant montre si chaque action a fonctionné."
     }
   },
   "Nav": {
