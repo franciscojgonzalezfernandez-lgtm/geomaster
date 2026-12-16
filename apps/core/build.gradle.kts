@@ -113,3 +113,31 @@ tasks.register<Test>("retrievalEval") {
 	testLogging { showStandardStreams = true }
 	outputs.upToDateWhen { false }
 }
+
+// Provider smoke run (scan-engine T12): one real question per engine with web search, printing the
+// answer, citations, searches and cost. Billed (a few cents) and keyed: needs OPENAI_API_KEY,
+// GEMINI_API_KEY and ANTHROPIC_API_KEY. Pick engines with -Pengines=openai,claude. Never runs in CI.
+tasks.register<Test>("providerSmoke") {
+	description = "Asks one real question to each engine and prints answer, citations and cost (billed, needs keys)."
+	group = "verification"
+	testClassesDirs = sourceSets["test"].output.classesDirs
+	classpath = sourceSets["test"].runtimeClasspath
+	useJUnitPlatform()
+	val engines = (findProperty("engines") as String? ?: "openai,gemini,claude").split(",").map { it.trim().lowercase() }
+	filter {
+		mapOf(
+			"openai" to "com.geomaster.core.providers.OpenAiSmokeTest",
+			"gemini" to "com.geomaster.core.providers.gemini.GeminiSmokeTest",
+			"claude" to "com.geomaster.core.providers.claude.ClaudeSmokeTest",
+		).filterKeys { it in engines }.values.forEach { includeTestsMatching(it) }
+		isFailOnNoMatchingTests = true
+	}
+	val keys = mapOf("openai" to "OPENAI_API_KEY", "gemini" to "GEMINI_API_KEY", "claude" to "ANTHROPIC_API_KEY")
+	doFirst {
+		val missing = engines.mapNotNull { keys[it] }.filter { System.getenv(it).isNullOrBlank() }
+		if (missing.isNotEmpty()) throw GradleException("providerSmoke needs ${missing.joinToString()} in the environment.")
+	}
+	environment("GEOMASTER_PROVIDER_SMOKE", "true")
+	testLogging { showStandardStreams = true }
+	outputs.upToDateWhen { false }
+}
