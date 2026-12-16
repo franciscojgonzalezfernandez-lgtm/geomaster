@@ -5,6 +5,7 @@ import { WhiskerRow } from "@/components/ui/data";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
 import { answersHref } from "@/lib/answers";
+import { artifactsEnabled } from "@/lib/artifacts";
 import { coreFor } from "@/lib/core";
 import { currentLocale } from "@/lib/locale";
 import { templateArgs, type RecommendationDetail } from "@/lib/recommendations";
@@ -12,6 +13,7 @@ import { requireSession } from "@/lib/session";
 
 import { BackLink, ProjectFrame } from "../../project-frame";
 import { RecommendationCard } from "../card";
+import { ArtifactsPanel } from "./artifacts-panel";
 
 type Presence = NonNullable<NonNullable<RecommendationDetail["verification"]>["before"]>;
 
@@ -40,7 +42,7 @@ async function Recommendation({ params }: { params: Promise<{ id: string; recomm
     getTranslations("Project.topics"),
   ]);
   const core = await coreFor(session);
-  const [project, scans, rec, list] = await Promise.all([
+  const [project, scans, rec, list, artifacts] = await Promise.all([
     core.GET("/v1/projects/{id}", { params: { path: { id } } }),
     core.GET("/v1/projects/{projectId}/scans", { params: { path: { projectId: id } } }),
     core.GET("/v1/projects/{projectId}/recommendations/{recommendationId}", {
@@ -49,6 +51,11 @@ async function Recommendation({ params }: { params: Promise<{ id: string; recomm
     core.GET("/v1/projects/{projectId}/recommendations", {
       params: { path: { projectId: id }, header: { "Accept-Language": locale } },
     }),
+    artifactsEnabled()
+      ? core.GET("/v1/projects/{projectId}/recommendations/{recommendationId}/artifacts", {
+          params: { path: { projectId: id, recommendationId } },
+        })
+      : Promise.resolve(undefined),
   ]);
   if (project.response.status === 404) {
     return (
@@ -113,6 +120,8 @@ async function Recommendation({ params }: { params: Promise<{ id: string; recomm
           </>
         )}
       </section>
+
+      {artifacts?.data && <ArtifactsPanel locale={locale} projectId={id} recommendationId={recommendationId} list={artifacts.data} />}
 
       {v?.before && (
         <section aria-labelledby="rec-verify" className={`${ui.card} flex flex-col gap-3`}>

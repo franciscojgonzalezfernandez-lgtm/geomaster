@@ -983,5 +983,81 @@
     "languages": "{count, plural, one {# language} other {# languages}}",
     "once": "once",
     "freeScan": "Free"
+  },
+  "Artifacts": {
+    "title": "Ready-to-use content",
+    "remaining": "{remaining} of {perMonth} left this month",
+    "planNote": "Briefs, FAQs and schema come with the Pro plan.",
+    "planLink": "See plans",
+    "generate": {
+      "brief": "Content brief",
+      "faq": "FAQ block",
+      "schema": "Schema"
+    },
+    "generateNote": "Written from your pages and the pages AI assistants cite. Takes about a minute.",
+    "noneLeft": "You have used this month's allowance.",
+    "starting": "Starting…",
+    "problem": {
+      "limit": "This month's allowance is used up.",
+      "generating": "This one is already being written.",
+      "notAllowed": "This recommendation doesn't offer that type.",
+      "paused": "Writing is paused right now. Try again later.",
+      "notReady": "Only finished content can be edited.",
+      "invalidJson": "That isn't valid JSON. Check brackets and quotes.",
+      "generic": "Something went wrong. Try again."
+    },
+    "type": {
+      "brief": "Content brief",
+      "faq": "FAQ block",
+      "schema": "Schema (JSON-LD)"
+    },
+    "version": "v{version}",
+    "open": "Open",
+    "status": {
+      "ready": "Ready",
+      "failed": "Failed",
+      "generating": "Writing…"
+    },
+    "edited": "Edited",
+    "back": "Back to the recommendation",
+    "notFound": "This content does not exist.",
+    "loadError": "This content could not be loaded. Try again in a moment.",
+    "writing": "Writing from your pages and the cited sources. This usually takes under a minute.",
+    "failure": {
+      "ungrounded": "We couldn't back every statement with your pages or the cited sources, so we didn't keep it.",
+      "invalid_output": "The result didn't have the expected shape, so we didn't keep it.",
+      "refusal": "The AI declined to write this one.",
+      "provider": "The AI service didn't answer. Try again in a few minutes."
+    },
+    "notCounted": "Failed attempts don't count against your monthly allowance.",
+    "sources": "Built from",
+    "sourceKind": {
+      "own": "Your site",
+      "cited": "Cited page",
+      "answer": "AI answer"
+    },
+    "brief": {
+      "audience": "For",
+      "intent": "Answers",
+      "messages": "Key messages",
+      "facts": "Facts to use",
+      "earn": "Sources to get into"
+    },
+    "copy": "Copy",
+    "copyScript": "Copy as script",
+    "edit": "Edit",
+    "reset": "Back to generated",
+    "regenerate": "Regenerate",
+    "tryAgain": "Try again",
+    "copied": "Copied.",
+    "saved": "Saved.",
+    "regenerateNote": "Regenerating writes a new version and counts against this month.",
+    "questionN": "Question {number}",
+    "question": "Question",
+    "answer": "Answer",
+    "editSchema": "JSON-LD",
+    "editBrief": "Brief (JSON)",
+    "save": "Save",
+    "cancel": "Cancel"
   }
 }

@@ -116,6 +116,8 @@ literal REQ-7 behaviour); the owner can still decide otherwise.
 - Recommendation detail: "Generate" section listing allowed types, `remainingThisMonth`, existing artifacts with status chips; Free/Starter see the plan note instead of buttons.
 - `/projects/[id]/artifacts/[artifactId]`: polls while `generating` (live region), renders brief as headed sections, FAQ as a list, schema as code; Edit (textarea per field or JSON editor), Copy (text or `<script type="application/ld+json">`), Regenerate, Sources (own and third-party links).
 - All strings in `packages/i18n` (EN, DE, FR, ES); axe clean in both themes.
+- Both appear only while the web's `ARTIFACTS_ENABLED=true` (same switch name as core), so production shows nothing until the owner turns artifacts on in both apps.
+- Sources are numbered (own site, then cited pages, then AI answers) and each claim shows its numbers; FAQ edits are per question, brief and schema edits are JSON (schema: the JSON-LD must parse before saving).
 
 ## Data model
 
