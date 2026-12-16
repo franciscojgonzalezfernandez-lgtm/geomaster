@@ -14,7 +14,34 @@
     "check": "Measure my odds",
     "haveAccount": "Already measuring?",
     "radarLabel": "Demo scan: answers arriving from ChatGPT, Gemini and Claude, {progress}",
-    "demo": "Demo data"
+    "demo": "Demo data",
+    "tickerLabel": "What we measure",
+    "tickerPause": "Pause the moving list",
+    "statement": "One question is not a data point. GEOMASTER asks every engine every week, in four languages, and shows the margin of error next to every number.",
+    "scoreTitle": "A score with its range",
+    "scoreLede": "Answers change from one run to the next, so a single number would be a guess. Four weekly scans become repeated samples, and every score carries its 95 % interval.",
+    "scoreLabel": "GEO Score",
+    "scoreRange": "95 % interval {low}–{high}",
+    "scoreEngines": "Answers that name you, by engine",
+    "scanTitle": "How a scan works",
+    "scan": {
+      "questions": {
+        "title": "Your customers' questions",
+        "body": "We write the questions people ask about your category, in each language you sell in."
+      },
+      "ask": {
+        "title": "Asked every week",
+        "body": "ChatGPT, Gemini and Claude answer them through their official APIs, with web search on."
+      },
+      "count": {
+        "title": "Counted, not guessed",
+        "body": "Who is named, in what position, with which sentiment, and which pages are cited."
+      },
+      "act": {
+        "title": "What to do next",
+        "body": "Actions with evidence, and the next scan shows whether they worked."
+      }
+    }
   },
   "Nav": {
     "projects": "Projects",

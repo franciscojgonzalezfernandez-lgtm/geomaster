@@ -159,3 +159,79 @@
     block-size: auto;
   }
 }
+
+/* Landing (specs/web-design T11). Everything below starts from the finished state; motion is added
+   only when the browser supports it and the visitor has not asked for reduced motion (REQ-15, REQ-16). */
+.ticker-track {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-row[aria-hidden] {
+    display: none;
+  }
+
+  .ticker-track {
+    flex-wrap: wrap;
+    justify-content: center;
+    mask-image: none;
+  }
+
+  .ticker label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-row {
+    animation: ticker 40s linear infinite;
+  }
+
+  .ticker:hover .ticker-row,
+  .ticker:focus-within .ticker-row,
+  .ticker:has(.ticker-pause:checked) .ticker-row {
+    animation-play-state: paused;
+  }
+
+  @supports (animation-timeline: view()) {
+    .statement [data-w] {
+      display: inline-block;
+      position: relative;
+      color: var(--gm-fg-3);
+    }
+
+    .statement [data-w]::after {
+      content: attr(data-w) / "";
+      position: absolute;
+      inset: 0;
+      color: var(--gm-fg);
+      animation: word-ink linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 55%;
+    }
+
+    .scan-band {
+      animation: band-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes word-ink {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes band-in {
+  from {
+    transform: scale(0.94);
+  }
+}

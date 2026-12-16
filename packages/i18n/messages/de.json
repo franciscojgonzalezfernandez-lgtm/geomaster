@@ -14,7 +14,34 @@
     "check": "Meine Chancen messen",
     "haveAccount": "Schon dabei?",
     "radarLabel": "Demo-Scan: Antworten von ChatGPT, Gemini und Claude treffen ein, {progress}",
-    "demo": "Demodaten"
+    "demo": "Demodaten",
+    "tickerLabel": "Was wir messen",
+    "tickerPause": "Laufende Liste anhalten",
+    "statement": "Eine Frage ist kein Datenpunkt. GEOMASTER fragt jede KI jede Woche, in vier Sprachen, und zeigt neben jeder Zahl ihre Fehlermarge.",
+    "scoreTitle": "Ein Score mit Spannweite",
+    "scoreLede": "Antworten ändern sich von Lauf zu Lauf, eine einzelne Zahl wäre geraten. Vier wöchentliche Scans werden zu wiederholten Stichproben, und jeder Score trägt sein 95-%-Intervall.",
+    "scoreLabel": "GEO Score",
+    "scoreRange": "95-%-Intervall {low}–{high}",
+    "scoreEngines": "Antworten, die Sie nennen, nach KI",
+    "scanTitle": "So läuft ein Scan",
+    "scan": {
+      "questions": {
+        "title": "Die Fragen Ihrer Kunden",
+        "body": "Wir formulieren die Fragen, die Menschen zu Ihrer Branche stellen, in jeder Sprache, in der Sie verkaufen."
+      },
+      "ask": {
+        "title": "Jede Woche gestellt",
+        "body": "ChatGPT, Gemini und Claude beantworten sie über ihre offiziellen APIs, mit Websuche."
+      },
+      "count": {
+        "title": "Gezählt, nicht geschätzt",
+        "body": "Wer genannt wird, an welcher Stelle, mit welcher Tonalität und welche Seiten zitiert werden."
+      },
+      "act": {
+        "title": "Was als Nächstes zu tun ist",
+        "body": "Massnahmen mit Belegen, und der nächste Scan zeigt, ob sie gewirkt haben."
+      }
+    }
   },
   "Nav": {
     "projects": "Projekte",

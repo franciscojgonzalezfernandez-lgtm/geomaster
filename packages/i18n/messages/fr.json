@@ -14,7 +14,34 @@
     "check": "Mesurer mes chances",
     "haveAccount": "Déjà inscrit ?",
     "radarLabel": "Scan de démonstration : réponses de ChatGPT, Gemini et Claude en cours, {progress}",
-    "demo": "Données de démonstration"
+    "demo": "Données de démonstration",
+    "tickerLabel": "Ce que nous mesurons",
+    "tickerPause": "Mettre en pause la liste défilante",
+    "statement": "Une question n’est pas une donnée. GEOMASTER interroge chaque IA chaque semaine, en quatre langues, et affiche la marge d’erreur à côté de chaque chiffre.",
+    "scoreTitle": "Un score avec sa fourchette",
+    "scoreLede": "Les réponses changent d’une exécution à l’autre : un chiffre isolé serait une supposition. Quatre scans hebdomadaires deviennent des échantillons répétés, et chaque score porte son intervalle à 95 %.",
+    "scoreLabel": "GEO Score",
+    "scoreRange": "Intervalle à 95 % : {low}–{high}",
+    "scoreEngines": "Réponses qui vous citent, par IA",
+    "scanTitle": "Comment se déroule un scan",
+    "scan": {
+      "questions": {
+        "title": "Les questions de vos clients",
+        "body": "Nous rédigeons les questions que les gens posent sur votre secteur, dans chaque langue où vous vendez."
+      },
+      "ask": {
+        "title": "Posées chaque semaine",
+        "body": "ChatGPT, Gemini et Claude y répondent via leurs API officielles, recherche web activée."
+      },
+      "count": {
+        "title": "Compté, pas deviné",
+        "body": "Qui est cité, à quelle position, avec quel ton, et quelles pages sont citées."
+      },
+      "act": {
+        "title": "Que faire ensuite",
+        "body": "Des actions appuyées sur des preuves, et le scan suivant montre si elles ont fonctionné."
+      }
+    }
   },
   "Nav": {
     "projects": "Projets",

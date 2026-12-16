@@ -14,7 +14,34 @@
     "check": "Medir mis probabilidades",
     "haveAccount": "¿Ya mides tu marca?",
     "radarLabel": "Escaneo de demostración: llegan respuestas de ChatGPT, Gemini y Claude, {progress}",
-    "demo": "Datos de demostración"
+    "demo": "Datos de demostración",
+    "tickerLabel": "Lo que medimos",
+    "tickerPause": "Pausar la lista en movimiento",
+    "statement": "Una pregunta no es un dato. GEOMASTER pregunta a cada IA cada semana, en cuatro idiomas, y muestra el margen de error junto a cada número.",
+    "scoreTitle": "Una puntuación con su rango",
+    "scoreLede": "Las respuestas cambian de una ejecución a otra, así que un número suelto sería una suposición. Cuatro escaneos semanales se convierten en muestras repetidas y cada puntuación lleva su intervalo del 95 %.",
+    "scoreLabel": "GEO Score",
+    "scoreRange": "Intervalo del 95 %: {low}–{high}",
+    "scoreEngines": "Respuestas que te nombran, por IA",
+    "scanTitle": "Cómo funciona un escaneo",
+    "scan": {
+      "questions": {
+        "title": "Las preguntas de tus clientes",
+        "body": "Redactamos las preguntas que la gente hace sobre tu sector, en cada idioma en el que vendes."
+      },
+      "ask": {
+        "title": "Preguntadas cada semana",
+        "body": "ChatGPT, Gemini y Claude las responden a través de sus API oficiales, con búsqueda web activada."
+      },
+      "count": {
+        "title": "Contado, no adivinado",
+        "body": "Quién aparece, en qué posición, con qué tono y qué páginas se citan."
+      },
+      "act": {
+        "title": "Qué hacer después",
+        "body": "Acciones con evidencia, y el siguiente escaneo muestra si funcionaron."
+      }
+    }
   },
   "Nav": {
     "projects": "Proyectos",
