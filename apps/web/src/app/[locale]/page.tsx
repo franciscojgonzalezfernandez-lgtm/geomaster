@@ -4,12 +4,14 @@ import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 
 import { HeroRadar } from "@/components/hero-radar";
+import { LiveAnswer } from "@/components/landing/live-answer";
 import { ScanBand } from "@/components/landing/scan-band";
 import { ScoreDemo, type ScoreDemoData } from "@/components/landing/score-demo";
 import { Statement } from "@/components/landing/statement";
 import { Ticker } from "@/components/landing/ticker";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Disclosure } from "@/components/ui/disclosure";
 import { ui } from "@/components/ui/styles";
 import { localeAlternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
@@ -28,8 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** JSON-LD Organization + WebSite + SoftwareApplication with the self-serve prices from plans.json (NFR-09, FR-BIL-03). */
-function homeJsonLd(locale: string, description: string): string {
+/** JSON-LD Organization + WebSite + SoftwareApplication + FAQPage with the self-serve prices from plans.json (NFR-09, FR-BIL-03). */
+function homeJsonLd(locale: string, description: string, faq: { q: string; a: string }[]): string {
   const base = siteUrl();
   const org = organization(base);
   const offers = plans
@@ -48,6 +50,11 @@ function homeJsonLd(locale: string, description: string): string {
       inLanguage: routing.locales,
       publisher: { "@id": org["@id"] },
       offers,
+    },
+    {
+      "@type": "FAQPage",
+      inLanguage: locale,
+      mainEntity: faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
     },
   ]);
 }
@@ -73,6 +80,11 @@ const SCORE_DEMO: ScoreDemoData = {
 
 const SCAN_STEPS = ["questions", "ask", "count", "act"] as const;
 
+/** Domains the demo answer cites; labelled as demo data on the page. */
+const DEMO_CITED = ["rideflumserberg.ch", "flumserberg.ch", "tripadvisor.ch"];
+
+const FAQ = [1, 2, 3, 4] as const;
+
 /** Engines, measurement languages and markets for the ticker, named in the visitor's language. */
 function tickerItems(locale: string): string[] {
   const languages = new Intl.DisplayNames([locale], { type: "language" });
@@ -92,13 +104,14 @@ export default async function Home() {
   const failed = DEMO.reduce((n, e) => n + e.failed, 0);
   const total = DEMO.reduce((n, e) => n + e.total, 0);
   const progress = tProject("scanProgress", { done, total, failed });
+  const faq = FAQ.map((i) => ({ q: t(`faq.q${i}`), a: t(`faq.a${i}`) }));
 
   return (
     <>
       <SiteHeader />
 
       <main id="main" className={`flex-1 ${ui.paper}`}>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: homeJsonLd(locale, tMeta("description")) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: homeJsonLd(locale, tMeta("description"), faq) }} />
         <section aria-labelledby="hero-title" className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-20">
           <div className="flex flex-col gap-6">
             <p className={`${ui.chip} self-start`}>{t("beta", { count: selfServe.length })}</p>
@@ -151,6 +164,20 @@ export default async function Home() {
           </figure>
         </section>
 
+        <LiveAnswer
+          engine={DEMO[0]?.label ?? "ChatGPT"}
+          cited={DEMO_CITED}
+          labels={{
+            title: t("answerTitle"),
+            lede: t("answerLede"),
+            question: t("answerQuestion"),
+            answer: t("answerText"),
+            cited: t("answerCited"),
+            demo: t("demo"),
+            replay: t("answerReplay"),
+            brand: t("answerBrand"),
+          }}
+        />
         <Ticker label={t("tickerLabel")} pause={t("tickerPause")} items={tickerItems(locale)} />
         <Statement id="statement" text={t("statement")} />
         <ScoreDemo
@@ -170,6 +197,19 @@ export default async function Home() {
           title={t("scanTitle")}
           steps={SCAN_STEPS.map((step) => ({ title: t(`scan.${step}.title`), body: t(`scan.${step}.body`) }))}
         />
+
+        <section aria-labelledby="faq-title" className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
+          <h2 id="faq-title" className={`${ui.h2} mb-4`}>
+            {t("faqTitle")}
+          </h2>
+          <div className="border-t border-line-2">
+            {faq.map((item) => (
+              <Disclosure key={item.q} summary={item.q}>
+                {item.a}
+              </Disclosure>
+            ))}
+          </div>
+        </section>
       </main>
       <SiteFooter />
     </>
