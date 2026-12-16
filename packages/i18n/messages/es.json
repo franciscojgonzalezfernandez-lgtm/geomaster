@@ -983,5 +983,81 @@
     "languages": "{count, plural, one {# idioma} other {# idiomas}}",
     "once": "una vez",
     "freeScan": "Gratis"
+  },
+  "Artifacts": {
+    "title": "Contenido listo para usar",
+    "remaining": "Te quedan {remaining} de {perMonth} este mes",
+    "planNote": "Los briefs, las FAQ y el schema vienen con el plan Pro.",
+    "planLink": "Ver planes",
+    "generate": {
+      "brief": "Brief de contenido",
+      "faq": "Bloque de FAQ",
+      "schema": "Schema"
+    },
+    "generateNote": "Se escribe a partir de tus páginas y de las que citan los asistentes de IA. Tarda alrededor de un minuto.",
+    "noneLeft": "Has agotado el cupo de este mes.",
+    "starting": "Empezando…",
+    "problem": {
+      "limit": "Has agotado el cupo de este mes.",
+      "generating": "Este contenido ya se está escribiendo.",
+      "notAllowed": "Esta recomendación no ofrece ese tipo.",
+      "paused": "La escritura está en pausa. Vuelve a intentarlo más tarde.",
+      "notReady": "Solo se puede editar contenido terminado.",
+      "invalidJson": "No es un JSON válido. Revisa llaves y comillas.",
+      "generic": "Algo ha fallado. Vuelve a intentarlo."
+    },
+    "type": {
+      "brief": "Brief de contenido",
+      "faq": "Bloque de FAQ",
+      "schema": "Schema (JSON-LD)"
+    },
+    "version": "v{version}",
+    "open": "Abrir",
+    "status": {
+      "ready": "Listo",
+      "failed": "Falló",
+      "generating": "Escribiendo…"
+    },
+    "edited": "Editado",
+    "back": "Volver a la recomendación",
+    "notFound": "Este contenido no existe.",
+    "loadError": "No se ha podido cargar este contenido. Vuelve a intentarlo en un momento.",
+    "writing": "Escribiendo a partir de tus páginas y de las fuentes citadas. Suele tardar menos de un minuto.",
+    "failure": {
+      "ungrounded": "No hemos podido respaldar cada afirmación con tus páginas o las fuentes citadas, así que no lo hemos guardado.",
+      "invalid_output": "El resultado no tenía la forma esperada, así que no lo hemos guardado.",
+      "refusal": "La IA no ha querido escribir este contenido.",
+      "provider": "El servicio de IA no ha respondido. Vuelve a intentarlo en unos minutos."
+    },
+    "notCounted": "Los intentos fallidos no cuentan para tu cupo mensual.",
+    "sources": "Hecho a partir de",
+    "sourceKind": {
+      "own": "Tu web",
+      "cited": "Página citada",
+      "answer": "Respuesta de IA"
+    },
+    "brief": {
+      "audience": "Para",
+      "intent": "Responde a",
+      "messages": "Mensajes clave",
+      "facts": "Datos a usar",
+      "earn": "Fuentes en las que aparecer"
+    },
+    "copy": "Copiar",
+    "copyScript": "Copiar como script",
+    "edit": "Editar",
+    "reset": "Volver a la versión generada",
+    "regenerate": "Regenerar",
+    "tryAgain": "Reintentar",
+    "copied": "Copiado.",
+    "saved": "Guardado.",
+    "regenerateNote": "Regenerar crea una versión nueva y cuenta para el cupo de este mes.",
+    "questionN": "Pregunta {number}",
+    "question": "Pregunta",
+    "answer": "Respuesta",
+    "editSchema": "JSON-LD",
+    "editBrief": "Brief (JSON)",
+    "save": "Guardar",
+    "cancel": "Cancelar"
   }
 }

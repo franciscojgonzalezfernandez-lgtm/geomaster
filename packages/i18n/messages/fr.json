@@ -983,5 +983,81 @@
     "languages": "{count, plural, one {# langue} other {# langues}}",
     "once": "une fois",
     "freeScan": "Gratuit"
+  },
+  "Artifacts": {
+    "title": "Contenus prêts à l’emploi",
+    "remaining": "{remaining} sur {perMonth} restants ce mois-ci",
+    "planNote": "Les briefs, FAQ et schémas sont inclus dans le plan Pro.",
+    "planLink": "Voir les plans",
+    "generate": {
+      "brief": "Brief de contenu",
+      "faq": "Bloc FAQ",
+      "schema": "Schéma"
+    },
+    "generateNote": "Rédigé à partir de vos pages et des pages citées par les assistants IA. Environ une minute.",
+    "noneLeft": "Vous avez utilisé le quota de ce mois.",
+    "starting": "Démarrage…",
+    "problem": {
+      "limit": "Le quota de ce mois est épuisé.",
+      "generating": "Ce contenu est déjà en cours de rédaction.",
+      "notAllowed": "Cette recommandation ne propose pas ce type.",
+      "paused": "La rédaction est en pause. Réessayez plus tard.",
+      "notReady": "Seul un contenu terminé peut être modifié.",
+      "invalidJson": "Ce n’est pas du JSON valide. Vérifiez les accolades et les guillemets.",
+      "generic": "Une erreur s’est produite. Réessayez."
+    },
+    "type": {
+      "brief": "Brief de contenu",
+      "faq": "Bloc FAQ",
+      "schema": "Schéma (JSON-LD)"
+    },
+    "version": "v{version}",
+    "open": "Ouvrir",
+    "status": {
+      "ready": "Prêt",
+      "failed": "Échec",
+      "generating": "Rédaction…"
+    },
+    "edited": "Modifié",
+    "back": "Retour à la recommandation",
+    "notFound": "Ce contenu n’existe pas.",
+    "loadError": "Ce contenu n’a pas pu être chargé. Réessayez dans un instant.",
+    "writing": "Rédaction à partir de vos pages et des sources citées. Cela prend en général moins d’une minute.",
+    "failure": {
+      "ungrounded": "Nous n’avons pas pu appuyer chaque affirmation sur vos pages ou les sources citées, le résultat n’a donc pas été conservé.",
+      "invalid_output": "Le résultat n’avait pas la forme attendue, il n’a donc pas été conservé.",
+      "refusal": "L’IA a refusé de rédiger ce contenu.",
+      "provider": "Le service d’IA n’a pas répondu. Réessayez dans quelques minutes."
+    },
+    "notCounted": "Les tentatives échouées ne comptent pas dans votre quota mensuel.",
+    "sources": "Sources utilisées",
+    "sourceKind": {
+      "own": "Votre site",
+      "cited": "Page citée",
+      "answer": "Réponse IA"
+    },
+    "brief": {
+      "audience": "Pour",
+      "intent": "Répond à",
+      "messages": "Messages clés",
+      "facts": "Faits à utiliser",
+      "earn": "Sources où figurer"
+    },
+    "copy": "Copier",
+    "copyScript": "Copier en script",
+    "edit": "Modifier",
+    "reset": "Revenir à la version générée",
+    "regenerate": "Régénérer",
+    "tryAgain": "Réessayer",
+    "copied": "Copié.",
+    "saved": "Enregistré.",
+    "regenerateNote": "Régénérer crée une nouvelle version et compte dans le quota du mois.",
+    "questionN": "Question {number}",
+    "question": "Question",
+    "answer": "Réponse",
+    "editSchema": "JSON-LD",
+    "editBrief": "Brief (JSON)",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
   }
 }

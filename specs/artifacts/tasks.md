@@ -9,5 +9,5 @@
 - [x] T5 — `HybridRetriever` (vector + FTS, RRF, ≥ 2 own chunks, account/project/locale filter); integration tests. (REQ-7, REQ-20)
 - [x] T6 — `ArtifactGenerator` + `GroundingCheck` + per-type schemas (brief, FAQ, schema) and recommendation-type mapping; scripted-adapter tests. (REQ-9..REQ-13)
 - [x] T7 — `ArtifactService` + `ArtifactWorker` + API (create, list, get, patch, regenerate), monthly limit, one-generating rule, budget guard; contract regenerated. (REQ-14, REQ-15, REQ-17..REQ-20)
-- [ ] T8 — Web: Generate section on the recommendation detail and the artifact page (poll, view, edit, copy, regenerate, sources); i18n EN/DE/FR/ES. (REQ-15, REQ-16, REQ-21, REQ-22)
+- [x] T8 — Web: Generate section on the recommendation detail and the artifact page (poll, view, edit, copy, regenerate, sources); i18n EN/DE/FR/ES. (REQ-15, REQ-16, REQ-21, REQ-22)
 - [ ] T9 — 🔑 E2E with a scripted provider + axe; live run on rideflumserberg.ch (index, 3 artifacts per type in DE and EN), rubric scored and cost per artifact recorded here. (REQ-8, REQ-18, REQ-22)

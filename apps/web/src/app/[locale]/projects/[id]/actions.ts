@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 
 import { redirect } from "@/i18n/navigation";
 import { isAppLocale, routing } from "@/i18n/routing";
+import { artifactProblem, isArtifactType, parseEdit, type ArtifactProblem } from "@/lib/artifacts";
 import { brandProblem, splitAliases, suggestionRows, type BrandFormState, type CompetitorRow, type CompetitorSuggestions } from "@/lib/brands";
 import { profileProblem, profileValues, type ProfileFormState } from "@/lib/business-profile";
 import { coreFor } from "@/lib/core";
@@ -266,4 +267,69 @@ export async function deleteAlias(locale: string, projectId: string, brandId: st
     params: { path: { projectId, brandId, aliasId } },
   });
   refresh();
+}
+
+export type ArtifactActionState = { error?: ArtifactProblem; saved?: boolean };
+
+function problemBody(error: unknown): { reason?: string; limit?: string } {
+  return error && typeof error === "object" ? (error as { reason?: string; limit?: string }) : {};
+}
+
+/** Ask core for an artifact (artifacts REQ-9, REQ-17..REQ-19), then open its page to watch it being written. */
+export async function createArtifact(
+  locale: string,
+  projectId: string,
+  recommendationId: string,
+  _prev: ArtifactActionState,
+  form: FormData,
+): Promise<ArtifactActionState> {
+  const type = String(form.get("type") ?? "");
+  if (!isArtifactType(type)) return { error: "generic" };
+  const core = await coreOrSignIn(locale);
+  const { data, error, response } = await core.POST("/v1/projects/{projectId}/recommendations/{recommendationId}/artifacts", {
+    params: { path: { projectId, recommendationId } },
+    body: { type },
+  });
+  if (!data?.id) return { error: artifactProblem(response.status, problemBody(error)) };
+  redirect({ href: `/projects/${projectId}/artifacts/${data.id}`, locale: isAppLocale(locale) ? locale : routing.defaultLocale });
+  return {};
+}
+
+/** Write a new version of an artifact (REQ-15); counts against the month like a new one. */
+export async function regenerateArtifact(locale: string, projectId: string, artifactId: string): Promise<ArtifactActionState> {
+  const core = await coreOrSignIn(locale);
+  const { data, error, response } = await core.POST("/v1/projects/{projectId}/artifacts/{artifactId}/regenerate", {
+    params: { path: { projectId, artifactId } },
+  });
+  if (!data?.id) return { error: artifactProblem(response.status, problemBody(error)) };
+  redirect({ href: `/projects/${projectId}/artifacts/${data.id}`, locale: isAppLocale(locale) ? locale : routing.defaultLocale });
+  return {};
+}
+
+/** Save the user's edit, or clear it when `content` is empty (REQ-15); the generated version is kept. */
+export async function editArtifact(
+  locale: string,
+  projectId: string,
+  artifactId: string,
+  _prev: ArtifactActionState,
+  form: FormData,
+): Promise<ArtifactActionState> {
+  const raw = String(form.get("content") ?? "");
+  const edited = raw === "" ? null : parseEdit(raw);
+  if (raw !== "" && edited === null) return { error: "invalidJson" };
+  if (edited && "jsonld" in edited) {
+    try {
+      JSON.parse(String(edited.jsonld));
+    } catch {
+      return { error: "invalidJson" };
+    }
+  }
+  const core = await coreOrSignIn(locale);
+  const { data, error, response } = await core.PATCH("/v1/projects/{projectId}/artifacts/{artifactId}", {
+    params: { path: { projectId, artifactId } },
+    body: { editedContent: edited ?? undefined },
+  });
+  if (!data) return { error: artifactProblem(response.status, problemBody(error)) };
+  refresh();
+  return { saved: true };
 }

@@ -983,5 +983,81 @@
     "languages": "{count, plural, one {# Sprache} other {# Sprachen}}",
     "once": "einmal",
     "freeScan": "Gratis"
+  },
+  "Artifacts": {
+    "title": "Fertige Inhalte",
+    "remaining": "{remaining} von {perMonth} in diesem Monat übrig",
+    "planNote": "Briefings, FAQs und Schema gibt es im Pro-Plan.",
+    "planLink": "Pläne ansehen",
+    "generate": {
+      "brief": "Content-Briefing",
+      "faq": "FAQ-Block",
+      "schema": "Schema"
+    },
+    "generateNote": "Aus Ihren Seiten und den von KI-Assistenten zitierten Seiten geschrieben. Dauert etwa eine Minute.",
+    "noneLeft": "Das Kontingent für diesen Monat ist aufgebraucht.",
+    "starting": "Wird gestartet…",
+    "problem": {
+      "limit": "Das Kontingent für diesen Monat ist aufgebraucht.",
+      "generating": "Dieser Inhalt wird bereits geschrieben.",
+      "notAllowed": "Diese Empfehlung bietet diesen Typ nicht an.",
+      "paused": "Das Schreiben ist gerade pausiert. Versuchen Sie es später erneut.",
+      "notReady": "Nur fertige Inhalte können bearbeitet werden.",
+      "invalidJson": "Das ist kein gültiges JSON. Prüfen Sie Klammern und Anführungszeichen.",
+      "generic": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
+    },
+    "type": {
+      "brief": "Content-Briefing",
+      "faq": "FAQ-Block",
+      "schema": "Schema (JSON-LD)"
+    },
+    "version": "v{version}",
+    "open": "Öffnen",
+    "status": {
+      "ready": "Fertig",
+      "failed": "Fehlgeschlagen",
+      "generating": "Wird geschrieben…"
+    },
+    "edited": "Bearbeitet",
+    "back": "Zurück zur Empfehlung",
+    "notFound": "Diesen Inhalt gibt es nicht.",
+    "loadError": "Dieser Inhalt konnte nicht geladen werden. Versuchen Sie es gleich noch einmal.",
+    "writing": "Wird aus Ihren Seiten und den zitierten Quellen geschrieben. Das dauert meist weniger als eine Minute.",
+    "failure": {
+      "ungrounded": "Nicht jede Aussage ließ sich mit Ihren Seiten oder den zitierten Quellen belegen, daher wurde das Ergebnis verworfen.",
+      "invalid_output": "Das Ergebnis hatte nicht die erwartete Form, daher wurde es verworfen.",
+      "refusal": "Die KI hat es abgelehnt, diesen Inhalt zu schreiben.",
+      "provider": "Der KI-Dienst hat nicht geantwortet. Versuchen Sie es in ein paar Minuten erneut."
+    },
+    "notCounted": "Fehlgeschlagene Versuche zählen nicht zu Ihrem Monatskontingent.",
+    "sources": "Grundlage",
+    "sourceKind": {
+      "own": "Ihre Website",
+      "cited": "Zitierte Seite",
+      "answer": "KI-Antwort"
+    },
+    "brief": {
+      "audience": "Für",
+      "intent": "Beantwortet",
+      "messages": "Kernbotschaften",
+      "facts": "Zu nutzende Fakten",
+      "earn": "Quellen, in die Sie kommen sollten"
+    },
+    "copy": "Kopieren",
+    "copyScript": "Als Script kopieren",
+    "edit": "Bearbeiten",
+    "reset": "Zurück zur Fassung der KI",
+    "regenerate": "Neu schreiben",
+    "tryAgain": "Erneut versuchen",
+    "copied": "Kopiert.",
+    "saved": "Gespeichert.",
+    "regenerateNote": "Neu schreiben erstellt eine neue Version und zählt zu diesem Monat.",
+    "questionN": "Frage {number}",
+    "question": "Frage",
+    "answer": "Antwort",
+    "editSchema": "JSON-LD",
+    "editBrief": "Briefing (JSON)",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
   }
 }
