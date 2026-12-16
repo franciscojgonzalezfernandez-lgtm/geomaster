@@ -16,8 +16,11 @@ Ordered so the slice is demonstrable end-to-end as early as possible.
       with domain normalisation, idempotent create, plan-limit checks. (REQ-2, REQ-3, REQ-8..REQ-13, REQ-15)
 - [x] T6 — springdoc OpenAPI → `packages/api-contract/openapi.yaml`; `openapi-typescript` types;
       CI drift check. (ADR-0016)
-- [ ] T7 — Core tests (JUnit + Testcontainers): provisioning, returning-user reuse, tenant
+- [x] T7 — Core tests (JUnit + Testcontainers): provisioning, returning-user reuse, tenant
       isolation 404, idempotent create, plan-limit 422, invalid-token 401. (REQ-2..REQ-13)
+      Covered by `AccountsApiTest` (provisioning and reuse, 404 across accounts, idempotent create,
+      422 on `domains`/`languages` limits read from `plans.json`) and `ServiceTokenFilterTest`
+      (missing or invalid token 401, handler never runs).
 - [x] T8 — Web: Better Auth (magic-link plugin via Resend + Google social + organization plugin),
       Postgres session via the Kysely adapter over `app_user`/`auth_*`; first-sign-in calls
       `POST /v1/users/me`. (REQ-1, REQ-2, REQ-3; ADR-0017, ADR-0014)
