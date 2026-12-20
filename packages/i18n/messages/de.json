@@ -641,7 +641,44 @@
       }
     },
     "opportunities": "Chancen",
-    "shownOf": "{shown} von {total} angezeigt"
+    "shownOf": "{shown} von {total} angezeigt",
+    "technicalChecks": {
+      "ai_bots": {
+        "title": "Lassen Sie KI-Crawler Ihre Website lesen",
+        "why": "Ihre robots.txt sperrt einige KI-Crawler. Ein Assistent, der Ihre Seiten nicht lesen kann, wiederholt nur, was andere über Sie sagen.",
+        "start": "Öffnen Sie die technische Prüfung, um die gesperrten Crawler zu sehen, und entfernen Sie deren Disallow-Regeln aus robots.txt."
+      },
+      "llms_txt": {
+        "title": "Legen Sie eine llms.txt-Datei an",
+        "why": "llms.txt ist eine kurze Textdatei, die KI-Assistenten sagt, was Ihr Unternehmen anbietet und welche Seiten wichtig sind.",
+        "start": "Veröffentlichen Sie /llms.txt mit Ihrem Namen, einer kurzen Zusammenfassung und Links zu Ihren wichtigsten Seiten."
+      },
+      "structured_data": {
+        "title": "Beschreiben Sie Ihr Unternehmen mit strukturierten Daten",
+        "why": "Strukturierte Daten (JSON-LD) nennen Namen, Standort und Angebot in einer Form, die Maschinen ohne Raten lesen.",
+        "start": "Fügen Sie Ihrer Startseite einen JSON-LD-Block LocalBusiness oder Organization hinzu; das Schema-Artefakt kann ihn für Sie schreiben."
+      },
+      "sitemap": {
+        "title": "Veröffentlichen Sie eine Sitemap",
+        "why": "Eine Sitemap listet Ihre Seiten auf, damit Crawler, auch die von KI, alle finden.",
+        "start": "Stellen Sie /sitemap.xml bereit (die meisten CMS erzeugen sie) und ergänzen Sie robots.txt um eine Sitemap-Zeile."
+      },
+      "content_without_js": {
+        "title": "Machen Sie Ihre Inhalte ohne JavaScript lesbar",
+        "why": "Viele KI-Crawler führen kein JavaScript aus. Erscheint Ihr Text erst nach Skripten, sehen sie eine leere Seite.",
+        "start": "Liefern Sie Ihren Haupttext im HTML des Servers aus (serverseitiges Rendering oder statische Seite)."
+      },
+      "hreflang": {
+        "title": "Verknüpfen Sie Ihre Sprachversionen",
+        "why": "hreflang-Links zeigen Crawlern, welche Seite die Version für welche Sprache ist, damit in jeder Sprache die richtige erscheint.",
+        "start": "Fügen Sie im Head jeder Seite für jede Sprachversion ein link rel=\"alternate\" hreflang hinzu."
+      }
+    },
+    "verificationByAudit": {
+      "waiting": "Wartet auf die nächste technische Prüfung Ihrer Website.",
+      "verified": "Bestätigt: Die nächste technische Prüfung war erfolgreich.",
+      "no_impact": "Die nächste technische Prüfung hat das Problem noch gefunden."
+    }
   },
   "Footer": {
     "tagline": "Sichtbarkeit in KI-Antworten für Marken in der Schweiz und im DACH-Raum, in vier Sprachen.",
@@ -1104,5 +1141,66 @@
     "editBrief": "Briefing (JSON)",
     "save": "Speichern",
     "cancel": "Abbrechen"
+  },
+  "Audit": {
+    "title": "Technische Prüfung",
+    "intro": "Können KI-Assistenten Ihre Website lesen? Wir prüfen Ihre Startseite jede Woche.",
+    "score": "{score} / 100",
+    "scoreLabel": "Technischer Wert (Achse T)",
+    "none": "Ihre Website wurde noch nicht geprüft. Die erste Prüfung läuft wenige Minuten nach dem Anlegen des Projekts.",
+    "inProgress": "Ihre Website wird geprüft…",
+    "failed": "Die letzte Prüfung konnte Ihre Startseite nicht öffnen. Das vorherige Ergebnis bleibt.",
+    "auditedAt": "Geprüft am {date}",
+    "rerun": "Erneut prüfen",
+    "running": "Prüfung läuft…",
+    "refusals": {
+      "already_active": "Eine Prüfung läuft bereits.",
+      "too_soon": "Ihre Website wurde vor wenigen Minuten geprüft. Versuchen Sie es später erneut.",
+      "generic": "Die Prüfung konnte nicht gestartet werden. Versuchen Sie es gleich noch einmal."
+    },
+    "outcome": {
+      "pass": "Bestanden",
+      "partial": "Teilweise",
+      "fail": "Nicht bestanden",
+      "not_applicable": "Nicht zutreffend"
+    },
+    "checks": {
+      "ai_bots": "KI-Crawler zugelassen",
+      "llms_txt": "llms.txt-Datei",
+      "structured_data": "Strukturierte Daten",
+      "sitemap": "Sitemap",
+      "content_without_js": "Inhalt ohne JavaScript",
+      "hreflang": "Sprachversionen (hreflang)"
+    },
+    "details": {
+      "ai_bots": {
+        "ok": "robots.txt lässt alle KI-Crawler Ihre Startseite lesen.",
+        "blocked": "In robots.txt gesperrt: {bots}."
+      },
+      "llms_txt": {
+        "ok": "Unter /llms.txt gefunden.",
+        "missing": "Es gibt keine Datei /llms.txt.",
+        "html": "/llms.txt liefert eine Webseite statt einer Textdatei.",
+        "empty": "/llms.txt ist leer."
+      },
+      "structured_data": {
+        "ok": "Gefunden: {types}.",
+        "partial": "JSON-LD gefunden ({types}), aber keines beschreibt Ihr Unternehmen oder Ihre Website (Organization, LocalBusiness, WebSite).",
+        "missing": "Kein JSON-LD auf der Startseite.",
+        "invalid": "Die Startseite enthält JSON-LD, aber es ist kein gültiges JSON."
+      },
+      "sitemap": {
+        "ok": "In robots.txt eingetragen oder unter /sitemap.xml erreichbar.",
+        "missing": "Keine Sitemap in robots.txt oder unter /sitemap.xml."
+      },
+      "content_without_js": {
+        "words": "{words} Wörter sind ohne JavaScript sichtbar (mindestens {min} nötig)."
+      },
+      "hreflang": {
+        "ok": "Die Startseite verlinkt alle gemessenen Sprachen.",
+        "single": "Es wird nur eine Sprache gemessen.",
+        "missing": "Kein hreflang-Link für: {languages}."
+      }
+    }
   }
 }

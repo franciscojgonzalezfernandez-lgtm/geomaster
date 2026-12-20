@@ -641,7 +641,44 @@
       }
     },
     "opportunities": "Oportunidades",
-    "shownOf": "Se muestran {shown} de {total}"
+    "shownOf": "Se muestran {shown} de {total}",
+    "technicalChecks": {
+      "ai_bots": {
+        "title": "Deja que los rastreadores de IA lean tu web",
+        "why": "Tu robots.txt bloquea algunos rastreadores de IA. Un asistente que no puede leer tus páginas solo repite lo que otros dicen de ti.",
+        "start": "Abre la revisión técnica para ver qué rastreadores están bloqueados y quita sus reglas Disallow de robots.txt."
+      },
+      "llms_txt": {
+        "title": "Añade un archivo llms.txt",
+        "why": "llms.txt es un archivo de texto corto que explica a los asistentes de IA qué ofrece tu negocio y qué páginas importan.",
+        "start": "Publica /llms.txt con tu nombre, un resumen de un párrafo y enlaces a tus páginas clave."
+      },
+      "structured_data": {
+        "title": "Describe tu negocio con datos estructurados",
+        "why": "Los datos estructurados (JSON-LD) indican tu nombre, ubicación y oferta de forma que las máquinas los leen sin adivinar.",
+        "start": "Añade un bloque JSON-LD LocalBusiness u Organization a tu página de inicio; el artefacto de schema puede escribirlo por ti."
+      },
+      "sitemap": {
+        "title": "Publica un mapa del sitio",
+        "why": "Un sitemap enumera tus páginas para que los rastreadores, también los de IA, las encuentren todas.",
+        "start": "Sirve /sitemap.xml (casi todos los CMS lo generan) y añade una línea Sitemap a robots.txt."
+      },
+      "content_without_js": {
+        "title": "Haz tu contenido legible sin JavaScript",
+        "why": "Muchos rastreadores de IA no ejecutan JavaScript. Si tu texto solo aparece tras los scripts, ven una página vacía.",
+        "start": "Envía tu texto principal en el HTML del servidor (renderizado en servidor o página estática)."
+      },
+      "hreflang": {
+        "title": "Enlaza tus versiones de idioma",
+        "why": "Los enlaces hreflang indican a los rastreadores qué página corresponde a cada idioma, para mostrar la correcta en cada uno.",
+        "start": "Añade en el head de cada página una etiqueta link rel=\"alternate\" hreflang por cada versión de idioma."
+      }
+    },
+    "verificationByAudit": {
+      "waiting": "Esperando la próxima revisión técnica de tu web.",
+      "verified": "Verificado: la siguiente revisión técnica se superó.",
+      "no_impact": "La siguiente revisión técnica aún encontró el problema."
+    }
   },
   "Footer": {
     "tagline": "Visibilidad en las respuestas de IA para marcas de Suiza y la región DACH, en cuatro idiomas.",
@@ -1104,5 +1141,66 @@
     "editBrief": "Brief (JSON)",
     "save": "Guardar",
     "cancel": "Cancelar"
+  },
+  "Audit": {
+    "title": "Revisión técnica",
+    "intro": "¿Pueden los asistentes de IA leer tu web? Revisamos tu página de inicio cada semana.",
+    "score": "{score} / 100",
+    "scoreLabel": "Puntuación técnica (eje T)",
+    "none": "Tu web aún no se ha revisado. La primera revisión se hace unos minutos después de crear el proyecto.",
+    "inProgress": "Revisando tu web…",
+    "failed": "La última revisión no pudo abrir tu página de inicio. Se mantiene el resultado anterior.",
+    "auditedAt": "Revisado el {date}",
+    "rerun": "Revisar de nuevo",
+    "running": "Revisando…",
+    "refusals": {
+      "already_active": "Ya hay una revisión en curso.",
+      "too_soon": "Tu web se revisó hace unos minutos. Inténtalo más tarde.",
+      "generic": "No se pudo iniciar la revisión. Inténtalo de nuevo en un momento."
+    },
+    "outcome": {
+      "pass": "Superado",
+      "partial": "En parte",
+      "fail": "No superado",
+      "not_applicable": "No aplica"
+    },
+    "checks": {
+      "ai_bots": "Rastreadores de IA permitidos",
+      "llms_txt": "Archivo llms.txt",
+      "structured_data": "Datos estructurados",
+      "sitemap": "Mapa del sitio (sitemap)",
+      "content_without_js": "Contenido sin JavaScript",
+      "hreflang": "Versiones de idioma (hreflang)"
+    },
+    "details": {
+      "ai_bots": {
+        "ok": "robots.txt deja que todos los rastreadores de IA lean tu página de inicio.",
+        "blocked": "Bloqueados en robots.txt: {bots}."
+      },
+      "llms_txt": {
+        "ok": "Encontrado en /llms.txt.",
+        "missing": "No hay archivo /llms.txt.",
+        "html": "/llms.txt devuelve una página web en lugar de un archivo de texto.",
+        "empty": "/llms.txt está vacío."
+      },
+      "structured_data": {
+        "ok": "Encontrado: {types}.",
+        "partial": "Hay JSON-LD ({types}), pero ninguno describe tu negocio o tu web (Organization, LocalBusiness, WebSite).",
+        "missing": "No hay JSON-LD en la página de inicio.",
+        "invalid": "La página de inicio tiene JSON-LD, pero no es JSON válido."
+      },
+      "sitemap": {
+        "ok": "Indicado en robots.txt o disponible en /sitemap.xml.",
+        "missing": "No hay sitemap en robots.txt ni en /sitemap.xml."
+      },
+      "content_without_js": {
+        "words": "Se ven {words} palabras sin JavaScript (hacen falta al menos {min})."
+      },
+      "hreflang": {
+        "ok": "La página de inicio enlaza todos los idiomas medidos.",
+        "single": "Solo se mide un idioma.",
+        "missing": "Falta el enlace hreflang para: {languages}."
+      }
+    }
   }
 }

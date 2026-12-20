@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { signIn, uniqueEmail } from "./auth";
-import { closeDb, seedInferredProfile, seedRecommendation, seedScoredProject } from "./db";
+import { closeDb, seedAudit, seedInferredProfile, seedRecommendation, seedScoredProject } from "./db";
 
 test.afterAll(closeDb);
 
@@ -55,6 +55,7 @@ test("seeded Overview, drill-down to a Gemini answer with search suggestions, ax
   await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/profile$/);
 
   const seeded = await seedScoredProject(domain);
+  await seedAudit(seeded.projectId);
 
   // Overview: score with its range, the five axes, engines and share of voice (REQ-9..REQ-11).
   await page.goto(`/en/projects/${seeded.projectId}`);
@@ -67,6 +68,12 @@ test("seeded Overview, drill-down to a Gemini answer with search suggestions, ax
   const plans = page.getByRole("region", { name: "What a plan adds" });
   await expect(plans.getByRole("heading", { level: 3, name: "Starter" })).toBeVisible();
   await expect(plans.getByRole("heading", { level: 3, name: "Pro", exact: true })).toBeVisible();
+  // Technical check (web-audit T6, REQ-10): each check with what decided it.
+  const audit = page.getByRole("region", { name: "Technical check" });
+  await expect(audit.getByText("86 / 100")).toBeVisible();
+  await expect(audit.getByText("Blocked in robots.txt: GPTBot.")).toBeVisible();
+  await expect(audit.getByText("There is no /llms.txt file.")).toBeVisible();
+  await expect(audit.getByRole("button", { name: "Check again" })).toBeEnabled();
   await checkA11y(page);
 
   // Drill-down from the Gemini engine to its answers (REQ-17).

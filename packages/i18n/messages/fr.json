@@ -641,7 +641,44 @@
       }
     },
     "opportunities": "Opportunités",
-    "shownOf": "{shown} sur {total} affichées"
+    "shownOf": "{shown} sur {total} affichées",
+    "technicalChecks": {
+      "ai_bots": {
+        "title": "Laissez les robots d’IA lire votre site",
+        "why": "Votre robots.txt bloque certains robots d’IA. Un assistant qui ne peut pas lire vos pages ne fait que répéter ce que d’autres disent de vous.",
+        "start": "Ouvrez le contrôle technique pour voir les robots bloqués et retirez leurs règles Disallow de robots.txt."
+      },
+      "llms_txt": {
+        "title": "Ajoutez un fichier llms.txt",
+        "why": "llms.txt est un court fichier texte qui indique aux assistants IA ce que propose votre entreprise et quelles pages comptent.",
+        "start": "Publiez /llms.txt avec votre nom, un résumé d’un paragraphe et des liens vers vos pages clés."
+      },
+      "structured_data": {
+        "title": "Décrivez votre entreprise avec des données structurées",
+        "why": "Les données structurées (JSON-LD) indiquent votre nom, votre lieu et votre offre sous une forme que les machines lisent sans deviner.",
+        "start": "Ajoutez un bloc JSON-LD LocalBusiness ou Organization à votre page d’accueil ; l’artefact schema peut l’écrire pour vous."
+      },
+      "sitemap": {
+        "title": "Publiez un plan du site",
+        "why": "Un sitemap liste vos pages pour que les robots, y compris ceux des IA, les trouvent toutes.",
+        "start": "Servez /sitemap.xml (la plupart des CMS le génèrent) et ajoutez une ligne Sitemap à robots.txt."
+      },
+      "content_without_js": {
+        "title": "Rendez votre contenu lisible sans JavaScript",
+        "why": "Beaucoup de robots d’IA n’exécutent pas JavaScript. Si votre texte n’apparaît qu’après les scripts, ils voient une page vide.",
+        "start": "Envoyez votre texte principal dans le HTML du serveur (rendu côté serveur ou page statique)."
+      },
+      "hreflang": {
+        "title": "Reliez vos versions linguistiques",
+        "why": "Les liens hreflang indiquent aux robots quelle page correspond à chaque langue, pour afficher la bonne dans chaque langue.",
+        "start": "Ajoutez dans le head de chaque page une balise link rel=\"alternate\" hreflang pour chaque version linguistique."
+      }
+    },
+    "verificationByAudit": {
+      "waiting": "En attente du prochain contrôle technique de votre site.",
+      "verified": "Vérifié : le contrôle technique suivant est réussi.",
+      "no_impact": "Le contrôle technique suivant a encore trouvé le problème."
+    }
   },
   "Footer": {
     "tagline": "Visibilité dans les réponses d’IA pour les marques suisses et de la région DACH, en quatre langues.",
@@ -1104,5 +1141,66 @@
     "editBrief": "Brief (JSON)",
     "save": "Enregistrer",
     "cancel": "Annuler"
+  },
+  "Audit": {
+    "title": "Contrôle technique",
+    "intro": "Les assistants IA peuvent-ils lire votre site ? Nous vérifions votre page d’accueil chaque semaine.",
+    "score": "{score} / 100",
+    "scoreLabel": "Score technique (axe T)",
+    "none": "Votre site n’a pas encore été contrôlé. Le premier contrôle a lieu quelques minutes après la création du projet.",
+    "inProgress": "Contrôle de votre site…",
+    "failed": "Le dernier contrôle n’a pas pu ouvrir votre page d’accueil. Le résultat précédent est conservé.",
+    "auditedAt": "Contrôlé le {date}",
+    "rerun": "Contrôler à nouveau",
+    "running": "Contrôle en cours…",
+    "refusals": {
+      "already_active": "Un contrôle est déjà en cours.",
+      "too_soon": "Votre site a été contrôlé il y a quelques minutes. Réessayez plus tard.",
+      "generic": "Le contrôle n’a pas pu démarrer. Réessayez dans un instant."
+    },
+    "outcome": {
+      "pass": "Réussi",
+      "partial": "En partie",
+      "fail": "Échoué",
+      "not_applicable": "Sans objet"
+    },
+    "checks": {
+      "ai_bots": "Robots d’IA autorisés",
+      "llms_txt": "Fichier llms.txt",
+      "structured_data": "Données structurées",
+      "sitemap": "Plan du site (sitemap)",
+      "content_without_js": "Contenu sans JavaScript",
+      "hreflang": "Versions linguistiques (hreflang)"
+    },
+    "details": {
+      "ai_bots": {
+        "ok": "robots.txt laisse tous les robots d’IA lire votre page d’accueil.",
+        "blocked": "Bloqués dans robots.txt : {bots}."
+      },
+      "llms_txt": {
+        "ok": "Trouvé à /llms.txt.",
+        "missing": "Il n’y a pas de fichier /llms.txt.",
+        "html": "/llms.txt renvoie une page web au lieu d’un fichier texte.",
+        "empty": "/llms.txt est vide."
+      },
+      "structured_data": {
+        "ok": "Trouvé : {types}.",
+        "partial": "JSON-LD trouvé ({types}), mais aucun ne décrit votre entreprise ou votre site (Organization, LocalBusiness, WebSite).",
+        "missing": "Aucun JSON-LD sur la page d’accueil.",
+        "invalid": "La page d’accueil contient du JSON-LD, mais ce n’est pas du JSON valide."
+      },
+      "sitemap": {
+        "ok": "Indiqué dans robots.txt ou disponible à /sitemap.xml.",
+        "missing": "Aucun sitemap dans robots.txt ni à /sitemap.xml."
+      },
+      "content_without_js": {
+        "words": "{words} mots sont visibles sans JavaScript (au moins {min} nécessaires)."
+      },
+      "hreflang": {
+        "ok": "La page d’accueil renvoie vers toutes les langues mesurées.",
+        "single": "Une seule langue est mesurée.",
+        "missing": "Aucun lien hreflang pour : {languages}."
+      }
+    }
   }
 }

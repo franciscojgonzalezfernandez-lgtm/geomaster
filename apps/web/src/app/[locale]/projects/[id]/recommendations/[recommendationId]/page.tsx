@@ -6,6 +6,7 @@ import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
 import { answersHref } from "@/lib/answers";
 import { artifactsEnabled } from "@/lib/artifacts";
+import { technicalCheck } from "@/lib/audit";
 import { coreFor } from "@/lib/core";
 import { currentLocale } from "@/lib/locale";
 import { templateArgs, type RecommendationDetail } from "@/lib/recommendations";
@@ -93,8 +94,9 @@ async function Recommendation({ params }: { params: Promise<{ id: string; recomm
   const model = s.textSource === "model";
   const args = templateArgs(s.target, { topic: (x) => tTopic(x as never), engine: (x) => tEngine(x as never) });
   const type = s.type ?? "technical";
-  const why = model && d.whyItMatters ? d.whyItMatters : t(`types.${type}.why`, args);
-  const start = model && d.startHere ? d.startHere : t(`types.${type}.start`, args);
+  const check = technicalCheck(s.type, s.target);
+  const why = model && d.whyItMatters ? d.whyItMatters : check ? t(`technicalChecks.${check}.why`) : t(`types.${type}.why`, args);
+  const start = model && d.startHere ? d.startHere : check ? t(`technicalChecks.${check}.start`) : t(`types.${type}.start`, args);
   const max = Math.max(8, Math.ceil((s.pointsHigh ?? 0) / 4) * 4);
   const v = d.verification;
 
@@ -123,7 +125,16 @@ async function Recommendation({ params }: { params: Promise<{ id: string; recomm
 
       {artifacts?.data && <ArtifactsPanel locale={locale} projectId={id} recommendationId={recommendationId} list={artifacts.data} />}
 
-      {v?.before && (
+      {v && check && (
+        <section aria-labelledby="rec-verify" className={`${ui.card} flex flex-col gap-3`}>
+          <h2 id="rec-verify" className={ui.h2}>
+            {t("verification")}
+          </h2>
+          <p className="text-sm text-fg-2">{t(`verificationByAudit.${v.outcome ?? "waiting"}`)}</p>
+        </section>
+      )}
+
+      {v?.before && !check && (
         <section aria-labelledby="rec-verify" className={`${ui.card} flex flex-col gap-3`}>
           <h2 id="rec-verify" className={ui.h2}>
             {t("verification")}
