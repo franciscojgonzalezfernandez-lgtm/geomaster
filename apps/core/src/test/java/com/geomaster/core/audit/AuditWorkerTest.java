@@ -36,7 +36,7 @@ class AuditWorkerTest extends ApiTestSupport {
             Duration.ofMinutes(2), 3, null);
 
     private UUID project(Session s, String domain) throws Exception {
-        return idOf(createProject(s, "{\"domain\":\"" + domain + "\",\"languages\":[\"de\",\"en\"],\"country\":\"CH\"}"));
+        return idOf(createProject(s, "{\"domain\":\"" + domain + "\",\"languages\":[\"de\"],\"country\":\"CH\"}"));
     }
 
     private String status(UUID project) {
@@ -106,6 +106,8 @@ class AuditWorkerTest extends ApiTestSupport {
     @Test
     void aWorkerThatLostItsLeaseCannotWrite() throws Exception {
         UUID p = project(signIn(), "audit-lease-" + UUID.randomUUID().toString().substring(0, 8) + ".ch");
+        // A free account measures one language; add a second to check the claim lists them all.
+        db.sql("INSERT INTO project_language (project_id, locale) VALUES (:p, 'en')").param("p", p).update();
         queueOnly(p);
         AuditRepository.Job job = audits.claim(50, Duration.ofMinutes(2), 3).stream()
                 .filter(j -> j.projectId().equals(p)).findFirst().orElseThrow();

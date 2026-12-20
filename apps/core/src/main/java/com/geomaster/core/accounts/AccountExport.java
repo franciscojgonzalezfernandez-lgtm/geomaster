@@ -106,6 +106,9 @@ public class AccountExport {
         many("indexed_pages", """
                 SELECT project_id, url, kind, locale, status, fetched_at
                 FROM index_page WHERE account_id = :accountId ORDER BY created_at, id"""),
+        many("web_audits", """
+                SELECT id, project_id, trigger, status, reason, version, score, checks, created_at, finished_at
+                FROM web_audit WHERE account_id = :accountId ORDER BY created_at, id"""),
     };
 
     private final JdbcClient db;

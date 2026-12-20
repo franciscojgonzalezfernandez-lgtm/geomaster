@@ -37,7 +37,7 @@ class TechnicalRecommendationTest extends RecommendationTestSupport {
 
         Map<String, Object> rec = rec(BOTS);
         assertEquals("technical", rec.get("type"));
-        assertEquals("HIGH", rec.get("confidence"));
+        assertEquals("high", rec.get("confidence"));
         assertTrue(rec.get("text").toString().contains("\"source\": \"template\""), rec.get("text").toString());
 
         db.sql("UPDATE account SET plan_id = 'pro' WHERE id = :a").param("a", s.accountId()).update();
