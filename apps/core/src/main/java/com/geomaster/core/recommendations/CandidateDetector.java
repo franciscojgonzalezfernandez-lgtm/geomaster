@@ -3,6 +3,7 @@ package com.geomaster.core.recommendations;
 import com.geomaster.core.recommendations.CandidateInput.Answer;
 import com.geomaster.core.score.Axis;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -57,8 +58,27 @@ public final class CandidateDetector {
             quoteBlock(w, locale, answers, out);
             trackEmerging(w, locale, answers, out);
         }
-        // technical: placeholder until web-audit supplies failed checks (requirements, out of scope).
+        technical(w, input, out);
         return out;
+    }
+
+    /**
+     * One candidate per failed or partial web audit check (web-audit REQ-9). Site-wide, so no affected
+     * answers; it is filed under the window's main measurement language.
+     */
+    private static void technical(Window w, CandidateInput input, List<Candidate> out) {
+        if (input.technical().isEmpty()) {
+            return;
+        }
+        String locale = input.answers().stream()
+                .collect(Collectors.groupingBy(Answer::locale, TreeMap::new, Collectors.counting()))
+                .entrySet().stream().max(Map.Entry.<String, Long>comparingByValue()
+                        .thenComparing(Map.Entry.comparingByKey(Comparator.reverseOrder())))
+                .map(Map.Entry::getKey).orElseThrow();
+        for (CandidateInput.TechnicalCheck c : input.technical()) {
+            out.add(candidate(w, RecommendationType.TECHNICAL, Map.of("check", c.id()), locale, List.of(),
+                    Axis.TECHNICAL, c.gain(), 0));
+        }
     }
 
     /** Third-party domain cited in ≥ N answers that name a competitor and not the own brand. */

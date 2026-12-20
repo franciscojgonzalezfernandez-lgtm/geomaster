@@ -32,7 +32,7 @@ Traces to: FR-AUD-01, FR-AUD-02, FR-REC-02 (`technical`), NFR-05, NFR-13; geo-sc
 ### Score and recommendations
 
 - REQ-8: WHEN a GEO Score snapshot is computed and the project has a successful audit, THE SYSTEM SHALL use the latest one as T and the formula version `geo-1`; otherwise geo-score REQ-5 stays in force.
-- REQ-9: WHEN recommendations are computed, THE SYSTEM SHALL emit one `technical` candidate per failed or partial check of the latest successful audit, keyed by the check id, with the check's evidence and a point range of weight × T-weight × (1 − result).
+- REQ-9: WHEN recommendations are computed and the project has a successful audit, THE SYSTEM SHALL emit one `technical` candidate per failed or partial check of the latest one, keyed by the check id and filed under the window's main measurement language, with high confidence and the point range of what T gains when the check passes (its share of the applicable weights × what is missing). Its text stays the per-check template (no agent call). WHEN a technical recommendation marked done meets the first audit started after it, THE SYSTEM SHALL set it `verified` if the check now passes (or no longer applies) and `no_impact` otherwise.
 - REQ-10: THE SYSTEM SHALL expose the latest audit (score, status, audited at, checks with evidence) through the core API and show it in the web app in EN, DE, FR and ES, with a re-run action.
 
 ### Cost

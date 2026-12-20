@@ -10,11 +10,28 @@ import java.util.UUID;
  *
  * @param answers      the window's answers with data
  * @param ownDomain    the project's own domain
+ * @param audited      whether the project has a successful web audit (the score then includes T)
+ * @param technical    failed or partial checks of the latest web audit (web-audit REQ-9)
  */
-public record CandidateInput(List<Answer> answers, String ownDomain) {
+public record CandidateInput(List<Answer> answers, String ownDomain, boolean audited, List<TechnicalCheck> technical) {
 
     public CandidateInput {
         answers = List.copyOf(answers);
+        technical = List.copyOf(technical);
+    }
+
+    /** A window without a web audit. */
+    public CandidateInput(List<Answer> answers, String ownDomain) {
+        this(answers, ownDomain, false, List.of());
+    }
+
+    /**
+     * A web audit check that did not pass.
+     *
+     * @param id    check id ({@code ai_bots}, {@code llms_txt}, …)
+     * @param gain  points the technical axis (0–100) gains when the check passes
+     */
+    public record TechnicalCheck(String id, double gain) {
     }
 
     /** A cited domain and its class ({@code own}, {@code competitor}, {@code third_party}). */

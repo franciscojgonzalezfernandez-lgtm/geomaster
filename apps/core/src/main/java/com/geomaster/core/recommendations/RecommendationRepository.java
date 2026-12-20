@@ -230,18 +230,35 @@ public class RecommendationRepository {
     }
 
     /** A done recommendation waiting for its verification (REQ-14). */
-    public record Done(UUID id, String affected, int hits0, int n0, OffsetDateTime doneAt) {
+    /** A done recommendation; {@code check} is the web audit check of a {@code technical} one, else null. */
+    public record Done(UUID id, String affected, int hits0, int n0, OffsetDateTime doneAt, String type, String check) {
     }
 
     public List<Done> awaitingVerification(UUID accountId, UUID projectId) {
         return db.sql("""
-                SELECT id, affected::text, (baseline ->> 'hits')::int, (baseline ->> 'n')::int, done_at
+                SELECT id, affected::text, (baseline ->> 'hits')::int, (baseline ->> 'n')::int, done_at,
+                       type, target ->> 'check'
                 FROM recommendation
                 WHERE account_id = :a AND project_id = :p AND status = 'done' AND baseline IS NOT NULL
                 """).param("a", accountId).param("p", projectId)
                 .query((rs, i) -> new Done(rs.getObject(1, UUID.class), rs.getString(2), rs.getInt(3), rs.getInt(4),
-                        rs.getObject(5, OffsetDateTime.class)))
+                        rs.getObject(5, OffsetDateTime.class), rs.getString(6), rs.getString(7)))
                 .list();
+    }
+
+    /** A done web audit: its id and checks JSON. */
+    public record Audit(UUID id, String checks) {
+    }
+
+    /** The project's first done web audit that started after {@code since} (web-audit REQ-9 verification). */
+    public Optional<Audit> auditStartedAfter(UUID accountId, UUID projectId, OffsetDateTime since) {
+        return db.sql("""
+                SELECT id, checks::text FROM web_audit
+                WHERE account_id = :a AND project_id = :p AND status = 'done' AND created_at > :since
+                ORDER BY finished_at, id
+                LIMIT 1
+                """).param("a", accountId).param("p", projectId).param("since", since)
+                .query((rs, i) -> new Audit(rs.getObject(1, UUID.class), rs.getString(2))).optional();
     }
 
     /** The project's analysed scans started after {@code since}, oldest first, at most {@code limit}. */

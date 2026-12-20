@@ -58,6 +58,9 @@ public final class Ranker {
     }
 
     static Level confidence(Candidate c) {
+        if (c.type() == RecommendationType.TECHNICAL) {
+            return Level.HIGH; // a deterministic check of the site, not a sample of answers
+        }
         int a = c.affected().size();
         if (a >= 30 && c.engines().size() >= 2) {
             return Level.HIGH;

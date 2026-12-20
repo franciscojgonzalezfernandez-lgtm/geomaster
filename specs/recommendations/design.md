@@ -57,7 +57,7 @@ All over the latest window's answers with data, per language (a candidate target
 | `increase_visibility` | one engine's own presence ≥ 20 points below the best engine's | engine |
 | `quote_block` | own domain cited in < 10 % of answers that name the own brand | own domain |
 | `track_emerging_competitor` | untracked brand named in ≥ 15 % of answers | brand name |
-| `technical` | placeholder; emitted only when `web-audit` reports failed checks | check id |
+| `technical` | one per failed or partial check of the latest web audit (web-audit REQ-9) | check id |
 
 Thresholds live in `RecommendationProperties` (calibrated in beta), not in plans.
 
