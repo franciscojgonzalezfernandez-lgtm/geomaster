@@ -3,9 +3,9 @@ package com.geomaster.core.budget;
 import java.util.UUID;
 
 /**
- * Asked before every scan starts (REQ-18, FR-OPS-02). The real policy (pause the free tool, then new
- * Free scans, never paid scans) belongs to the {@code budget-guard-backoffice} spec; until then
- * {@link AllowAllBudgetGuard} is used.
+ * Asked before every scan starts (REQ-18, FR-OPS-02). The policy (pause the free tool, then new Free
+ * scans, never paid scans) is {@link ForecastBudgetGuard} (budget-guard-backoffice); {@link AllowAllBudgetGuard}
+ * is used when {@code geomaster.budget.enabled=false}.
  */
 public interface BudgetGuard {
 
@@ -26,6 +26,11 @@ public interface BudgetGuard {
 
     /** Asked when an artifact is requested (artifacts REQ-18). A refusal answers 503 {@code reason=budget_paused}. */
     default Decision allowArtifact(UUID accountId) {
+        return Decision.allow();
+    }
+
+    /** Asked before an anonymous free-tool check (free-tool spec). A refusal answers {@code free_tool_paused}. */
+    default Decision allowFreeTool() {
         return Decision.allow();
     }
 
