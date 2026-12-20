@@ -25,7 +25,7 @@ Traces to: FR-AUD-01, FR-AUD-02, FR-REC-02 (`technical`), NFR-05, NFR-13; geo-sc
 
 ### When it runs
 
-- REQ-5: WHEN a scan is planned and the project's last successful audit is older than 6 days (or none exists), THE SYSTEM SHALL queue an audit; the audit runs before the scan is analysed in the normal case but never blocks the scan.
+- REQ-5: WHILE an active project has no audit created in the last 6 days and none queued or running, THE SYSTEM SHALL queue one (checked every 5 minutes), so a new project is audited within minutes, before its first scan is analysed in the normal case; an audit never blocks a scan.
 - REQ-6: WHEN the user asks to re-run the audit, THE SYSTEM SHALL queue one unless an audit of that project is queued or running, or one finished in the last 10 minutes.
 - REQ-7: Audits SHALL be retry-safe: a queued audit is claimed with `SKIP LOCKED`, retried at most 3 times on fetch errors, and at most one is queued or running per project.
 
@@ -37,7 +37,7 @@ Traces to: FR-AUD-01, FR-AUD-02, FR-REC-02 (`technical`), NFR-05, NFR-13; geo-sc
 
 ### Cost
 
-- REQ-11: An audit SHALL make no LLM call and at most 5 HTTP requests to the client's site.
+- REQ-11: An audit SHALL make no LLM call and at most 4 HTTP requests to the client's site.
 
 ## Out of scope
 

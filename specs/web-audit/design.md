@@ -4,10 +4,10 @@ Implements: REQ-1..REQ-11  ·  Constrained by: ADR-0003, ADR-0004, ADR-0005, ADR
 
 ## Overview
 
-A small deterministic auditor in `apps/core` (`com.geomaster.core.audit`). It reuses the RAG crawler's `GuardedFetcher` and `RobotsTxt` and makes at most five requests: `/robots.txt`, `/` (home), `/llms.txt`, `/sitemap.xml` (only when `robots.txt` lists none). The checks are pure functions over those responses, so almost everything is unit-tested without the network.
+A small deterministic auditor in `apps/core` (`com.geomaster.core.audit`). It reuses the RAG crawler's `GuardedFetcher` and `RobotsTxt` and makes at most four requests: `/robots.txt`, `/` (home), `/llms.txt`, `/sitemap.xml` (only when `robots.txt` lists none). The checks are pure functions over those responses, so almost everything is unit-tested without the network.
 
 ```
-ScanPlanner ──queue if stale──▶ web_audit (queued)
+AuditWorker sweep (5 min) ──queue if stale──▶ web_audit (queued)
 AuditWorker (SKIP LOCKED) ──▶ WebAuditor.fetch ──▶ AuditChecks.evaluate ──▶ web_audit (done | failed)
 ScoreSnapshotJob ──latest done audit──▶ T
 CandidateDetector ──failed/partial checks──▶ technical recommendations
@@ -42,7 +42,7 @@ Fetch errors of `robots.txt`, `llms.txt` and the sitemap are findings, not failu
 
 ## Cost and limits
 
-No LLM; ≤ 5 HTTP requests per audit; one audit per project per week plus user re-runs throttled to one per 10 minutes.
+No LLM; ≤ 4 HTTP requests per audit; one audit per project per week plus user re-runs throttled to one per 10 minutes.
 
 ## Testing strategy
 
