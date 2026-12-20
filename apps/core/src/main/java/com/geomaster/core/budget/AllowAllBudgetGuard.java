@@ -2,7 +2,7 @@ package com.geomaster.core.budget;
 
 import java.util.UUID;
 
-/** Default guard until the budget-guard-backoffice spec lands: every scan may run. */
+/** Guard used when {@code geomaster.budget.enabled=false} (budget-guard-backoffice REQ-10): everything may run. */
 public final class AllowAllBudgetGuard implements BudgetGuard {
 
     @Override
