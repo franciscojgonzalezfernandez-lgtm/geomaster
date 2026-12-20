@@ -75,6 +75,16 @@ public class ApiExceptionHandler {
         return p;
     }
 
+    /** web-audit REQ-6: a re-run is refused while one is active (409) or right after one (429). */
+    @ExceptionHandler(com.geomaster.core.audit.AuditRefusedException.class)
+    ProblemDetail auditRefused(com.geomaster.core.audit.AuditRefusedException e) {
+        HttpStatus status = "too_soon".equals(e.reason()) ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.CONFLICT;
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(status, e.getMessage());
+        p.setTitle("Audit not started");
+        p.setProperty("reason", e.reason());
+        return p;
+    }
+
     /** onboarding-agent REQ-11: no suggestion could be produced; nothing was stored. */
     @ExceptionHandler(SuggestionsUnavailableException.class)
     ProblemDetail suggestionsUnavailable(SuggestionsUnavailableException e) {

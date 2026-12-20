@@ -562,6 +562,81 @@ paths:
       summary: Write a new version of the artifact; counts against the monthly limit
       tags:
       - artifacts-controller
+  /v1/projects/{projectId}/audit:
+    get:
+      operationId: getAudit
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectAudit"
+          description: Audit (latest and run are null before the first)
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project in this account
+      summary: The latest successful web audit and the latest audit request
+      tags:
+      - audit-controller
+    post:
+      operationId: rerunAudit
+      parameters:
+      - in: path
+        name: projectId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectAudit"
+          description: Queued; run.status is queued
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: No such project in this account
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: An audit is already queued or running (reason = already_active)
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Audited less than 10 minutes ago (reason = too_soon)
+      summary: Queue a new web audit of the project's site
+      tags:
+      - audit-controller
   /v1/projects/{projectId}/brands:
     get:
       operationId: list_2
@@ -2977,6 +3052,15 @@ components:
           type: string
         offering:
           type: string
+    ProjectAudit:
+      type: object
+      properties:
+        latest:
+          $ref: "#/components/schemas/WebAudit"
+          description: The latest successful audit; null before the first
+        run:
+          $ref: "#/components/schemas/WebAuditRun"
+          description: The latest audit request in any state; null when none
     ProjectProfileResponse:
       type: object
       properties:
@@ -3716,6 +3800,75 @@ components:
             type: string
         resolver:
           type: string
+    WebAudit:
+      type: object
+      properties:
+        auditedAt:
+          type: string
+          format: date-time
+        checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/WebAuditCheck"
+        score:
+          type: number
+          format: double
+          description: "0–100: weighted share of applicable checks passed (the GEO\
+            \ Score's T axis)"
+        version:
+          type: string
+          description: "Checks and weights version, e.g. audit-1"
+    WebAuditCheck:
+      type: object
+      properties:
+        evidence:
+          type: object
+          additionalProperties: {}
+          description: "What decided the outcome: blocked (bots), status, problem,\
+            \ blocks, invalid, types, source, urls, words, minWords, found, missing,\
+            \ languages, robotsStatus"
+        fraction:
+          type: number
+          format: double
+          description: "1 pass, 0 fail, the share in between for partial"
+        id:
+          type: string
+          enum:
+          - ai_bots
+          - llms_txt
+          - structured_data
+          - sitemap
+          - content_without_js
+          - hreflang
+        outcome:
+          type: string
+          enum:
+          - pass
+          - partial
+          - fail
+          - not_applicable
+        weight:
+          type: integer
+          format: int32
+    WebAuditRun:
+      type: object
+      properties:
+        finishedAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          description: "Why it failed, e.g. home_http_404, home_io_error; null otherwise"
+        requestedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - done
+          - failed
     WindowScan:
       type: object
       properties:

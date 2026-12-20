@@ -6,11 +6,13 @@ import tools.jackson.databind.json.JsonMapper;
 import java.sql.Array;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -117,6 +119,61 @@ public class AuditRepository {
                  WHERE id = :id AND account_id = :a AND status = 'running' AND attempts = :t
                 """).param("r", reason).param("d", delay.toSeconds()).param("id", job.id())
                 .param("a", job.accountId()).param("t", job.attempt()).update() == 1;
+    }
+
+    /** The latest done audit of a project. */
+    public record Done(UUID id, String version, double score, String checks, OffsetDateTime finishedAt) {}
+
+    /** The latest audit of a project in any state. */
+    public record Attempt(String status, String reason, OffsetDateTime requestedAt, OffsetDateTime finishedAt) {}
+
+    public Optional<Done> latestDone(UUID accountId, UUID projectId) {
+        return db.sql("""
+                SELECT id, version, score, checks::text, finished_at FROM web_audit
+                WHERE account_id = :a AND project_id = :p AND status = 'done'
+                ORDER BY finished_at DESC, id
+                LIMIT 1
+                """).param("a", accountId).param("p", projectId)
+                .query((rs, n) -> new Done(rs.getObject(1, UUID.class), rs.getString(2), rs.getDouble(3), rs.getString(4),
+                        rs.getObject(5, OffsetDateTime.class)))
+                .optional();
+    }
+
+    public Optional<Attempt> latestAttempt(UUID accountId, UUID projectId) {
+        return db.sql("""
+                SELECT status, reason, created_at, finished_at FROM web_audit
+                WHERE account_id = :a AND project_id = :p
+                ORDER BY created_at DESC, id
+                LIMIT 1
+                """).param("a", accountId).param("p", projectId)
+                .query((rs, n) -> new Attempt(rs.getString(1), rs.getString(2), rs.getObject(3, OffsetDateTime.class),
+                        rs.getObject(4, OffsetDateTime.class)))
+                .optional();
+    }
+
+    public enum Request { QUEUED, ALREADY_ACTIVE, TOO_SOON }
+
+    /**
+     * Queue a manual audit (REQ-6) unless one is queued or running, or one finished within {@code minInterval}.
+     */
+    public Request requestManual(UUID accountId, UUID projectId, Duration minInterval) {
+        int queued = db.sql("""
+                INSERT INTO web_audit (account_id, project_id, trigger)
+                SELECT :a, :p, 'manual'
+                 WHERE NOT EXISTS (SELECT 1 FROM web_audit
+                                    WHERE account_id = :a AND project_id = :p
+                                      AND (status IN ('queued', 'running')
+                                           OR finished_at > now() - make_interval(secs => :min)))
+                ON CONFLICT (project_id) WHERE status IN ('queued', 'running') DO NOTHING
+                """).param("a", accountId).param("p", projectId).param("min", minInterval.toSeconds()).update();
+        if (queued == 1) {
+            return Request.QUEUED;
+        }
+        boolean active = db.sql("""
+                SELECT EXISTS (SELECT 1 FROM web_audit WHERE account_id = :a AND project_id = :p
+                                                        AND status IN ('queued', 'running'))
+                """).param("a", accountId).param("p", projectId).query(Boolean.class).single();
+        return active ? Request.ALREADY_ACTIVE : Request.TOO_SOON;
     }
 
     /** Checks as stored: {@code [{id, weight, outcome: pass|partial|fail|not_applicable, fraction, evidence}]}. */
