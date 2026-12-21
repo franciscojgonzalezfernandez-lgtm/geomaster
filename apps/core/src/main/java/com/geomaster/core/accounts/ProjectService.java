@@ -1,5 +1,6 @@
 package com.geomaster.core.accounts;
 
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.api.InvalidInputException;
 import com.geomaster.core.brands.BrandRepository;
 import com.geomaster.core.api.NotFoundException;
@@ -35,8 +36,11 @@ public class ProjectService {
     private final AccountRepository accounts;
     private final Plans plans;
     private final BrandRepository brands;
+    private final WorkSignal signal;
 
-    public ProjectService(ProjectRepository projects, AccountRepository accounts, Plans plans, BrandRepository brands) {
+    public ProjectService(ProjectRepository projects, AccountRepository accounts, Plans plans, BrandRepository brands,
+                          WorkSignal signal) {
+        this.signal = signal;
         this.projects = projects;
         this.accounts = accounts;
         this.plans = plans;
@@ -62,6 +66,9 @@ public class ProjectService {
         plans.requireDomains(account.planId(), projects.countActiveForCurrentAccount() + 1);
         Project created = projects.create(domain, country, region, languages);
         brands.createOwn(created.id(), created.domain()); // extraction-analysis REQ-1
+        // After commit: audit and index the new site now, not at the idle ceiling (idle-database REQ-4).
+        signal.wake(WorkSignal.AUDIT_SWEEP);
+        signal.wake(WorkSignal.INDEX_SWEEP);
         return new CreateResult(view(created), true);
     }
 

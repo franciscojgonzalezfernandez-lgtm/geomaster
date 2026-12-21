@@ -1,5 +1,9 @@
 package com.geomaster.core.rag;
 
+import com.geomaster.core.jobs.AdaptivePoller;
+import com.geomaster.core.jobs.JobsProperties;
+import com.geomaster.core.jobs.WorkSignal;
+import java.util.ArrayList;
 import com.geomaster.core.budget.BudgetGuard;
 import com.geomaster.core.plans.Plans;
 import com.geomaster.core.providers.EmbeddingProvider;
@@ -16,8 +20,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -42,12 +44,16 @@ public final class IndexWorker implements SmartLifecycle {
     private final BudgetGuard budget;
     private final Plans plans;
     private final IndexWorkerProperties props;
-    private ScheduledExecutorService poller;
+    private final WorkSignal signal;
+    private final JobsProperties jobs;
+    private final List<AdaptivePoller> pollers = new ArrayList<>();
     private volatile boolean running;
 
     public IndexWorker(IndexJob job, IndexRepository pages, Supplier<SiteCrawler> crawlers, Chunker chunker,
                        Embeddings embeddings, String embeddingModel, BudgetGuard budget, Plans plans,
-                       IndexWorkerProperties props) {
+                       IndexWorkerProperties props, WorkSignal signal, JobsProperties jobs) {
+        this.signal = signal;
+        this.jobs = jobs;
         this.job = job;
         this.pages = pages;
         this.crawlers = crawlers;
@@ -153,31 +159,41 @@ public final class IndexWorker implements SmartLifecycle {
 
     @Override
     public void start() {
-        poller = Executors.newScheduledThreadPool(2, Thread.ofVirtual().factory());
-        every(props.pollInterval(), "Index poller", this::drainOnce);
-        every(props.sweepInterval(), "Cited page sweep", job::enqueueCited);
-        every(props.sweepInterval(), "Own site sweep", () -> job.enqueueOwn(SITES_PER_SWEEP));
+        // Adaptive polling (idle-database REQ-3..REQ-5): the sweeps queue pages and wake the drain; a new
+        // project wakes the sweeps; both back off to the idle ceiling.
+        pollers.add(new AdaptivePoller("index-poller", WorkSignal.INDEX, signal, props.pollInterval(),
+                jobs.ceilingFor(props.pollInterval()), this::drainOnce));
+        pollers.add(new AdaptivePoller("index-sweep", WorkSignal.INDEX_SWEEP, signal, props.sweepInterval(),
+                jobs.ceilingFor(props.sweepInterval()), this::sweepOnce));
+        pollers.forEach(AdaptivePoller::start);
         running = true;
         log.info("Index worker started ({})", embeddingModel);
     }
 
-    private void every(Duration interval, String name, Runnable task) {
-        long first = Math.min(interval.toMillis(), props.pollInterval().toMillis());
-        poller.scheduleWithFixedDelay(() -> {
-            try {
-                task.run();
-            } catch (RuntimeException e) {
-                log.warn("{} failed: {}", name, e.toString());
-            }
-        }, first, interval.toMillis(), TimeUnit.MILLISECONDS);
+    /** Queue cited pages and own sites due for indexing; wakes the drain when it queued any. */
+    int sweepOnce() {
+        int n = 0;
+        try {
+            n += job.enqueueCited();
+        } catch (RuntimeException e) {
+            log.warn("Cited page sweep failed: {}", e.toString());
+        }
+        try {
+            n += job.enqueueOwn(SITES_PER_SWEEP);
+        } catch (RuntimeException e) {
+            log.warn("Own site sweep failed: {}", e.toString());
+        }
+        if (n > 0) {
+            signal.wake(WorkSignal.INDEX);
+        }
+        return n;
     }
 
     @Override
     public void stop() {
         running = false;
-        if (poller != null) {
-            poller.shutdownNow();
-        }
+        pollers.forEach(AdaptivePoller::stop);
+        pollers.clear();
     }
 
     @Override

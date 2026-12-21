@@ -1,5 +1,7 @@
 package com.geomaster.core.rag;
 
+import com.geomaster.core.jobs.JobsProperties;
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.budget.BudgetGuard;
 import com.geomaster.core.providers.CostCalculator;
 import com.geomaster.core.providers.EmbeddingProvider;
@@ -142,7 +144,7 @@ class IndexWorkerTest extends ScoreTestSupport {
             public Decision allowIndexing(UUID a) { return budget.allowScan(a, null); }
         };
         return new IndexWorker(job(), pages, crawlers(), new Chunker(300, 600), new Embeddings(provider, props(), costs, db),
-                model, guard, plans, WORKER);
+                model, guard, plans, WORKER, new WorkSignal(), new JobsProperties(null));
     }
 
     void drain() {

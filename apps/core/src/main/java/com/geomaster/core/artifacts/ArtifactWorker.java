@@ -1,5 +1,8 @@
 package com.geomaster.core.artifacts;
 
+import com.geomaster.core.jobs.AdaptivePoller;
+import com.geomaster.core.jobs.JobsProperties;
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.rag.HybridRetriever;
 import com.geomaster.core.rag.HybridRetriever.RetrievedChunk;
 import com.geomaster.core.recommendations.RecommendationReadRepository;
@@ -16,8 +19,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Writes requested artifacts (artifacts REQ-9, REQ-11, REQ-14, ADR-0004): claims {@code generating}
@@ -39,11 +40,16 @@ public final class ArtifactWorker implements SmartLifecycle {
     private final RecommendationReadRepository recommendations;
     private final ArtifactGenerator generator;
     private final HybridRetriever retriever; // null while RAG is off: the generator then has only answer quotes
-    private ScheduledExecutorService poller;
+    private final WorkSignal signal;
+    private final JobsProperties jobs;
+    private AdaptivePoller poller;
     private volatile boolean running;
 
     public ArtifactWorker(ArtifactRepository artifacts, RecommendationReadRepository recommendations,
-                          ArtifactGenerator generator, HybridRetriever retriever) {
+                          ArtifactGenerator generator, HybridRetriever retriever, WorkSignal signal,
+                          JobsProperties jobs) {
+        this.signal = signal;
+        this.jobs = jobs;
         this.artifacts = artifacts;
         this.recommendations = recommendations;
         this.generator = generator;
@@ -139,14 +145,10 @@ public final class ArtifactWorker implements SmartLifecycle {
 
     @Override
     public void start() {
-        poller = Executors.newSingleThreadScheduledExecutor(Thread.ofVirtual().factory());
-        poller.scheduleWithFixedDelay(() -> {
-            try {
-                drainOnce();
-            } catch (RuntimeException e) {
-                log.warn("Artifact poller failed: {}", e.toString());
-            }
-        }, POLL.toMillis(), POLL.toMillis(), TimeUnit.MILLISECONDS);
+        // Adaptive polling (idle-database REQ-3, REQ-4): ArtifactService wakes it on each request.
+        poller = new AdaptivePoller("artifact-poller", WorkSignal.ARTIFACT, signal, POLL, jobs.ceilingFor(POLL),
+                this::drainOnce);
+        poller.start();
         running = true;
         log.info("Artifact worker started");
     }
@@ -155,7 +157,7 @@ public final class ArtifactWorker implements SmartLifecycle {
     public void stop() {
         running = false;
         if (poller != null) {
-            poller.shutdownNow();
+            poller.stop();
         }
     }
 

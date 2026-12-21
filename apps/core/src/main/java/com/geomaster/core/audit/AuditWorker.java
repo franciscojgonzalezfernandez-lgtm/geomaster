@@ -1,15 +1,16 @@
 package com.geomaster.core.audit;
 
+import com.geomaster.core.jobs.AdaptivePoller;
+import com.geomaster.core.jobs.JobsProperties;
+import com.geomaster.core.jobs.WorkSignal;
+import java.util.ArrayList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.SmartLifecycle;
 
-import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Queues stale audits and runs queued ones (web-audit REQ-4, REQ-5, REQ-7). Audits make no LLM call,
@@ -23,10 +24,15 @@ public final class AuditWorker implements SmartLifecycle {
     private final AuditRepository audits;
     private final WebAuditor auditor;
     private final AuditProperties props;
-    private ScheduledExecutorService poller;
+    private final WorkSignal signal;
+    private final JobsProperties jobs;
+    private final List<AdaptivePoller> pollers = new ArrayList<>();
     private volatile boolean running;
 
-    public AuditWorker(AuditRepository audits, WebAuditor auditor, AuditProperties props) {
+    public AuditWorker(AuditRepository audits, WebAuditor auditor, AuditProperties props, WorkSignal signal,
+                       JobsProperties jobs) {
+        this.signal = signal;
+        this.jobs = jobs;
         this.audits = audits;
         this.auditor = auditor;
         this.props = props;
@@ -75,29 +81,28 @@ public final class AuditWorker implements SmartLifecycle {
 
     @Override
     public void start() {
-        poller = Executors.newScheduledThreadPool(1, Thread.ofVirtual().factory());
-        every(props.pollInterval(), "Audit poller", this::drainOnce);
-        every(props.sweepInterval(), "Audit sweep", this::sweepOnce);
+        // Adaptive polling (idle-database REQ-3..REQ-5): a manual audit wakes the drain, a new project
+        // wakes the sweep, and both back off to the idle ceiling.
+        pollers.add(new AdaptivePoller("audit-poller", WorkSignal.AUDIT, signal, props.pollInterval(),
+                jobs.ceilingFor(props.pollInterval()), this::drainOnce));
+        pollers.add(new AdaptivePoller("audit-sweep", WorkSignal.AUDIT_SWEEP, signal, props.sweepInterval(),
+                jobs.ceilingFor(props.sweepInterval()), () -> {
+                    int n = sweepOnce();
+                    if (n > 0) {
+                        signal.wake(WorkSignal.AUDIT);
+                    }
+                    return n;
+                }));
+        pollers.forEach(AdaptivePoller::start);
         running = true;
         log.info("Web audit worker started");
-    }
-
-    private void every(Duration interval, String name, Runnable task) {
-        poller.scheduleWithFixedDelay(() -> {
-            try {
-                task.run();
-            } catch (RuntimeException e) {
-                log.warn("{} failed: {}", name, e.toString());
-            }
-        }, props.pollInterval().toMillis(), interval.toMillis(), TimeUnit.MILLISECONDS);
     }
 
     @Override
     public void stop() {
         running = false;
-        if (poller != null) {
-            poller.shutdownNow();
-        }
+        pollers.forEach(AdaptivePoller::stop);
+        pollers.clear();
     }
 
     @Override

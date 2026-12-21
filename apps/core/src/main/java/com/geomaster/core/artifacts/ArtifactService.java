@@ -1,5 +1,6 @@
 package com.geomaster.core.artifacts;
 
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.accounts.AccountRepository;
 import com.geomaster.core.api.InvalidInputException;
 import com.geomaster.core.api.NotFoundException;
@@ -44,10 +45,12 @@ public class ArtifactService {
     private final BudgetGuard budget;
     private final ArtifactProperties props;
     private final TransactionTemplate tx;
+    private final WorkSignal signal;
 
     public ArtifactService(ArtifactRepository artifacts, RecommendationReadRepository recommendations,
                            AccountRepository accounts, Plans plans, BudgetGuard budget, ArtifactProperties props,
-                           PlatformTransactionManager txManager) {
+                           PlatformTransactionManager txManager, WorkSignal signal) {
+        this.signal = signal;
         this.artifacts = artifacts;
         this.recommendations = recommendations;
         this.accounts = accounts;
@@ -103,6 +106,7 @@ public class ArtifactService {
         } catch (DuplicateKeyException e) {
             throw new ArtifactRefusedException(Kind.ALREADY_GENERATING, "This artifact is already being written");
         }
+        signal.wake(WorkSignal.ARTIFACT); // committed: the worker starts it now (idle-database REQ-4)
         return summary(stored(account, projectId, id));
     }
 

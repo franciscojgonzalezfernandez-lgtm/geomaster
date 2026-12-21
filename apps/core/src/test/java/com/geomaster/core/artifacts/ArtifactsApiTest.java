@@ -1,5 +1,7 @@
 package com.geomaster.core.artifacts;
 
+import com.geomaster.core.jobs.JobsProperties;
+import com.geomaster.core.jobs.WorkSignal;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.geomaster.core.recommendations.RecommendationReadRepository;
 import com.geomaster.core.score.ScoreTestSupport;
+import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -63,6 +66,9 @@ class ArtifactsApiTest extends ScoreTestSupport {
         db.sql("UPDATE account SET plan_id = :plan WHERE id = :a").param("plan", id).param("a", s.accountId()).update();
     }
 
+    @Autowired
+    WorkSignal signal;
+
     String recUrl() {
         return "/v1/projects/" + project + "/recommendations/" + faqRec + "/artifacts";
     }
@@ -74,7 +80,8 @@ class ArtifactsApiTest extends ScoreTestSupport {
 
     ArtifactWorker worker(String... outputs) {
         return new ArtifactWorker(artifacts, recommendations, new ArtifactGenerator(new ArtifactGeneratorTest.Scripted(outputs),
-                ArtifactGeneratorTest.PROPS, ArtifactGeneratorTest.COSTS), null);
+                ArtifactGeneratorTest.PROPS, ArtifactGeneratorTest.COSTS), null,
+                new WorkSignal(), new JobsProperties(null));
     }
 
     Map<String, Object> row(UUID id) {
@@ -84,10 +91,12 @@ class ArtifactsApiTest extends ScoreTestSupport {
 
     @Test
     void anArtifactIsAcceptedWrittenInTheBackgroundEditedAndRegenerated() throws Exception {
+        signal.await(WorkSignal.ARTIFACT, Duration.ZERO); // forget earlier wakes
         UUID id = idOf(create("faq").andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.status").value("generating"))
                 .andExpect(jsonPath("$.locale").value("de"))
                 .andExpect(jsonPath("$.version").value(1)));
+        assertTrue(signal.await(WorkSignal.ARTIFACT, Duration.ofSeconds(1)), "worker woken (idle-database REQ-4)");
         create("faq").andExpect(status().isConflict()).andExpect(jsonPath("$.reason").value("already_generating"));
         mvc.perform(get(recUrl()).header("Authorization", s.token())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.items", hasSize(1)))
