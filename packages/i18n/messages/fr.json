@@ -1202,5 +1202,57 @@
         "missing": "Aucun lien hreflang pour : {languages}."
       }
     }
+  },
+  "Ops": {
+    "title": "Coûts",
+    "intro": "Dépenses fournisseurs, coût par réponse et prévision du gardien de budget. Page interne pour les opérateurs.",
+    "loading": "Chargement des coûts…",
+    "loadError": "Impossible de charger les coûts.",
+    "monthNav": "Mois",
+    "previous": "Mois précédent",
+    "next": "Mois suivant",
+    "spend": "Dépenses",
+    "forecastLoss": "Perte prévue",
+    "limit": "Limite {limit}",
+    "level": "Niveau du gardien",
+    "levels": {
+      "NORMAL": "Normal",
+      "FREE_TOOL_PAUSED": "Outil gratuit en pause",
+      "FREE_PAUSED": "Comptes Free en pause"
+    },
+    "answers": "Réponses",
+    "costPerAnswer": "Coût par réponse",
+    "target": "Objectif {target}",
+    "aboveTarget": "Au-dessus de l’objectif",
+    "onTarget": "Dans l’objectif",
+    "revenue": "Revenus payants (abonnements actuels)",
+    "fixedCosts": "Coûts fixes",
+    "forecastSpend": "Dépenses prévues",
+    "byProvider": "Par fournisseur",
+    "byPurpose": "Par usage",
+    "key": "Poste",
+    "calls": "Appels",
+    "cost": "Coût",
+    "providers": {
+      "openai": "OpenAI",
+      "gemini": "Gemini",
+      "claude": "Claude",
+      "other": "Autre"
+    },
+    "purposes": {
+      "scan_answers": "Réponses des scans",
+      "extraction": "Extraction",
+      "onboarding": "Onboarding",
+      "recommendations": "Rédaction des recommandations",
+      "embeddings": "Embeddings",
+      "artifacts": "Artefacts"
+    },
+    "accounts": "Comptes les plus coûteux",
+    "projects": "Projets les plus coûteux",
+    "account": "Compte",
+    "plan": "Plan",
+    "project": "Projet",
+    "none": "Aucun coût ce mois-ci.",
+    "noValue": "—"
   }
 }

@@ -1202,5 +1202,57 @@
         "missing": "No hreflang link for: {languages}."
       }
     }
+  },
+  "Ops": {
+    "title": "Costs",
+    "intro": "Provider spend, unit cost and the budget guard forecast. Internal page for operators.",
+    "loading": "Loading costs…",
+    "loadError": "Costs could not be loaded.",
+    "monthNav": "Month",
+    "previous": "Previous month",
+    "next": "Next month",
+    "spend": "Spend",
+    "forecastLoss": "Forecast loss",
+    "limit": "Limit {limit}",
+    "level": "Guard level",
+    "levels": {
+      "NORMAL": "Normal",
+      "FREE_TOOL_PAUSED": "Free tool paused",
+      "FREE_PAUSED": "Free accounts paused"
+    },
+    "answers": "Answers",
+    "costPerAnswer": "Cost per answer",
+    "target": "Target {target}",
+    "aboveTarget": "Above target",
+    "onTarget": "On target",
+    "revenue": "Paid revenue (current subscriptions)",
+    "fixedCosts": "Fixed costs",
+    "forecastSpend": "Forecast spend",
+    "byProvider": "By provider",
+    "byPurpose": "By purpose",
+    "key": "Item",
+    "calls": "Calls",
+    "cost": "Cost",
+    "providers": {
+      "openai": "OpenAI",
+      "gemini": "Gemini",
+      "claude": "Claude",
+      "other": "Other"
+    },
+    "purposes": {
+      "scan_answers": "Scan answers",
+      "extraction": "Extraction",
+      "onboarding": "Onboarding",
+      "recommendations": "Recommendation writing",
+      "embeddings": "Embeddings",
+      "artifacts": "Artifacts"
+    },
+    "accounts": "Top accounts",
+    "projects": "Top projects",
+    "account": "Account",
+    "plan": "Plan",
+    "project": "Project",
+    "none": "No costs this month.",
+    "noValue": "—"
   }
 }
