@@ -71,7 +71,7 @@ endpoints. Web wiring lives in `specs/dashboard`.
 - REQ-19: THE SYSTEM SHALL emit a `score.snapshot` span with project, window size, answers, formula version and duration.
 
 ## Out of scope
-- Technical diagnosis checks themselves (`web-audit`); T stays `pending` until that spec stores results.
+- Technical diagnosis checks themselves (`web-audit`); T is `pending` until that spec stores a result (web-audit REQ-8 then supplies T).
 - Projection values (`recommendations`); the field is defined here and stays null.
 - Weight calibration with beta data (an open PRD question); weights change only with a new formula version.
 - Free-plan hiding of the trend (FR-DSH-06, launch phase); the history already honours `historyMonths` = 0 by returning only the latest point.

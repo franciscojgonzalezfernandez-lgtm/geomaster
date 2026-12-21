@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icons";
 import { Count, LevelMeter, type Level } from "@/components/ui/meter";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
+import { technicalCheck } from "@/lib/audit";
 import {
   levelTone,
   priorityTone,
@@ -102,6 +103,8 @@ type T = Awaited<ReturnType<typeof getTranslations<"Recommendations">>>;
 /** Model-written title, or the localized template for the type and target (REQ-8). */
 export function recTitle(rec: RecommendationSummary, t: T, names: Parameters<typeof templateArgs>[1]): string {
   if (rec.textSource === "model" && rec.title) return rec.title;
+  const check = technicalCheck(rec.type, rec.target);
+  if (check) return t(`technicalChecks.${check}.title`);
   const args = templateArgs(rec.target, names);
   return t(`types.${rec.type ?? "technical"}.title`, args);
 }

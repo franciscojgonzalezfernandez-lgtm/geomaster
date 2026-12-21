@@ -641,7 +641,44 @@
       }
     },
     "opportunities": "Opportunities",
-    "shownOf": "Showing {shown} of {total}"
+    "shownOf": "Showing {shown} of {total}",
+    "technicalChecks": {
+      "ai_bots": {
+        "title": "Let AI crawlers read your site",
+        "why": "Your robots.txt blocks some AI crawlers. An assistant that cannot read your pages can only repeat what others say about you.",
+        "start": "Open the technical check to see which crawlers are blocked and remove their Disallow rules from robots.txt."
+      },
+      "llms_txt": {
+        "title": "Add an llms.txt file",
+        "why": "llms.txt is a short text file that tells AI assistants what your business offers and which pages matter.",
+        "start": "Publish /llms.txt with your name, a one-paragraph summary and links to your key pages."
+      },
+      "structured_data": {
+        "title": "Describe your business with structured data",
+        "why": "Structured data (JSON-LD) states your name, location and offer in a form machines read without guessing.",
+        "start": "Add a LocalBusiness or Organization JSON-LD block to your home page; the schema artifact can write it for you."
+      },
+      "sitemap": {
+        "title": "Publish a sitemap",
+        "why": "A sitemap lists your pages so crawlers, including AI ones, find all of them.",
+        "start": "Serve /sitemap.xml (most CMSs can generate one) and add a Sitemap line to robots.txt."
+      },
+      "content_without_js": {
+        "title": "Make your content readable without JavaScript",
+        "why": "Many AI crawlers do not run JavaScript. If your text only appears after scripts run, they see an empty page.",
+        "start": "Render your main text in the HTML the server sends (server-side rendering or a static page)."
+      },
+      "hreflang": {
+        "title": "Link your language versions",
+        "why": "hreflang links tell crawlers which page is the version for each language, so the right one is shown in each language.",
+        "start": "Add a link rel=\"alternate\" hreflang tag for every language version to the head of each page."
+      }
+    },
+    "verificationByAudit": {
+      "waiting": "Waiting for the next technical check of your site.",
+      "verified": "Verified: the next technical check passed.",
+      "no_impact": "The next technical check still found the problem."
+    }
   },
   "Footer": {
     "tagline": "AI answer visibility for Swiss and DACH brands, in four languages.",
@@ -1104,5 +1141,66 @@
     "editBrief": "Brief (JSON)",
     "save": "Save",
     "cancel": "Cancel"
+  },
+  "Audit": {
+    "title": "Technical check",
+    "intro": "Can AI assistants read your site? We check your home page every week.",
+    "score": "{score} / 100",
+    "scoreLabel": "Technical score (T axis)",
+    "none": "Your site has not been checked yet. The first check runs a few minutes after the project is created.",
+    "inProgress": "Checking your site…",
+    "failed": "The last check could not open your home page. The previous result stays.",
+    "auditedAt": "Checked on {date}",
+    "rerun": "Check again",
+    "running": "Checking…",
+    "refusals": {
+      "already_active": "A check is already running.",
+      "too_soon": "Your site was checked a few minutes ago. Try again later.",
+      "generic": "The check could not be started. Try again in a moment."
+    },
+    "outcome": {
+      "pass": "Passed",
+      "partial": "Partly",
+      "fail": "Failed",
+      "not_applicable": "Not applicable"
+    },
+    "checks": {
+      "ai_bots": "AI crawlers allowed",
+      "llms_txt": "llms.txt file",
+      "structured_data": "Structured data",
+      "sitemap": "Sitemap",
+      "content_without_js": "Content without JavaScript",
+      "hreflang": "Language versions (hreflang)"
+    },
+    "details": {
+      "ai_bots": {
+        "ok": "robots.txt lets every AI crawler read your home page.",
+        "blocked": "Blocked in robots.txt: {bots}."
+      },
+      "llms_txt": {
+        "ok": "Found at /llms.txt.",
+        "missing": "There is no /llms.txt file.",
+        "html": "/llms.txt returns a web page instead of a text file.",
+        "empty": "/llms.txt is empty."
+      },
+      "structured_data": {
+        "ok": "Found: {types}.",
+        "partial": "JSON-LD found ({types}), but none describes your business or site (Organization, LocalBusiness, WebSite).",
+        "missing": "No JSON-LD on the home page.",
+        "invalid": "The home page has JSON-LD, but it is not valid JSON."
+      },
+      "sitemap": {
+        "ok": "Listed in robots.txt or served at /sitemap.xml.",
+        "missing": "No sitemap in robots.txt or at /sitemap.xml."
+      },
+      "content_without_js": {
+        "words": "{words} words are visible without JavaScript ({min} or more needed)."
+      },
+      "hreflang": {
+        "ok": "The home page links every measured language.",
+        "single": "Only one language is measured.",
+        "missing": "No hreflang link for: {languages}."
+      }
+    }
   }
 }

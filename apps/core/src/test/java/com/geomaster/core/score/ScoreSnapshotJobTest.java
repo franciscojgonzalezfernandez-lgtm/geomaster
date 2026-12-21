@@ -141,4 +141,35 @@ class ScoreSnapshotJobTest extends ScoreTestSupport {
         assertEquals(new BigDecimal("25.00"), snapshotOf(second).get("p")); // 1 of 4 answers left naming the brand
         assertEquals(new BigDecimal("33.33"), snapshotOf(other).get("p"));  // 2 of 6
     }
+
+    void audit(double score) {
+        db.sql("""
+                INSERT INTO web_audit (account_id, project_id, trigger, status, version, score, checks, finished_at)
+                VALUES (:a, :p, 'schedule', 'done', 'audit-1', :s, '[]'::jsonb, now())
+                """).param("a", s.accountId()).param("p", project).param("s", score).update();
+    }
+
+    @Test
+    void aWebAuditBecomesTheTechnicalAxisOfTheLatestScanOnly() {
+        UUID rival = competitor("Rival", false);
+        UUID older = seededScan(rival);
+        UUID latest = seededScan(rival);
+        sweep();
+        assertEquals("geo-1-noT", snapshotOf(latest).get("formula_version"));
+
+        audit(80);
+        sweep();
+        Map<String, Object> row = snapshotOf(latest);
+        assertEquals("geo-1", row.get("formula_version"));
+        assertEquals(new BigDecimal("80.00"), row.get("t"));
+        assertTrue(row.get("versions").toString().contains("\"audit-1\""));
+        assertEquals(1, snapshotCount(latest));
+        assertEquals("geo-1-noT", snapshotOf(older).get("formula_version")); // history keeps what was known
+
+        UUID next = seededScan(rival);
+        audit(60);
+        sweep();
+        assertEquals(new BigDecimal("60.00"), snapshotOf(next).get("t"));
+        assertEquals(new BigDecimal("80.00"), snapshotOf(latest).get("t")); // not recomputed: it already has T
+    }
 }

@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 
 import { redirect } from "@/i18n/navigation";
 import { isAppLocale, routing } from "@/i18n/routing";
+import { auditRefusal } from "@/lib/audit";
 import { artifactProblem, isArtifactType, parseEdit, type ArtifactProblem } from "@/lib/artifacts";
 import { brandProblem, splitAliases, suggestionRows, type BrandFormState, type CompetitorRow, type CompetitorSuggestions } from "@/lib/brands";
 import { profileProblem, profileValues, type ProfileFormState } from "@/lib/business-profile";
@@ -332,4 +333,18 @@ export async function editArtifact(
   if (!data) return { error: artifactProblem(response.status, problemBody(error)) };
   refresh();
   return { saved: true };
+}
+
+export type RerunAuditState = { error?: "already_active" | "too_soon" | "generic"; queued?: boolean };
+
+/** Check the site again now (web-audit REQ-6); core refuses while one runs or right after one. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the previous state first
+export async function rerunAudit(locale: string, projectId: string, _prev: RerunAuditState): Promise<RerunAuditState> {
+  const core = await coreOrSignIn(locale);
+  const { data, error, response } = await core.POST("/v1/projects/{projectId}/audit", {
+    params: { path: { projectId } },
+  });
+  if (!data) return { error: auditRefusal(response.status, error) };
+  refresh();
+  return { queued: true };
 }

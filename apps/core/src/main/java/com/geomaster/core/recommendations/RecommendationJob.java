@@ -9,6 +9,7 @@ import com.geomaster.core.score.WindowLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Instant;
@@ -17,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -124,7 +126,7 @@ public class RecommendationJob {
             repo.finish(run, "skipped", "insufficient_data", 0, 0);
             return new Generated(own, List.of());
         }
-        List<Ranker.Ranked> ranked = ranker.rank(detector.detect(input), false);
+        List<Ranker.Ranked> ranked = ranker.rank(detector.detect(input), input.audited());
         Map<UUID, Answer> byUnit = input.answers().stream()
                 .collect(Collectors.toMap(Answer::unitId, Function.identity()));
         Map<UUID, String> texts = facts.answerTexts(run.accountId(),
@@ -137,7 +139,10 @@ public class RecommendationJob {
             List<Map<String, Object>> evidence = evidence(r.candidate(), texts, own);
             if (repo.merge(run, row(r, byUnit, evidence))) {
                 written++;
-                toWrite.add(new ToWrite(r.key(), item(toWrite.size(), r, byUnit, evidence, prompts, own), evidence));
+                // Technical ones keep their per-check template: no answers for the agent to ground them in.
+                if (r.candidate().type() != RecommendationType.TECHNICAL) {
+                    toWrite.add(new ToWrite(r.key(), item(toWrite.size(), r, byUnit, evidence, prompts, own), evidence));
+                }
             }
         }
         repo.finish(run, "done", ranked.isEmpty() ? "no_candidates" : null, ranked.size(), written);
@@ -150,6 +155,10 @@ public class RecommendationJob {
      */
     void verify(RecommendationRepository.Run run) {
         for (RecommendationRepository.Done d : repo.awaitingVerification(run.accountId(), run.projectId())) {
+            if (RecommendationType.TECHNICAL.id().equals(d.type())) {
+                verifyTechnical(run, d);
+                continue;
+            }
             List<UUID> scans = repo.scansStartedAfter(run.accountId(), run.projectId(), d.doneAt(), Verifier.MAX_SCANS);
             if (scans.isEmpty()) {
                 continue;
@@ -163,6 +172,32 @@ public class RecommendationJob {
             };
             repo.verification(run.accountId(), d.id(), status, json.writeValueAsString(verification(v, d, after)));
         }
+    }
+
+    /**
+     * A technical recommendation is decided by the first web audit started after it was marked done
+     * (web-audit REQ-9): verified when its check now passes (or no longer applies), no_impact otherwise.
+     */
+    private void verifyTechnical(RecommendationRepository.Run run, RecommendationRepository.Done d) {
+        Optional<RecommendationRepository.Audit> audit = repo.auditStartedAfter(run.accountId(), run.projectId(), d.doneAt());
+        if (audit.isEmpty()) {
+            return;
+        }
+        String outcome = "fail";
+        for (JsonNode c : json.readTree(audit.get().checks())) {
+            if (c.path("id").asString().equals(d.check())) {
+                outcome = c.path("outcome").asString();
+            }
+        }
+        boolean fixed = outcome.equals("pass") || outcome.equals("not_applicable");
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("outcome", fixed ? "verified" : "no_impact");
+        m.put("check", d.check());
+        m.put("checkOutcome", outcome);
+        m.put("auditId", audit.get().id().toString());
+        m.put("scans", 0);
+        m.put("decidedAt", Instant.now().toString());
+        repo.verification(run.accountId(), d.id(), fixed ? "verified" : "no_impact", json.writeValueAsString(m));
     }
 
     static Map<String, Object> verification(Verifier.Decision v, RecommendationRepository.Done d,

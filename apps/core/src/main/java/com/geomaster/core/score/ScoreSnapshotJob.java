@@ -74,16 +74,17 @@ public class ScoreSnapshotJob {
                 () -> new IllegalStateException("scan " + s.scanId() + " is not an analysed scan"));
         Weights weights = calculator.weights();
         AnswerFactRepository.Brands brands = facts.brands(w);
-        // No technical diagnosis until web-audit stores one: T is pending (decision 1, REQ-5).
-        Double technical = null;
+        // T is the latest successful web audit; without one T is pending (REQ-5, web-audit REQ-8).
+        Optional<ScoreSnapshotRepository.Technical> audit = snapshots.technical(w.accountId(), w.projectId());
+        Double technical = audit.map(ScoreSnapshotRepository.Technical::score).orElse(null);
         long seed = ScoreSeed.of(w.projectId(), w.endScanId(), weights.versionFor(technical != null), "");
         ScoreResult r = calculator.calculate(facts.facts(w), brands.own(), brands.competitors(), technical, seed);
-        snapshots.replace(w, weights, r, facts.answersWithoutData(w), versions(w, r));
+        snapshots.replace(w, weights, r, facts.answersWithoutData(w), versions(w, r, audit));
         return Optional.of(new Written(w, r));
     }
 
-    /** Versions the snapshot depends on (REQ-8): formula, and the end scan's extractor, resolver and models. */
-    private String versions(ScoreWindow w, ScoreResult r) {
+    /** Versions the snapshot depends on (REQ-8): formula, the end scan's extractor, resolver and models, and the audit used for T. */
+    private String versions(ScoreWindow w, ScoreResult r, Optional<ScoreSnapshotRepository.Technical> audit) {
         ScoreWindow.Scan end = w.scans().getLast();
         Map<String, String> models = new LinkedHashMap<>();
         if (end.openaiModel() != null) {
@@ -100,6 +101,7 @@ public class ScoreSnapshotJob {
         v.put("extractor", end.extractorVersion());
         v.put("resolver", end.resolverVersion());
         v.put("models", models);
+        audit.ifPresent(a -> v.put("audit", Map.of("id", a.auditId().toString(), "version", a.version())));
         return json.writeValueAsString(v);
     }
 }

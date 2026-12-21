@@ -224,3 +224,21 @@ export async function seedInferredProfile(projectId: string): Promise<void> {
     [projectId],
   );
 }
+
+/** A finished web audit with one blocked AI crawler and no llms.txt (web-audit T6); replaces any queued one. */
+export async function seedAudit(projectId: string): Promise<void> {
+  const checks = [
+    { id: "ai_bots", weight: 25, outcome: "partial", fraction: 6 / 7, evidence: { robotsStatus: 200, blocked: ["GPTBot"] } },
+    { id: "llms_txt", weight: 10, outcome: "fail", fraction: 0, evidence: { status: 404 } },
+    { id: "structured_data", weight: 20, outcome: "pass", fraction: 1, evidence: { blocks: 1, invalid: 0, types: ["LocalBusiness"] } },
+    { id: "sitemap", weight: 15, outcome: "pass", fraction: 1, evidence: { source: "robots", urls: [] } },
+    { id: "content_without_js", weight: 20, outcome: "pass", fraction: 1, evidence: { words: 420, minWords: 150 } },
+    { id: "hreflang", weight: 10, outcome: "not_applicable", fraction: 0, evidence: { languages: ["de"] } },
+  ];
+  await pool.query("DELETE FROM web_audit WHERE project_id = $1", [projectId]);
+  await pool.query(
+    `INSERT INTO web_audit (account_id, project_id, trigger, status, version, score, checks, finished_at)
+     SELECT account_id, id, 'schedule', 'done', 'audit-1', 85.7, $2::jsonb, now() FROM project WHERE id = $1`,
+    [projectId, JSON.stringify(checks)],
+  );
+}

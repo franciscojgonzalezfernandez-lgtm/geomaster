@@ -21,6 +21,7 @@ import { billingEnabled } from "@/lib/stripe";
 import { PlanOptions } from "../../settings/billing/plan-options";
 
 import { startScan } from "./actions";
+import { AuditCard } from "./audit-card";
 import { Breakdown } from "./breakdown";
 import { FilterBar } from "./filter-bar";
 import { BackLink, ProjectFrame } from "./project-frame";
@@ -93,6 +94,9 @@ async function Overview({
       </Suspense>
       <Suspense fallback={<CardLoading />}>
         <Opportunities core={core} locale={locale} projectId={id} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <AuditCard core={core} locale={locale} projectId={id} />
       </Suspense>
       {scans.data.some((s) => s.status === "completed" || s.status === "partial") && (
         <Suspense fallback={null}>

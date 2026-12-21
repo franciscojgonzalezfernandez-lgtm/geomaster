@@ -7,12 +7,15 @@ import com.geomaster.core.score.AnswerFactRepository;
 import com.geomaster.core.score.ScoreWindow;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -26,6 +29,8 @@ public class RecommendationFactsRepository {
     /** The own brand's name and the project's domain. */
     public record Own(String name, String domain) {
     }
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private final JdbcClient db;
     private final AnswerFactRepository facts;
@@ -51,6 +56,7 @@ public class RecommendationFactsRepository {
         if (rows.isEmpty()) {
             return new CandidateInput(List.of(), own.domain());
         }
+        Optional<String> audit = latestAuditChecks(w.accountId(), w.projectId());
         UUID[] ids = rows.stream().map(AnswerFact::unitId).toArray(UUID[]::new);
         record Mention(UUID unit, UUID brand, String kind, String name, String extracted, int position,
                        String sentiment) {}
@@ -95,7 +101,41 @@ public class RecommendationFactsRepository {
             answers.add(new Answer(f.unitId(), f.promptId(), f.topic(), f.locale(), f.engine(), f.ownPosition(),
                     sentiment, positions, names, untracked, citations.getOrDefault(f.unitId(), List.of())));
         }
-        return new CandidateInput(answers, own.domain());
+        return new CandidateInput(answers, own.domain(), audit.isPresent(),
+                audit.map(RecommendationFactsRepository::technicalChecks).orElse(List.of()));
+    }
+
+    /** The checks JSON of the project's latest done web audit (web-audit REQ-9). */
+    public Optional<String> latestAuditChecks(UUID accountId, UUID projectId) {
+        return db.sql("""
+                SELECT checks::text FROM web_audit
+                WHERE account_id = :a AND project_id = :p AND status = 'done'
+                ORDER BY finished_at DESC, id
+                LIMIT 1
+                """).param("a", accountId).param("p", projectId).query(String.class).optional();
+    }
+
+    /**
+     * The checks that did not pass, each with what the technical axis gains when it passes: its share
+     * of the applicable weights times what is missing, in points (0–100).
+     */
+    static List<CandidateInput.TechnicalCheck> technicalChecks(String checksJson) {
+        JsonNode checks = JSON.readTree(checksJson);
+        double applicable = 0;
+        for (JsonNode c : checks) {
+            if (!"not_applicable".equals(c.path("outcome").asString())) {
+                applicable += c.path("weight").asDouble();
+            }
+        }
+        List<CandidateInput.TechnicalCheck> out = new ArrayList<>();
+        for (JsonNode c : checks) {
+            String outcome = c.path("outcome").asString();
+            if (applicable > 0 && ("fail".equals(outcome) || "partial".equals(outcome))) {
+                double gain = 100 * c.path("weight").asDouble() / applicable * (1 - c.path("fraction").asDouble());
+                out.add(new CandidateInput.TechnicalCheck(c.path("id").asString(), gain));
+            }
+        }
+        return out;
     }
 
     /** Answer text of the given units, for excerpts. */

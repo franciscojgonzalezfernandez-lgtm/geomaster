@@ -35,6 +35,12 @@ public final class RobotsTxt {
     }
 
     public static RobotsTxt parse(String text) {
+        return parse(text, PRODUCT);
+    }
+
+    /** Rules for {@code product} (matched case-insensitively), falling back to the {@code *} group. */
+    public static RobotsTxt parse(String text, String product) {
+        String token = product.toLowerCase(Locale.ROOT);
         List<Rule> mine = new ArrayList<>();
         List<Rule> star = new ArrayList<>();
         List<String> sitemaps = new ArrayList<>();
@@ -58,7 +64,7 @@ public final class RobotsTxt {
                         groupHasRules = false;
                     }
                     String agent = value.toLowerCase(Locale.ROOT);
-                    if (agent.equals(PRODUCT)) {
+                    if (agent.equals(token)) {
                         forMe = true;
                         sawMyGroup = true;
                     } else if (agent.equals("*")) {

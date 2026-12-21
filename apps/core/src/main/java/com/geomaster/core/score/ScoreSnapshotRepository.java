@@ -8,6 +8,7 @@ import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -27,22 +28,49 @@ public class ScoreSnapshotRepository {
         this.db = db;
     }
 
+    /** The latest successful web audit of a project, used as the technical axis (web-audit REQ-8). */
+    public record Technical(UUID auditId, String version, double score) {
+    }
+
     /**
      * Analysed scans without a snapshot for this formula (with or without T), oldest first. A formula
-     * bump therefore recomputes every scan lazily, and an invalidated window is picked up again.
+     * bump therefore recomputes every scan lazily, and an invalidated window is picked up again. A
+     * project's latest scan is also picked up again when its snapshot has no T and the project now has a
+     * successful web audit (web-audit REQ-8): older snapshots keep what was known when they were taken.
      */
     public List<ScanRef> pending(Weights weights, int limit) {
         return db.sql("""
                 SELECT s.id, s.account_id FROM scan s
                 WHERE s.analysed_at IS NOT NULL AND s.status IN ('completed', 'partial')
-                  AND NOT EXISTS (SELECT 1 FROM score_snapshot ss
-                                  WHERE ss.scan_id = s.id AND ss.formula_version IN (:with, :without))
+                  AND (NOT EXISTS (SELECT 1 FROM score_snapshot ss
+                                   WHERE ss.scan_id = s.id AND ss.formula_version IN (:with, :without))
+                       OR (EXISTS (SELECT 1 FROM score_snapshot ss
+                                   WHERE ss.scan_id = s.id AND ss.formula_version = :without)
+                           AND EXISTS (SELECT 1 FROM web_audit wa
+                                       WHERE wa.project_id = s.project_id AND wa.account_id = s.account_id
+                                         AND wa.status = 'done')
+                           AND NOT EXISTS (SELECT 1 FROM scan later
+                                           WHERE later.project_id = s.project_id AND later.account_id = s.account_id
+                                             AND later.analysed_at IS NOT NULL AND later.status IN ('completed', 'partial')
+                                             AND (later.finished_at, later.id) > (s.finished_at, s.id))))
                 ORDER BY s.finished_at, s.id
                 LIMIT :limit
                 """)
                 .param("with", weights.versionFor(true)).param("without", weights.versionFor(false)).param("limit", limit)
                 .query((rs, i) -> new ScanRef(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)))
                 .list();
+    }
+
+    /** The project's latest done web audit, if any. */
+    public Optional<Technical> technical(UUID accountId, UUID projectId) {
+        return db.sql("""
+                SELECT id, version, score FROM web_audit
+                WHERE account_id = :a AND project_id = :p AND status = 'done'
+                ORDER BY finished_at DESC, id
+                LIMIT 1
+                """).param("a", accountId).param("p", projectId)
+                .query((rs, i) -> new Technical(rs.getObject(1, UUID.class), rs.getString(2), rs.getDouble(3)))
+                .optional();
     }
 
     /** Lock the scan row for this transaction; false when another instance holds it. */
