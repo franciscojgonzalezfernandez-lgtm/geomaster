@@ -74,6 +74,9 @@ jobs:
             sleep 2
           done
           echo "web did not return 200 in time"; cat "$WEB_LOG"; exit 1
+      # The runner image's packages.microsoft.com apt source has answered 403, failing apt-get update
+      # inside `--with-deps`. Playwright needs only Ubuntu packages, so drop that source first.
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
       - run: pnpm --filter @geomaster/web exec playwright install --with-deps chromium
       - name: Playwright e2e
         run: pnpm --filter @geomaster/web test:e2e

@@ -4,15 +4,18 @@
 # or if health never turns green. Needs flyctl and FLY_API_TOKEN (or a local `fly auth login`).
 # Used by .github/workflows/deploy-core.yml (after deploy) and core-uptime.yml (every 3 hours).
 set -euo pipefail
+# flyctl has hung for minutes when Fly is unreachable or the token is bad; the job then timed out as
+# "cancelled" (no email). Bound every call so the script fails instead.
+fly() { timeout 90 flyctl "$@"; }
 APP="${APP:-geomaster-core}"
 HEALTH="${HEALTH:-https://geomaster-core.fly.dev/actuator/health}"
 
-stopped=$(flyctl machine list -a "$APP" --json | jq -r '.[] | select(.state != "started") | "\(.id) \(.state)"')
+stopped=$(fly machine list -a "$APP" --json | jq -r '.[] | select(.state != "started") | "\(.id) \(.state)"')
 started_any=0
 if [ -n "$stopped" ]; then
   echo "::warning::machines not running: $stopped"
   while read -r id state; do
-    flyctl machine start "$id" -a "$APP"
+    fly machine start "$id" -a "$APP"
     started_any=1
   done <<< "$stopped"
 fi
