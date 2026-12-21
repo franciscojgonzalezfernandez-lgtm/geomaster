@@ -16,6 +16,16 @@ test("sign in → create project → list (EN)", async ({ page }) => {
   await expect(page.getByText("No projects yet")).toBeVisible();
   await expect(page.getByText("0 of 1 domains on the Free plan")).toBeVisible();
 
+  // Public pages know the visitor is signed in: "My projects", never "Sign in" (web-design REQ-24).
+  await page.goto("/en/pricing");
+  await expect(page.getByRole("link", { name: "My projects" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "My projects" }).first()).toHaveAttribute("href", "/en/projects");
+  // A full load, not a client click: the router keeps the pricing page hidden in the DOM, and its
+  // "Free" plan headings would then match the setup step's plan badge below.
+  await page.goto("/en/projects");
+  await expect(page.getByRole("heading", { level: 1, name: "Projects" })).toBeVisible();
+
   await page.getByRole("link", { name: "New project" }).click();
   // Free measures one language: a radio group, so picking another moves the choice.
   await expect(page.getByRole("radio", { name: "English" })).toBeChecked();
@@ -219,6 +229,9 @@ test("new users start in their sign-in language; the switcher persists it (REQ-1
 });
 
 test("signed-out visitors are sent to sign-in", async ({ page }) => {
+  await page.goto("/es");
+  await expect(page.getByRole("link", { name: "Iniciar sesión" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Mis proyectos" })).toHaveCount(0);
   await page.goto("/es/projects");
   await expect(page).toHaveURL(/\/es\/signin$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Inicia sesión en GEOMASTER");
