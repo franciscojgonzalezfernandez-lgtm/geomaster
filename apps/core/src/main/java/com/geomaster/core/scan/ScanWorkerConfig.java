@@ -1,5 +1,7 @@
 package com.geomaster.core.scan;
 
+import com.geomaster.core.jobs.JobsProperties;
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.observability.ScanTelemetry;
 import com.geomaster.core.providers.CostCalculator;
 import com.geomaster.core.providers.ProviderAdapter;
@@ -25,8 +27,10 @@ public class ScanWorkerConfig {
 
     @Bean
     ScanWorker scanWorker(ScanQueueRepository queue, UnitExecutor executor, ScanWorkerProperties props,
-                          ProvidersProperties providers, ObjectProvider<ProviderAdapter> adapters) {
+                          ProvidersProperties providers, ObjectProvider<ProviderAdapter> adapters,
+                          WorkSignal signal, JobsProperties jobs) {
         // Zero adapters is normal until the real ones are configured: the worker stays idle.
-        return new ScanWorker(queue, executor, props, providers, adapters.orderedStream().toList(), Clock.systemUTC());
+        return new ScanWorker(queue, executor, props, providers, adapters.orderedStream().toList(), Clock.systemUTC(),
+                signal, jobs);
     }
 }

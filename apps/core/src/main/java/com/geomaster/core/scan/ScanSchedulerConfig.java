@@ -23,9 +23,13 @@ class ScanSchedulerConfig {
         this.repairer = repairer;
     }
 
-    /** Reopen scans whose answers or extractions failed (REQ-19); soon after boot, then every 10 min. */
+    /**
+     * Reopen scans whose answers or extractions failed (REQ-19); soon after boot, then at the idle
+     * ceiling (15 min), so an idle core leaves the database alone (idle-database REQ-5). The shortest
+     * repair spacing is 30 min.
+     */
     @Scheduled(initialDelayString = "${geomaster.scan.repair.initial-delay:60s}",
-               fixedDelayString = "${geomaster.scan.repair.interval:10m}")
+               fixedDelayString = "${geomaster.scan.repair.interval:${geomaster.jobs.idle-ceiling:15m}}")
     void repair() {
         repairer.repairDue();
     }

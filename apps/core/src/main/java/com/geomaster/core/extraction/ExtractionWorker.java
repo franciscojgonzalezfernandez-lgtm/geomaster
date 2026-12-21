@@ -1,5 +1,8 @@
 package com.geomaster.core.extraction;
 
+import com.geomaster.core.jobs.AdaptivePoller;
+import com.geomaster.core.jobs.JobsProperties;
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.brands.BrandNormalizer;
 import com.geomaster.core.observability.ScanTelemetry;
 import com.geomaster.core.scan.CircuitBreaker;
@@ -17,9 +20,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Consumer of the {@code answer_extraction} queue (extraction-analysis REQ-4, REQ-10, REQ-16, REQ-19):
@@ -48,13 +49,17 @@ public final class ExtractionWorker implements SmartLifecycle {
     private final Semaphore permits;
     private final CircuitBreaker breaker;
     private final ExecutorService runners = Executors.newVirtualThreadPerTaskExecutor();
-    private ScheduledExecutorService poller;
+    private final WorkSignal signal;
+    private final JobsProperties jobs;
+    private AdaptivePoller poller;
     private volatile boolean running;
 
     public ExtractionWorker(ExtractionQueueRepository queue, Extractor extractor, int concurrency,
                             ScanWorkerProperties props, ScanTelemetry telemetry, ScanAnalyser analyser, ScoreSnapshotJob scores,
-                            RecommendationJob recommendations, Clock clock) {
+                            RecommendationJob recommendations, Clock clock, WorkSignal signal, JobsProperties jobs) {
         this.queue = queue;
+        this.signal = signal;
+        this.jobs = jobs;
         this.extractor = extractor;
         this.props = props;
         this.telemetry = telemetry;
@@ -190,26 +195,34 @@ public final class ExtractionWorker implements SmartLifecycle {
         return queue.markFailed(c, terminal, error, call, cost) ? Outcome.FAILED : Outcome.LOST_LEASE;
     }
 
+    /** One poller round: extractions, then the analysis sweeps; work found by either keeps it busy. */
+    int drainAndAnalyse() {
+        int n = 0;
+        try {
+            n += drainOnce();
+        } catch (RuntimeException ex) {
+            log.warn("Extraction poller failed: {}", ex.toString());
+            n++;
+        }
+        try {
+            n += analyseOnce();
+        } catch (RuntimeException ex) {
+            log.warn("Scan analysis failed: {}", ex.toString());
+            n++;
+        }
+        return n;
+    }
+
     @Override
     public void start() {
         if (extractor == null || !props.enabled()) {
             log.info("Extraction worker idle (extractor={}, enabled={})", extractor != null, props.enabled());
             return;
         }
-        poller = Executors.newSingleThreadScheduledExecutor(Thread.ofVirtual().factory());
-        long ms = props.pollInterval().toMillis();
-        poller.scheduleWithFixedDelay(() -> {
-            try {
-                drainOnce();
-            } catch (RuntimeException ex) {
-                log.warn("Extraction poller failed: {}", ex.toString());
-            }
-            try {
-                analyseOnce();
-            } catch (RuntimeException ex) {
-                log.warn("Scan analysis failed: {}", ex.toString());
-            }
-        }, ms, ms, TimeUnit.MILLISECONDS);
+        // Adaptive polling (idle-database REQ-3, REQ-4): woken by the scan worker, brand edits and repairs.
+        poller = new AdaptivePoller("extraction-poller", WorkSignal.EXTRACTION, signal, props.pollInterval(),
+                jobs.ceilingFor(props.pollInterval()), this::drainAndAnalyse);
+        poller.start();
         running = true;
         log.info("Extraction worker started ({})", extractor.version().version());
     }
@@ -218,7 +231,7 @@ public final class ExtractionWorker implements SmartLifecycle {
     public void stop() {
         running = false;
         if (poller != null) {
-            poller.shutdownNow();
+            poller.stop();
         }
         runners.shutdown();
     }

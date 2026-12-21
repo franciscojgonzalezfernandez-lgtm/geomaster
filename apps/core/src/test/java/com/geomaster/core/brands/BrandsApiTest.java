@@ -1,12 +1,16 @@
 package com.geomaster.core.brands;
 
 import com.geomaster.core.ApiTestSupport;
+import com.geomaster.core.jobs.WorkSignal;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.time.Duration;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -18,6 +22,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Brands API over a real Postgres (extraction-analysis T2, T6). */
 class BrandsApiTest extends ApiTestSupport {
+
+    @Autowired
+    WorkSignal signal;
 
     UUID project(Session s, String domain) throws Exception {
         return idOf(createProject(s, "{\"domain\":\"" + domain + "\",\"languages\":[\"de\"],\"country\":\"CH\"}")
@@ -99,6 +106,17 @@ class BrandsApiTest extends ApiTestSupport {
         // Six successful edits, each queues re-resolution of the project's scans (REQ-15); the 404 is not one.
         assertEquals(6, db.sql("SELECT brands_version FROM project WHERE id = :id")
                 .param("id", project).query(Integer.class).single());
+    }
+
+    @Test
+    void aBrandChangeWakesTheExtractionWorkerToReResolvePastScans() throws Exception {
+        Session s = signIn();
+        UUID project = project(s, UUID.randomUUID() + ".ch");
+        signal.await(WorkSignal.EXTRACTION, Duration.ZERO); // forget earlier wakes
+
+        addCompetitor(s, project, "{\"name\":\"Rival Schule\"}").andExpect(status().isCreated());
+
+        assertTrue(signal.await(WorkSignal.EXTRACTION, Duration.ofSeconds(1)), "idle-database REQ-4");
     }
 
     @Test

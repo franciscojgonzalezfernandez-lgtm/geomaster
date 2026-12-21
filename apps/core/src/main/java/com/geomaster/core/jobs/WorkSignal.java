@@ -24,6 +24,11 @@ public final class WorkSignal {
     public static final String AUDIT = "audit";
     public static final String INDEX = "index";
 
+    /** Each engine has its own scan poller, so its own queue name. */
+    public static String scan(String engineId) {
+        return SCAN + ":" + engineId;
+    }
+
     private final ConcurrentMap<String, Semaphore> queues = new ConcurrentHashMap<>();
 
     public void wake(String queue) {

@@ -2,6 +2,7 @@ package com.geomaster.core.scan;
 
 import com.geomaster.core.api.NotFoundException;
 import com.geomaster.core.budget.BudgetGuard;
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.observability.ScanTelemetry;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.StatusCode;
@@ -47,15 +48,17 @@ public class ScanPlanner {
     private final ProvidersProperties providers;
     private final BudgetGuard budget;
     private final ScanTelemetry telemetry;
+    private final WorkSignal signal;
     private final JsonMapper json = JsonMapper.builder().build();
 
     public ScanPlanner(JdbcClient db, Plans plans, ProvidersProperties providers, BudgetGuard budget,
-                       ScanTelemetry telemetry) {
+                       ScanTelemetry telemetry, WorkSignal signal) {
         this.db = db;
         this.plans = plans;
         this.providers = providers;
         this.budget = budget;
         this.telemetry = telemetry;
+        this.signal = signal;
     }
 
     /**
@@ -150,6 +153,7 @@ public class ScanPlanner {
         if (inserted != units) {
             throw new IllegalStateException("planned " + units + " units but inserted " + inserted);
         }
+        engines.forEach(e -> signal.wake(WorkSignal.scan(e.id()))); // after commit (idle-database REQ-4)
         return new ScanPlan(scanId, engines, locales, prompts.size(), samples, units);
     }
 
