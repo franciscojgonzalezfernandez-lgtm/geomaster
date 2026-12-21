@@ -46,3 +46,6 @@ Ordered so the slice is demonstrable end-to-end as early as possible.
 - [x] T18 — Production smoke (`.github/workflows/prod-smoke.yml`, `apps/web/test/prod`): after Vercel
       and core deploys and every 3 h; bound `flyctl` in `scripts/ensure-core-running.sh` so the uptime
       job fails instead of timing out as "cancelled". (REQ-21, NFR-03)
+- [x] T19 — Sign-in page reads the Google keys at request time (behind `connection()`), not while prerendering: on Vercel
+      they exist only at runtime, so the HTML lacked the button the client rendered (React #418 on every visit).
+      CI starts web with dummy Google keys at runtime only; e2e asserts a clean hydration in all four locales. (REQ-1, NFR-03)
