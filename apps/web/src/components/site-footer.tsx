@@ -1,5 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
+import { AccountLink } from "@/components/account-link";
 import { Logo } from "@/components/ui/logo";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
@@ -32,9 +34,10 @@ export async function SiteFooter() {
           <a href={`/${locale}/blog/rss.xml`} className={ui.link}>
             {t("rss")}
           </a>
-          <Link href="/signin" className={ui.link}>
-            {t("signIn")}
-          </Link>
+          {/* "My projects" when signed in (web-design REQ-24); request-time, so outside the prerendered shell. */}
+          <Suspense fallback={<span className="invisible">{t("signIn")}</span>}>
+            <AccountLink className={ui.link} />
+          </Suspense>
         </nav>
       </div>
       <nav aria-label={tLegal("label")} className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-4 pb-8 text-xs text-fg-3 sm:px-6">

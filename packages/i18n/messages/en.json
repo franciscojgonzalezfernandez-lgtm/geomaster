@@ -6,6 +6,7 @@
   "Home": {
     "beta": "Closed beta from December 2026 · {count} self-serve plans",
     "cta": "Sign in",
+    "myProjects": "My projects",
     "headline": "AI gives a different answer every time.",
     "headlineAccent": "We measure your odds.",
     "lede": "GEOMASTER asks ChatGPT, Gemini and Claude your customers' questions every week, in four languages, and counts how often they name you. Like a forecast, every number comes with its range.",

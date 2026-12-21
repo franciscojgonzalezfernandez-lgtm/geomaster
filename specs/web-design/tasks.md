@@ -30,3 +30,4 @@ Landing motion (owner-approved proposal, 2026-12-14). Each PR branches from `mai
       badges, tags, meters and one-click status; filters apply on change; no native selects on project screens. (REQ-23)
 - [x] T15 — The same vocabulary on Overview, Prompts, Competitors, Cited pages, Answers and Business profile; the per-engine
       dot grid becomes a one-line `HitsBar`. (REQ-8, REQ-23)
+- [x] T16 — Public header, hero and footer show "My projects" when the session cookie is present (`AccountLink` in Suspense, no database read); e2e both ways. (REQ-24)

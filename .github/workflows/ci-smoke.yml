@@ -66,6 +66,9 @@ jobs:
         run: |
           set -euo pipefail
           export BETTER_AUTH_SECRET="$(openssl rand -base64 32)"
+          # As on Vercel, the Google keys exist at runtime but not at build: a page that reads them while
+          # prerendering hydrates differently (React #418), and Lighthouse fails on the console error.
+          export GOOGLE_CLIENT_ID=ci-dummy GOOGLE_CLIENT_SECRET=ci-dummy
           cd apps/web
           nohup pnpm exec next start -p 3000 > "$WEB_LOG" 2>&1 &
           for i in $(seq 1 30); do

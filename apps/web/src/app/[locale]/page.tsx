@@ -2,7 +2,9 @@ import { plans } from "@geomaster/plans";
 import { getTranslations } from "next-intl/server";
 
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
+import { AccountLink } from "@/components/account-link";
 import { HeroRadar } from "@/components/hero-radar";
 import { LiveAnswer } from "@/components/landing/live-answer";
 import { ScanBand } from "@/components/landing/scan-band";
@@ -14,7 +16,6 @@ import { SiteHeader } from "@/components/site-header";
 import { Disclosure } from "@/components/ui/disclosure";
 import { ui } from "@/components/ui/styles";
 import { localeAlternates } from "@/i18n/alternates";
-import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { currentLocale } from "@/lib/locale";
 import { jsonLd, openGraphBase, organization, SITE_NAME } from "@/lib/seo";
@@ -138,10 +139,9 @@ export default async function Home() {
               </button>
             </form>
             <p className="text-sm text-fg-3">
-              {t("haveAccount")}{" "}
-              <Link href="/signin" className={`font-semibold text-fg ${ui.link}`}>
-                {t("cta")}
-              </Link>
+              <Suspense fallback={<span className="invisible">{t("haveAccount")} {t("cta")}</span>}>
+                <AccountLink className={`font-semibold text-fg ${ui.link}`} withLead />
+              </Suspense>
             </p>
           </div>
 

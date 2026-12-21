@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { AccountLink } from "@/components/account-link";
 import { HideOnScroll } from "@/components/hide-on-scroll";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Logo } from "@/components/ui/logo";
@@ -35,9 +36,10 @@ export async function SiteHeader({ localePaths }: { localePaths?: Partial<Record
           </Suspense>
           {/* The hero repeats sign-in below the field, so narrow screens keep the bar to one row. */}
           <span className="hidden sm:block">
-            <Link href="/signin" className={ui.buttonSecondary}>
-              {t("cta")}
-            </Link>
+            {/* Request-time (cookie): outside the prerendered shell; the fallback keeps the width (no layout shift). */}
+            <Suspense fallback={<span className={`${ui.buttonSecondary} invisible`} aria-hidden>{t("cta")}</span>}>
+              <AccountLink className={ui.buttonSecondary} />
+            </Suspense>
           </span>
         </div>
       </div>

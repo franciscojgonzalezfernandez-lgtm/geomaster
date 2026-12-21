@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { locale as rootLocale } from "next/root-params";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -31,9 +32,19 @@ async function RedirectIfSignedIn() {
   return null;
 }
 
+/**
+ * The form with Google only where it is configured. Read at request time: on Vercel the Google keys
+ * are runtime secrets, so a build-time read prerendered the page without the button while the client
+ * rendered it, a hydration error (#418) on every visit.
+ */
+async function SignInFormWithProviders() {
+  await connection();
+  const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  return <SignInForm googleEnabled={googleEnabled} />;
+}
+
 export default async function SignInPage() {
   const t = await getTranslations("SignIn");
-  const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
   return (
     <main id="main" className={`flex flex-1 items-center justify-center px-4 py-10 ${ui.paper}`}>
       <Suspense fallback={null}>
@@ -54,7 +65,9 @@ export default async function SignInPage() {
             <h1 className={ui.h1}>{t("title")}</h1>
             <p className="text-fg-2">{t("subtitle")}</p>
           </div>
-          <SignInForm googleEnabled={googleEnabled} />
+          <Suspense fallback={<SignInForm googleEnabled={false} />}>
+            <SignInFormWithProviders />
+          </Suspense>
         </div>
       </div>
     </main>
