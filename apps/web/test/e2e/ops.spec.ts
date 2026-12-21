@@ -3,6 +3,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { signIn, uniqueEmail } from "./auth";
 
+// Runs after the other specs' sign-ins: waiting out the sign-in rate limit can take most of a minute.
+test.describe.configure({ timeout: 120_000 });
+
 /** Listed in OPS_EMAILS of the CI smoke job. */
 const OPS_EMAIL = "e2e-ops@example.com";
 
