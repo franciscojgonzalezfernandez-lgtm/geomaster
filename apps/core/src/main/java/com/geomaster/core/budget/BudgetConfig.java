@@ -18,6 +18,16 @@ public class BudgetConfig {
         return new SpendRepository(db, plans);
     }
 
+    @Bean
+    OpsCostsRepository opsCostsRepository(JdbcClient db) {
+        return new OpsCostsRepository(db);
+    }
+
+    @Bean
+    OpsCostsService opsCostsService(OpsCostsRepository costs, SpendRepository spend, BudgetProperties properties) {
+        return new OpsCostsService(costs, spend, properties, Clock.systemUTC());
+    }
+
     /** {@link ForecastBudgetGuard} unless disabled (REQ-10); tests may supply their own guard. */
     @Bean
     @ConditionalOnMissingBean(BudgetGuard.class)

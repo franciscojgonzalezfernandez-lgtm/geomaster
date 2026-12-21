@@ -54,7 +54,7 @@ public final class ServiceTokenFilter extends OncePerRequestFilter {
             unauthorized(response, "token has no account");
             return;
         }
-        Tenant tenant = new Tenant(token.userId(), token.accountId(), token.planId());
+        Tenant tenant = new Tenant(token.userId(), token.accountId(), token.planId(), token.ops());
         try {
             TenantContext.runChecked(tenant, () -> chain.doFilter(request, response));
         } catch (IOException | ServletException | RuntimeException e) {

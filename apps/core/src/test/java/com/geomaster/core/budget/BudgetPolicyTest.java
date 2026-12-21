@@ -60,7 +60,7 @@ class BudgetPolicyTest {
 
     @Test
     void fixedCostsAloneCanPauseWhenTheyExceedTheLimit() {
-        BudgetProperties tight = new BudgetProperties(true, new BigDecimal("50"), new BigDecimal("100"), null, null, null);
+        BudgetProperties tight = new BudgetProperties(true, new BigDecimal("50"), new BigDecimal("100"), null, null, null, null);
         BudgetState s = BudgetPolicy.evaluate(BigDecimal.ZERO, BigDecimal.ZERO, Instant.parse("2027-02-10T00:00:00Z"), tight);
         assertThat(s.level()).isEqualTo(BudgetState.Level.FREE_PAUSED);
     }

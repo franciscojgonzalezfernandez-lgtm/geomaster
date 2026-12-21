@@ -16,8 +16,14 @@ public final class TenantContext {
     /**
      * The authenticated identity carried by a service token: the user, the account acted on and its
      * plan. {@code accountId}/{@code planId} are {@code null} only while provisioning a first account.
+     * {@code ops} is true when the token carries the {@code ops} scope (operator backoffice,
+     * budget-guard-backoffice REQ-11).
      */
-    public record Tenant(UUID userId, UUID accountId, String planId) {}
+    public record Tenant(UUID userId, UUID accountId, String planId, boolean ops) {
+        public Tenant(UUID userId, UUID accountId, String planId) {
+            this(userId, accountId, planId, false);
+        }
+    }
 
     /** A body that may throw a checked exception (e.g. a servlet {@code FilterChain}). */
     @FunctionalInterface
@@ -62,6 +68,11 @@ public final class TenantContext {
             throw new IllegalStateException("No account bound to the current context");
         }
         return id;
+    }
+
+    /** Whether the caller is an operator (the token carries the {@code ops} scope). */
+    public static boolean isOps() {
+        return CURRENT.isBound() && CURRENT.get().ops();
     }
 
     /** The authenticated user's id. */
