@@ -1202,5 +1202,57 @@
         "missing": "Falta el enlace hreflang para: {languages}."
       }
     }
+  },
+  "Ops": {
+    "title": "Costes",
+    "intro": "Gasto en proveedores, coste por respuesta y previsión del guardián de presupuesto. Página interna para operadores.",
+    "loading": "Cargando costes…",
+    "loadError": "No se han podido cargar los costes.",
+    "monthNav": "Mes",
+    "previous": "Mes anterior",
+    "next": "Mes siguiente",
+    "spend": "Gasto",
+    "forecastLoss": "Pérdida prevista",
+    "limit": "Límite {limit}",
+    "level": "Nivel del guardián",
+    "levels": {
+      "NORMAL": "Normal",
+      "FREE_TOOL_PAUSED": "Herramienta gratis en pausa",
+      "FREE_PAUSED": "Cuentas Free en pausa"
+    },
+    "answers": "Respuestas",
+    "costPerAnswer": "Coste por respuesta",
+    "target": "Objetivo {target}",
+    "aboveTarget": "Por encima del objetivo",
+    "onTarget": "Dentro del objetivo",
+    "revenue": "Ingresos de pago (suscripciones actuales)",
+    "fixedCosts": "Costes fijos",
+    "forecastSpend": "Gasto previsto",
+    "byProvider": "Por proveedor",
+    "byPurpose": "Por uso",
+    "key": "Partida",
+    "calls": "Llamadas",
+    "cost": "Coste",
+    "providers": {
+      "openai": "OpenAI",
+      "gemini": "Gemini",
+      "claude": "Claude",
+      "other": "Otro"
+    },
+    "purposes": {
+      "scan_answers": "Respuestas de escaneos",
+      "extraction": "Extracción",
+      "onboarding": "Onboarding",
+      "recommendations": "Redacción de recomendaciones",
+      "embeddings": "Embeddings",
+      "artifacts": "Artefactos"
+    },
+    "accounts": "Cuentas con más coste",
+    "projects": "Proyectos con más coste",
+    "account": "Cuenta",
+    "plan": "Plan",
+    "project": "Proyecto",
+    "none": "Sin costes este mes.",
+    "noValue": "—"
   }
 }

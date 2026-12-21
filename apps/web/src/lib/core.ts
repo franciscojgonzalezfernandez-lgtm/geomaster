@@ -14,8 +14,12 @@ const coreUrl = () => process.env.CORE_URL ?? "http://localhost:8080";
  * Mints a short-lived EdDSA service token. With an account it carries `acct` and `plan`; without
  * one it is the provisioning token core accepts only on `POST /v1/users/me`.
  */
-async function mintServiceToken(userId: string, account?: { id: string; planId: string }): Promise<string> {
-  const { token } = await auth.api.signJWT({ body: { payload: serviceTokenClaims(userId, account) } });
+async function mintServiceToken(
+  userId: string,
+  account?: { id: string; planId: string },
+  ops = false,
+): Promise<string> {
+  const { token } = await auth.api.signJWT({ body: { payload: serviceTokenClaims(userId, account, Date.now(), ops) } });
   return token;
 }
 
@@ -69,7 +73,7 @@ export type CoreSession = {
  * Typed core client for the signed-in user's active account. Provisions the account first when
  * the session has none (e.g. core was unreachable during sign-in) and stores it on the session.
  */
-export async function coreFor(s: CoreSession) {
+export async function coreFor(s: CoreSession, opts: { ops?: boolean } = {}) {
   let accountId = s.session.activeAccountId ?? null;
   if (!accountId) {
     accountId = await provisionAccount(s.user.id);
@@ -79,7 +83,7 @@ export async function coreFor(s: CoreSession) {
   if (!account) {
     throw new Error("active account not found for this user");
   }
-  return clientWithToken(await mintServiceToken(s.user.id, account));
+  return clientWithToken(await mintServiceToken(s.user.id, account, opts.ops === true));
 }
 
 /**

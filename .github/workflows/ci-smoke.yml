@@ -32,6 +32,7 @@ jobs:
       BETTER_AUTH_URL: http://localhost:3000
       CORE_URL: http://localhost:8080
       EMAIL_TRANSPORT: log
+      OPS_EMAILS: e2e-ops@example.com
       WEB_LOG: ${{ github.workspace }}/web.log
     steps:
       - uses: actions/checkout@v4

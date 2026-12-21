@@ -1202,5 +1202,57 @@
         "missing": "Kein hreflang-Link für: {languages}."
       }
     }
+  },
+  "Ops": {
+    "title": "Kosten",
+    "intro": "Anbieterkosten, Kosten pro Antwort und die Prognose des Budgetwächters. Interne Seite für Betreiber.",
+    "loading": "Kosten werden geladen…",
+    "loadError": "Die Kosten konnten nicht geladen werden.",
+    "monthNav": "Monat",
+    "previous": "Vorheriger Monat",
+    "next": "Nächster Monat",
+    "spend": "Ausgaben",
+    "forecastLoss": "Prognostizierter Verlust",
+    "limit": "Limit {limit}",
+    "level": "Stufe des Budgetwächters",
+    "levels": {
+      "NORMAL": "Normal",
+      "FREE_TOOL_PAUSED": "Gratis-Tool pausiert",
+      "FREE_PAUSED": "Free-Konten pausiert"
+    },
+    "answers": "Antworten",
+    "costPerAnswer": "Kosten pro Antwort",
+    "target": "Ziel {target}",
+    "aboveTarget": "Über dem Ziel",
+    "onTarget": "Im Ziel",
+    "revenue": "Bezahlte Einnahmen (aktuelle Abos)",
+    "fixedCosts": "Fixkosten",
+    "forecastSpend": "Prognostizierte Ausgaben",
+    "byProvider": "Nach Anbieter",
+    "byPurpose": "Nach Zweck",
+    "key": "Posten",
+    "calls": "Aufrufe",
+    "cost": "Kosten",
+    "providers": {
+      "openai": "OpenAI",
+      "gemini": "Gemini",
+      "claude": "Claude",
+      "other": "Andere"
+    },
+    "purposes": {
+      "scan_answers": "Scan-Antworten",
+      "extraction": "Extraktion",
+      "onboarding": "Onboarding",
+      "recommendations": "Texte der Empfehlungen",
+      "embeddings": "Embeddings",
+      "artifacts": "Artefakte"
+    },
+    "accounts": "Konten mit den höchsten Kosten",
+    "projects": "Projekte mit den höchsten Kosten",
+    "account": "Konto",
+    "plan": "Plan",
+    "project": "Projekt",
+    "none": "Keine Kosten in diesem Monat.",
+    "noValue": "—"
   }
 }

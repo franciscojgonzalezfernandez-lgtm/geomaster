@@ -21,7 +21,7 @@ Paid, `beta` and `enterprise` accounts are never refused (REQ-7). The rule is th
 - `BudgetPolicy` (pure): `(spend, revenue, monthStart, now, nextMonthStart, properties) → BudgetState { spendChf, revenueChf, forecastSpendChf, forecastLossChf, level }`.
 - `ForecastBudgetGuard implements BudgetGuard`: caches the `BudgetState` for `refresh`; reads `account.plan_id` for the account-scoped checks; logs level changes (REQ-8); on a query error keeps the last state (REQ-9).
 - `BudgetGuard.allowFreeTool()` (default allow), for the `free-tool` spec.
-- Backoffice: `GET /v1/ops/costs?month=YYYY-MM` in core, guarded by an `ops` scope in the service token, which web adds only for emails in `OPS_EMAILS`; page `/[locale]/ops/costs` in web.
+- Backoffice: `GET /v1/ops/costs?month=YYYY-MM` in core, guarded by an `ops` scope in the service token, which web adds only for emails in `OPS_EMAILS`; page `/[locale]/ops/costs` in web. Core answers 404 to a token without the scope; web renders Next's not-found page for any other signed-in user (inside the Suspense boundary, so under `cacheComponents` the HTTP status is already 200 and Next adds `noindex`; no cost data is fetched or shown).
 
 ## Data model
 
