@@ -34,6 +34,18 @@ class ServiceTokenVerifierTest {
         assertEquals(user, t.userId());
         assertEquals(acct, t.accountId());
         assertEquals("starter", t.planId());
+        assertEquals(false, t.ops());
+    }
+
+    @Test
+    void opsScopeIsReadFromTheScopeClaim() {
+        String base = TestTokens.claims(NOW.minusSeconds(10), Duration.ofMinutes(2), UUID.randomUUID().toString(),
+                UUID.randomUUID().toString(), "free");
+        String withOps = base.substring(0, base.length() - 1) + ",\"scope\":\"read ops\"}";
+        String withOther = base.substring(0, base.length() - 1) + ",\"scope\":\"opsx\"}";
+
+        assertEquals(true, verifier.verify(tokens.sign("EdDSA", "k1", withOps)).ops());
+        assertEquals(false, verifier.verify(tokens.sign("EdDSA", "k1", withOther)).ops());
     }
 
     @Test

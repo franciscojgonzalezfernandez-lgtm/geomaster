@@ -17,11 +17,13 @@ import java.time.Duration;
  * geomaster.budget.revenue-factor=0.6
  * geomaster.budget.free-tool-threshold=0.8
  * geomaster.budget.refresh=1m
+ * geomaster.budget.target-cost-per-answer-chf=0.05   # backoffice flag (REQ-13)
  * </pre>
  */
 @ConfigurationProperties("geomaster.budget")
 public record BudgetProperties(Boolean enabled, BigDecimal monthlyLossLimitChf, BigDecimal fixedCostsChf,
-                               BigDecimal revenueFactor, BigDecimal freeToolThreshold, Duration refresh) {
+                               BigDecimal revenueFactor, BigDecimal freeToolThreshold, Duration refresh,
+                               BigDecimal targetCostPerAnswerChf) {
 
     public BudgetProperties {
         enabled = enabled == null || enabled;
@@ -30,6 +32,7 @@ public record BudgetProperties(Boolean enabled, BigDecimal monthlyLossLimitChf, 
         revenueFactor = revenueFactor == null ? new BigDecimal("0.6") : revenueFactor;
         freeToolThreshold = freeToolThreshold == null ? new BigDecimal("0.8") : freeToolThreshold;
         refresh = refresh == null ? Duration.ofMinutes(1) : refresh;
+        targetCostPerAnswerChf = targetCostPerAnswerChf == null ? new BigDecimal("0.05") : targetCostPerAnswerChf;
         if (monthlyLossLimitChf.signum() < 0 || fixedCostsChf.signum() < 0) {
             throw new IllegalArgumentException("geomaster.budget limits must be >= 0");
         }
@@ -46,6 +49,6 @@ public record BudgetProperties(Boolean enabled, BigDecimal monthlyLossLimitChf, 
 
     /** The defaults, for tests and for code paths without Spring binding. */
     public static BudgetProperties defaults() {
-        return new BudgetProperties(null, null, null, null, null, null);
+        return new BudgetProperties(null, null, null, null, null, null, null);
     }
 }

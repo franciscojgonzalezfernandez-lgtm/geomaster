@@ -17,7 +17,9 @@ import java.util.UUID;
  * the web app's Better Auth JWT plugin, carrying {@code sub} (user id) and, once the user has an
  * account, {@code acct} (account id) and {@code plan}. Signature is checked with the JDK's native Ed25519 provider against the key
  * named by {@code kid}; then {@code iss}, {@code aud}, {@code exp}, {@code iat} and a maximum
- * lifetime are enforced. Any failure throws {@link InvalidServiceTokenException}.
+ * lifetime are enforced. An optional {@code scope} claim (space-separated) may carry {@code ops}, which web
+ * adds only for operator emails (budget-guard-backoffice REQ-11). Any failure throws
+ * {@link InvalidServiceTokenException}.
  */
 public final class ServiceTokenVerifier {
 
@@ -26,11 +28,18 @@ public final class ServiceTokenVerifier {
      * {@code null} only on a provisioning token, minted before the user's first account exists
      * (REQ-2); {@link ServiceTokenFilter} accepts such a token only on {@code POST /v1/users/me}.
      */
-    public record VerifiedToken(UUID userId, UUID accountId, String planId) {
+    public record VerifiedToken(UUID userId, UUID accountId, String planId, boolean ops) {
+        public VerifiedToken(UUID userId, UUID accountId, String planId) {
+            this(userId, accountId, planId, false);
+        }
+
         public boolean hasAccount() {
             return accountId != null;
         }
     }
+
+    /** Scope that opens the operator backoffice. */
+    public static final String OPS_SCOPE = "ops";
 
     private final ServiceTokenProperties props;
     private final SigningKeys keys;
@@ -79,7 +88,12 @@ public final class ServiceTokenVerifier {
         if (acct == null) {
             return new VerifiedToken(userId, null, null); // provisioning token (first sign-in)
         }
-        return new VerifiedToken(userId, uuidClaim(acct, "acct"), requireText(stringClaim(claims, "plan"), "plan"));
+        return new VerifiedToken(userId, uuidClaim(acct, "acct"), requireText(stringClaim(claims, "plan"), "plan"),
+                hasScope(stringClaim(claims, "scope"), OPS_SCOPE));
+    }
+
+    static boolean hasScope(String scope, String wanted) {
+        return scope != null && java.util.Arrays.asList(scope.trim().split("\\s+")).contains(wanted);
     }
 
     private static boolean signatureValid(SignedJWT jwt, PublicKey key) {
