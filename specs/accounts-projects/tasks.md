@@ -43,3 +43,6 @@ Ordered so the slice is demonstrable end-to-end as early as possible.
       sign-in; unknown plan id fails boot; no downgrade on removal. (REQ-19, REQ-11; ADR-0010)
 - [x] T17 — Lighthouse gate without runner noise: each page passes on its best of 3 runs (threshold
       stays 0.9), failed runs upload their reports, and fonts preload only the "latin" files. (NFR-09; ADR-0013)
+- [x] T18 — Production smoke (`.github/workflows/prod-smoke.yml`, `apps/web/test/prod`): after Vercel
+      and core deploys and every 3 h; bound `flyctl` in `scripts/ensure-core-running.sh` so the uptime
+      job fails instead of timing out as "cancelled". (REQ-21, NFR-03)

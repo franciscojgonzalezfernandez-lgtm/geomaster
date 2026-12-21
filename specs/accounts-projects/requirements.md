@@ -49,6 +49,7 @@ Postgres with `account_id` tenant isolation.
 - REQ-17: THE SYSTEM SHALL store all account and project data in an EU/CH region (ADR-0005, ADR-0006).
 - REQ-18: WHEN an owner confirms account deletion in the account settings by typing their email address, THE SYSTEM SHALL remove the account, all data owned by its `account_id`, and, unless they belong to another account, their user record with its sessions, sign-in links and provider identities, and then sign them out. IF a subscription would still renew, THEN THE SYSTEM SHALL refuse and point to the billing settings (billing REQ-29).
 - REQ-20: WHEN an owner asks for a copy of their data, THE SYSTEM SHALL return one JSON file with their user record and everything the account owns (projects, brands, prompts, scans with the literal answers, scores, recommendations, artifacts, subscription), without secrets, tokens or internal cost records. A new table with an `account_id` SHALL fail a test until it is exported or listed as left out.
+- REQ-21: WHEN production is deployed (web or core), and at least every 3 hours, THE SYSTEM SHALL check the live auth API, core health and the sign-in page rendered in a real browser in EN/DE/FR/ES, and IF any check fails, THEN it SHALL fail a CI run so the owner is notified. (NFR-03)
 
 ## Out of scope
 

@@ -1,0 +1,37 @@
+name: Production smoke
+# Read-only checks against the live site and core (apps/web/test/prod): auth API and its database,
+# core health, and the sign-in page in a real browser in all four locales. Runs after every
+# production deploy (Vercel deployment_status, Deploy core) and every 3 hours. A failed run makes
+# GitHub email the owner. Production was down from 2026-12-19 without any alert; this is the alert.
+on:
+  deployment_status:
+  workflow_run:
+    workflows: ["Deploy core"]
+    types: [completed]
+  schedule:
+    - cron: "47 1-22/3 * * *"
+  workflow_dispatch:
+concurrency:
+  group: prod-smoke
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    # Fail, never time out: a timed-out run is "cancelled" and GitHub sends no email for it.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @geomaster/web
+      - run: pnpm --filter @geomaster/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @geomaster/web exec playwright test -c playwright.prod.config.ts --trace off
+        env:
+          PROD_URL: https://geo-masterizer.com
+          CORE_HEALTH_URL: https://geomaster-core.fly.dev/actuator/health
