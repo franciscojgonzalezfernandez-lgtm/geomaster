@@ -20,7 +20,10 @@ test("sign in → create project → list (EN)", async ({ page }) => {
   await page.goto("/en/pricing");
   await expect(page.getByRole("link", { name: "My projects" }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign in", exact: true })).toHaveCount(0);
-  await page.getByRole("link", { name: "My projects" }).first().click();
+  await expect(page.getByRole("link", { name: "My projects" }).first()).toHaveAttribute("href", "/en/projects");
+  // A full load, not a client click: the router keeps the pricing page hidden in the DOM, and its
+  // "Free" plan headings would then match the setup step's plan badge below.
+  await page.goto("/en/projects");
   await expect(page.getByRole("heading", { level: 1, name: "Projects" })).toBeVisible();
 
   await page.getByRole("link", { name: "New project" }).click();
