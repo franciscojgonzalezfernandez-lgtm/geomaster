@@ -1,5 +1,7 @@
 package com.geomaster.core.audit;
 
+import com.geomaster.core.jobs.JobsProperties;
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.ApiTestSupport;
 import com.geomaster.core.rag.GuardedFetcher;
 import org.junit.jupiter.api.Test;
@@ -57,7 +59,7 @@ class AuditWorkerTest extends ApiTestSupport {
     @Test
     void aNewProjectIsQueuedOnceAuditedAndNotQueuedAgainWithinMaxAge() throws Exception {
         UUID p = project(signIn(), "audit-ok-" + UUID.randomUUID().toString().substring(0, 8) + ".ch");
-        AuditWorker worker = new AuditWorker(audits, site(200, new AtomicInteger()), PROPS);
+        AuditWorker worker = new AuditWorker(audits, site(200, new AtomicInteger()), PROPS, new WorkSignal(), new JobsProperties(null));
 
         queueOnly(p);
         queueOnly(p);
@@ -81,7 +83,7 @@ class AuditWorkerTest extends ApiTestSupport {
     void aServerErrorIsRetriedThenFails() throws Exception {
         UUID p = project(signIn(), "audit-down-" + UUID.randomUUID().toString().substring(0, 8) + ".ch");
         AtomicInteger requests = new AtomicInteger();
-        AuditWorker worker = new AuditWorker(audits, site(503, requests), PROPS);
+        AuditWorker worker = new AuditWorker(audits, site(503, requests), PROPS, new WorkSignal(), new JobsProperties(null));
         queueOnly(p);
         drainUntilIdle(worker, p);
 
@@ -96,7 +98,7 @@ class AuditWorkerTest extends ApiTestSupport {
     void aNotFoundHomeFailsAtOnce() throws Exception {
         UUID p = project(signIn(), "audit-404-" + UUID.randomUUID().toString().substring(0, 8) + ".ch");
         AtomicInteger requests = new AtomicInteger();
-        AuditWorker worker = new AuditWorker(audits, site(404, requests), PROPS);
+        AuditWorker worker = new AuditWorker(audits, site(404, requests), PROPS, new WorkSignal(), new JobsProperties(null));
         queueOnly(p);
         drainUntilIdle(worker, p);
         assertThat(requests.get()).isEqualTo(1);

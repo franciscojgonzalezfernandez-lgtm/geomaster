@@ -23,6 +23,9 @@ public final class WorkSignal {
     public static final String ARTIFACT = "artifact";
     public static final String AUDIT = "audit";
     public static final String INDEX = "index";
+    /** Sweeps that look for new work (stale audits, pages to index); woken when a project is created. */
+    public static final String AUDIT_SWEEP = "audit-sweep";
+    public static final String INDEX_SWEEP = "index-sweep";
 
     /** Each engine has its own scan poller, so its own queue name. */
     public static String scan(String engineId) {

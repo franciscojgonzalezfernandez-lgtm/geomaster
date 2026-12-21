@@ -1,5 +1,7 @@
 package com.geomaster.core.artifacts;
 
+import com.geomaster.core.jobs.WorkSignal;
+import com.geomaster.core.jobs.JobsProperties;
 import com.geomaster.core.budget.BudgetGuard;
 import com.geomaster.core.plans.Plans;
 import com.geomaster.core.providers.CostCalculator;
@@ -68,11 +70,12 @@ public class ArtifactsConfig {
     @Bean
     @ConditionalOnProperty(prefix = "geomaster.rag", name = "enabled", havingValue = "true")
     IndexWorker indexWorker(IndexRepository pages, Plans plans, RagProperties rag, IndexWorkerProperties worker,
-                            Embeddings embeddings, BudgetGuard budget) {
+                            Embeddings embeddings, BudgetGuard budget, WorkSignal signal, JobsProperties jobs) {
         GuardedFetcher fetcher = GuardedFetcher.http(worker.fetchTimeout());
         Supplier<SiteCrawler> crawlers = () -> new SiteCrawler(fetcher);
         return new IndexWorker(new IndexJob(pages, plans, rag, crawlers), pages, crawlers,
-                new Chunker(rag.chunkMinTokens(), rag.chunkMaxTokens()), embeddings, rag.embeddingModel(), budget, plans, worker);
+                new Chunker(rag.chunkMinTokens(), rag.chunkMaxTokens()), embeddings, rag.embeddingModel(), budget, plans, worker,
+                signal, jobs);
     }
 
     /** Picks the chunks an artifact is written from (T5). */
@@ -99,7 +102,8 @@ public class ArtifactsConfig {
     @Bean
     @ConditionalOnExpression("${geomaster.artifacts.enabled:false} and ${geomaster.artifacts.worker-enabled:true}")
     ArtifactWorker artifactWorker(ArtifactRepository artifacts, RecommendationReadRepository recommendations,
-                                  ArtifactGenerator generator, ObjectProvider<HybridRetriever> retriever) {
-        return new ArtifactWorker(artifacts, recommendations, generator, retriever.getIfAvailable());
+                                  ArtifactGenerator generator, ObjectProvider<HybridRetriever> retriever,
+                                  WorkSignal signal, JobsProperties jobs) {
+        return new ArtifactWorker(artifacts, recommendations, generator, retriever.getIfAvailable(), signal, jobs);
     }
 }

@@ -1,5 +1,6 @@
 package com.geomaster.core.audit;
 
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.accounts.ProjectService;
 import com.geomaster.core.tenant.TenantContext;
 import tools.jackson.databind.JsonNode;
@@ -22,7 +23,10 @@ public class AuditService {
     private final ProjectService projects;
     private final AuditRepository audits;
 
-    public AuditService(ProjectService projects, AuditRepository audits) {
+    private final WorkSignal signal;
+
+    public AuditService(ProjectService projects, AuditRepository audits, WorkSignal signal) {
+        this.signal = signal;
         this.projects = projects;
         this.audits = audits;
     }
@@ -41,7 +45,7 @@ public class AuditService {
         switch (audits.requestManual(TenantContext.accountId(), projectId, MIN_RERUN_INTERVAL)) {
             case ALREADY_ACTIVE -> throw new AuditRefusedException("already_active", "An audit of this project is already queued or running");
             case TOO_SOON -> throw new AuditRefusedException("too_soon", "The site was audited a few minutes ago");
-            case QUEUED -> { }
+            case QUEUED -> signal.wake(WorkSignal.AUDIT); // idle-database REQ-4
         }
         return get(projectId);
     }
