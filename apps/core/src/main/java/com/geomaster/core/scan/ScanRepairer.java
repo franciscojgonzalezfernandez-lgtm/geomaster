@@ -1,5 +1,6 @@
 package com.geomaster.core.scan;
 
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.extraction.Extractor;
 import com.geomaster.core.providers.Engine;
 import org.slf4j.Logger;
@@ -69,9 +70,11 @@ public class ScanRepairer {
     private final ScanWorker worker;
     private final ObjectProvider<Extractor> extractor;
     private final TransactionTemplate tx;
+    private final WorkSignal signal;
 
     public ScanRepairer(JdbcClient db, ScanWorker worker, ObjectProvider<Extractor> extractor,
-                        PlatformTransactionManager txManager) {
+                        PlatformTransactionManager txManager, WorkSignal signal) {
+        this.signal = signal;
         this.db = db;
         this.worker = worker;
         this.extractor = extractor;
@@ -88,6 +91,7 @@ public class ScanRepairer {
                 Reopened r = tx.execute(st -> reopen(c.scan(), c.account(), engines, version, true));
                 if (r != null && r.any()) {
                     log.info("Scan {} reopened: {} answers and {} extractions to retry", c.scan(), r.units(), r.extractions());
+                    wake(r, engines);
                     n++;
                 }
             } catch (RuntimeException e) {
@@ -120,7 +124,18 @@ public class ScanRepairer {
             throw new ScanRefusedException(ScanRefusedException.Reason.NOTHING_TO_RETRY, "nothing to retry in this scan");
         }
         log.info("Scan {} reopened by its user: {} answers and {} extractions to retry", scanId, r.units(), r.extractions());
+        wake(r, engines);
         return r;
+    }
+
+    /** Reopened work starts now, not when the idle pollers next look (idle-database REQ-4). */
+    private void wake(Reopened r, String[] engines) {
+        if (r.units() > 0) {
+            for (String e : engines) {
+                signal.wake(WorkSignal.scan(e));
+            }
+        }
+        signal.wake(WorkSignal.EXTRACTION); // the reopened scan is analysed again
     }
 
     private List<Candidate> due(String[] engines, String version) {

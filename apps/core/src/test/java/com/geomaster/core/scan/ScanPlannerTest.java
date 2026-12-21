@@ -1,5 +1,6 @@
 package com.geomaster.core.scan;
 
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.TestcontainersConfiguration;
 import com.geomaster.core.api.NotFoundException;
 import com.geomaster.core.budget.BudgetGuard;
@@ -19,6 +20,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -28,6 +30,7 @@ import java.util.function.Function;
 
 import static com.geomaster.core.scan.ScanPlanner.Trigger.MANUAL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -89,6 +92,9 @@ class ScanPlannerTest {
 
     @Autowired
     JdbcClient db;
+
+    @Autowired
+    WorkSignal signal;
 
     @BeforeEach
     void reset() {
@@ -164,6 +170,21 @@ class ScanPlannerTest {
         assertEquals(4, ((Number) s.get("units_total")).intValue());
         assertTrue(((String) s.get("versions")).contains("fake-openai"), "models recorded (NFR-13)");
         assertTrue(((String) s.get("versions")).contains("p-openai"), "price version recorded (REQ-14)");
+    }
+
+    @Test
+    void aPlannedScanWakesThePollerOfEachOfItsEnginesAfterCommit() throws Exception {
+        for (String e : List.of("openai", "gemini")) {
+            signal.await(WorkSignal.scan(e), Duration.ZERO); // forget earlier tests' wakes
+        }
+        Project p = project("pro", "de");
+        prompt(p, "de", "Snowboardschule Flumserberg?");
+
+        planner.start(p.account(), p.id(), MANUAL);
+
+        assertTrue(signal.await(WorkSignal.scan("openai"), Duration.ofSeconds(1)), "openai poller woken (idle-database REQ-4)");
+        assertTrue(signal.await(WorkSignal.scan("gemini"), Duration.ofSeconds(1)), "gemini poller woken");
+        assertFalse(signal.await(WorkSignal.scan("claude"), Duration.ofMillis(50)), "disabled engine not woken");
     }
 
     @Test

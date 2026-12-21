@@ -1,5 +1,8 @@
 package com.geomaster.core.scan;
 
+import com.geomaster.core.jobs.AdaptivePoller;
+import com.geomaster.core.jobs.JobsProperties;
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.providers.Engine;
 import com.geomaster.core.providers.ProviderAdapter;
 import com.geomaster.core.providers.ProvidersProperties;
@@ -15,9 +18,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Background consumers of the scan queue (ADR-0004): one poller per enabled engine, each running
@@ -35,12 +36,17 @@ public final class ScanWorker implements SmartLifecycle {
     private final Map<Engine, Semaphore> permits = new EnumMap<>(Engine.class);
     private final Map<Engine, CircuitBreaker> breakers = new EnumMap<>(Engine.class);
     private final ExecutorService runners = Executors.newVirtualThreadPerTaskExecutor();
-    private ScheduledExecutorService pollers;
+    private final WorkSignal signal;
+    private final JobsProperties jobs;
+    private final List<AdaptivePoller> pollers = new ArrayList<>();
     private volatile boolean running;
 
     public ScanWorker(ScanQueueRepository queue, UnitExecutor executor, ScanWorkerProperties props,
-                      ProvidersProperties providers, List<ProviderAdapter> available, Clock clock) {
+                      ProvidersProperties providers, List<ProviderAdapter> available, Clock clock,
+                      WorkSignal signal, JobsProperties jobs) {
         this.queue = queue;
+        this.signal = signal;
+        this.jobs = jobs;
         this.executor = executor;
         this.props = props;
         for (ProviderAdapter a : available) {
@@ -119,16 +125,20 @@ public final class ScanWorker implements SmartLifecycle {
             log.info("Scan worker idle (enabled={}, engines={})", props.enabled(), adapters.keySet());
             return;
         }
-        pollers = Executors.newScheduledThreadPool(adapters.size(), Thread.ofVirtual().factory());
-        long ms = props.pollInterval().toMillis();
+        // Adaptive polling (idle-database REQ-3, REQ-4): ScanPlanner wakes the engine's poller; while
+        // idle it backs off to the ceiling. Answers enqueue extractions, so a drain that ran units
+        // wakes the extraction worker.
         for (Engine e : adapters.keySet()) {
-            pollers.scheduleWithFixedDelay(() -> {
-                try {
-                    drainOnce(e);
-                } catch (RuntimeException ex) {
-                    log.warn("Poller for {} failed: {}", e.id(), ex.toString());
-                }
-            }, ms, ms, TimeUnit.MILLISECONDS);
+            AdaptivePoller p = new AdaptivePoller("scan-poller-" + e.id(), WorkSignal.scan(e.id()), signal,
+                    props.pollInterval(), jobs.ceilingFor(props.pollInterval()), () -> {
+                        int n = drainOnce(e);
+                        if (n > 0) {
+                            signal.wake(WorkSignal.EXTRACTION);
+                        }
+                        return n;
+                    });
+            pollers.add(p);
+            p.start();
         }
         running = true;
         log.info("Scan worker started for {}", adapters.keySet());
@@ -137,9 +147,8 @@ public final class ScanWorker implements SmartLifecycle {
     @Override
     public void stop() {
         running = false;
-        if (pollers != null) {
-            pollers.shutdownNow();
-        }
+        pollers.forEach(AdaptivePoller::stop);
+        pollers.clear();
         runners.shutdown();
     }
 

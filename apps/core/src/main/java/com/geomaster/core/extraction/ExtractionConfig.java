@@ -1,5 +1,7 @@
 package com.geomaster.core.extraction;
 
+import com.geomaster.core.jobs.JobsProperties;
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.observability.ScanTelemetry;
 import com.geomaster.core.providers.CostCalculator;
 import com.geomaster.core.providers.claude.AnthropicClients;
@@ -39,9 +41,9 @@ public class ExtractionConfig {
     ExtractionWorker extractionWorker(ExtractionQueueRepository queue, ObjectProvider<Extractor> extractor,
                                       ExtractorProperties props, ScanWorkerProperties worker, ScanTelemetry telemetry,
                                       ScanAnalyser analyser, ScoreSnapshotJob scores,
-                                      RecommendationJob recommendations) {
+                                      RecommendationJob recommendations, WorkSignal signal, JobsProperties jobs) {
         return new ExtractionWorker(queue, extractor.getIfAvailable(), props.concurrency(), worker, telemetry,
-                analyser, scores, recommendations, Clock.systemUTC());
+                analyser, scores, recommendations, Clock.systemUTC(), signal, jobs);
     }
 
     @Bean

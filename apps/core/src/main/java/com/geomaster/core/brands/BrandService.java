@@ -1,5 +1,6 @@
 package com.geomaster.core.brands;
 
+import com.geomaster.core.jobs.WorkSignal;
 import com.geomaster.core.accounts.AccountRepository;
 import com.geomaster.core.accounts.DomainNames;
 import com.geomaster.core.accounts.ProjectService;
@@ -39,8 +40,11 @@ public class BrandService {
     private final ProjectService projects;
     private final AccountRepository accounts;
     private final Plans plans;
+    private final WorkSignal signal;
 
-    public BrandService(BrandRepository brands, ProjectService projects, AccountRepository accounts, Plans plans) {
+    public BrandService(BrandRepository brands, ProjectService projects, AccountRepository accounts, Plans plans,
+                        WorkSignal signal) {
+        this.signal = signal;
         this.brands = brands;
         this.projects = projects;
         this.accounts = accounts;
@@ -89,6 +93,7 @@ public class BrandService {
             }
         }
         brands.bumpBrandsVersion(projectId);
+        signal.wake(WorkSignal.EXTRACTION); // past scans are re-resolved with the new brands
         return brands.find(projectId, id).orElseThrow();
     }
 
@@ -102,6 +107,7 @@ public class BrandService {
         requireFree(keysOf(current, brandId), key("name", BrandNormalizer.name(name)), "name");
         brands.rename(brandId, name);
         brands.bumpBrandsVersion(projectId);
+        signal.wake(WorkSignal.EXTRACTION); // past scans are re-resolved with the new brands
         return brands.find(projectId, brandId).orElseThrow();
     }
 
@@ -131,6 +137,7 @@ public class BrandService {
         }
         brands.insertAlias(projectId, brandId, kind, value, k);
         brands.bumpBrandsVersion(projectId);
+        signal.wake(WorkSignal.EXTRACTION); // past scans are re-resolved with the new brands
         return brands.find(projectId, brandId).orElseThrow();
     }
 
@@ -144,6 +151,7 @@ public class BrandService {
         }
         brands.softDeleteCompetitor(brandId);
         brands.bumpBrandsVersion(projectId);
+        signal.wake(WorkSignal.EXTRACTION); // past scans are re-resolved with the new brands
     }
 
     @Transactional
@@ -155,6 +163,7 @@ public class BrandService {
             throw new NotFoundException("alias");
         }
         brands.bumpBrandsVersion(projectId);
+        signal.wake(WorkSignal.EXTRACTION); // past scans are re-resolved with the new brands
     }
 
     private String lockAccount() {
