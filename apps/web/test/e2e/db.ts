@@ -31,6 +31,44 @@ export async function seedSubscription(email: string, plan: "free" | "pro"): Pro
   );
 }
 
+/**
+ * Two scored scans a week apart for this domain (45 → 48.2 points) and the notification core would have
+ * claimed for the second one. Returns the notification's id.
+ */
+export async function seedScanNotification(domain: string): Promise<string> {
+  const { rows: [p] } = await pool.query<{ id: string; account_id: string; user_id: string }>(
+    `SELECT p.id, p.account_id, m.user_id FROM project p JOIN account_member m ON m.account_id = p.account_id
+      WHERE p.domain = $1 ORDER BY p.created_at DESC LIMIT 1`,
+    [domain],
+  );
+  if (!p) throw new Error(`no project for ${domain}`);
+  let scanId = "";
+  for (const [days, score] of [[7, 45], [0, 48.2]] as const) {
+    const { rows: [scan] } = await pool.query<{ id: string }>(
+      `INSERT INTO scan (account_id, project_id, status, trigger, samples, finished_at, analysed_at)
+       VALUES ($1, $2, 'completed', 'schedule', 1, now() - make_interval(days => $3), now()) RETURNING id`,
+      [p.account_id, p.id, days],
+    );
+    scanId = scan!.id;
+    await pool.query(
+      `INSERT INTO score_snapshot (account_id, project_id, scan_id, formula_version, window_scan_ids, answers, answers_without_data, untracked_mentions,
+                                   score, score_low, score_high, score_n, p_n, r_n, v_n, a_n, versions, seed)
+       VALUES ($1, $2, $3, 'geo-1-noT', ARRAY[$3::uuid], 90, 0, 0, $4::numeric, $4::numeric - 7, $4::numeric + 7, 90, 90, 90, 90, 90, '{}', 1)`,
+      [p.account_id, p.id, scanId, score],
+    );
+  }
+  const { rows: [n] } = await pool.query<{ id: string }>(
+    `INSERT INTO notification (account_id, user_id, project_id, scan_id, kind, dedupe_key, status, attempts, locked_until)
+     VALUES ($1, $2, $3, $4, 'scan_finished', $5, 'sending', 1, now() + interval '5 minutes') RETURNING id`,
+    [p.account_id, p.user_id, p.id, scanId, `scan_finished:${scanId}`],
+  );
+  return n!.id;
+}
+
+export async function closeNotification(id: string): Promise<void> {
+  await pool.query("UPDATE notification SET status = 'sent', locked_until = NULL WHERE id = $1", [id]);
+}
+
 export const closeDb = () => pool.end();
 
 /**

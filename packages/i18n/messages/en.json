@@ -392,7 +392,21 @@
     "magicLinkHeading": "Sign in to GEOMASTER",
     "magicLinkBody": "Click the button to sign in. The link expires in 15 minutes and works once.",
     "magicLinkButton": "Sign in",
-    "magicLinkIgnore": "If you did not ask to sign in, you can ignore this email."
+    "magicLinkIgnore": "If you did not ask to sign in, you can ignore this email.",
+    "scanSubject": "New scan for {domain}: GEO Score {score}",
+    "scanSubjectNoScore": "New scan for {domain}",
+    "scanHeading": "Your scan of {domain} is ready",
+    "scanScore": "GEO Score",
+    "scanRange": "95% range: {low} to {high}",
+    "scanChange": "{change} points since the previous scan",
+    "scanNoChange": "No change since the previous scan",
+    "scanInsufficient": "There are not enough answers for a GEO Score yet. It appears from {min} answers.",
+    "scanRecommendations": "{count, plural, =0 {No new recommendations this time.} one {# new recommendation is waiting for you.} other {# new recommendations are waiting for you.}}",
+    "scanButton": "See the results",
+    "failedSubject": "We could not measure {domain}",
+    "failedHeading": "The scan of {domain} got no answers",
+    "failedBody": "The AI assistants did not answer, so there is no new data for this project. We keep retrying automatically and will email you when a scan finishes.",
+    "failedButton": "Open the project"
   },
   "Theme": {
     "label": "Theme",

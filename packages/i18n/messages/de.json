@@ -392,7 +392,21 @@
     "magicLinkHeading": "Bei GEOMASTER anmelden",
     "magicLinkBody": "Klicken Sie auf die Schaltfläche, um sich anzumelden. Der Link ist 15 Minuten gültig und nur einmal verwendbar.",
     "magicLinkButton": "Anmelden",
-    "magicLinkIgnore": "Wenn Sie keine Anmeldung angefordert haben, können Sie diese E-Mail ignorieren."
+    "magicLinkIgnore": "Wenn Sie keine Anmeldung angefordert haben, können Sie diese E-Mail ignorieren.",
+    "scanSubject": "Neuer Scan für {domain}: GEO Score {score}",
+    "scanSubjectNoScore": "Neuer Scan für {domain}",
+    "scanHeading": "Ihr Scan von {domain} ist fertig",
+    "scanScore": "GEO Score",
+    "scanRange": "95-%-Bereich: {low} bis {high}",
+    "scanChange": "{change} Punkte seit dem letzten Scan",
+    "scanNoChange": "Keine Veränderung seit dem letzten Scan",
+    "scanInsufficient": "Für einen GEO Score gibt es noch zu wenige Antworten. Er erscheint ab {min} Antworten.",
+    "scanRecommendations": "{count, plural, =0 {Diesmal keine neuen Empfehlungen.} one {# neue Empfehlung wartet auf Sie.} other {# neue Empfehlungen warten auf Sie.}}",
+    "scanButton": "Ergebnisse ansehen",
+    "failedSubject": "Wir konnten {domain} nicht messen",
+    "failedHeading": "Der Scan von {domain} hat keine Antworten erhalten",
+    "failedBody": "Die KI-Assistenten haben nicht geantwortet, daher gibt es für dieses Projekt keine neuen Daten. Wir versuchen es automatisch weiter und schreiben Ihnen, sobald ein Scan fertig ist.",
+    "failedButton": "Projekt öffnen"
   },
   "Theme": {
     "label": "Farbschema",

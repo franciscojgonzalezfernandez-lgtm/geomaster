@@ -23,6 +23,7 @@ describe("magic-link email", () => {
       const mail = await magicLinkEmail(link(`/${locale}/projects`), locale);
       subjects.add(mail.subject);
       expect(mail.html).toContain(`lang="${locale}"`);
+      expect(mail.html).toContain('<meta charset="utf-8">');
       expect(mail.text).toContain("token=t0k");
     }
     expect(subjects.size).toBe(4);
