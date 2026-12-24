@@ -20,6 +20,8 @@ export interface ScanEmailFacts {
   kind: "scan_finished" | "scan_failed";
   domain: string;
   url: string;
+  /** Page that turns these emails off (REQ-8). */
+  unsubscribeUrl: string;
   planId: PlanId;
   score: StoredScore | null;
   previous: StoredScore | null;
@@ -45,13 +47,16 @@ export function scoreChange(f: Pick<ScanEmailFacts, "planId" | "score" | "previo
 export async function scanEmail(f: ScanEmailFacts, locale: AppLocale): Promise<EmailMessage> {
   const t = createTranslator({ locale, messages: await loadMessages(locale), namespace: "Email" });
   const { domain, url } = f;
+  const note = t("scanNote");
+  const noteLink = { label: t("unsubscribe"), url: f.unsubscribeUrl };
+  const footer = `${note} ${noteLink.label}: ${noteLink.url}`;
   if (f.kind === "scan_failed") {
     const heading = t("failedHeading", { domain });
     const body = t("failedBody");
     return {
       subject: t("failedSubject", { domain }),
-      html: emailHtml(locale, { heading, body: emailParagraph(body), button: { label: t("failedButton"), url } }),
-      text: `${heading}\n\n${body}\n\n${url}`,
+      html: emailHtml(locale, { heading, body: emailParagraph(body), button: { label: t("failedButton"), url }, note, noteLink }),
+      text: `${heading}\n\n${body}\n\n${url}\n\n${footer}`,
     };
   }
 
@@ -66,8 +71,8 @@ export async function scanEmail(f: ScanEmailFacts, locale: AppLocale): Promise<E
     const insufficient = t("scanInsufficient", { min: MIN_ANSWERS });
     return {
       subject: t("scanSubjectNoScore", { domain }),
-      html: emailHtml(locale, { heading, body: emailParagraph(insufficient) + emailParagraph(recommendations), button }),
-      text: `${heading}\n\n${insufficient}\n\n${recommendations}\n\n${url}`,
+      html: emailHtml(locale, { heading, body: emailParagraph(insufficient) + emailParagraph(recommendations), button, note, noteLink }),
+      text: `${heading}\n\n${insufficient}\n\n${recommendations}\n\n${url}\n\n${footer}`,
     };
   }
 
@@ -85,7 +90,7 @@ ${small(range)}${changeLine ? `\n<p style="margin:8px 0 0;font-size:15px;font-we
 ${emailParagraph(recommendations)}`;
   return {
     subject: t("scanSubject", { domain, score }),
-    html: emailHtml(locale, { heading, body, button }),
-    text: [heading, `${t("scanScore")}: ${score}\n${range}${changeLine ? `\n${changeLine}` : ""}`, recommendations, url].join("\n\n"),
+    html: emailHtml(locale, { heading, body, button, note, noteLink }),
+    text: [heading, `${t("scanScore")}: ${score}\n${range}${changeLine ? `\n${changeLine}` : ""}`, recommendations, url, footer].join("\n\n"),
   };
 }

@@ -8,6 +8,7 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -24,6 +25,9 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** The outbox over a real Postgres: who is told, when, and only once (notifications T1). */
 class NotificationWorkerTest extends ScoreTestSupport {
@@ -103,6 +107,33 @@ class NotificationWorkerTest extends ScoreTestSupport {
         recommended(scan);
         worker.runOnce();
         assertEquals(2, sent.size());
+    }
+
+    @Test
+    void everyRecipientGetsAnUnsubscribeTokenAndKeepsTheirChoices() throws Exception {
+        mvc.perform(patch("/v1/users/me/notifications").header("Authorization", s.token())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"weeklySummary\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.scanEmails").value(true))
+                .andExpect(jsonPath("$.weeklySummary").value(false));
+        UUID member = newUser();
+        db.sql("INSERT INTO account_member (account_id, user_id, role) VALUES (:a, :u, 'member')")
+                .param("a", s.accountId()).param("u", member).update();
+        recommended(scored(0));
+        worker.runOnce();
+
+        assertEquals(2, sent.size());
+        assertEquals(2, db.sql("SELECT count(DISTINCT unsubscribe_token) FROM notification_preference WHERE user_id IN (:u, :m) AND scan_emails")
+                .param("u", s.userId()).param("m", member).query(Integer.class).single());
+        assertFalse(db.sql("SELECT weekly_summary FROM notification_preference WHERE user_id = :u")
+                .param("u", s.userId()).query(Boolean.class).single());
+
+        mvc.perform(patch("/v1/users/me/notifications").header("Authorization", s.token())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"scanEmails\":false}"))
+                .andExpect(jsonPath("$.scanEmails").value(false))
+                .andExpect(jsonPath("$.weeklySummary").value(false));
+        mvc.perform(patch("/v1/users/me/notifications").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

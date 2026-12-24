@@ -28,9 +28,11 @@ extraction poller ──wake──▶ NotificationWorker (core)
   `sending` with a live lease; anything else is 410. No shared secret: ids are random UUIDs, and the worst a
   caller holding one can do is trigger the email core is already sending, which Resend deduplicates
   (`Idempotency-Key` = notification id, kept 24 h, longer than the retry window).
-- **Preferences (T3)**: `GET`/`PATCH /v1/users/me/notifications` in core, switches in the account
-  settings, and `/api/notifications/unsubscribe?token=…`: `POST` turns the kind off (RFC 8058), `GET` shows
-  a confirmation page, because mail scanners follow links.
+- **Preferences (T3)**: `PATCH /v1/users/me/notifications` in core (web reads the row itself) and a switch in
+  the account settings. `/api/notifications/unsubscribe?token=…`: `POST` turns scan emails off (RFC 8058), `GET`
+  leads to `/<locale>/unsubscribe`, which asks first, because mail scanners follow links. Web finds the token's
+  user and calls core as that user. The worker creates the row, and so the token, before it claims; web
+  skips a notification whose user has opted out meanwhile. The weekly switch arrives with its email (T5).
 
 ## Data model
 

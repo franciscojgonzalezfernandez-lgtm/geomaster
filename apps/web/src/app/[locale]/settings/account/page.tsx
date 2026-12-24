@@ -10,12 +10,14 @@ import { Link } from "@/i18n/navigation";
 import { willRenew } from "@/lib/account-settings";
 import { billingContext } from "@/lib/billing-context";
 import { currentLocale } from "@/lib/locale";
+import { wantsScanEmails } from "@/lib/notifications";
 import { planUsage } from "@/lib/plan-usage";
 import { requireSession } from "@/lib/session";
 
 import { SettingsNav } from "../settings-nav";
 import { deleteAccount } from "./actions";
 import { DeleteAccountForm } from "./delete-account-form";
+import { EmailChoiceForm } from "./email-choice-form";
 
 type SearchParams = Promise<{ error?: string }>;
 
@@ -57,7 +59,15 @@ async function AccountPanel({ searchParams }: { searchParams: SearchParams }) {
   }
   const { email, createdAt } = session.user;
   const { sub } = context;
-  const usage = await planUsage(context.accountId);
+  const [usage, scanEmails] = await Promise.all([planUsage(context.accountId), wantsScanEmails(session.user.id)]);
+  const emails = (
+    <section aria-labelledby="emails" className="flex flex-col items-start gap-4 rounded-md border border-line bg-panel p-5 sm:px-7">
+      <h2 id="emails" className={ui.h2}>
+        {t("emailsTitle")}
+      </h2>
+      <EmailChoiceForm scanEmails={scanEmails} />
+    </section>
+  );
   const profile = (
     <section aria-labelledby="profile" className="flex flex-col gap-6 rounded-md border border-line bg-panel p-5 sm:px-7">
       <div className="flex flex-wrap items-center gap-5">
@@ -96,6 +106,7 @@ async function AccountPanel({ searchParams }: { searchParams: SearchParams }) {
     return (
       <>
         {profile}
+        {emails}
         <p className="text-sm text-fg-3">{t("ownerOnly")}</p>
       </>
     );
@@ -108,6 +119,7 @@ async function AccountPanel({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       {profile}
+      {emails}
       <section aria-labelledby="export-data" className={`grid items-center gap-6 rounded-md border border-line bg-panel p-5 sm:grid-cols-[1fr_auto] sm:px-7 ${STRIPE.you}`}>
         <div className="flex flex-col items-start gap-4">
           <h2 id="export-data" className={ui.h2}>

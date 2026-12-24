@@ -406,7 +406,9 @@
     "failedSubject": "No hemos podido medir {domain}",
     "failedHeading": "El escaneo de {domain} no ha recibido respuestas",
     "failedBody": "Los asistentes de IA no han respondido, así que no hay datos nuevos para este proyecto. Seguimos reintentándolo automáticamente y te escribiremos cuando termine un escaneo.",
-    "failedButton": "Abrir el proyecto"
+    "failedButton": "Abrir el proyecto",
+    "scanNote": "Recibes este email porque sigues este proyecto en GEOMASTER.",
+    "unsubscribe": "Dejar de recibir estos emails"
   },
   "Theme": {
     "label": "Tema",
@@ -983,7 +985,22 @@
       "consulting": "Consultoría"
     }
   },
+  "Unsubscribe": {
+    "title": "Dejar de recibir emails de escaneos",
+    "body": "Ya no recibirás un email cuando termine un escaneo o no se pueda medir un proyecto. Tus escaneos siguen en marcha y puedes volver a activar los emails en los ajustes de tu cuenta.",
+    "button": "Dejar de recibir estos emails",
+    "doneTitle": "Los emails de escaneos están desactivados",
+    "doneBody": "No recibirás más. Puedes volver a activarlos en los ajustes de tu cuenta.",
+    "invalid": "Este enlace no funciona. Inicia sesión y desactiva los emails en los ajustes de tu cuenta.",
+    "error": "No ha funcionado. Inténtalo de nuevo en un momento.",
+    "settings": "Ajustes de la cuenta"
+  },
   "AccountSettings": {
+    "emailsTitle": "Emails",
+    "emailsScan": "Enviarme un email cuando termine un escaneo o no se pueda medir un proyecto",
+    "emailsSave": "Guardar",
+    "emailsSaved": "Guardado.",
+    "emailsError": "No se pudo guardar tu elección. Inténtalo de nuevo en un momento.",
     "title": "Cuenta",
     "loading": "Cargando tu cuenta…",
     "loadError": "No se pudo cargar tu cuenta. Inténtalo de nuevo en un momento.",

@@ -85,6 +85,15 @@ public class NotificationRepository {
                 """).param("max", maxAttempts).update();
     }
 
+    /** Everyone about to be written to needs an unsubscribe token; the row keeps every kind on (REQ-8). */
+    public void ensurePreferences() {
+        db.sql("""
+                INSERT INTO notification_preference (user_id)
+                SELECT DISTINCT user_id FROM notification WHERE status IN ('pending', 'sending')
+                ON CONFLICT (user_id) DO NOTHING
+                """).update();
+    }
+
     /** Claim due notifications under a lease; an expired lease is claimed again (ADR-0004). */
     public List<Claimed> claim(int limit, Duration lease) {
         return db.sql("""

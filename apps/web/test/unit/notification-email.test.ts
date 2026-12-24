@@ -7,6 +7,7 @@ const facts = (over: Partial<ScanEmailFacts> = {}): ScanEmailFacts => ({
   kind: "scan_finished",
   domain: "ride.ch",
   url: "https://geo-masterizer.com/en/projects/p1",
+  unsubscribeUrl: "https://geo-masterizer.com/en/unsubscribe?token=t1",
   planId: "pro",
   score: score(48.24),
   previous: score(45.01),
@@ -23,7 +24,7 @@ describe("scan emails (specs/notifications T2)", () => {
       subjects.add(mail.subject);
       const n = (x: string) => (locale === "en" ? x : x.replace(".", ","));
       for (const part of [mail.html, mail.text]) {
-        for (const expected of ["ride.ch", n("48.2"), n("41.2"), n("55.2"), n("+3.2"), "/projects/p1"]) expect(part, locale).toContain(expected);
+        for (const expected of ["ride.ch", n("48.2"), n("41.2"), n("55.2"), n("+3.2"), "/projects/p1", "/unsubscribe?token=t1"]) expect(part, locale).toContain(expected);
       }
       expect(mail.html).toContain(`lang="${locale}"`);
     }
@@ -57,6 +58,7 @@ describe("scan emails (specs/notifications T2)", () => {
       const mail = await scanEmail(facts({ kind: "scan_failed", score: null, previous: null }), locale);
       expect(mail.subject).toContain("ride.ch");
       expect(mail.text).not.toContain("GEO Score");
+      expect(mail.html).toContain("/unsubscribe?token=t1");
     }
   });
 });
