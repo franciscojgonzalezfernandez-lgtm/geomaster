@@ -408,7 +408,14 @@
     "failedBody": "Les assistants IA n’ont pas répondu, il n’y a donc pas de nouvelles données pour ce projet. Nous réessayons automatiquement et vous écrirons dès qu’un scan sera terminé.",
     "failedButton": "Ouvrir le projet",
     "scanNote": "Vous recevez cet e-mail parce que vous suivez ce projet sur GEOMASTER.",
-    "unsubscribe": "Ne plus recevoir ces e-mails"
+    "unsubscribe": "Ne plus recevoir ces e-mails",
+    "weeklySubject": "Votre semaine sur GEOMASTER : {count} projets",
+    "weeklyHeading": "Votre semaine sur GEOMASTER",
+    "weeklyIntro": "Le dernier GEO Score de vos {count} projets.",
+    "weeklyNoScore": "Pas encore assez de données pour un GEO Score.",
+    "weeklyNoScan": "Aucun nouveau scan ces 7 derniers jours.",
+    "weeklyButton": "Ouvrir mes projets",
+    "weeklyNote": "Vous recevez cet e-mail chaque lundi parce que vous suivez plusieurs projets sur GEOMASTER."
   },
   "Theme": {
     "label": "Thème",
@@ -986,10 +993,17 @@
     }
   },
   "Unsubscribe": {
-    "title": "Ne plus recevoir les e-mails de scan",
-    "body": "Vous ne recevrez plus d’e-mail quand un scan est terminé ou qu’un projet ne peut pas être mesuré. Vos scans continuent, et vous pouvez réactiver ces e-mails dans les paramètres du compte.",
+    "scan": {
+      "title": "Ne plus recevoir les e-mails de scan",
+      "body": "Vous ne recevrez plus d’e-mail quand un scan est terminé ou qu’un projet ne peut pas être mesuré. Vos scans continuent, et vous pouvez réactiver ces e-mails dans les paramètres du compte.",
+      "doneTitle": "Les e-mails de scan sont désactivés"
+    },
+    "weekly": {
+      "title": "Ne plus recevoir le résumé hebdomadaire",
+      "body": "Vous ne recevrez plus le résumé de vos projets le lundi. Vos scans continuent, et vous pouvez le réactiver dans les paramètres du compte.",
+      "doneTitle": "Le résumé hebdomadaire est désactivé"
+    },
     "button": "Ne plus recevoir ces e-mails",
-    "doneTitle": "Les e-mails de scan sont désactivés",
     "doneBody": "Vous n’en recevrez plus. Vous pouvez les réactiver dans les paramètres du compte.",
     "invalid": "Ce lien ne fonctionne pas. Connectez-vous et désactivez ces e-mails dans les paramètres du compte.",
     "error": "Cela n’a pas fonctionné. Réessayez dans un instant.",
@@ -998,6 +1012,7 @@
   "AccountSettings": {
     "emailsTitle": "E-mails",
     "emailsScan": "M’envoyer un e-mail quand un scan est terminé ou qu’un projet ne peut pas être mesuré",
+    "emailsWeekly": "M’envoyer un résumé hebdomadaire quand j’ai au moins deux projets",
     "emailsSave": "Enregistrer",
     "emailsSaved": "Enregistré.",
     "emailsError": "Votre choix n’a pas pu être enregistré. Réessayez dans un instant.",

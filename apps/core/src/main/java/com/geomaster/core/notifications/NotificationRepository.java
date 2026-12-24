@@ -3,6 +3,8 @@ package com.geomaster.core.notifications;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
@@ -73,6 +75,29 @@ public class NotificationRepository {
                                     AND n.kind = 'scan_failed' AND n.created_at > now() - interval '7 days')
                 ON CONFLICT (user_id, dedupe_key) DO NOTHING
                 """).update();
+    }
+
+    /**
+     * Mondays from 7:00 in Zurich, one summary per ISO week for accounts that follow two or more active
+     * projects, if any of them got a new score in the last 7 days (REQ-5). A single project's scan emails already say it all.
+     */
+    public int enqueueWeekly(Instant now) {
+        return db.sql("""
+                INSERT INTO notification (account_id, user_id, kind, dedupe_key)
+                SELECT a.id, m.user_id, 'weekly_summary', 'weekly_summary:' || a.id || ':' || to_char(t.local, 'IYYY-"W"IW')
+                FROM (SELECT :now::timestamptz AS at, :now::timestamptz AT TIME ZONE 'Europe/Zurich' AS local) t
+                CROSS JOIN account a
+                JOIN account_member m ON m.account_id = a.id
+                LEFT JOIN notification_preference np ON np.user_id = m.user_id
+                WHERE extract(isodow FROM t.local) = 1 AND extract(hour FROM t.local) >= 7
+                  AND coalesce(np.weekly_summary, true)
+                  AND (SELECT count(*) FROM project p WHERE p.account_id = a.id AND p.status = 'active') >= 2
+                  AND EXISTS (SELECT 1 FROM scan s
+                              JOIN project p ON p.id = s.project_id AND p.account_id = s.account_id AND p.status = 'active'
+                              JOIN score_snapshot ss ON ss.scan_id = s.id AND ss.account_id = s.account_id
+                              WHERE s.account_id = a.id AND s.finished_at > t.at - interval '7 days')
+                ON CONFLICT (user_id, dedupe_key) DO NOTHING
+                """).param("now", now.atOffset(ZoneOffset.UTC)).update();
     }
 
     /** Give up on what is out of attempts or a day old: late news is worse than none (REQ-10). */

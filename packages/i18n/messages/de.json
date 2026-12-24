@@ -408,7 +408,14 @@
     "failedBody": "Die KI-Assistenten haben nicht geantwortet, daher gibt es für dieses Projekt keine neuen Daten. Wir versuchen es automatisch weiter und schreiben Ihnen, sobald ein Scan fertig ist.",
     "failedButton": "Projekt öffnen",
     "scanNote": "Sie erhalten diese E-Mail, weil Sie dieses Projekt auf GEOMASTER verfolgen.",
-    "unsubscribe": "Diese E-Mails abbestellen"
+    "unsubscribe": "Diese E-Mails abbestellen",
+    "weeklySubject": "Ihre Woche auf GEOMASTER: {count} Projekte",
+    "weeklyHeading": "Ihre Woche auf GEOMASTER",
+    "weeklyIntro": "Der aktuelle GEO Score Ihrer {count} Projekte.",
+    "weeklyNoScore": "Noch zu wenige Daten für einen GEO Score.",
+    "weeklyNoScan": "Kein neuer Scan in den letzten 7 Tagen.",
+    "weeklyButton": "Meine Projekte öffnen",
+    "weeklyNote": "Sie erhalten diese E-Mail jeden Montag, weil Sie mehrere Projekte auf GEOMASTER verfolgen."
   },
   "Theme": {
     "label": "Farbschema",
@@ -986,10 +993,17 @@
     }
   },
   "Unsubscribe": {
-    "title": "Scan-E-Mails abbestellen",
-    "body": "Sie erhalten keine E-Mail mehr, wenn ein Scan fertig ist oder ein Projekt nicht gemessen werden kann. Ihre Scans laufen weiter, und Sie können die E-Mails in den Kontoeinstellungen wieder einschalten.",
+    "scan": {
+      "title": "Scan-E-Mails abbestellen",
+      "body": "Sie erhalten keine E-Mail mehr, wenn ein Scan fertig ist oder ein Projekt nicht gemessen werden kann. Ihre Scans laufen weiter, und Sie können die E-Mails in den Kontoeinstellungen wieder einschalten.",
+      "doneTitle": "Scan-E-Mails sind ausgeschaltet"
+    },
+    "weekly": {
+      "title": "Wöchentliche Übersicht abbestellen",
+      "body": "Sie erhalten montags keine Übersicht Ihrer Projekte mehr. Ihre Scans laufen weiter, und Sie können die Übersicht in den Kontoeinstellungen wieder einschalten.",
+      "doneTitle": "Die wöchentliche Übersicht ist ausgeschaltet"
+    },
     "button": "Diese E-Mails abbestellen",
-    "doneTitle": "Scan-E-Mails sind ausgeschaltet",
     "doneBody": "Sie erhalten keine weiteren. In den Kontoeinstellungen können Sie sie wieder einschalten.",
     "invalid": "Dieser Link funktioniert nicht. Melden Sie sich an und schalten Sie die E-Mails in den Kontoeinstellungen aus.",
     "error": "Das hat nicht geklappt. Bitte versuchen Sie es gleich noch einmal.",
@@ -998,6 +1012,7 @@
   "AccountSettings": {
     "emailsTitle": "E-Mails",
     "emailsScan": "E-Mail senden, wenn ein Scan fertig ist oder ein Projekt nicht gemessen werden kann",
+    "emailsWeekly": "Wöchentliche Übersicht senden, wenn ich zwei oder mehr Projekte habe",
     "emailsSave": "Speichern",
     "emailsSaved": "Gespeichert.",
     "emailsError": "Ihre Auswahl konnte nicht gespeichert werden. Bitte versuchen Sie es gleich noch einmal.",

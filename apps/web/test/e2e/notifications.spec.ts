@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { signIn, uniqueEmail } from "./auth";
-import { closeDb, closeNotification, seedScanNotification, seedSubscription } from "./db";
+import { closeDb, closeNotification, seedScanNotification, seedSubscription, seedWeeklyNotification } from "./db";
 
 test.afterAll(closeDb);
 
@@ -56,6 +56,20 @@ test("a claimed scan notification is emailed once in the reader's language", asy
   expect((await request.post(oneClick, { form: { "List-Unsubscribe": "One-Click" } })).status()).toBe(200);
   await page.reload();
   await expect(choice).not.toBeChecked();
+
+  // The weekly summary has its own switch and link (T5), untouched by the ones above.
+  const weekly = page.getByRole("checkbox", { name: /Wöchentliche Übersicht/ });
+  await expect(weekly).toBeChecked();
+  const weeklyId = await seedWeeklyNotification(domain);
+  expect((await request.post(DELIVER, { data: { id: weeklyId } })).status()).toBe(204);
+  expect(await readFile(process.env.WEB_LOG!, "utf8")).toContain(`[notification] weekly_summary ${email} (de) Ihre Woche auf GEOMASTER: 2 Projekte`);
+  await page.goto(`/de/unsubscribe?token=${token}&kind=weekly`);
+  await expect(page.getByRole("heading", { name: "Wöchentliche Übersicht abbestellen" })).toBeVisible();
+  await page.getByRole("button", { name: "Diese E-Mails abbestellen" }).click();
+  await expect(page.getByRole("heading", { name: "Die wöchentliche Übersicht ist ausgeschaltet" })).toBeVisible();
+  expect((await request.post(DELIVER, { data: { id: weeklyId } })).status(), "opted out meanwhile").toBe(410);
+  await page.goto("/de/settings/account");
+  await expect(weekly).not.toBeChecked();
 });
 
 test("anything but a claimed notification is refused", async ({ request }) => {

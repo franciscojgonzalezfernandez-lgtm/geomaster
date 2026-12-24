@@ -70,6 +70,23 @@ export async function seedScanNotification(domain: string): Promise<{ id: string
   return { id: n!.id, token: np!.token };
 }
 
+/** Adds a second, unscanned project to this domain's account and the weekly summary core would have claimed. */
+export async function seedWeeklyNotification(domain: string): Promise<string> {
+  const { rows: [p] } = await pool.query<{ account_id: string; user_id: string }>(
+    `WITH p AS (SELECT p.account_id, m.user_id FROM project p JOIN account_member m ON m.account_id = p.account_id
+                 WHERE p.domain = $1 ORDER BY p.created_at DESC LIMIT 1),
+          second AS (INSERT INTO project (account_id, domain, country) SELECT account_id, $2, 'CH' FROM p)
+     SELECT * FROM p`,
+    [domain, `second-${domain}`],
+  );
+  const { rows: [n] } = await pool.query<{ id: string }>(
+    `INSERT INTO notification (account_id, user_id, kind, dedupe_key, status, attempts, locked_until)
+     VALUES ($1, $2, 'weekly_summary', 'weekly_summary:e2e', 'sending', 1, now() + interval '5 minutes') RETURNING id`,
+    [p!.account_id, p!.user_id],
+  );
+  return n!.id;
+}
+
 export async function closeNotification(id: string): Promise<void> {
   await pool.query("UPDATE notification SET status = 'sent', locked_until = NULL WHERE id = $1", [id]);
 }

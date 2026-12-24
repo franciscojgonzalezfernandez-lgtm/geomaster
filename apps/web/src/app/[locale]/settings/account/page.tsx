@@ -10,7 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { willRenew } from "@/lib/account-settings";
 import { billingContext } from "@/lib/billing-context";
 import { currentLocale } from "@/lib/locale";
-import { wantsScanEmails } from "@/lib/notifications";
+import { emailChoices } from "@/lib/notifications";
 import { planUsage } from "@/lib/plan-usage";
 import { requireSession } from "@/lib/session";
 
@@ -59,13 +59,13 @@ async function AccountPanel({ searchParams }: { searchParams: SearchParams }) {
   }
   const { email, createdAt } = session.user;
   const { sub } = context;
-  const [usage, scanEmails] = await Promise.all([planUsage(context.accountId), wantsScanEmails(session.user.id)]);
+  const [usage, choices] = await Promise.all([planUsage(context.accountId), emailChoices(session.user.id)]);
   const emails = (
     <section aria-labelledby="emails" className="flex flex-col items-start gap-4 rounded-md border border-line bg-panel p-5 sm:px-7">
       <h2 id="emails" className={ui.h2}>
         {t("emailsTitle")}
       </h2>
-      <EmailChoiceForm scanEmails={scanEmails} />
+      <EmailChoiceForm choices={choices} />
     </section>
   );
   const profile = (

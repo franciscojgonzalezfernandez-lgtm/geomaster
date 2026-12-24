@@ -14,7 +14,15 @@ import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -48,10 +56,20 @@ class NotificationWorkerTest extends ScoreTestSupport {
         db.sql("UPDATE scan SET finished_at = now() - interval '2 days' WHERE account_id <> :a AND finished_at IS NOT NULL")
                 .param("a", s.accountId()).update();
         db.sql("DELETE FROM notification").update();
-        worker = new NotificationWorker(outbox, id -> {
+        worker = workerAt(next(DayOfWeek.THURSDAY, 12));
+    }
+
+    NotificationWorker workerAt(Instant now) {
+        return new NotificationWorker(outbox, id -> {
             sent.add(id);
             return answer;
-        }, NotificationProperties.defaults(), new WorkSignal(), new JobsProperties(null));
+        }, NotificationProperties.defaults(), new WorkSignal(), new JobsProperties(null), Clock.fixed(now, ZoneOffset.UTC));
+    }
+
+    /** The coming such weekday at this hour in Zurich; at most 7 days ahead. */
+    static Instant next(DayOfWeek day, int hour) {
+        return ZonedDateTime.now(ZoneId.of("Europe/Zurich")).with(TemporalAdjusters.nextOrSame(day)).truncatedTo(ChronoUnit.DAYS)
+                .withHour(hour).toInstant();
     }
 
     /** An analysed scan with a score that finished {@code hoursAgo}; its recommendations are not generated yet. */
@@ -178,6 +196,37 @@ class NotificationWorkerTest extends ScoreTestSupport {
         UUID ok = scored(1);
         worker.runOnce();
         assertTrue(rows().stream().noneMatch(r -> r.get("kind").equals("scan_failed")), ok + " worked");
+    }
+
+    @Test
+    void accountsWithSeveralProjectsGetOneSummaryOnMondayMorning() throws Exception {
+        db.sql("UPDATE account SET plan_id = 'pro' WHERE id = :a").param("a", s.accountId()).update();
+        UUID scan = scored(0);
+        // Finished well before now, so only the summary is due; still inside the 7 days on the coming Monday.
+        Instant monday = next(DayOfWeek.MONDAY, 7);
+        db.sql("UPDATE scan SET finished_at = :t WHERE id = :s").param("t", monday.minus(Duration.ofDays(6)).atOffset(ZoneOffset.UTC))
+                .param("s", scan).update();
+        db.sql("INSERT INTO notification_preference (user_id, scan_emails) VALUES (:u, false)").param("u", s.userId()).update();
+        workerAt(monday).runOnce();
+        assertEquals(List.of(), rows(), "one project needs no summary");
+
+        createProject(new Session(s.userId(), s.accountId(), "pro"), "{\"domain\":\"second.ch\",\"languages\":[\"de\"],\"country\":\"CH\"}")
+                .andExpect(status().isCreated());
+        workerAt(monday.minusSeconds(1)).runOnce();
+        assertEquals(List.of(), rows(), "not before seven");
+        workerAt(monday).runOnce();
+        workerAt(monday.plus(Duration.ofHours(9))).runOnce();
+        assertEquals(1, rows().size());
+        assertEquals("weekly_summary", rows().getFirst().get("kind"));
+        assertEquals("sent", rows().getFirst().get("status"));
+
+        workerAt(monday.plus(Duration.ofDays(7))).runOnce();
+        assertEquals(1, rows().size(), "nothing new that week");
+
+        db.sql("DELETE FROM notification").update();
+        db.sql("UPDATE notification_preference SET weekly_summary = false WHERE user_id = :u").param("u", s.userId()).update();
+        workerAt(monday).runOnce();
+        assertEquals(List.of(), rows(), "opted out");
     }
 
     @Test
