@@ -87,6 +87,19 @@ export async function coreFor(s: CoreSession, opts: { ops?: boolean } = {}) {
 }
 
 /**
+ * Typed core client for a user who is not signed in, for what an unsubscribe link may change
+ * (specs/notifications T3). `null` when they belong to no account any more.
+ */
+export async function coreForUser(userId: string) {
+  const { rows } = await db.query<{ account_id: string }>(
+    "SELECT account_id FROM account_member WHERE user_id = $1 ORDER BY created_at LIMIT 1",
+    [userId],
+  );
+  const account = rows[0] && (await accountForMember(rows[0].account_id, userId));
+  return account ? clientWithToken(await mintServiceToken(userId, account)) : null;
+}
+
+/**
  * Typed core client acting as an owner of `accountId`, for server-to-server calls with no signed-in
  * user (the Stripe webhook, specs/billing T7). `null` when the account has no owner any more.
  */

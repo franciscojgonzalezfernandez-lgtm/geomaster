@@ -37,6 +37,7 @@ public final class NotificationWorker implements SmartLifecycle {
     /** One round: enqueue, expire, deliver one batch. Returns how much it did; tests call it directly. */
     public int runOnce() {
         int n = outbox.enqueueFinished() + outbox.enqueueFailed() + outbox.expire(props.maxAttempts());
+        outbox.ensurePreferences();
         List<NotificationRepository.Claimed> batch = outbox.claim(props.batch(), props.lease());
         batch.forEach(this::deliver);
         return n + batch.size();

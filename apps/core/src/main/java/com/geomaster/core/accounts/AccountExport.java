@@ -49,6 +49,10 @@ public class AccountExport {
                 SELECT a.id, a.name, a.plan_id, a.created_at, m.role AS your_role
                 FROM account a JOIN account_member m ON m.account_id = a.id AND m.user_id = :userId
                 WHERE a.id = :accountId"""),
+        one("notifications", """
+                SELECT coalesce(np.scan_emails, true) AS scan_emails, coalesce(np.weekly_summary, true) AS weekly_summary
+                FROM app_user u LEFT JOIN notification_preference np ON np.user_id = u.id
+                WHERE u.id = :userId"""),
         one("subscription", """
                 SELECT stripe_customer_id, stripe_subscription_id, plan_id, billing_interval, currency, status,
                        current_period_end, cancel_at_period_end, updated_at

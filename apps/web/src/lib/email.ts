@@ -28,8 +28,9 @@ export const escapeHtml = (s: string) =>
  * closing line. Light "Prognose" palette (packages/ui/tokens.css) as literal values: mail clients ignore
  * CSS variables and web fonts, so the display face falls back to a narrow system sans.
  */
-export function emailHtml(locale: AppLocale, parts: { heading: string; body: string; button: { label: string; url: string }; note?: string }) {
-  const note = parts.note ? `\n<p style="margin:0;font-size:13px;line-height:1.5;color:#4f6c78">${escapeHtml(parts.note)}</p>` : "";
+export function emailHtml(locale: AppLocale, parts: { heading: string; body: string; button: { label: string; url: string }; note?: string; noteLink?: { label: string; url: string } }) {
+  const link = parts.noteLink ? ` <a href="${escapeHtml(parts.noteLink.url)}" style="color:#0a6e99">${escapeHtml(parts.noteLink.label)}</a>` : "";
+  const note = parts.note ? `\n<p style="margin:0;font-size:13px;line-height:1.5;color:#4f6c78">${escapeHtml(parts.note)}${link}</p>` : "";
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"></head><body style="margin:0;background:#eef4f6;padding:24px 12px">
 <div style="font-family:Arial,Helvetica,sans-serif;color:#0a2430;max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #d3dfe4;border-radius:10px;padding:28px 24px">
 <p style="margin:0 0 20px;font-family:'Arial Narrow',Arial,sans-serif;font-weight:700;font-size:16px;letter-spacing:.08em;color:#0a6e99">GEOMASTER</p>
@@ -69,7 +70,7 @@ export interface EmailMessage {
  * repeated send is a success: Resend answers a repeat whose content changed meanwhile with an error, but
  * the first one was accepted.
  */
-export async function sendEmail(to: string, message: EmailMessage, logLine: string, idempotencyKey?: string): Promise<void> {
+export async function sendEmail(to: string, message: EmailMessage, logLine: string, options: { idempotencyKey?: string; headers?: Record<string, string> } = {}): Promise<void> {
   if (process.env.EMAIL_TRANSPORT === "log") {
     // Local dev and CI e2e (a production build on localhost) only; never on a Vercel deployment.
     if (process.env.VERCEL_ENV) {
@@ -84,7 +85,8 @@ export async function sendEmail(to: string, message: EmailMessage, logLine: stri
   }
   const from = process.env.EMAIL_FROM ?? "GEOMASTER <onboarding@resend.dev>";
   const { subject, html, text } = message;
-  const { error } = await new Resend(apiKey).emails.send({ from, to, subject, html, text }, idempotencyKey ? { idempotencyKey } : undefined);
+  const { idempotencyKey, headers } = options;
+  const { error } = await new Resend(apiKey).emails.send({ from, to, subject, html, text, headers }, idempotencyKey ? { idempotencyKey } : undefined);
   if (error && !(idempotencyKey && error.name === "invalid_idempotent_request")) {
     throw new Error(`Resend rejected the email: ${error.name}`);
   }

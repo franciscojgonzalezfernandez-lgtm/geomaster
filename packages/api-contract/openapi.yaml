@@ -1442,7 +1442,7 @@ paths:
       tags:
       - prompts-controller
     patch:
-      operationId: update_1
+      operationId: update_2
       parameters:
       - in: path
         name: projectId
@@ -2295,6 +2295,31 @@ paths:
       summary: Provision the signed-in user's personal account (idempotent)
       tags:
       - accounts-controller
+  /v1/users/me/notifications:
+    patch:
+      operationId: update_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateNotificationsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationsResponse"
+          description: The choices after the change
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Missing or invalid service token
+      summary: Choose which emails the user gets; a missing field keeps its value
+      tags:
+      - notification-preferences-controller
 components:
   schemas:
     AccountResponse:
@@ -3035,6 +3060,13 @@ components:
           type: boolean
         sentiment:
           type: string
+    NotificationsResponse:
+      type: object
+      properties:
+        scanEmails:
+          type: boolean
+        weeklySummary:
+          type: boolean
     OpsAccountCost:
       type: object
       properties:
@@ -3897,6 +3929,13 @@ components:
       properties:
         name:
           type: string
+    UpdateNotificationsRequest:
+      type: object
+      properties:
+        scanEmails:
+          type: boolean
+        weeklySummary:
+          type: boolean
     UpdatePromptRequest:
       type: object
       properties:

@@ -406,7 +406,9 @@
     "failedSubject": "Nous n’avons pas pu mesurer {domain}",
     "failedHeading": "Le scan de {domain} n’a reçu aucune réponse",
     "failedBody": "Les assistants IA n’ont pas répondu, il n’y a donc pas de nouvelles données pour ce projet. Nous réessayons automatiquement et vous écrirons dès qu’un scan sera terminé.",
-    "failedButton": "Ouvrir le projet"
+    "failedButton": "Ouvrir le projet",
+    "scanNote": "Vous recevez cet e-mail parce que vous suivez ce projet sur GEOMASTER.",
+    "unsubscribe": "Ne plus recevoir ces e-mails"
   },
   "Theme": {
     "label": "Thème",
@@ -983,7 +985,22 @@
       "consulting": "Conseil"
     }
   },
+  "Unsubscribe": {
+    "title": "Ne plus recevoir les e-mails de scan",
+    "body": "Vous ne recevrez plus d’e-mail quand un scan est terminé ou qu’un projet ne peut pas être mesuré. Vos scans continuent, et vous pouvez réactiver ces e-mails dans les paramètres du compte.",
+    "button": "Ne plus recevoir ces e-mails",
+    "doneTitle": "Les e-mails de scan sont désactivés",
+    "doneBody": "Vous n’en recevrez plus. Vous pouvez les réactiver dans les paramètres du compte.",
+    "invalid": "Ce lien ne fonctionne pas. Connectez-vous et désactivez ces e-mails dans les paramètres du compte.",
+    "error": "Cela n’a pas fonctionné. Réessayez dans un instant.",
+    "settings": "Paramètres du compte"
+  },
   "AccountSettings": {
+    "emailsTitle": "E-mails",
+    "emailsScan": "M’envoyer un e-mail quand un scan est terminé ou qu’un projet ne peut pas être mesuré",
+    "emailsSave": "Enregistrer",
+    "emailsSaved": "Enregistré.",
+    "emailsError": "Votre choix n’a pas pu être enregistré. Réessayez dans un instant.",
     "title": "Compte",
     "loading": "Chargement de votre compte…",
     "loadError": "Votre compte n’a pas pu être chargé. Réessayez dans un instant.",

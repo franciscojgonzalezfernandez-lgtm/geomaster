@@ -406,7 +406,9 @@
     "failedSubject": "Wir konnten {domain} nicht messen",
     "failedHeading": "Der Scan von {domain} hat keine Antworten erhalten",
     "failedBody": "Die KI-Assistenten haben nicht geantwortet, daher gibt es für dieses Projekt keine neuen Daten. Wir versuchen es automatisch weiter und schreiben Ihnen, sobald ein Scan fertig ist.",
-    "failedButton": "Projekt öffnen"
+    "failedButton": "Projekt öffnen",
+    "scanNote": "Sie erhalten diese E-Mail, weil Sie dieses Projekt auf GEOMASTER verfolgen.",
+    "unsubscribe": "Diese E-Mails abbestellen"
   },
   "Theme": {
     "label": "Farbschema",
@@ -983,7 +985,22 @@
       "consulting": "Beratung"
     }
   },
+  "Unsubscribe": {
+    "title": "Scan-E-Mails abbestellen",
+    "body": "Sie erhalten keine E-Mail mehr, wenn ein Scan fertig ist oder ein Projekt nicht gemessen werden kann. Ihre Scans laufen weiter, und Sie können die E-Mails in den Kontoeinstellungen wieder einschalten.",
+    "button": "Diese E-Mails abbestellen",
+    "doneTitle": "Scan-E-Mails sind ausgeschaltet",
+    "doneBody": "Sie erhalten keine weiteren. In den Kontoeinstellungen können Sie sie wieder einschalten.",
+    "invalid": "Dieser Link funktioniert nicht. Melden Sie sich an und schalten Sie die E-Mails in den Kontoeinstellungen aus.",
+    "error": "Das hat nicht geklappt. Bitte versuchen Sie es gleich noch einmal.",
+    "settings": "Kontoeinstellungen"
+  },
   "AccountSettings": {
+    "emailsTitle": "E-Mails",
+    "emailsScan": "E-Mail senden, wenn ein Scan fertig ist oder ein Projekt nicht gemessen werden kann",
+    "emailsSave": "Speichern",
+    "emailsSaved": "Gespeichert.",
+    "emailsError": "Ihre Auswahl konnte nicht gespeichert werden. Bitte versuchen Sie es gleich noch einmal.",
     "title": "Konto",
     "loading": "Ihr Konto wird geladen…",
     "loadError": "Ihr Konto konnte nicht geladen werden. Versuchen Sie es gleich noch einmal.",

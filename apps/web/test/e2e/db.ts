@@ -33,9 +33,10 @@ export async function seedSubscription(email: string, plan: "free" | "pro"): Pro
 
 /**
  * Two scored scans a week apart for this domain (45 → 48.2 points) and the notification core would have
- * claimed for the second one. Returns the notification's id.
+ * claimed for the second one. Returns the notification's id
+ * and the recipient's unsubscribe token.
  */
-export async function seedScanNotification(domain: string): Promise<string> {
+export async function seedScanNotification(domain: string): Promise<{ id: string; token: string }> {
   const { rows: [p] } = await pool.query<{ id: string; account_id: string; user_id: string }>(
     `SELECT p.id, p.account_id, m.user_id FROM project p JOIN account_member m ON m.account_id = p.account_id
       WHERE p.domain = $1 ORDER BY p.created_at DESC LIMIT 1`,
@@ -62,7 +63,11 @@ export async function seedScanNotification(domain: string): Promise<string> {
      VALUES ($1, $2, $3, $4, 'scan_finished', $5, 'sending', 1, now() + interval '5 minutes') RETURNING id`,
     [p.account_id, p.user_id, p.id, scanId, `scan_finished:${scanId}`],
   );
-  return n!.id;
+  const { rows: [np] } = await pool.query<{ token: string }>(
+    "INSERT INTO notification_preference (user_id) VALUES ($1) RETURNING unsubscribe_token AS token",
+    [p.user_id],
+  );
+  return { id: n!.id, token: np!.token };
 }
 
 export async function closeNotification(id: string): Promise<void> {
