@@ -142,6 +142,9 @@ public final class ExtractionWorker implements SmartLifecycle {
             // Recommendations never block analysis or the score (REQ-24).
             log.warn("Recommendation sweep failed: {}", e.toString());
         }
+        if (n > 0) {
+            signal.wake(WorkSignal.NOTIFICATION); // a scan may be ready to announce (notifications REQ-1)
+        }
         return n;
     }
 
