@@ -49,3 +49,6 @@ Ordered so the slice is demonstrable end-to-end as early as possible.
 - [x] T19 — Sign-in page reads the Google keys at request time (behind `connection()`), not while prerendering: on Vercel
       they exist only at runtime, so the HTML lacked the button the client rendered (React #418 on every visit).
       CI starts web with dummy Google keys at runtime only; e2e asserts a clean hydration in all four locales. (REQ-1, NFR-03)
+- [x] T20 — Sign-in page renders the email form once, outside Suspense; only the Google option streams in. T19 put the
+      whole form behind a fallback copy of itself, so during the stream the page held two forms: typing in the first was
+      lost, and the production smoke failed on two submit buttons. e2e asserts one email field before and after the stream. (REQ-1, REQ-21)

@@ -1,27 +1,32 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { type ReactNode, useId, useState, useTransition } from "react";
 
 import { ui } from "@/components/ui/styles";
 import { authClient } from "@/lib/auth-client";
-
-
-export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
-  const t = useTranslations("SignIn");
+/** Where to land after sign-in: a same-site `?next=` path (e.g. checkout from pricing), else the projects. */
+function useCallbackURL() {
+  // The locale prefix makes the magic-link email and the landing page use this language.
   const locale = useLocale();
+  return () => {
+    const next = new URLSearchParams(window.location.search).get("next");
+    return next && next.startsWith(`/${locale}/`) && !next.startsWith("//") ? next : `/${locale}/projects`;
+  };
+}
+
+/**
+ * The email form. `children` is the Google option, streamed in by the page: rendering the whole form
+ * behind Suspense once put two forms in the page while the stream swapped them (accounts-projects T20).
+ */
+export function SignInForm({ children }: { children?: ReactNode }) {
+  const t = useTranslations("SignIn");
   const emailId = useId();
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [pending, startTransition] = useTransition();
-  // The locale prefix makes the magic-link email and the landing page use this language.
-  const defaultCallback = `/${locale}/projects`;
-  // `?next=` brings the user back to a same-site path after sign-in, e.g. checkout from the pricing page.
-  const callbackURL = () => {
-    const next = new URLSearchParams(window.location.search).get("next");
-    return next && next.startsWith(`/${locale}/`) && !next.startsWith("//") ? next : defaultCallback;
-  };
+  const callbackURL = useCallbackURL();
 
   function sendLink(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -76,23 +81,31 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
           {pending ? t("sending") : t("submit")}
         </button>
       </form>
-      {googleEnabled && (
-        <>
-          <div className="flex items-center gap-3 text-sm text-fg-3" aria-hidden="true">
-            <span className="h-px flex-1 bg-line-2" />
-            {t("or")}
-            <span className="h-px flex-1 bg-line-2" />
-          </div>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => startTransition(async () => void (await authClient.signIn.social({ provider: "google", callbackURL: callbackURL() })))}
-            className={`${ui.buttonSecondary} w-full py-2.5`}
-          >
-            {t("google")}
-          </button>
-        </>
-      )}
+      {children}
     </div>
+  );
+}
+
+/** "Or continue with Google", only where Google sign-in is configured. */
+export function GoogleSignIn() {
+  const t = useTranslations("SignIn");
+  const callbackURL = useCallbackURL();
+  const [pending, startTransition] = useTransition();
+  return (
+    <>
+      <div className="flex items-center gap-3 text-sm text-fg-3" aria-hidden="true">
+        <span className="h-px flex-1 bg-line-2" />
+        {t("or")}
+        <span className="h-px flex-1 bg-line-2" />
+      </div>
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => startTransition(async () => void (await authClient.signIn.social({ provider: "google", callbackURL: callbackURL() })))}
+        className={`${ui.buttonSecondary} w-full py-2.5`}
+      >
+        {t("google")}
+      </button>
+    </>
   );
 }

@@ -14,7 +14,7 @@ import { isAppLocale, routing } from "@/i18n/routing";
 import { currentLocale } from "@/lib/locale";
 import { getSession } from "@/lib/session";
 
-import { SignInForm } from "./sign-in-form";
+import { GoogleSignIn, SignInForm } from "./sign-in-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("SignIn");
@@ -33,14 +33,13 @@ async function RedirectIfSignedIn() {
 }
 
 /**
- * The form with Google only where it is configured. Read at request time: on Vercel the Google keys
- * are runtime secrets, so a build-time read prerendered the page without the button while the client
- * rendered it, a hydration error (#418) on every visit.
+ * Google only where it is configured. Read at request time: on Vercel the Google keys are runtime
+ * secrets, so a build-time read prerendered the page without the button while the client rendered
+ * it, a hydration error (#418) on every visit.
  */
-async function SignInFormWithProviders() {
+async function GoogleIfConfigured() {
   await connection();
-  const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
-  return <SignInForm googleEnabled={googleEnabled} />;
+  return process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? <GoogleSignIn /> : null;
 }
 
 export default async function SignInPage() {
@@ -65,9 +64,11 @@ export default async function SignInPage() {
             <h1 className={ui.h1}>{t("title")}</h1>
             <p className="text-fg-2">{t("subtitle")}</p>
           </div>
-          <Suspense fallback={<SignInForm googleEnabled={false} />}>
-            <SignInFormWithProviders />
-          </Suspense>
+          <SignInForm>
+            <Suspense fallback={null}>
+              <GoogleIfConfigured />
+            </Suspense>
+          </SignInForm>
         </div>
       </div>
     </main>
