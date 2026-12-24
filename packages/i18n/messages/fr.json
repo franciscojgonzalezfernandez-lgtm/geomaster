@@ -392,7 +392,21 @@
     "magicLinkHeading": "Se connecter à GEOMASTER",
     "magicLinkBody": "Cliquez sur le bouton pour vous connecter. Le lien expire dans 15 minutes et ne fonctionne qu’une fois.",
     "magicLinkButton": "Se connecter",
-    "magicLinkIgnore": "Si vous n’avez pas demandé à vous connecter, ignorez cet e-mail."
+    "magicLinkIgnore": "Si vous n’avez pas demandé à vous connecter, ignorez cet e-mail.",
+    "scanSubject": "Nouveau scan pour {domain} : GEO Score {score}",
+    "scanSubjectNoScore": "Nouveau scan pour {domain}",
+    "scanHeading": "Votre scan de {domain} est prêt",
+    "scanScore": "GEO Score",
+    "scanRange": "Intervalle à 95 % : de {low} à {high}",
+    "scanChange": "{change} points depuis le scan précédent",
+    "scanNoChange": "Aucun changement depuis le scan précédent",
+    "scanInsufficient": "Il n’y a pas encore assez de réponses pour un GEO Score. Il apparaît à partir de {min} réponses.",
+    "scanRecommendations": "{count, plural, =0 {Pas de nouvelle recommandation cette fois.} one {# nouvelle recommandation vous attend.} other {# nouvelles recommandations vous attendent.}}",
+    "scanButton": "Voir les résultats",
+    "failedSubject": "Nous n’avons pas pu mesurer {domain}",
+    "failedHeading": "Le scan de {domain} n’a reçu aucune réponse",
+    "failedBody": "Les assistants IA n’ont pas répondu, il n’y a donc pas de nouvelles données pour ce projet. Nous réessayons automatiquement et vous écrirons dès qu’un scan sera terminé.",
+    "failedButton": "Ouvrir le projet"
   },
   "Theme": {
     "label": "Thème",
