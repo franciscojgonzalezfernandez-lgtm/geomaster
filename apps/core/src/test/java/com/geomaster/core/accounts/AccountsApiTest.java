@@ -278,7 +278,7 @@ class AccountsApiTest extends ApiTestSupport {
     @Test
     void everyTenantTableIsExportedOrLeftOutOnPurpose() {
         Set<String> leftOut = Set.of(
-                "recommendation_run", "prompt_pack_run", "stripe_event",                        // job state
+                "recommendation_run", "prompt_pack_run", "stripe_event", "notification",        // job state
                 "onboarding_llm_call", "recommendation_llm_call", "rag_embedding_call",         // our own costs
                 "rag_chunk");                                                                   // derived from indexed_pages
         String sql = Arrays.stream(AccountExport.SECTIONS).map(AccountExport.Section::sql).collect(Collectors.joining("\n"));
