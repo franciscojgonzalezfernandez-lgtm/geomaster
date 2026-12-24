@@ -7,21 +7,22 @@ import { isAppLocale, routing } from "@/i18n/routing";
 import { confirmsDeletion, deletionError, type DeleteAccountState } from "@/lib/account-settings";
 import { auth } from "@/lib/auth";
 import { coreFor } from "@/lib/core";
+import type { EmailChoices } from "@/lib/notifications";
 import { getSession } from "@/lib/session";
 
-export type EmailChoiceState = { status: "saved" | "error"; scanEmails: boolean } | null;
+export type EmailChoiceState = { status: "saved" | "error"; choices: EmailChoices } | null;
 
-/** Turn scan emails on or off for the signed-in user (specs/notifications REQ-7). */
+/** Turn each kind of email on or off for the signed-in user (specs/notifications REQ-7). */
 export async function saveEmailChoice(_prev: EmailChoiceState, form: FormData): Promise<EmailChoiceState> {
-  const scanEmails = form.get("scanEmails") === "on";
+  const choices = { scanEmails: form.get("scanEmails") === "on", weeklySummary: form.get("weeklySummary") === "on" };
   const session = await getSession();
-  if (!session) return { status: "error", scanEmails };
+  if (!session) return { status: "error", choices };
   try {
     const core = await coreFor(session);
-    const { response } = await core.PATCH("/v1/users/me/notifications", { body: { scanEmails } });
-    return { status: response.ok ? "saved" : "error", scanEmails };
+    const { response } = await core.PATCH("/v1/users/me/notifications", { body: choices });
+    return { status: response.ok ? "saved" : "error", choices };
   } catch {
-    return { status: "error", scanEmails };
+    return { status: "error", choices };
   }
 }
 

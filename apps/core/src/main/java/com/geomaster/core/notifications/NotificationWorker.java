@@ -7,10 +7,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.SmartLifecycle;
 
+import java.time.Clock;
 import java.util.List;
 
 /**
- * Fills the outbox with what members must be told and has web send it (notifications REQ-1, REQ-4,
+ * Fills the outbox with what members must be told and has web send it (notifications REQ-1, REQ-4, REQ-5,
  * REQ-9..REQ-11). It only reads scans, so nothing here can hold one up. Woken after each analysis
  * sweep; the time-based rules are picked up at the idle ceiling at the latest.
  */
@@ -23,20 +24,23 @@ public final class NotificationWorker implements SmartLifecycle {
     private final NotificationProperties props;
     private final WorkSignal signal;
     private final JobsProperties jobs;
+    private final Clock clock;
     private volatile AdaptivePoller poller;
 
     public NotificationWorker(NotificationRepository outbox, NotificationSender sender, NotificationProperties props,
-                              WorkSignal signal, JobsProperties jobs) {
+                              WorkSignal signal, JobsProperties jobs, Clock clock) {
         this.outbox = outbox;
         this.sender = sender;
         this.props = props;
         this.signal = signal;
         this.jobs = jobs;
+        this.clock = clock;
     }
 
     /** One round: enqueue, expire, deliver one batch. Returns how much it did; tests call it directly. */
     public int runOnce() {
-        int n = outbox.enqueueFinished() + outbox.enqueueFailed() + outbox.expire(props.maxAttempts());
+        int n = outbox.enqueueFinished() + outbox.enqueueFailed() + outbox.enqueueWeekly(clock.instant())
+                + outbox.expire(props.maxAttempts());
         outbox.ensurePreferences();
         List<NotificationRepository.Claimed> batch = outbox.claim(props.batch(), props.lease());
         batch.forEach(this::deliver);

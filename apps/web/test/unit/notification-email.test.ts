@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { scanEmail, scoreChange, type ScanEmailFacts, type StoredScore } from "@/lib/notification-email";
+import { scanEmail, scoreChange, weeklyEmail, type ScanEmailFacts, type StoredScore } from "@/lib/notification-email";
 
 const score = (value: number, over: Partial<StoredScore> = {}): StoredScore => ({ value, low: value - 7, high: value + 7, n: 90, formula: "geo-1", ...over });
 const facts = (over: Partial<ScanEmailFacts> = {}): ScanEmailFacts => ({
@@ -60,5 +60,31 @@ describe("scan emails (specs/notifications T2)", () => {
       expect(mail.text).not.toContain("GEO Score");
       expect(mail.html).toContain("/unsubscribe?token=t1");
     }
+  });
+});
+
+describe("weekly summary (specs/notifications T5)", () => {
+  const project = (domain: string, over = {}) => ({ domain, url: `https://geo-masterizer.com/en/projects/${domain}`, score: score(48.24), previous: score(45.01), fresh: true, ...over });
+  const weekly = (projects: ReturnType<typeof project>[], locale: (typeof LOCALES)[number] = "en") =>
+    weeklyEmail({ planId: "pro", projects, url: "https://geo-masterizer.com/en/projects", unsubscribeUrl: "https://geo-masterizer.com/en/unsubscribe?token=t1&kind=weekly" }, locale);
+
+  it("lists every project with its score, range and change, in four languages", async () => {
+    const subjects = new Set<string>();
+    for (const locale of LOCALES) {
+      const mail = await weekly([project("a.ch"), project("b.ch", { score: score(30), previous: score(33) })], locale);
+      subjects.add(mail.subject);
+      for (const part of [mail.html, mail.text]) {
+        for (const expected of ["a.ch", "b.ch", locale === "en" ? "48.2" : "48,2", locale === "en" ? "+3.2" : "+3,2", "-3"]) expect(part, locale).toContain(expected);
+      }
+      expect(mail.html).toContain("token=t1&amp;kind=weekly");
+    }
+    expect(subjects.size).toBe(4);
+  });
+
+  it("gives no old change as news and no number without enough data", async () => {
+    const { text } = await weekly([project("old.ch", { fresh: false }), project("new.ch", { score: null, previous: null, fresh: false })]);
+    expect(text).toContain("No new scan in the last 7 days.");
+    expect(text).not.toContain("+3.2");
+    expect(text).toContain("new.ch\nNot enough data");
   });
 });

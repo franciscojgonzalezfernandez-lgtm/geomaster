@@ -408,7 +408,14 @@
     "failedBody": "The AI assistants did not answer, so there is no new data for this project. We keep retrying automatically and will email you when a scan finishes.",
     "failedButton": "Open the project",
     "scanNote": "You get this email because you follow this project on GEOMASTER.",
-    "unsubscribe": "Stop these emails"
+    "unsubscribe": "Stop these emails",
+    "weeklySubject": "Your week on GEOMASTER: {count} projects",
+    "weeklyHeading": "Your week on GEOMASTER",
+    "weeklyIntro": "The latest GEO Score of your {count} projects.",
+    "weeklyNoScore": "Not enough data for a GEO Score yet.",
+    "weeklyNoScan": "No new scan in the last 7 days.",
+    "weeklyButton": "Open my projects",
+    "weeklyNote": "You get this email every Monday because you follow several projects on GEOMASTER."
   },
   "Theme": {
     "label": "Theme",
@@ -986,10 +993,17 @@
     }
   },
   "Unsubscribe": {
-    "title": "Stop scan emails",
-    "body": "You will no longer get an email when a scan finishes or a project cannot be measured. Your scans keep running, and you can turn the emails back on in your account settings.",
+    "scan": {
+      "title": "Stop scan emails",
+      "body": "You will no longer get an email when a scan finishes or a project cannot be measured. Your scans keep running, and you can turn the emails back on in your account settings.",
+      "doneTitle": "Scan emails are off"
+    },
+    "weekly": {
+      "title": "Stop the weekly summary",
+      "body": "You will no longer get the summary of your projects on Mondays. Your scans keep running, and you can turn it back on in your account settings.",
+      "doneTitle": "The weekly summary is off"
+    },
     "button": "Stop these emails",
-    "doneTitle": "Scan emails are off",
     "doneBody": "You will not get any more of them. You can turn them back on in your account settings.",
     "invalid": "This link does not work. Sign in and turn the emails off in your account settings.",
     "error": "That did not work. Please try again in a moment.",
@@ -998,6 +1012,7 @@
   "AccountSettings": {
     "emailsTitle": "Emails",
     "emailsScan": "Email me when a scan finishes or a project cannot be measured",
+    "emailsWeekly": "Email me a weekly summary when I have two or more projects",
     "emailsSave": "Save",
     "emailsSaved": "Saved.",
     "emailsError": "Your choice could not be saved. Please try again in a moment.",

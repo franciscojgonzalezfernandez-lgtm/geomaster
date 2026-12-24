@@ -408,7 +408,14 @@
     "failedBody": "Los asistentes de IA no han respondido, así que no hay datos nuevos para este proyecto. Seguimos reintentándolo automáticamente y te escribiremos cuando termine un escaneo.",
     "failedButton": "Abrir el proyecto",
     "scanNote": "Recibes este email porque sigues este proyecto en GEOMASTER.",
-    "unsubscribe": "Dejar de recibir estos emails"
+    "unsubscribe": "Dejar de recibir estos emails",
+    "weeklySubject": "Tu semana en GEOMASTER: {count} proyectos",
+    "weeklyHeading": "Tu semana en GEOMASTER",
+    "weeklyIntro": "El último GEO Score de tus {count} proyectos.",
+    "weeklyNoScore": "Aún no hay datos suficientes para un GEO Score.",
+    "weeklyNoScan": "Sin escaneos nuevos en los últimos 7 días.",
+    "weeklyButton": "Abrir mis proyectos",
+    "weeklyNote": "Recibes este email cada lunes porque sigues varios proyectos en GEOMASTER."
   },
   "Theme": {
     "label": "Tema",
@@ -986,10 +993,17 @@
     }
   },
   "Unsubscribe": {
-    "title": "Dejar de recibir emails de escaneos",
-    "body": "Ya no recibirás un email cuando termine un escaneo o no se pueda medir un proyecto. Tus escaneos siguen en marcha y puedes volver a activar los emails en los ajustes de tu cuenta.",
+    "scan": {
+      "title": "Dejar de recibir emails de escaneos",
+      "body": "Ya no recibirás un email cuando termine un escaneo o no se pueda medir un proyecto. Tus escaneos siguen en marcha y puedes volver a activar los emails en los ajustes de tu cuenta.",
+      "doneTitle": "Los emails de escaneos están desactivados"
+    },
+    "weekly": {
+      "title": "Dejar de recibir el resumen semanal",
+      "body": "Ya no recibirás los lunes el resumen de tus proyectos. Tus escaneos siguen en marcha y puedes volver a activarlo en los ajustes de tu cuenta.",
+      "doneTitle": "El resumen semanal está desactivado"
+    },
     "button": "Dejar de recibir estos emails",
-    "doneTitle": "Los emails de escaneos están desactivados",
     "doneBody": "No recibirás más. Puedes volver a activarlos en los ajustes de tu cuenta.",
     "invalid": "Este enlace no funciona. Inicia sesión y desactiva los emails en los ajustes de tu cuenta.",
     "error": "No ha funcionado. Inténtalo de nuevo en un momento.",
@@ -998,6 +1012,7 @@
   "AccountSettings": {
     "emailsTitle": "Emails",
     "emailsScan": "Enviarme un email cuando termine un escaneo o no se pueda medir un proyecto",
+    "emailsWeekly": "Enviarme un resumen semanal cuando tenga dos o más proyectos",
     "emailsSave": "Guardar",
     "emailsSaved": "Guardado.",
     "emailsError": "No se pudo guardar tu elección. Inténtalo de nuevo en un momento.",

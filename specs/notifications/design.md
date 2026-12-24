@@ -32,7 +32,10 @@ extraction poller ──wake──▶ NotificationWorker (core)
   the account settings. `/api/notifications/unsubscribe?token=…`: `POST` turns scan emails off (RFC 8058), `GET`
   leads to `/<locale>/unsubscribe`, which asks first, because mail scanners follow links. Web finds the token's
   user and calls core as that user. The worker creates the row, and so the token, before it claims; web
-  skips a notification whose user has opted out meanwhile. The weekly switch arrives with its email (T5).
+  skips a notification whose user has opted out meanwhile.
+- **Weekly summary (T5)**: due on Mondays from 7:00 in Zurich when an account has two or more active projects and at least one
+  scored in the last 7 days. It has its own switch, and its links carry `kind=weekly`; links without a kind are
+  from scan emails.
 
 ## Data model
 

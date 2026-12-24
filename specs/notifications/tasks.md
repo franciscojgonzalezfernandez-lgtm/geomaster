@@ -6,4 +6,4 @@
 - [x] T3 — Preferences: core endpoint and contract, switch in the account settings, one-click unsubscribe with
       `List-Unsubscribe` headers; preferences in the account export. (REQ-7, REQ-8)
 - [ ] T4 — Turn on in production (`NOTIFICATIONS_ENABLED`, `WEB_URL` in `fly.toml`) once T2 and T3 are live; check one real email. (REQ-1, REQ-13)
-- [ ] T5 — Weekly summary for accounts with two or more projects, with its own switch and unsubscribe link. (REQ-5..REQ-8)
+- [x] T5 — Weekly summary for accounts with two or more projects, with its own switch and unsubscribe link. (REQ-5..REQ-8)

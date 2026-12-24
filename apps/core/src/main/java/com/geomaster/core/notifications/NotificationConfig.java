@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 import java.net.http.HttpClient;
+import java.time.Clock;
 import java.time.Duration;
 
 @Configuration(proxyBeanMethods = false)
@@ -25,6 +26,6 @@ public class NotificationConfig {
                                           JobsProperties jobs) {
         HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
         return new NotificationWorker(outbox, new HttpNotificationSender(http, props.webUrl(), props.timeout()), props,
-                signal, jobs);
+                signal, jobs, Clock.systemUTC());
     }
 }

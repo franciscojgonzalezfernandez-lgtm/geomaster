@@ -4,14 +4,15 @@ import { Suspense } from "react";
 
 import { Logo } from "@/components/ui/logo";
 import { ui } from "@/components/ui/styles";
+import { emailKind } from "@/lib/notifications";
 
 import { UnsubscribeForm } from "./unsubscribe-form";
 
-type SearchParams = Promise<{ token?: string | string[] }>;
+type SearchParams = Promise<{ token?: string | string[]; kind?: string | string[] }>;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Unsubscribe");
-  return { title: t("title"), robots: { index: false, follow: false }, referrer: "no-referrer" };
+  return { title: t("button"), robots: { index: false, follow: false }, referrer: "no-referrer" };
 }
 
 /**
@@ -34,6 +35,6 @@ export default function UnsubscribePage({ searchParams }: { searchParams: Search
 }
 
 async function FormForToken({ searchParams }: { searchParams: SearchParams }) {
-  const { token } = await searchParams;
-  return <UnsubscribeForm token={typeof token === "string" ? token : ""} />;
+  const { token, kind } = await searchParams;
+  return <UnsubscribeForm token={typeof token === "string" ? token : ""} kind={emailKind(kind)} />;
 }
