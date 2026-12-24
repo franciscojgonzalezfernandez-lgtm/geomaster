@@ -83,6 +83,10 @@ class WeeklyScanSchedulerTest {
     Project project(String plan, boolean withPrompt) {
         UUID account = db.sql("INSERT INTO account (name, plan_id) VALUES ('t10', :plan) RETURNING id")
                 .param("plan", plan).query(UUID.class).single();
+        return project(account, withPrompt);
+    }
+
+    Project project(UUID account, boolean withPrompt) {
         UUID project = db.sql("INSERT INTO project (account_id, domain, country) VALUES (:a, :d, 'CH') RETURNING id")
                 .param("a", account).param("d", UUID.randomUUID() + ".ch").query(UUID.class).single();
         db.sql("INSERT INTO project_language (project_id, locale) VALUES (:p, 'de')").param("p", project).update();
@@ -170,5 +174,20 @@ class WeeklyScanSchedulerTest {
         }
         assertEquals(1, scheduler.runOnce().started(), "the lock is free again");
         assertEquals(List.of("queued"), scheduledScans(p));
+    }
+
+    @Test
+    void leavesOutProjectsBeyondTheDomainLimit() {
+        // Downgraded from Pro to Starter (1 domain): only the oldest project is scheduled (REQ-23).
+        Project newer = project("starter", true);
+        Project older = project(newer.account(), true);
+        db.sql("UPDATE project SET created_at = now() - interval '1 hour' WHERE id = :p").param("p", older.id()).update();
+
+        WeeklyScanScheduler.Result r = scheduler.runOnce();
+
+        assertEquals(List.of("queued"), scheduledScans(older));
+        assertEquals(List.of(), scheduledScans(newer), "over the limit: not scanned");
+        assertEquals(1, r.started());
+        assertEquals(0, r.refused(), "left out, not refused: no hourly retries");
     }
 }

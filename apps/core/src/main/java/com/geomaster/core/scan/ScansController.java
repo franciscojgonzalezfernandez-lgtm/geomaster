@@ -29,7 +29,7 @@ public class ScansController {
     @ApiResponse(responseCode = "201", description = "Scan queued")
     @ApiResponse(responseCode = "401", description = "Missing or invalid service token", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "No such project in this account", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
-    @ApiResponse(responseCode = "409", description = "Scan not started; `reason` is one of already_active, frequency, budget, project_inactive, no_prompts, no_engines", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Scan not started; `reason` is one of already_active, frequency, budget, project_inactive, no_prompts, no_engines, domain_limit", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping("/v1/projects/{projectId}/scans")
     public ResponseEntity<ScanView> start(@PathVariable UUID projectId) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.start(projectId));
