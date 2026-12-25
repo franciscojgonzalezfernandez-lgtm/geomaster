@@ -26,6 +26,9 @@ primary_region = "fra"
   OTEL_EXPORTER_OTLP_PROTOCOL = "http/protobuf"
   OTEL_EXPORTER_OTLP_ENDPOINT = "https://cloud.langfuse.com/api/public/otel"
   # Only our own spans (scan.plan, scan.unit, chat <model>, scan.finalize): no auto-instrumentation.
+  # Scan emails (notifications T4): core posts ids here and web sends the email.
+  NOTIFICATIONS_ENABLED = "true"
+  WEB_URL = "https://geo-masterizer.com"
 
 [http_service]
   internal_port = 8080
