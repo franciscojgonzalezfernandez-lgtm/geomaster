@@ -16,6 +16,8 @@ public final class ScanRefusedException extends RuntimeException {
         NO_PROMPTS,
         /** No engine the plan allows is enabled in configuration. */
         NO_ENGINES,
+        /** REQ-23: the project is not among the plan's N oldest (a downgrade left more projects than the plan allows). */
+        DOMAIN_LIMIT,
         /** REQ-20: a retry was asked for a scan with no failed answer or extraction left to retry. */
         NOTHING_TO_RETRY
     }

@@ -17,7 +17,8 @@ import java.util.UUID;
  * {@code weekly} plan that have prompts, no queued or running scan, and no non-failed scan in the last
  * {@value ScanPlanner#WEEKLY_INTERVAL_DAYS} days, oldest last scan first, and starts each through
  * {@link ScanPlanner} — so frequency, one-active-scan and the budget guard are enforced exactly as for a
- * manual start.
+ * manual start. Projects beyond the plan's domain limit (oldest first, REQ-23) are left out here, so
+ * after a downgrade they neither cost a scan nor fill the batch with refusals.
  *
  * <p>A transaction-scoped Postgres advisory lock makes sure only one core instance schedules at a time;
  * another instance that runs concurrently skips. Every project starts in its own transaction, so one
@@ -113,12 +114,19 @@ public class WeeklyScanScheduler {
                                     AND (s.status IN ('queued', 'running')
                                          OR (s.status <> 'failed'
                                              AND s.created_at > now() - make_interval(days => :days))))
+                  AND (SELECT count(*) FROM project o
+                       WHERE o.account_id = p.account_id AND o.status <> 'archived'
+                         AND (o.created_at, o.id) <= (p.created_at, p.id))
+                      <= (SELECT l.domains FROM unnest(CAST(:plans AS text[]), CAST(:domains AS int[])) AS l(plan, domains)
+                          WHERE l.plan = a.plan_id)
                 ORDER BY (SELECT max(s.created_at) FROM scan s
                           WHERE s.project_id = p.id AND s.account_id = p.account_id) ASC NULLS FIRST,
                          p.created_at, p.id
                 LIMIT :batch
                 """)
                 .param("plans", weeklyPlans.toArray(String[]::new))
+                .param("domains", weeklyPlans.stream().map(id -> plans.get(id).domains())
+                        .map(n -> n == null ? Integer.MAX_VALUE : n).toArray(Integer[]::new))
                 .param("days", ScanPlanner.WEEKLY_INTERVAL_DAYS)
                 .param("batch", BATCH)
                 .query((rs, i) -> new Due(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)))

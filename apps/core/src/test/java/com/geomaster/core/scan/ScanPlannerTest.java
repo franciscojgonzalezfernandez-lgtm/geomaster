@@ -119,6 +119,17 @@ class ScanPlannerTest {
         return new Project(account, project);
     }
 
+    /** Another project in {@code account}, created {@code minutesAgo} minutes ago. */
+    Project sibling(UUID account, int minutesAgo) {
+        UUID project = db.sql("""
+                INSERT INTO project (account_id, domain, country, created_at)
+                VALUES (:a, :d, 'CH', now() - make_interval(mins => :m)) RETURNING id
+                """).param("a", account).param("d", UUID.randomUUID() + ".ch").param("m", minutesAgo)
+                .query(UUID.class).single();
+        db.sql("INSERT INTO project_language (project_id, locale) VALUES (:p, 'de')").param("p", project).update();
+        return new Project(account, project);
+    }
+
     UUID prompt(Project p, String locale, String text) {
         UUID id = db.sql("INSERT INTO prompt (account_id, project_id, locale, topic) VALUES (:a, :p, :l, 'reviews') RETURNING id")
                 .param("a", p.account()).param("p", p.id()).param("l", locale).query(UUID.class).single();
@@ -297,5 +308,31 @@ class ScanPlannerTest {
         assertEquals("partial", s.get("status"), "NFR-02 / REQ-10");
         assertEquals(2, ((Number) s.get("units_done")).intValue());
         assertEquals(2, ((Number) s.get("units_failed")).intValue());
+    }
+
+    @Test
+    void afterADowngradeOnlyTheOldestProjectsAreScanned() {
+        // Was Pro with 3 projects, now Starter (1 domain, REQ-23).
+        Project newest = project("starter", "de");
+        Project oldest = sibling(newest.account(), 30);
+        Project middle = sibling(newest.account(), 20);
+        for (Project p : List.of(newest, oldest, middle)) {
+            prompt(p, "de", "Q domains");
+        }
+        Project otherAccount = project("starter", "de");   // another account's projects never count
+        db.sql("UPDATE project SET created_at = now() - interval '1 day' WHERE id = :p").param("p", otherAccount.id()).update();
+
+        assertEquals(1, planner.start(oldest.account(), oldest.id(), MANUAL).prompts(), "the oldest is measured");
+        assertEquals(ScanRefusedException.Reason.DOMAIN_LIMIT, refusal(middle));
+        assertEquals(ScanRefusedException.Reason.DOMAIN_LIMIT, refusal(newest));
+        assertEquals(0, db.sql("SELECT count(*) FROM scan WHERE project_id IN (:m, :n)")
+                .param("m", middle.id()).param("n", newest.id()).query(Integer.class).single(), "nothing billed");
+
+        // Archiving the oldest frees its slot for the next oldest; moving up restores them all.
+        db.sql("UPDATE project SET status = 'archived' WHERE id = :p").param("p", oldest.id()).update();
+        planner.start(middle.account(), middle.id(), MANUAL);
+        assertEquals(ScanRefusedException.Reason.DOMAIN_LIMIT, refusal(newest));
+        db.sql("UPDATE account SET plan_id = 'pro' WHERE id = :a").param("a", newest.account()).update();
+        planner.start(newest.account(), newest.id(), MANUAL);
     }
 }
