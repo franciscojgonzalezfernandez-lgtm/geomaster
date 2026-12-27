@@ -29,5 +29,5 @@ recorded fixtures).
       `ScanView.retry`; web notes worded by it in EN/DE/FR/ES; contract regenerated. (REQ-22)
 - [x] T17 — Web: "Scan now" in the header of every project view, with the date of the next automatic scan or the plan's limit, in EN/DE/FR/ES. (REQ-23)
 - [x] T18 — Key prompts: `keyPrompts` in `plans.json`, `V22__key_prompts.sql`, `key` on the prompts API within the plan's limit; contract regenerated. (REQ-24)
-- [ ] T19 — Key runs: `scan.scope`, the scheduler's mid-week run, and key runs kept out of score, recommendations and emails. (REQ-25, REQ-26)
+- [x] T19 — Key runs: `scan.scope`, the scheduler's mid-week run, and key runs kept out of score, recommendations and emails. (REQ-25, REQ-26)
 - [ ] T20 — Web: mark key prompts in the prompt list and count key-run answers per prompt, in EN/DE/FR/ES. (REQ-24, REQ-27)

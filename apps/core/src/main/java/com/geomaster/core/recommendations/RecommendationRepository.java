@@ -48,7 +48,7 @@ public class RecommendationRepository {
                 SELECT l.account_id, l.project_id, l.id FROM (
                     SELECT DISTINCT ON (s.project_id) s.id, s.account_id, s.project_id
                     FROM scan s
-                    WHERE s.analysed_at IS NOT NULL AND s.status IN ('completed', 'partial')
+                    WHERE s.scope = 'full' AND s.analysed_at IS NOT NULL AND s.status IN ('completed', 'partial')
                     ORDER BY s.project_id, s.finished_at DESC, s.id DESC
                 ) l
                 WHERE EXISTS (SELECT 1 FROM score_snapshot ss WHERE ss.scan_id = l.id AND ss.account_id = l.account_id)
@@ -265,7 +265,7 @@ public class RecommendationRepository {
     public List<UUID> scansStartedAfter(UUID accountId, UUID projectId, OffsetDateTime since, int limit) {
         return db.sql("""
                 SELECT id FROM scan
-                WHERE account_id = :a AND project_id = :p AND analysed_at IS NOT NULL
+                WHERE account_id = :a AND project_id = :p AND scope = 'full' AND analysed_at IS NOT NULL
                   AND status IN ('completed', 'partial') AND coalesce(started_at, created_at) > :since
                 ORDER BY finished_at, id
                 LIMIT :limit

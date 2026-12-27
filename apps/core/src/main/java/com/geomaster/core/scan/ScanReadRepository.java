@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 public class ScanReadRepository {
 
     private static final String COLUMNS = """
-            id, project_id, status, status_reason, trigger, samples, units_total, units_done, units_failed,
+            id, project_id, status, status_reason, trigger, scope, samples, units_total, units_done, units_failed,
             cost_chf, created_at, started_at, finished_at, versions::text AS versions,
             CASE
               WHEN status NOT IN ('completed', 'partial', 'failed') OR units_failed = 0 THEN 'none'
@@ -115,7 +115,7 @@ public class ScanReadRepository {
                         e.total(), e.done(), e.failed(), e.cacheHits()));
             }
             ScanView v = view;
-            return new ScanView(v.id(), v.projectId(), v.status(), v.statusReason(), v.trigger(), v.samples(),
+            return new ScanView(v.id(), v.projectId(), v.status(), v.statusReason(), v.trigger(), v.scope(), v.samples(),
                     v.unitsTotal(), v.unitsDone(), v.unitsFailed(), v.costChf(), v.createdAt(), v.startedAt(),
                     v.finishedAt(), v.retry(), List.copyOf(withModels));
         }
@@ -128,6 +128,7 @@ public class ScanReadRepository {
                 rs.getString("status"),
                 rs.getString("status_reason"),
                 rs.getString("trigger"),
+                rs.getString("scope"),
                 rs.getInt("samples"),
                 rs.getInt("units_total"),
                 rs.getInt("units_done"),

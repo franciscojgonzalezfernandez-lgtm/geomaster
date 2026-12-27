@@ -19,6 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -40,8 +41,20 @@ public class ScanPlanner {
     static final List<String> LOCALE_ORDER = List.of("en", "de", "fr", "es");
     static final int BASELINE_SAMPLES = 2;
     static final int WEEKLY_INTERVAL_DAYS = 7;
+    /** A key run starts this long after the weekly scan, and never in the last day before the next one (REQ-25). */
+    static final int KEY_RUN_AFTER_DAYS = 3;
+    static final int KEY_RUN_UNTIL_DAYS = WEEKLY_INTERVAL_DAYS - 1;
 
     public enum Trigger { MANUAL, SCHEDULE }
+
+    /** {@code KEY} asks only the key prompts and stays out of the score (REQ-25, REQ-26). */
+    enum Scope {
+        FULL, KEY;
+
+        String id() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
 
     private final JdbcClient db;
     private final Plans plans;
@@ -69,9 +82,20 @@ public class ScanPlanner {
      */
     @Transactional
     public ScanPlan start(UUID accountId, UUID projectId, Trigger trigger) {
+        return start(accountId, projectId, trigger, Scope.FULL);
+    }
+
+    /** Start the week's second measurement of the project's key prompts (REQ-25); refusals as in {@link #start}. */
+    @Transactional
+    public ScanPlan startKeyRun(UUID accountId, UUID projectId) {
+        return start(accountId, projectId, Trigger.SCHEDULE, Scope.KEY);
+    }
+
+    private ScanPlan start(UUID accountId, UUID projectId, Trigger trigger, Scope scope) {
         Span span = telemetry.startPlan(accountId, projectId, trigger.name().toLowerCase());
+        span.setAttribute("geomaster.scan.scope", scope.id());
         try {
-            ScanPlan plan = plan(accountId, projectId, trigger);
+            ScanPlan plan = plan(accountId, projectId, trigger, scope);
             telemetry.planned(span, plan.scanId(), plan.units(), plan.samples());
             return plan;
         } catch (ScanRefusedException e) {
@@ -86,7 +110,7 @@ public class ScanPlanner {
         }
     }
 
-    private ScanPlan plan(UUID accountId, UUID projectId, Trigger trigger) {
+    private ScanPlan plan(UUID accountId, UUID projectId, Trigger trigger, Scope scope) {
         String planId = db.sql("SELECT plan_id FROM account WHERE id = :a FOR UPDATE")
                 .param("a", accountId).query(String.class).optional()
                 .orElseThrow(() -> new NotFoundException("account"));
@@ -105,7 +129,11 @@ public class ScanPlanner {
         }
 
         requireNoActiveScan(accountId, projectId);
-        requireFrequency(accountId, projectId, plan);
+        if (scope == Scope.KEY) {
+            requireKeyRunDue(accountId, projectId);
+        } else {
+            requireFrequency(accountId, projectId, plan);
+        }
 
         List<Engine> engines = engines(plan);
         if (engines.isEmpty()) {
@@ -114,22 +142,26 @@ public class ScanPlanner {
         }
         List<String> locales = locales(projectId, accountId, plan);
         List<UUID> prompts = prompts(projectId, accountId, locales, plan);
+        if (scope == Scope.KEY) {
+            List<UUID> key = keyPrompts(accountId, plan);
+            prompts = prompts.stream().filter(key::contains).toList();
+        }
         if (prompts.isEmpty()) {
             throw new ScanRefusedException(ScanRefusedException.Reason.NO_PROMPTS,
-                    "no active prompts in " + locales);
+                    "no active " + (scope == Scope.KEY ? "key " : "") + "prompts in " + locales);
         }
 
-        int samples = isFirstScan(accountId, projectId) ? BASELINE_SAMPLES : 1;
+        int samples = scope == Scope.FULL && isFirstScan(accountId, projectId) ? BASELINE_SAMPLES : 1;
         int units = prompts.size() * engines.size() * samples;
         UUID scanId;
         try {
             scanId = db.sql("""
-                    INSERT INTO scan (account_id, project_id, trigger, samples, units_total, versions)
-                    VALUES (:a, :p, :t, :n, :u, CAST(:v AS jsonb))
+                    INSERT INTO scan (account_id, project_id, trigger, scope, samples, units_total, versions)
+                    VALUES (:a, :p, :t, :scope, :n, :u, CAST(:v AS jsonb))
                     RETURNING id
                     """)
                     .param("a", accountId).param("p", projectId)
-                    .param("t", trigger.name().toLowerCase())
+                    .param("t", trigger.name().toLowerCase()).param("scope", scope.id())
                     .param("n", samples).param("u", units).param("v", versions(engines))
                     .query(UUID.class).single();
         } catch (DuplicateKeyException e) {
@@ -173,7 +205,7 @@ public class ScanPlanner {
                 ? ""
                 : " AND created_at > now() - make_interval(days => " + WEEKLY_INTERVAL_DAYS + ")";
         boolean used = db.sql("SELECT EXISTS (SELECT 1 FROM scan WHERE project_id = :p AND account_id = :a"
-                        + " AND status <> 'failed'" + window + ")")
+                        + " AND scope = 'full' AND status <> 'failed'" + window + ")")
                 .param("p", projectId).param("a", accountId).query(Boolean.class).single();
         if (used) {
             throw new ScanRefusedException(ScanRefusedException.Reason.FREQUENCY,
@@ -182,6 +214,28 @@ public class ScanPlanner {
                             : "one scan per project every " + WEEKLY_INTERVAL_DAYS + " days");
         }
     }
+
+    /** REQ-25: one key run per weekly scan, in its window; a failed one is repaired, not started again. */
+    private void requireKeyRunDue(UUID accountId, UUID projectId) {
+        boolean due = db.sql("SELECT EXISTS (SELECT 1 FROM project p WHERE p.id = :p AND p.account_id = :a AND " + KEY_RUN_DUE + ")")
+                .param("p", projectId).param("a", accountId).param("from", KEY_RUN_AFTER_DAYS).param("until", KEY_RUN_UNTIL_DAYS)
+                .query(Boolean.class).single();
+        if (!due) {
+            throw new ScanRefusedException(ScanRefusedException.Reason.FREQUENCY, "no key run is due for this project");
+        }
+    }
+
+    /** Project {@code p} has a weekly scan {@code :from} to {@code :until} days old and no key run since. */
+    static final String KEY_RUN_DUE = """
+            EXISTS (SELECT 1 FROM scan w
+                    WHERE w.project_id = p.id AND w.account_id = p.account_id AND w.scope = 'full'
+                      AND w.status IN ('completed', 'partial')
+                      AND w.created_at <= now() - make_interval(days => :from)
+                      AND w.created_at > now() - make_interval(days => :until)
+                      AND NOT EXISTS (SELECT 1 FROM scan k
+                                      WHERE k.project_id = p.id AND k.account_id = p.account_id
+                                        AND k.created_at > w.created_at AND (k.scope = 'key' OR k.status <> 'failed')))
+            """;
 
     /** The first N engines in priority order (N from the plan) that are enabled in configuration. */
     List<Engine> engines(Plan plan) {
@@ -221,10 +275,21 @@ public class ScanPlanner {
                 .query(UUID.class).list();
     }
 
+    /** The account's key prompts, oldest first, capped at the plan's limit in case it was downgraded. */
+    private List<UUID> keyPrompts(UUID accountId, Plan plan) {
+        return db.sql("""
+                SELECT id FROM prompt WHERE account_id = :a AND is_key AND deleted_at IS NULL
+                ORDER BY created_at, id
+                LIMIT :limit
+                """)
+                .param("a", accountId).param("limit", plan.keyPrompts() == null ? Integer.MAX_VALUE : plan.keyPrompts())
+                .query(UUID.class).list();
+    }
+
     /** REQ-4: the baseline (2 samples) until the project has a scan with answers. */
     private boolean isFirstScan(UUID accountId, UUID projectId) {
         return !db.sql("""
-                SELECT EXISTS (SELECT 1 FROM scan WHERE project_id = :p AND account_id = :a
+                SELECT EXISTS (SELECT 1 FROM scan WHERE project_id = :p AND account_id = :a AND scope = 'full'
                                AND status IN ('completed', 'partial'))
                 """).param("p", projectId).param("a", accountId).query(Boolean.class).single();
     }

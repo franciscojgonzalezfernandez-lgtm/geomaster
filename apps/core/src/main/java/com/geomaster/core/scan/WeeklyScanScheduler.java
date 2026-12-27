@@ -19,6 +19,9 @@ import java.util.UUID;
  * {@link ScanPlanner} — so frequency, one-active-scan and the budget guard are enforced exactly as for a
  * manual start.
  *
+ * <p>The same run starts the key runs that are due: the key prompts' second measurement of the week, on
+ * plans that have them (REQ-25).
+ *
  * <p>A transaction-scoped Postgres advisory lock makes sure only one core instance schedules at a time;
  * another instance that runs concurrently skips. Every project starts in its own transaction, so one
  * refusal (budget, no engines) never rolls back the others. The cron lives in
@@ -72,7 +75,14 @@ public class WeeklyScanScheduler {
             int started = 0;
             int refused = 0;
             for (Due due : due(weekly)) {
-                if (start(due)) {
+                if (start(due, () -> planner.start(due.account(), due.project(), ScanPlanner.Trigger.SCHEDULE))) {
+                    started++;
+                } else {
+                    refused++;
+                }
+            }
+            for (Due due : keyRunsDue(plans.idsWithKeyPrompts())) {
+                if (start(due, () -> planner.startKeyRun(due.account(), due.project()))) {
                     started++;
                 } else {
                     refused++;
@@ -86,9 +96,9 @@ public class WeeklyScanScheduler {
         return result == null ? Result.skipped() : result;
     }
 
-    private boolean start(Due due) {
+    private boolean start(Due due, Runnable scan) {
         try {
-            perProject.executeWithoutResult(s -> planner.start(due.account(), due.project(), ScanPlanner.Trigger.SCHEDULE));
+            perProject.executeWithoutResult(s -> scan.run());
             return true;
         } catch (ScanRefusedException e) {
             log.debug("Weekly scan of project {} refused: {} ({})", due.project(), e.reason(), e.getMessage());
@@ -111,7 +121,7 @@ public class WeeklyScanScheduler {
                   AND NOT EXISTS (SELECT 1 FROM scan s
                                   WHERE s.project_id = p.id AND s.account_id = p.account_id
                                     AND (s.status IN ('queued', 'running')
-                                         OR (s.status <> 'failed'
+                                         OR (s.status <> 'failed' AND s.scope = 'full'
                                              AND s.created_at > now() - make_interval(days => :days))))
                 ORDER BY (SELECT max(s.created_at) FROM scan s
                           WHERE s.project_id = p.id AND s.account_id = p.account_id) ASC NULLS FIRST,
@@ -120,6 +130,29 @@ public class WeeklyScanScheduler {
                 """)
                 .param("plans", weeklyPlans.toArray(String[]::new))
                 .param("days", ScanPlanner.WEEKLY_INTERVAL_DAYS)
+                .param("batch", BATCH)
+                .query((rs, i) -> new Due(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)))
+                .list();
+    }
+
+    /** Projects with key prompts whose weekly scan is old enough for the second measurement (REQ-25). */
+    private List<Due> keyRunsDue(List<String> planIds) {
+        return db.sql("""
+                SELECT p.account_id, p.id
+                FROM project p
+                JOIN account a ON a.id = p.account_id
+                WHERE p.status = 'active'
+                  AND a.plan_id = ANY(CAST(:plans AS text[]))
+                  AND EXISTS (SELECT 1 FROM prompt q WHERE q.project_id = p.id AND q.account_id = p.account_id
+                                                       AND q.is_key AND q.deleted_at IS NULL)
+                  AND NOT EXISTS (SELECT 1 FROM scan s WHERE s.project_id = p.id AND s.account_id = p.account_id
+                                                         AND s.status IN ('queued', 'running'))
+                  AND""" + " " + ScanPlanner.KEY_RUN_DUE + """
+                ORDER BY p.created_at, p.id
+                LIMIT :batch
+                """)
+                .param("plans", planIds.toArray(String[]::new))
+                .param("from", ScanPlanner.KEY_RUN_AFTER_DAYS).param("until", ScanPlanner.KEY_RUN_UNTIL_DAYS)
                 .param("batch", BATCH)
                 .query((rs, i) -> new Due(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)))
                 .list();

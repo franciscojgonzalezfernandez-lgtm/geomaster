@@ -82,4 +82,17 @@ class RecommendationJobTest extends RecommendationTestSupport {
                 .query(Integer.class).single());
         assertEquals("done", runOf(latest).get("status"));
     }
+
+    /** scan-engine REQ-26: a newer key run neither gets a run nor hides the weekly scan's. */
+    @Test
+    void aKeyRunDoesNotReplaceTheWeeklyScan() {
+        setUpBrands();
+        UUID weekly = seededScan(20, 20);
+        UUID key = seededScan(20, 20);
+        db.sql("UPDATE scan SET scope = 'key' WHERE id = :s").param("s", key).update();
+        sweep();
+        assertEquals("done", runOf(weekly).get("status"));
+        assertEquals(0, db.sql("SELECT count(*) FROM recommendation_run WHERE scan_id = :s").param("s", key)
+                .query(Integer.class).single());
+    }
 }

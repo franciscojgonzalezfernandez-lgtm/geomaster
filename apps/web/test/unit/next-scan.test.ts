@@ -22,4 +22,12 @@ describe("when the next scan may start (scan-engine REQ-23)", () => {
     expect(scanAvailability(scans, "weekly", now)).toEqual({ kind: "from", date: new Date("2026-12-31T09:00:00Z") });
     expect(scanAvailability(scans, "weekly", Date.parse("2026-12-31T09:00:00Z"))).toEqual({ kind: "now" });
   });
+
+  it("is not moved by a key run, the second measurement of the week (REQ-25)", () => {
+    const scans = [
+      { status: "completed", scope: "full", createdAt: "2026-12-22T09:00:00Z" },
+      { status: "completed", scope: "key", createdAt: "2026-12-25T09:00:00Z" },
+    ];
+    expect(scanAvailability(scans, "weekly", now)).toEqual({ kind: "from", date: new Date("2026-12-29T09:00:00Z") });
+  });
 });

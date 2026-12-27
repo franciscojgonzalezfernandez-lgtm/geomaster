@@ -76,7 +76,7 @@ public class AccountExport {
                         FROM prompt_version v WHERE v.prompt_id = p.id AND v.account_id = :accountId) AS versions
                 FROM prompt p WHERE p.account_id = :accountId ORDER BY p.created_at, p.id"""),
         many("scans", """
-                SELECT id, project_id, status, trigger, samples, units_total, units_done, units_failed,
+                SELECT id, project_id, status, trigger, scope, samples, units_total, units_done, units_failed,
                        created_at, started_at, finished_at, analysed_at
                 FROM scan WHERE account_id = :accountId ORDER BY created_at, id"""),
         many("answers", """

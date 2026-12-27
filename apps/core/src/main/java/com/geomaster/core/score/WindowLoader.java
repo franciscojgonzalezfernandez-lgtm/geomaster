@@ -37,7 +37,7 @@ public class WindowLoader {
                        s.versions -> 'engines' -> 'claude' ->> 'model' AS claude
                 FROM scan e
                 JOIN scan s ON s.project_id = e.project_id AND s.account_id = e.account_id
-                WHERE e.id = :end AND e.account_id = :a
+                WHERE e.id = :end AND e.account_id = :a AND e.scope = 'full' AND s.scope = 'full'
                   AND e.analysed_at IS NOT NULL AND e.status IN ('completed', 'partial')
                   AND s.analysed_at IS NOT NULL AND s.status IN ('completed', 'partial')
                   AND (s.finished_at, s.id) <= (e.finished_at, e.id)
@@ -62,7 +62,7 @@ public class WindowLoader {
     public Optional<UUID> latestAnalysedScan(UUID accountId, UUID projectId) {
         return db.sql("""
                 SELECT id FROM scan
-                WHERE account_id = :a AND project_id = :p
+                WHERE account_id = :a AND project_id = :p AND scope = 'full'
                   AND analysed_at IS NOT NULL AND status IN ('completed', 'partial')
                 ORDER BY finished_at DESC, id DESC
                 LIMIT 1

@@ -41,7 +41,7 @@ public class ScoreSnapshotRepository {
     public List<ScanRef> pending(Weights weights, int limit) {
         return db.sql("""
                 SELECT s.id, s.account_id FROM scan s
-                WHERE s.analysed_at IS NOT NULL AND s.status IN ('completed', 'partial')
+                WHERE s.scope = 'full' AND s.analysed_at IS NOT NULL AND s.status IN ('completed', 'partial')
                   AND (NOT EXISTS (SELECT 1 FROM score_snapshot ss
                                    WHERE ss.scan_id = s.id AND ss.formula_version IN (:with, :without))
                        OR (EXISTS (SELECT 1 FROM score_snapshot ss
@@ -51,6 +51,7 @@ public class ScoreSnapshotRepository {
                                          AND wa.status = 'done')
                            AND NOT EXISTS (SELECT 1 FROM scan later
                                            WHERE later.project_id = s.project_id AND later.account_id = s.account_id
+                                             AND later.scope = 'full'
                                              AND later.analysed_at IS NOT NULL AND later.status IN ('completed', 'partial')
                                              AND (later.finished_at, later.id) > (s.finished_at, s.id))))
                 ORDER BY s.finished_at, s.id
