@@ -109,6 +109,12 @@ export async function magicLinkFromLog(email: string): Promise<string> {
   throw new Error(`no magic link logged for ${email}`);
 }
 
+/** The sign-up alerts logged for this person so far (accounts-projects REQ-22). */
+export async function signupAlerts(email: string): Promise<string[]> {
+  const lines = (await readFile(process.env.WEB_LOG!, "utf8")).split("\n");
+  return lines.filter((l) => l.startsWith("[signup-alert] ") && l.endsWith(` ${email}`)).map((l) => l.split(" ")[1]!);
+}
+
 /** Moves the project's scans back in time, so the plan's weekly interval has passed. */
 export async function ageScans(projectId: string, days: number): Promise<void> {
   await pool.query("UPDATE scan SET created_at = created_at - make_interval(days => $2) WHERE project_id = $1", [projectId, days]);

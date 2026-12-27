@@ -15,7 +15,8 @@ import java.util.List;
  *
  * <p>Purposes and their tables: {@code scan_answers} ({@code llm_call}, shared across accounts),
  * {@code extraction} ({@code answer_extraction}), {@code onboarding}, {@code recommendations},
- * {@code embeddings}, {@code artifacts}. Rows count in the month they were created (provider calls) or
+ * {@code embeddings}, {@code artifacts}, {@code free_tool} (question and extraction of an anonymous check, always
+ * Claude; its answer is in {@code scan_answers}). Rows count in the month they were created (provider calls) or
  * finished (extraction, artifacts), as for the guard.
  */
 public final class OpsCostsRepository {
@@ -45,6 +46,9 @@ public final class OpsCostsRepository {
             UNION ALL
             SELECT 'artifacts', %1$s, cost_chf FROM (SELECT model AS m, cost_chf FROM artifact
              WHERE finished_at >= :from AND finished_at < :to) x
+            UNION ALL
+            SELECT 'free_tool', 'claude', cost_chf FROM free_check
+             WHERE created_at >= :from AND created_at < :to AND cost_chf > 0
             """.formatted(PROVIDER);
 
     /** Per account and project: attributed scan cost (0 on a cache hit) plus the account-owned calls. */

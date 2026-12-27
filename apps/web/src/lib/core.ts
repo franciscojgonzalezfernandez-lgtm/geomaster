@@ -6,7 +6,7 @@ import createClient from "openapi-fetch";
 import { auth } from "./auth";
 import { coldStartFetch } from "./core-fetch";
 import { db } from "./db";
-import { serviceTokenClaims } from "./token-claims";
+import { freeToolClaims, serviceTokenClaims } from "./token-claims";
 
 const coreUrl = () => process.env.CORE_URL ?? "http://localhost:8080";
 
@@ -115,4 +115,13 @@ export async function coreForAccountOwner(accountId: string) {
   const owner = rows[0];
   if (!owner) return null;
   return clientWithToken(await mintServiceToken(owner.user_id, { id: accountId, planId: owner.plan_id }));
+}
+
+/**
+ * Typed core client for the anonymous free tool (specs/free-tool T4). Call it to start a check only
+ * after the Turnstile token was verified: core trusts web on that (REQ-4).
+ */
+export async function coreForFreeTool() {
+  const { token } = await auth.api.signJWT({ body: { payload: freeToolClaims() } });
+  return clientWithToken(token);
 }

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { routing, type AppLocale } from "@/i18n/routing";
 import { compareSlug, TOOLS } from "@/lib/compare/tools";
+import { CHECK_ENGINES, freeToolPublished } from "@/lib/free-tool/engines";
 import { LEGAL_PAGES } from "@/lib/legal";
 
 import { POSTS, postPaths, postsFor, type Post } from "./posts";
@@ -42,7 +43,7 @@ export function rssXml(
 /** Every public page (home, blog, glossary) and post with its language alternates (REQ-7). */
 export function sitemapEntries(base: string, posts: Post[] = POSTS): MetadataRoute.Sitemap {
   const all = (path: string) => Object.fromEntries(routing.locales.map((l) => [l, `${base}/${l}${path}`]));
-  const pages = ["", "/pricing", "/blog", "/glossary", "/compare", ...LEGAL_PAGES.map((page) => `/legal/${page}`)].flatMap((path) =>
+  const pages = ["", "/pricing", "/blog", "/glossary", "/compare", ...(freeToolPublished() ? CHECK_ENGINES.map((e) => `/check/${e.slug}`) : []), ...LEGAL_PAGES.map((page) => `/legal/${page}`)].flatMap((path) =>
     routing.locales.map((l) => ({ url: `${base}/${l}${path}`, alternates: { languages: all(path) } })),
   );
   const articles = posts.flatMap((post) => {

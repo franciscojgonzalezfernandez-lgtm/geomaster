@@ -418,7 +418,17 @@
     "weeklyNoScore": "Not enough data for a GEO Score yet.",
     "weeklyNoScan": "No new scan in the last 7 days.",
     "weeklyButton": "Open my projects",
-    "weeklyNote": "You get this email every Monday because you follow several projects on GEOMASTER."
+    "weeklyNote": "You get this email every Monday because you follow several projects on GEOMASTER.",
+    "signupSubject": "New sign-up: {email}",
+    "signupHeading": "{email} wants to try GEOMASTER",
+    "signupConfirmed": "The account exists and the email address is confirmed.",
+    "signupUnconfirmed": "They asked for a sign-in link. The email address is not confirmed yet.",
+    "signupLanguage": "Language: {language}",
+    "signupButton": "Open the backoffice",
+    "freeCheckSubject": "Free check: {domain} ({email})",
+    "freeCheckHeading": "{email} checked {domain}",
+    "freeCheckBody": "Free tool, {engine}. Page language: {language}. The email address is not confirmed.",
+    "freeCheckButton": "See the result"
   },
   "Theme": {
     "label": "Theme",
@@ -1295,7 +1305,8 @@
       "onboarding": "Onboarding",
       "recommendations": "Recommendation writing",
       "embeddings": "Embeddings",
-      "artifacts": "Artifacts"
+      "artifacts": "Artifacts",
+      "free_tool": "Free tool (question and analysis)"
     },
     "accounts": "Top accounts",
     "projects": "Top projects",
@@ -1304,5 +1315,70 @@
     "project": "Project",
     "none": "No costs this month.",
     "noValue": "—"
+  },
+  "FreeTool": {
+    "chip": "Free · no account",
+    "title": "Does {engine} mention my business?",
+    "description": "Ask {engine} a real question your customers ask and see whether it names your business, in which position and who it recommends instead. Free, no account.",
+    "lede": "We ask {engine} one real question from your line of business, live and with web search. You see the literal answer, whether it names you and who it names instead.",
+    "domain": "Your website",
+    "domainPlaceholder": "yourbrand.ch",
+    "country": "Where your customers are",
+    "email": "Your email",
+    "emailNote": "We use it to send you the result and to contact you about it. No newsletter.",
+    "privacy": "Privacy policy",
+    "submit": "Ask {engine}",
+    "checking": "Starting…",
+    "signUp": "Create a free account",
+    "errors": {
+      "domain": "This is not a website we can check. Enter a domain such as yourbrand.ch.",
+      "email": "Enter a valid email address.",
+      "verification": "We could not confirm that you are a person. Try again; if you block scripts, allow challenges.cloudflare.com.",
+      "client_limit": "You have used today's free checks. You can run more tomorrow, or measure every week with an account.",
+      "domain_limit": "This website has been checked several times today. Try again tomorrow, or measure it every week with an account.",
+      "daily_limit": "Today's free checks are used up. Try again tomorrow, or start with a free account.",
+      "paused": "Free checks are paused at the moment. A free account still gets a full scan when scans are open.",
+      "unavailable": "The check is not available right now. Try again in a few minutes, or start with a free account."
+    },
+    "stepsTitle": "What happens when you ask",
+    "steps": {
+      "question": {
+        "title": "We read your home page",
+        "body": "From it we work out what you offer and write a question a customer would ask, without your name in it."
+      },
+      "ask": {
+        "title": "{engine} answers live",
+        "body": "Through the official API, with web search on, in the language of this page and for your country."
+      },
+      "answer": {
+        "title": "You see the literal answer",
+        "body": "With every brand it names highlighted, your position if you appear, and the pages it cites."
+      }
+    },
+    "sourcesTitle": "Where {engine} gets its answers",
+    "sources": {
+      "chatgpt": "With web search on, ChatGPT reads current pages before it answers and cites them. Its search crawler is called OAI-SearchBot. If your robots.txt blocks it, your own website stays out of those answers and only what others write about you is left.",
+      "gemini": "Gemini grounds its answers in Google Search. A page that Google has not indexed has little chance of being cited, so the basics of search still count: pages that load without scripts, clear headings and one topic per page.",
+      "claude": "Claude searches the web when a question needs current facts and cites the pages it used. Its search crawler is called Claude-SearchBot. If your robots.txt blocks it, your website is harder for Claude to find and cite."
+    },
+    "sampleTitle": "One question is a sample, not a measurement",
+    "sampleBody": "Ask the same question again and the answer can change. One answer tells you how it looks today; it does not tell you how often you appear. The free scan in your account asks several questions and shows the margin of error next to the number.",
+    "sampleCta": "Start the free scan",
+    "faqTitle": "Questions about the check",
+    "faq": {
+      "sample": {
+        "q": "{engine} did not name me. Am I invisible?",
+        "a": "Not necessarily. Answers vary from one run to the next, and this is one question among many your customers ask. It is a reason to measure properly, not a verdict."
+      },
+      "app": {
+        "q": "Is this what people see in the {engine} app?",
+        "a": "It is close, but not identical. We use the official API with web search. In the app, the answer can also depend on the person's history, location and plan."
+      },
+      "email": {
+        "q": "Why do you ask for my email?",
+        "a": "Each check costs us real money, and we want to know who is trying it. We send you the result and may contact you about it. We do not sell your address or add it to a newsletter."
+      }
+    },
+    "othersTitle": "Check the other assistants"
   }
 }

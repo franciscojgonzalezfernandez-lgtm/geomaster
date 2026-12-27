@@ -69,6 +69,35 @@ class ServiceTokenFilterTest {
         assertFalse(ran.get());
     }
 
+    @Test
+    void freeToolTokenOpensTheFreeToolOnlyAndNoOtherTokenDoes() throws Exception {
+        String free = tokens.sign("EdDSA", "k1", scoped(null));
+        assertEquals(200, status(free, "POST", "/v1/free-checks"));
+        assertEquals(200, status(free, "GET", "/v1/free-checks/" + UUID.randomUUID()));
+        assertEquals(401, status(free, "GET", "/v1/projects"));
+        assertEquals(401, status(free, "POST", "/v1/users/me"));
+        assertEquals(401, status(free, "GET", "/v1/free-checks-other"));
+        // Path tricks do not turn it into a token for something else.
+        assertEquals(401, status(free, "GET", "/v1/projects/../free-checks"));
+        assertEquals(401, status(free, "GET", "/v1/free-checks/../projects"));
+
+        assertEquals(401, status(tokens.valid(NOW), "GET", "/v1/free-checks/" + UUID.randomUUID()));
+        assertEquals(401, status(tokens.sign("EdDSA", "k1", scoped(UUID.randomUUID().toString())), "POST", "/v1/free-checks"));
+    }
+
+    private static String scoped(String acct) {
+        String claims = TestTokens.claims(NOW, Duration.ofMinutes(1), null, acct, acct == null ? null : "free");
+        return claims.substring(0, claims.length() - 1) + ",\"scope\":\"free_tool\"}";
+    }
+
+    private int status(String jwt, String method, String path) throws Exception {
+        MockHttpServletRequest req = new MockHttpServletRequest(method, path);
+        req.addHeader("Authorization", "Bearer " + jwt);
+        MockHttpServletResponse res = new MockHttpServletResponse();
+        filter.doFilter(req, res, (q, r) -> { });
+        return res.getStatus();
+    }
+
     private void assertRejected(String authorization) throws Exception {
         AtomicBoolean handlerRan = new AtomicBoolean(false);
         MockHttpServletResponse res = run(authorization, (req, r) -> handlerRan.set(true));

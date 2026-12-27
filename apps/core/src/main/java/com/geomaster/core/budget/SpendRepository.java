@@ -37,6 +37,8 @@ public final class SpendRepository implements SpendSource {
                               WHERE created_at >= :from AND created_at < :to), 0)
                  + COALESCE((SELECT sum(cost_chf) FROM artifact
                               WHERE finished_at >= :from AND finished_at < :to), 0)
+                 + COALESCE((SELECT sum(cost_chf) FROM free_check
+                              WHERE created_at >= :from AND created_at < :to), 0)
             """;
 
     private final JdbcClient db;

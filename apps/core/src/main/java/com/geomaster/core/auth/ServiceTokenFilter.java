@@ -13,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.regex.Pattern;
 
 /**
  * Authenticates every {@code /v1/**} request with the web→core service token (REQ-4/REQ-5,
@@ -25,6 +26,8 @@ public final class ServiceTokenFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(ServiceTokenFilter.class);
     private static final String BEARER = "Bearer ";
     static final String PROVISIONING_PATH = "/v1/users/me";
+    /** Exact shapes, so that nothing after the prefix can lead to another handler. */
+    private static final Pattern FREE_TOOL_PATHS = Pattern.compile("/v1/free-checks(/[0-9a-fA-F-]{36})?");
 
     private final ServiceTokenVerifier verifier;
 
@@ -49,7 +52,12 @@ public final class ServiceTokenFilter extends OncePerRequestFilter {
             unauthorized(response, "invalid token");
             return;
         }
-        if (!token.hasAccount() && !isProvisioning(request)) {
+        if (token.freeTool() != isFreeTool(request)) {
+            // An anonymous visitor's token opens the free tool only, and nothing else opens it.
+            unauthorized(response, "token not valid for this path");
+            return;
+        }
+        if (!token.freeTool() && !token.hasAccount() && !isProvisioning(request)) {
             // An account-less token may only provision the user's first account (REQ-2).
             unauthorized(response, "token has no account");
             return;
@@ -65,8 +73,15 @@ public final class ServiceTokenFilter extends OncePerRequestFilter {
     }
 
     private static boolean isProvisioning(HttpServletRequest request) {
-        String path = request.getRequestURI().substring(request.getContextPath().length());
-        return "POST".equals(request.getMethod()) && PROVISIONING_PATH.equals(path);
+        return "POST".equals(request.getMethod()) && PROVISIONING_PATH.equals(path(request));
+    }
+
+    private static boolean isFreeTool(HttpServletRequest request) {
+        return FREE_TOOL_PATHS.matcher(path(request)).matches();
+    }
+
+    private static String path(HttpServletRequest request) {
+        return request.getRequestURI().substring(request.getContextPath().length());
     }
 
     private static void unauthorized(HttpServletResponse response, String detail) throws IOException {

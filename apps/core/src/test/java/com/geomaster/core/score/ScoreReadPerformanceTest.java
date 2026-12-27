@@ -119,8 +119,8 @@ class ScoreReadPerformanceTest extends ScoreTestSupport {
         db.sql("UPDATE account SET plan_id = 'premium' WHERE id = :a").param("a", s.accountId()).update();
         seedPremiumWindow(competitor("Rival", false));
         while (job.computePending(50) > 0) { }
-        // The bulk seed outruns autovacuum. With statistics from nearly empty tables the planner expects one
-        // answer and rescans prompt, scan and brand once per answer; production tables are analysed.
+        // Production tables have statistics. Rows seeded a moment ago have them only if autovacuum happened to
+        // run, and without them the planner may pick a plan many times slower.
         db.sql("ANALYZE").update();
 
         String summary = "/v1/projects/" + project + "/score";
