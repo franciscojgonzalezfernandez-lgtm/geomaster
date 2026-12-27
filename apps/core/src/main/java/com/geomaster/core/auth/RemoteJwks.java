@@ -21,13 +21,15 @@ import java.util.Optional;
 /**
  * Ed25519 signing keys fetched from the web app's JWKS endpoint and cached (ADR-0017). Keys are
  * fetched lazily, refreshed after {@code jwksCacheTtl}, and re-fetched when an unknown {@code kid}
- * shows up (key rotation) — but at most once per {@code jwksMinRefresh}, so garbage tokens cannot
- * turn core into a JWKS request amplifier. A failed refresh keeps the last good keys.
+ * shows up (a new key). Fetches are limited to a burst of {@value #BURST}, refilled by one every
+ * {@code jwksMinRefresh}, so garbage tokens cannot turn core into a JWKS request amplifier while a key
+ * created just after a fetch still works at once. A failed refresh keeps the last good keys.
  */
 public final class RemoteJwks implements SigningKeys {
 
     private static final Logger log = LoggerFactory.getLogger(RemoteJwks.class);
     private static final long MAX_JWKS_BYTES = 64 * 1024;
+    static final int BURST = 3;
 
     private final ServiceTokenProperties props;
     private final HttpClient http;
@@ -35,7 +37,8 @@ public final class RemoteJwks implements SigningKeys {
 
     private Map<String, PublicKey> keys = Map.of();
     private Instant fetchedAt = Instant.EPOCH;
-    private Instant lastAttempt = Instant.EPOCH;
+    private int fetchesLeft = BURST;
+    private Instant refilledAt = Instant.EPOCH;
 
     public RemoteJwks(ServiceTokenProperties props, HttpClient http, Clock clock) {
         this.props = props;
@@ -51,14 +54,27 @@ public final class RemoteJwks implements SigningKeys {
         Instant now = clock.instant();
         boolean stale = now.isAfter(fetchedAt.plus(props.jwksCacheTtl()));
         boolean unknown = !keys.containsKey(kid);
-        if ((stale || unknown) && !now.isBefore(lastAttempt.plus(props.jwksMinRefresh()))) {
+        if ((stale || unknown) && mayFetch(now)) {
             refresh(now);
         }
         return Optional.ofNullable(keys.get(kid));
     }
 
+    /** Takes one fetch from the burst; one comes back per {@code jwksMinRefresh}. */
+    private boolean mayFetch(Instant now) {
+        long refill = Duration.between(refilledAt, now).dividedBy(props.jwksMinRefresh());
+        if (refill > 0) {
+            fetchesLeft = (int) Math.min(BURST, fetchesLeft + refill);
+            refilledAt = now;
+        }
+        if (fetchesLeft == 0) {
+            return false;
+        }
+        fetchesLeft--;
+        return true;
+    }
+
     private void refresh(Instant now) {
-        lastAttempt = now;
         try {
             HttpRequest req = HttpRequest.newBuilder(props.jwksUri())
                     .timeout(Duration.ofSeconds(5))

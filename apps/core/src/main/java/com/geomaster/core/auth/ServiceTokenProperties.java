@@ -15,7 +15,7 @@ import java.time.Duration;
  * @param maxTokenLifetime upper bound for {@code exp - iat}; tokens are short-lived (≤ 2 min)
  * @param clockSkew        tolerance applied to {@code exp}/{@code iat} checks
  * @param jwksCacheTtl     how long fetched keys are trusted before a background refresh
- * @param jwksMinRefresh   minimum gap between forced refreshes on an unknown {@code kid}
+ * @param jwksMinRefresh   how often one fetch is added back to the burst of JWKS fetches
  */
 @ConfigurationProperties("geomaster.auth")
 public record ServiceTokenProperties(

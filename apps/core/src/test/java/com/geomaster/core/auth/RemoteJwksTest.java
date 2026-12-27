@@ -44,19 +44,33 @@ class RemoteJwksTest {
     }
 
     @Test
+    void aKeyCreatedRightAfterTheFirstFetchIsPickedUpAtOnce() {
+        // Two first sign-ins at the same time make web create two keys; core may have fetched only the first.
+        body.set(new TestTokens("k1").jwksJson());
+        jwks.find("k1");
+        TestTokens second = new TestTokens("k2");
+        body.set(second.jwksJson());
+
+        assertEquals(second.keyPair.getPublic(), jwks.find("k2").orElseThrow());
+        assertEquals(2, hits.get());
+    }
+
+    @Test
     void unknownKidRefetchesButIsRateLimited() {
         body.set(new TestTokens("k1").jwksJson());
         jwks.find("k1");
 
-        assertTrue(jwks.find("nope").isEmpty());
-        assertTrue(jwks.find("nope").isEmpty());
-        assertEquals(1, hits.get(), "unknown kids within the min-refresh window must not hit the JWKS endpoint");
+        for (int i = 0; i < 20; i++) {
+            assertTrue(jwks.find("nope" + i).isEmpty());
+        }
+        assertEquals(3, hits.get(), "unknown kids past the burst must not hit the JWKS endpoint");
 
         TestTokens rotated = new TestTokens("k2");
         body.set(rotated.jwksJson());
         clock.advance(Duration.ofSeconds(31));
         assertEquals(rotated.keyPair.getPublic(), jwks.find("k2").orElseThrow(), "rotation picked up after the window");
-        assertEquals(2, hits.get());
+        assertTrue(jwks.find("nope").isEmpty());
+        assertEquals(4, hits.get(), "one more fetch per min-refresh window, not a new burst");
     }
 
     @Test

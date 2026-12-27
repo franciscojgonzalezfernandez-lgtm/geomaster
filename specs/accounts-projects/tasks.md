@@ -52,3 +52,6 @@ Ordered so the slice is demonstrable end-to-end as early as possible.
 - [x] T20 — Sign-in page renders the email form once, outside Suspense; only the Google option streams in. T19 put the
       whole form behind a fallback copy of itself, so during the stream the page held two forms: typing in the first was
       lost, and the production smoke failed on two submit buttons. e2e asserts one email field before and after the stream. (REQ-1, REQ-21)
+- [x] T21 — Core accepts a signing key created just after it fetched the JWKS. Two simultaneous first sign-ins make web
+      create two keys; core had fetched one and refused tokens signed with the other for 30 s, which failed web-smoke.
+      Fetches now have a small burst, still rate-limited. (REQ-4, REQ-5)
