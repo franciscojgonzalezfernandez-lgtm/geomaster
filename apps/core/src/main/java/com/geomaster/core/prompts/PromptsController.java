@@ -27,12 +27,12 @@ public class PromptsController {
 
     public record CreatePromptRequest(String locale, String topic, String text) {}
 
-    public record UpdatePromptRequest(String topic, String text) {}
+    public record UpdatePromptRequest(String topic, String text, Boolean key) {}
 
-    public record PromptResponse(UUID id, String locale, String topic, String text, int version,
+    public record PromptResponse(UUID id, String locale, String topic, String text, int version, boolean key,
                                  OffsetDateTime createdAt, OffsetDateTime updatedAt) {
         static PromptResponse of(Prompt p) {
-            return new PromptResponse(p.id(), p.locale(), p.topic(), p.text(), p.currentVersion(), p.createdAt(), p.updatedAt());
+            return new PromptResponse(p.id(), p.locale(), p.topic(), p.text(), p.currentVersion(), p.key(), p.createdAt(), p.updatedAt());
         }
     }
 
@@ -82,15 +82,15 @@ public class PromptsController {
         return service.list(projectId).stream().map(PromptResponse::of).toList();
     }
 
-    @Operation(summary = "Edit a prompt; new text creates a new version, old answers keep theirs")
+    @Operation(summary = "Edit a prompt; new text creates a new version, old answers keep theirs; key marks it for a second weekly measurement within the plan's keyPrompts limit")
     @ApiResponse(responseCode = "200", description = "Updated prompt")
     @ApiResponse(responseCode = "401", description = "Missing or invalid service token", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "No such prompt in this project", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
-    @ApiResponse(responseCode = "422", description = "Invalid input (field)", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "422", description = "Invalid input (field) or plan limit exceeded (limit, allowed)", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @PatchMapping("/{promptId}")
     public PromptResponse update(@PathVariable UUID projectId, @PathVariable UUID promptId, @RequestBody UpdatePromptRequest body) {
-        UpdatePromptRequest b = body == null ? new UpdatePromptRequest(null, null) : body;
-        return PromptResponse.of(service.update(projectId, promptId, b.topic(), b.text()));
+        UpdatePromptRequest b = body == null ? new UpdatePromptRequest(null, null, null) : body;
+        return PromptResponse.of(service.update(projectId, promptId, b.topic(), b.text(), b.key()));
     }
 
     @Operation(summary = "Delete a prompt; it is not asked again, past answers stay")

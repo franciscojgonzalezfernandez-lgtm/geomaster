@@ -13,6 +13,7 @@ public record Plan(
         int engines,
         int languages,
         String scanFrequency,
+        Integer keyPrompts,
         Integer competitorsPerDomain,
         Integer artifactsPerMonth,
         Integer seats,
