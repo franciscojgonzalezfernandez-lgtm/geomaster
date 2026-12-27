@@ -62,6 +62,7 @@ dependencies {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	testLogging { showStandardStreams = true }
 }
 
 // Plan limits have one source of truth: packages/plans/plans.json (REQ-11, ADR-0010).
