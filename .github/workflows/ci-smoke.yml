@@ -33,6 +33,10 @@ jobs:
       CORE_URL: http://localhost:8080
       EMAIL_TRANSPORT: log
       OPS_EMAILS: e2e-ops@example.com
+      # Free tool landings with Cloudflare's published test keys (specs/free-tool T5).
+      NEXT_PUBLIC_FREE_TOOL: "true"
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
       WEB_LOG: ${{ github.workspace }}/web.log
     steps:
       - uses: actions/checkout@v4

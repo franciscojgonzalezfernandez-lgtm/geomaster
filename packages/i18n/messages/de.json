@@ -435,7 +435,11 @@
     "signupConfirmed": "Das Konto besteht und die E-Mail-Adresse ist bestätigt.",
     "signupUnconfirmed": "Es wurde ein Anmeldelink angefordert. Die E-Mail-Adresse ist noch nicht bestätigt.",
     "signupLanguage": "Sprache: {language}",
-    "signupButton": "Backoffice öffnen"
+    "signupButton": "Backoffice öffnen",
+    "freeCheckSubject": "Gratis-Check: {domain} ({email})",
+    "freeCheckHeading": "{email} hat {domain} geprüft",
+    "freeCheckBody": "Gratis-Tool, {engine}. Sprache der Seite: {language}. Die E-Mail-Adresse ist nicht bestätigt.",
+    "freeCheckButton": "Ergebnis ansehen"
   },
   "Theme": {
     "label": "Farbschema",
@@ -1323,5 +1327,70 @@
     "project": "Projekt",
     "none": "Keine Kosten in diesem Monat.",
     "noValue": "—"
+  },
+  "FreeTool": {
+    "chip": "Kostenlos · ohne Konto",
+    "title": "Nennt {engine} mein Unternehmen?",
+    "description": "Stellen Sie {engine} eine echte Kundenfrage und sehen Sie, ob Ihr Unternehmen genannt wird, an welcher Stelle und wer stattdessen empfohlen wird. Kostenlos, ohne Konto.",
+    "lede": "Wir stellen {engine} live und mit Websuche eine echte Frage aus Ihrer Branche. Sie sehen die wörtliche Antwort, ob Sie genannt werden und wer stattdessen genannt wird.",
+    "domain": "Ihre Website",
+    "domainPlaceholder": "ihremarke.ch",
+    "country": "Wo Ihre Kundschaft ist",
+    "email": "Ihre E-Mail-Adresse",
+    "emailNote": "Wir senden Ihnen damit das Ergebnis und kontaktieren Sie dazu. Kein Newsletter.",
+    "privacy": "Datenschutzerklärung",
+    "submit": "{engine} fragen",
+    "checking": "Wird gestartet …",
+    "signUp": "Kostenloses Konto erstellen",
+    "errors": {
+      "domain": "Diese Website können wir nicht prüfen. Geben Sie eine Domain wie ihremarke.ch ein.",
+      "email": "Geben Sie eine gültige E-Mail-Adresse ein.",
+      "verification": "Wir konnten nicht bestätigen, dass Sie ein Mensch sind. Versuchen Sie es erneut; falls Sie Skripte blockieren, erlauben Sie challenges.cloudflare.com.",
+      "client_limit": "Sie haben die kostenlosen Checks für heute aufgebraucht. Morgen geht es weiter, oder Sie messen mit einem Konto jede Woche.",
+      "domain_limit": "Diese Website wurde heute schon mehrmals geprüft. Versuchen Sie es morgen wieder, oder messen Sie sie mit einem Konto jede Woche.",
+      "daily_limit": "Die kostenlosen Checks für heute sind aufgebraucht. Versuchen Sie es morgen wieder, oder starten Sie mit einem kostenlosen Konto.",
+      "paused": "Die kostenlosen Checks sind zurzeit pausiert. Mit einem kostenlosen Konto erhalten Sie einen vollständigen Scan, sobald Scans offen sind.",
+      "unavailable": "Der Check ist gerade nicht verfügbar. Versuchen Sie es in ein paar Minuten wieder, oder starten Sie mit einem kostenlosen Konto."
+    },
+    "stepsTitle": "Was passiert, wenn Sie fragen",
+    "steps": {
+      "question": {
+        "title": "Wir lesen Ihre Startseite",
+        "body": "Daraus leiten wir Ihr Angebot ab und formulieren eine Kundenfrage, in der Ihr Name nicht vorkommt."
+      },
+      "ask": {
+        "title": "{engine} antwortet live",
+        "body": "Über die offizielle API, mit Websuche, in der Sprache dieser Seite und für Ihr Land."
+      },
+      "answer": {
+        "title": "Sie sehen die wörtliche Antwort",
+        "body": "Mit allen genannten Marken hervorgehoben, Ihrer Position, falls Sie vorkommen, und den zitierten Seiten."
+      }
+    },
+    "sourcesTitle": "Woher {engine} die Antworten nimmt",
+    "sources": {
+      "chatgpt": "Mit Websuche liest ChatGPT vor der Antwort aktuelle Seiten und zitiert sie. Der Such-Crawler heisst OAI-SearchBot. Blockiert Ihre robots.txt ihn, bleibt Ihre eigene Website aus diesen Antworten draussen, und es zählt nur noch, was andere über Sie schreiben.",
+      "gemini": "Gemini stützt seine Antworten auf die Google-Suche. Eine Seite, die Google nicht indexiert hat, wird kaum zitiert. Die Grundlagen der Suche zählen also weiterhin: Seiten, die ohne Skripte laden, klare Überschriften und ein Thema pro Seite.",
+      "claude": "Claude sucht im Web, wenn eine Frage aktuelle Fakten braucht, und zitiert die verwendeten Seiten. Der Such-Crawler heisst Claude-SearchBot. Blockiert Ihre robots.txt ihn, kann Claude Ihre Website schlechter finden und zitieren."
+    },
+    "sampleTitle": "Eine Frage ist eine Stichprobe, keine Messung",
+    "sampleBody": "Stellen Sie dieselbe Frage noch einmal, kann die Antwort anders ausfallen. Eine Antwort zeigt, wie es heute aussieht, aber nicht, wie oft Sie vorkommen. Der kostenlose Scan in Ihrem Konto stellt mehrere Fragen und zeigt die Fehlermarge neben der Zahl.",
+    "sampleCta": "Kostenlosen Scan starten",
+    "faqTitle": "Fragen zum Check",
+    "faq": {
+      "sample": {
+        "q": "{engine} hat mich nicht genannt. Bin ich unsichtbar?",
+        "a": "Nicht unbedingt. Antworten ändern sich von Mal zu Mal, und das ist nur eine von vielen Fragen Ihrer Kundschaft. Es ist ein Grund, richtig zu messen, kein Urteil."
+      },
+      "app": {
+        "q": "Sehen die Leute das auch in der {engine}-App?",
+        "a": "Ähnlich, aber nicht identisch. Wir nutzen die offizielle API mit Websuche. In der App kann die Antwort auch vom Verlauf, vom Standort und vom Abo der Person abhängen."
+      },
+      "email": {
+        "q": "Warum fragen Sie nach meiner E-Mail-Adresse?",
+        "a": "Jeder Check kostet uns echtes Geld, und wir möchten wissen, wer ihn ausprobiert. Wir senden Ihnen das Ergebnis und kontaktieren Sie vielleicht dazu. Wir verkaufen Ihre Adresse nicht und nehmen sie in keinen Newsletter auf."
+      }
+    },
+    "othersTitle": "Die anderen Assistenten prüfen"
   }
 }

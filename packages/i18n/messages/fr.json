@@ -435,7 +435,11 @@
     "signupConfirmed": "Le compte existe et l’adresse e-mail est confirmée.",
     "signupUnconfirmed": "Un lien de connexion a été demandé. L’adresse e-mail n’est pas encore confirmée.",
     "signupLanguage": "Langue : {language}",
-    "signupButton": "Ouvrir le backoffice"
+    "signupButton": "Ouvrir le backoffice",
+    "freeCheckSubject": "Test gratuit : {domain} ({email})",
+    "freeCheckHeading": "{email} a testé {domain}",
+    "freeCheckBody": "Outil gratuit, {engine}. Langue de la page : {language}. L’adresse e-mail n’est pas confirmée.",
+    "freeCheckButton": "Voir le résultat"
   },
   "Theme": {
     "label": "Thème",
@@ -1323,5 +1327,70 @@
     "project": "Projet",
     "none": "Aucun coût ce mois-ci.",
     "noValue": "—"
+  },
+  "FreeTool": {
+    "chip": "Gratuit · sans compte",
+    "title": "{engine} cite-t-il mon entreprise ?",
+    "description": "Posez à {engine} une vraie question de vos clients et voyez s’il cite votre entreprise, à quelle position et qui il recommande à votre place. Gratuit, sans compte.",
+    "lede": "Nous posons à {engine}, en direct et avec la recherche web, une vraie question de votre secteur. Vous voyez la réponse mot pour mot, si vous y êtes et qui est cité à votre place.",
+    "domain": "Votre site web",
+    "domainPlaceholder": "votremarque.ch",
+    "country": "Où sont vos clients",
+    "email": "Votre e-mail",
+    "emailNote": "Il nous sert à vous envoyer le résultat et à vous contacter à ce sujet. Pas de newsletter.",
+    "privacy": "Politique de confidentialité",
+    "submit": "Interroger {engine}",
+    "checking": "Démarrage…",
+    "signUp": "Créer un compte gratuit",
+    "errors": {
+      "domain": "Nous ne pouvons pas tester ce site. Saisissez un domaine comme votremarque.ch.",
+      "email": "Saisissez une adresse e-mail valide.",
+      "verification": "Nous n’avons pas pu confirmer que vous êtes une personne. Réessayez ; si vous bloquez les scripts, autorisez challenges.cloudflare.com.",
+      "client_limit": "Vous avez utilisé vos tests gratuits du jour. Revenez demain, ou mesurez chaque semaine avec un compte.",
+      "domain_limit": "Ce site a déjà été testé plusieurs fois aujourd’hui. Réessayez demain, ou mesurez-le chaque semaine avec un compte.",
+      "daily_limit": "Les tests gratuits du jour sont épuisés. Réessayez demain, ou commencez avec un compte gratuit.",
+      "paused": "Les tests gratuits sont en pause pour le moment. Un compte gratuit donne droit à un scan complet dès que les scans sont ouverts.",
+      "unavailable": "Le test n’est pas disponible pour le moment. Réessayez dans quelques minutes, ou commencez avec un compte gratuit."
+    },
+    "stepsTitle": "Ce qui se passe quand vous demandez",
+    "steps": {
+      "question": {
+        "title": "Nous lisons votre page d’accueil",
+        "body": "Nous en déduisons ce que vous proposez et rédigeons une question de client, sans votre nom dedans."
+      },
+      "ask": {
+        "title": "{engine} répond en direct",
+        "body": "Via l’API officielle, avec la recherche web, dans la langue de cette page et pour votre pays."
+      },
+      "answer": {
+        "title": "Vous voyez la réponse mot pour mot",
+        "body": "Avec toutes les marques citées en évidence, votre position si vous y êtes et les pages citées."
+      }
+    },
+    "sourcesTitle": "D’où viennent les réponses de {engine}",
+    "sources": {
+      "chatgpt": "Avec la recherche web, ChatGPT lit des pages à jour avant de répondre et les cite. Son robot de recherche s’appelle OAI-SearchBot. Si votre robots.txt le bloque, votre site reste absent de ces réponses et seul compte ce que les autres écrivent sur vous.",
+      "gemini": "Gemini appuie ses réponses sur la recherche Google. Une page que Google n’a pas indexée a peu de chances d’être citée. Les bases du référencement comptent donc toujours : des pages qui s’affichent sans scripts, des titres clairs et un sujet par page.",
+      "claude": "Claude cherche sur le web quand une question demande des faits à jour et cite les pages utilisées. Son robot de recherche s’appelle Claude-SearchBot. Si votre robots.txt le bloque, Claude aura plus de mal à trouver et à citer votre site."
+    },
+    "sampleTitle": "Une question est un échantillon, pas une mesure",
+    "sampleBody": "Posez la même question une deuxième fois et la réponse peut changer. Une réponse montre la situation du jour ; elle ne dit pas à quelle fréquence vous apparaissez. Le scan gratuit de votre compte pose plusieurs questions et affiche la marge d’erreur à côté du chiffre.",
+    "sampleCta": "Lancer le scan gratuit",
+    "faqTitle": "Questions sur le test",
+    "faq": {
+      "sample": {
+        "q": "{engine} ne m’a pas cité. Suis-je invisible ?",
+        "a": "Pas forcément. Les réponses varient d’une fois à l’autre, et ce n’est qu’une question parmi celles que posent vos clients. C’est une raison de mesurer correctement, pas un verdict."
+      },
+      "app": {
+        "q": "Est-ce ce que les gens voient dans l’application {engine} ?",
+        "a": "C’est proche, mais pas identique. Nous utilisons l’API officielle avec la recherche web. Dans l’application, la réponse peut aussi dépendre de l’historique, du lieu et de l’abonnement de la personne."
+      },
+      "email": {
+        "q": "Pourquoi demandez-vous mon e-mail ?",
+        "a": "Chaque test nous coûte réellement de l’argent et nous voulons savoir qui l’essaie. Nous vous envoyons le résultat et pouvons vous contacter à ce sujet. Nous ne vendons pas votre adresse et ne l’ajoutons à aucune newsletter."
+      }
+    },
+    "othersTitle": "Tester les autres assistants"
   }
 }

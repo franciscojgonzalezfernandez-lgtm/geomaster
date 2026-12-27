@@ -24,7 +24,8 @@ result page /<locale>/check/<id> ──polls──▶ GET /v1/free-checks/{id}
 - **API (T4)**: `POST /v1/free-checks`, `GET /v1/free-checks/{id}`. The service token carries scope `free_tool` and no
   account; the filter lets it reach these two paths only.
 - **Web (T5, T6)**: `/<locale>/check/<engine>` for the landings and `/<locale>/check/result/<id>` for results.
-  Env: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`. Cloudflare's published test keys are used in local runs and CI.
+  Env: `NEXT_PUBLIC_FREE_TOOL` (`true` publishes the landings; read at build), `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
+  The server also checks the token's action and hostname. The client key is an HMAC with `BETTER_AUTH_SECRET`. Cloudflare's published test keys are used in local runs and CI.
 
 ## Data model
 

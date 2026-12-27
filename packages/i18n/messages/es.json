@@ -435,7 +435,11 @@
     "signupConfirmed": "La cuenta ya existe y el email está confirmado.",
     "signupUnconfirmed": "Ha pedido un enlace de acceso. El email aún no está confirmado.",
     "signupLanguage": "Idioma: {language}",
-    "signupButton": "Abrir el backoffice"
+    "signupButton": "Abrir el backoffice",
+    "freeCheckSubject": "Comprobación gratis: {domain} ({email})",
+    "freeCheckHeading": "{email} ha comprobado {domain}",
+    "freeCheckBody": "Herramienta gratis, {engine}. Idioma de la página: {language}. El email no está confirmado.",
+    "freeCheckButton": "Ver el resultado"
   },
   "Theme": {
     "label": "Tema",
@@ -1323,5 +1327,70 @@
     "project": "Proyecto",
     "none": "Sin costes este mes.",
     "noValue": "—"
+  },
+  "FreeTool": {
+    "chip": "Gratis · sin cuenta",
+    "title": "¿Aparece mi marca en {engine}?",
+    "description": "Haz a {engine} una pregunta real de tus clientes y mira si nombra tu marca, en qué posición y a quién recomienda en tu lugar. Gratis y sin cuenta.",
+    "lede": "Hacemos a {engine} una pregunta real de tu sector, en vivo y con búsqueda web. Ves la respuesta literal, si te nombra y a quién nombra en tu lugar.",
+    "domain": "Tu web",
+    "domainPlaceholder": "tumarca.ch",
+    "country": "Dónde están tus clientes",
+    "email": "Tu email",
+    "emailNote": "Lo usamos para enviarte el resultado y contactar contigo sobre él. Sin newsletter.",
+    "privacy": "Política de privacidad",
+    "submit": "Preguntar a {engine}",
+    "checking": "Empezando…",
+    "signUp": "Crear una cuenta gratis",
+    "errors": {
+      "domain": "No podemos comprobar esa web. Escribe un dominio como tumarca.ch.",
+      "email": "Escribe un email válido.",
+      "verification": "No hemos podido confirmar que eres una persona. Inténtalo de nuevo; si bloqueas scripts, permite challenges.cloudflare.com.",
+      "client_limit": "Has usado tus comprobaciones gratis de hoy. Mañana puedes hacer más, o medir cada semana con una cuenta.",
+      "domain_limit": "Esta web ya se ha comprobado varias veces hoy. Prueba mañana, o mídela cada semana con una cuenta.",
+      "daily_limit": "Las comprobaciones gratis de hoy se han agotado. Prueba mañana, o empieza con una cuenta gratis.",
+      "paused": "Las comprobaciones gratis están en pausa. Con una cuenta gratis tienes un escaneo completo en cuanto los escaneos estén abiertos.",
+      "unavailable": "La comprobación no está disponible ahora mismo. Prueba en unos minutos, o empieza con una cuenta gratis."
+    },
+    "stepsTitle": "Qué pasa cuando preguntas",
+    "steps": {
+      "question": {
+        "title": "Leemos tu página de inicio",
+        "body": "De ella deducimos qué ofreces y escribimos una pregunta que haría un cliente, sin tu nombre."
+      },
+      "ask": {
+        "title": "{engine} responde en vivo",
+        "body": "Por su API oficial, con búsqueda web, en el idioma de esta página y para tu país."
+      },
+      "answer": {
+        "title": "Ves la respuesta literal",
+        "body": "Con todas las marcas que nombra resaltadas, tu posición si apareces y las páginas que cita."
+      }
+    },
+    "sourcesTitle": "De dónde saca {engine} sus respuestas",
+    "sources": {
+      "chatgpt": "Con la búsqueda web, ChatGPT lee páginas actuales antes de responder y las cita. Su rastreador de búsqueda se llama OAI-SearchBot. Si tu robots.txt lo bloquea, tu web queda fuera de esas respuestas y solo cuenta lo que otros escriben de ti.",
+      "gemini": "Gemini apoya sus respuestas en la búsqueda de Google. Una página que Google no ha indexado tiene pocas opciones de ser citada, así que lo básico sigue contando: páginas que cargan sin scripts, títulos claros y un tema por página.",
+      "claude": "Claude busca en la web cuando una pregunta necesita datos actuales y cita las páginas que usa. Su rastreador de búsqueda se llama Claude-SearchBot. Si tu robots.txt lo bloquea, a Claude le costará más encontrar y citar tu web."
+    },
+    "sampleTitle": "Una pregunta es una muestra, no una medición",
+    "sampleBody": "Repite la misma pregunta y la respuesta puede cambiar. Una respuesta enseña cómo está hoy; no dice con qué frecuencia apareces. El escaneo gratis de tu cuenta hace varias preguntas y muestra el margen de error junto al número.",
+    "sampleCta": "Empezar el escaneo gratis",
+    "faqTitle": "Preguntas sobre la comprobación",
+    "faq": {
+      "sample": {
+        "q": "{engine} no me ha nombrado. ¿Soy invisible?",
+        "a": "No necesariamente. Las respuestas cambian de una vez a otra, y esta es solo una de las preguntas que hacen tus clientes. Es un motivo para medir bien, no un veredicto."
+      },
+      "app": {
+        "q": "¿Es lo que ve la gente en la app de {engine}?",
+        "a": "Se parece, pero no es idéntico. Usamos la API oficial con búsqueda web. En la app, la respuesta también puede depender del historial, la ubicación y el plan de cada persona."
+      },
+      "email": {
+        "q": "¿Por qué hace falta mi email?",
+        "a": "Cada comprobación nos cuesta dinero y queremos saber quién la prueba. Te enviamos el resultado y podemos escribirte sobre él. No vendemos tu dirección ni la metemos en una newsletter."
+      }
+    },
+    "othersTitle": "Comprueba los otros asistentes"
   }
 }
