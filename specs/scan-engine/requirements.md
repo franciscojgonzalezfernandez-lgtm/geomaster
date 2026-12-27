@@ -61,7 +61,7 @@ cheap (≤ CHF 0.05 per answer, shared cache).
 - REQ-24: WHERE the account's plan has a `keyPrompts` limit above 0 in `plans.json`, THE SYSTEM SHALL let the user mark active prompts as key, up to that limit per account; marking one more SHALL answer 422 with the limit. Unmarking is always allowed.
 - REQ-25: WHILE a project has key prompts and its plan allows them, THE SYSTEM SHALL measure them twice a week: in the weekly scan and in one key run, started automatically 3 days after it. A key run asks only the key prompts (the plan's first N by age after a downgrade), one sample each. It SHALL not count towards REQ-5 nor move the weekly scan. IF the next weekly scan is less than a day away, THEN no key run starts.
 - REQ-26: THE SYSTEM SHALL keep key runs out of the GEO Score, its window and history, the recommendations and their verification, and the scan emails, because their 25 prompts would weigh double there. Their cost SHALL count in the budget and the costs backoffice.
-- REQ-27: THE SYSTEM SHALL add the answers of the key runs inside the current window to the figures of each prompt (visibility, range and literal answers), and say how many answers each figure rests on.
+- REQ-27: THE SYSTEM SHALL add the answers of the key runs since the current window began to the figures of each prompt (mentions, brand named first and literal answers), not to those of its topic, and say how many answers each figure rests on.
 
 ## Out of scope
 - Mention extraction, sentiment, entity resolution (`extraction-analysis`).

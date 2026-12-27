@@ -71,6 +71,29 @@ public class WindowLoader {
                 .query(UUID.class).optional();
     }
 
+    /**
+     * The analysed key runs since the window's first scan, oldest first (scan-engine REQ-27). They only add
+     * to the figures of single prompts, never to a score, so they are kept apart from the window (REQ-26).
+     */
+    public List<UUID> keyRuns(ScoreWindow w) {
+        return db.sql("""
+                SELECT id FROM scan
+                WHERE account_id = :a AND project_id = :p AND scope = 'key'
+                  AND analysed_at IS NOT NULL AND status IN ('completed', 'partial')
+                  AND finished_at >= (SELECT finished_at FROM scan WHERE id = :first AND account_id = :a)
+                ORDER BY finished_at, id
+                """)
+                .param("a", w.accountId()).param("p", w.projectId()).param("first", w.scans().getFirst().scanId())
+                .query(UUID.class).list();
+    }
+
+    /** The window's scans plus its key runs: what the figures of one prompt rest on (REQ-27). */
+    public UUID[] withKeyRuns(ScoreWindow w) {
+        List<UUID> ids = new ArrayList<>(List.of(w.scanIds()));
+        ids.addAll(keyRuns(w));
+        return ids.toArray(UUID[]::new);
+    }
+
     private static Instant toInstant(OffsetDateTime t) {
         return t == null ? null : t.toInstant();
     }

@@ -40,6 +40,11 @@ public class AnswerFactRepository {
     }
 
     public List<AnswerFact> facts(ScoreWindow w) {
+        return facts(w.accountId(), w.scanIds());
+    }
+
+    /** The answers of {@code scanIds}, for views that read more than the score window. */
+    public List<AnswerFact> facts(UUID accountId, UUID[] scanIds) {
         return db.sql("""
                 SELECT u.id, u.scan_id, u.prompt_id, u.locale, p.topic, u.engine, c.model_version,
                        m.own_position, m.competitors, coalesce(m.untracked, 0) AS untracked,
@@ -68,7 +73,7 @@ public class AnswerFactRepository {
                 """ + FIRST_COPY + """
                 ORDER BY s.finished_at, u.id
                 """)
-                .param("a", w.accountId()).param("ids", w.scanIds())
+                .param("a", accountId).param("ids", scanIds)
                 .query((rs, i) -> new AnswerFact(
                         rs.getObject("id", UUID.class), rs.getObject("scan_id", UUID.class),
                         rs.getObject("prompt_id", UUID.class), rs.getString("locale"), rs.getString("topic"),

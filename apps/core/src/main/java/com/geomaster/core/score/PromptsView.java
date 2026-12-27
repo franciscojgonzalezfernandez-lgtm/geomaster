@@ -9,6 +9,7 @@ import java.util.UUID;
  * The Prompts view (dashboard REQ-4, REQ-7): per topic the own brand's presence with its interval and
  * the sentiment of its mentions; per prompt and engine the answers, the hits and the brand named first
  * most often. Same window and filters as the score summary; empty before the first analysed scan.
+ * Prompts also count their key runs since the window began (scan-engine REQ-27); topics do not.
  */
 public record PromptsView(
         @Schema(allowableValues = {"no_data", "scanning", "ready"}) String state,

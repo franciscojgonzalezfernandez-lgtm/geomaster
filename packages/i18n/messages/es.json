@@ -226,7 +226,18 @@
     },
     "scanAnswers": "Respuestas y menciones",
     "scanFailed": "{failed, plural, one {# respuesta fallida} other {# respuestas fallidas}}",
-    "scanCost": "Coste: {amount}"
+    "scanCost": "Coste: {amount}",
+    "keyRun": "Prompts clave",
+    "keyToggle": "Prompt clave: {text}",
+    "keyAdd": "Medir dos veces por semana",
+    "keyRemove": "Volver a una vez por semana",
+    "keyHint": "Marca con la estrella hasta {allowed} prompts clave en tu cuenta y los medimos dos veces por semana.",
+    "keyHintUnlimited": "Marca con la estrella tus prompts clave y los medimos dos veces por semana.",
+    "keyMarked": "{count, plural, =0 {Ninguno marcado en este proyecto.} one {# marcado en este proyecto.} other {# marcados en este proyecto.}}",
+    "keyErrors": {
+      "limit": "Tu plan permite {allowed, plural, one {# prompt clave} other {# prompts clave}} entre todos tus proyectos. Desmarca uno primero.",
+      "generic": "No se pudo guardar el cambio. Inténtalo de nuevo en un momento."
+    }
   },
   "BusinessProfile": {
     "title": "Perfil del negocio",
@@ -518,7 +529,8 @@
     "first": "{brand} es la más nombrada en primer lugar",
     "firstYou": "Tú ({brand}) eres la más nombrada en primer lugar",
     "noBrand": "Ninguna marca nombrada",
-    "legend": "Por motor: respuestas que te nombran y la marca más nombrada en primer lugar."
+    "legend": "Por motor: respuestas que te nombran y la marca más nombrada en primer lugar.",
+    "key": "Dos veces por semana"
   },
   "CompetitorsView": {
     "loadError": "No se pudieron cargar las cifras de competidores. Inténtalo de nuevo en un momento.",

@@ -122,4 +122,28 @@ class PromptsViewApiTest extends ScoreTestSupport {
         mvc.perform(get(url()).header("Authorization", stranger.token()))
                 .andExpect(status().isNotFound());
     }
+
+    /** scan-engine REQ-26, REQ-27: a key run adds to its prompts, not to their topic. */
+    @Test
+    void keyRunsCountPerPromptOnly() throws Exception {
+        UUID before = scan("completed", true);
+        mention(before, unit(before, "openai", 1, "done", "ext-2"), 1, own, 1);
+        db.sql("UPDATE scan SET scope = 'key' WHERE id = :s").param("s", before).update();
+        seed(competitor("Snowboard Heroes", false));
+        UUID key = scan("completed", true);
+        mention(key, unit(key, "openai", 1, "done", "ext-2"), 1, own, 1);
+        db.sql("UPDATE scan SET scope = 'key' WHERE id = :s").param("s", key).update();
+
+        mvc.perform(get(url()).header("Authorization", s.token()))
+                .andExpect(jsonPath("$.topics[0].answers").value(40))
+                .andExpect(jsonPath("$.prompts[0].engines[0].answers").value(31))   // the run before the window is out
+                .andExpect(jsonPath("$.prompts[0].engines[0].hits").value(11));
+        String answers = "/v1/projects/" + project + "/answers";
+        mvc.perform(get(answers).param("promptId", prompt.toString()).param("engine", "openai").param("limit", "50")
+                        .header("Authorization", s.token()))
+                .andExpect(jsonPath("$.items", hasSize(31)));
+        mvc.perform(get(answers).param("topic", "pricing").param("engine", "openai").param("limit", "50")
+                        .header("Authorization", s.token()))
+                .andExpect(jsonPath("$.items", hasSize(30)));
+    }
 }

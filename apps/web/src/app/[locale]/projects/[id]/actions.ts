@@ -10,7 +10,7 @@ import { brandProblem, splitAliases, suggestionRows, type BrandFormState, type C
 import { profileProblem, profileValues, type ProfileFormState } from "@/lib/business-profile";
 import { coreFor } from "@/lib/core";
 import { statusProblem } from "@/lib/recommendations";
-import { promptProblem, scanRefusal, type AddPromptState, type StartScanState } from "@/lib/scan-errors";
+import { keyPromptProblem, promptProblem, scanRefusal, type AddPromptState, type KeyPromptState, type StartScanState } from "@/lib/scan-errors";
 import { getSession } from "@/lib/session";
 
 async function coreOrSignIn(locale: string) {
@@ -49,6 +49,25 @@ export async function deletePrompt(locale: string, projectId: string, promptId: 
     params: { path: { projectId, promptId } },
   });
   refresh();
+}
+
+/** Mark or unmark a key prompt (scan-engine REQ-24): core checks the plan's limit. */
+export async function setKeyPrompt(
+  locale: string,
+  projectId: string,
+  promptId: string,
+  key: boolean,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the previous state first
+  _prev: KeyPromptState,
+): Promise<KeyPromptState> {
+  const core = await coreOrSignIn(locale);
+  const { data, error } = await core.PATCH("/v1/projects/{projectId}/prompts/{promptId}", {
+    params: { path: { projectId, promptId } },
+    body: { key },
+  });
+  if (!data) return keyPromptProblem(error);
+  refresh();
+  return {};
 }
 
 /** Start a scan now (REQ-16); core's 409 `reason` becomes a localized message. */

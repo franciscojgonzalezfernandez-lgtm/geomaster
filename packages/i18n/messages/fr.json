@@ -226,7 +226,18 @@
     },
     "scanAnswers": "Réponses et mentions",
     "scanFailed": "{failed, plural, one {# réponse en échec} other {# réponses en échec}}",
-    "scanCost": "Coût : {amount}"
+    "scanCost": "Coût : {amount}",
+    "keyRun": "Prompts clés",
+    "keyToggle": "Prompt clé : {text}",
+    "keyAdd": "Mesurer deux fois par semaine",
+    "keyRemove": "Revenir à une fois par semaine",
+    "keyHint": "Marquez jusqu’à {allowed} prompts clés dans votre compte avec l’étoile : nous les mesurons deux fois par semaine.",
+    "keyHintUnlimited": "Marquez vos prompts clés avec l’étoile : nous les mesurons deux fois par semaine.",
+    "keyMarked": "{count, plural, =0 {Aucun dans ce projet.} one {# dans ce projet.} other {# dans ce projet.}}",
+    "keyErrors": {
+      "limit": "Votre offre permet {allowed, plural, one {# prompt clé} other {# prompts clés}} pour tous vos projets. Retirez-en un d’abord.",
+      "generic": "La modification n’a pas pu être enregistrée. Réessayez dans un instant."
+    }
   },
   "BusinessProfile": {
     "title": "Profil de l’entreprise",
@@ -518,7 +529,8 @@
     "first": "{brand} cité en premier le plus souvent",
     "firstYou": "Vous ({brand}) cité en premier le plus souvent",
     "noBrand": "Aucune marque citée",
-    "legend": "Par moteur : les réponses qui vous citent et la marque citée en premier le plus souvent."
+    "legend": "Par moteur : les réponses qui vous citent et la marque citée en premier le plus souvent.",
+    "key": "Deux fois par semaine"
   },
   "CompetitorsView": {
     "loadError": "Les chiffres des concurrents n'ont pas pu être chargés. Réessayez dans un instant.",
