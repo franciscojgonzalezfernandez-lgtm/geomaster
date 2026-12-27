@@ -1571,8 +1571,10 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetail"
-          description: Invalid input (field)
-      summary: "Edit a prompt; new text creates a new version, old answers keep theirs"
+          description: "Invalid input (field) or plan limit exceeded (limit, allowed)"
+      summary: "Edit a prompt; new text creates a new version, old answers keep theirs;\
+        \ key marks it for a second weekly measurement within the plan's keyPrompts\
+        \ limit"
       tags:
       - prompts-controller
   /v1/projects/{projectId}/recommendations:
@@ -3484,6 +3486,8 @@ components:
         id:
           type: string
           format: uuid
+        key:
+          type: boolean
         locale:
           type: string
         text:
@@ -4160,6 +4164,8 @@ components:
     UpdatePromptRequest:
       type: object
       properties:
+        key:
+          type: boolean
         text:
           type: string
         topic:

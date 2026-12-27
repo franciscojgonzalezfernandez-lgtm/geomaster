@@ -157,7 +157,7 @@ Cada requisito lleva un identificador estable y la fase en que entra (B = beta, 
 ### Motor de escaneo
 
 - **FR-SCN-01 (B)** Cada escaneo ejecuta prompt × motor × idioma usando el modelo por defecto de la app de consumo de cada proveedor, con búsqueda web activada.
-- **FR-SCN-02 (B)** Frecuencia semanal; Premium añade 2 ejecuciones semanales en 25 prompts clave.
+- **FR-SCN-02 (B)** Frecuencia semanal; Premium mide 25 prompts clave dos veces por semana: en el escaneo semanal y en una segunda ejecución a mitad de semana.
 - **FR-SCN-03 (B)** El primer escaneo de un proyecto ejecuta 2 muestras por prompt para la línea base.
 - **FR-SCN-04 (B)** Caché compartida: el mismo prompt, motor, idioma, ubicación y día se ejecuta una sola vez aunque lo sigan varias cuentas.
 - **FR-SCN-05 (B)** Reintentos idempotentes por respuesta; un escaneo parcial se completa en reintentos sin repetir lo ya obtenido.
@@ -270,7 +270,7 @@ GEOMASTER cobra por prompts × motores × idiomas × frecuencia, con cuatro plan
 | Prompts (prompt × idioma) | 12 | 30 | 100 | 250 |
 | Motores | 1 (ChatGPT) | 3 | 3 | 3 |
 | Idiomas de medición | 1 | 2 | 4 | 4 |
-| Frecuencia | 1 escaneo | Semanal | Semanal | Semanal + 2×/semana en 25 prompts clave |
+| Frecuencia | 1 escaneo | Semanal | Semanal | Semanal; 2×/semana en 25 prompts clave |
 | Competidores por dominio | 3 | 5 | 10 | 15 |
 | Tendencia e histórico | No | 12 meses | Sin límite | Sin límite |
 | Recomendaciones | 3 acciones | Bucle básico | Bucle completo | Bucle completo |
