@@ -14,6 +14,7 @@ import { findPost, postPaths, postsFor, related, type LocalizedPost } from "@/li
 import { currentLocale } from "@/lib/locale";
 import { jsonLd as toJsonLd, openGraphBase, organization } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
+import { freeToolPublished } from "@/lib/free-tool/engines";
 
 export async function generateStaticParams({ params }: { params: { locale: string } }) {
   return isAppLocale(params.locale) ? postsFor(params.locale).map((p) => ({ slug: p.slug })) : [];
@@ -146,9 +147,16 @@ export default async function PostPage({ params }: PageProps<"/[locale]/blog/[sl
               {t("ctaTitle")}
             </h2>
             <p className="text-fg-2">{t("ctaText")}</p>
-            <Link href="/signin" className={`${ui.buttonPrimary} self-start`}>
-              {t("ctaButton")}
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/signin" className={ui.buttonPrimary}>
+                {t("ctaButton")}
+              </Link>
+              {freeToolPublished() && (
+                <Link href="/check/chatgpt" className={ui.buttonSecondary}>
+                  {t("ctaCheck")}
+                </Link>
+              )}
+            </div>
           </aside>
         </article>
 

@@ -72,6 +72,7 @@
     "compare": "Comparar",
     "glossary": "Glosario",
     "main": "Navegación principal",
+    "check": "Prueba gratis",
     "pricing": "Precios",
     "billing": "Facturación",
     "settings": "Ajustes",
@@ -753,6 +754,7 @@
     "keepReading": "Sigue leyendo",
     "ctaTitle": "¿Te nombra la IA?",
     "ctaText": "GEOMASTER hace cada semana las preguntas de tus clientes a ChatGPT, Gemini y Claude, en cuatro idiomas, y te muestra cuántas veces te nombran, con su margen.",
+    "ctaCheck": "Hacer una pregunta gratis a ChatGPT",
     "ctaButton": "Medir mis opciones",
     "clusters": {
       "fundamentals": {

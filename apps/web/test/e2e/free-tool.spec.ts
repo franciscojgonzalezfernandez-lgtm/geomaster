@@ -48,3 +48,12 @@ test("an unknown engine is not found", async ({ page }) => {
   await page.goto("/en/check/perplexity");
   await expect(page.getByRole("heading", { level: 1, name: /Does/ })).toHaveCount(0);
 });
+
+test("the header, the footer and the blog lead to the check (free-tool T8a)", async ({ page }) => {
+  await page.goto("/en/blog");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Free check" })).toHaveAttribute("href", "/en/check/chatgpt");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Free check" })).toHaveAttribute("href", "/en/check/chatgpt");
+  await page.locator('main a[href^="/en/blog/"]:not([href$=".xml"])').first().click();
+  await page.getByRole("link", { name: "Ask ChatGPT one question, free" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Does ChatGPT mention my business?");
+});

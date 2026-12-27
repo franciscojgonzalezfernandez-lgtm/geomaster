@@ -5,6 +5,7 @@ import { AccountLink } from "@/components/account-link";
 import { Logo } from "@/components/ui/logo";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
+import { freeToolPublished } from "@/lib/free-tool/engines";
 import { LEGAL_PAGES } from "@/lib/legal";
 
 /** Footer of the public pages: crawlable links to every public section. */
@@ -18,6 +19,12 @@ export async function SiteFooter() {
           <p>{t("tagline")}</p>
         </div>
         <nav aria-label={t("label")} className="flex flex-wrap gap-x-5 gap-y-2 font-semibold text-fg-2 sm:ml-auto">
+          {/* The header hides its links on phones: this is the way to the check there. */}
+          {freeToolPublished() && (
+            <Link href="/check/chatgpt" className={ui.link}>
+              {tNav("check")}
+            </Link>
+          )}
           <Link href="/pricing" className={ui.link}>
             {tNav("pricing")}
           </Link>

@@ -72,6 +72,7 @@
     "compare": "Vergleich",
     "glossary": "Glossar",
     "main": "Hauptnavigation",
+    "check": "Gratis-Check",
     "pricing": "Preise",
     "billing": "Abrechnung",
     "settings": "Einstellungen",
@@ -753,6 +754,7 @@
     "keepReading": "Weiterlesen",
     "ctaTitle": "Nennt die KI Ihre Marke?",
     "ctaText": "GEOMASTER stellt ChatGPT, Gemini und Claude jede Woche die Fragen Ihrer Kundschaft, in vier Sprachen, und zeigt, wie oft Sie genannt werden, mit Spannweite.",
+    "ctaCheck": "ChatGPT kostenlos eine Frage stellen",
     "ctaButton": "Meine Chancen messen",
     "clusters": {
       "fundamentals": {

@@ -72,6 +72,7 @@
     "compare": "Comparer",
     "glossary": "Glossaire",
     "main": "Navigation principale",
+    "check": "Test gratuit",
     "pricing": "Tarifs",
     "billing": "Facturation",
     "settings": "Paramètres",
@@ -753,6 +754,7 @@
     "keepReading": "À lire aussi",
     "ctaTitle": "L’IA cite-t-elle votre marque ?",
     "ctaText": "Chaque semaine, GEOMASTER pose les questions de vos clients à ChatGPT, Gemini et Claude, en quatre langues, et montre à quelle fréquence ils vous citent, avec sa marge.",
+    "ctaCheck": "Poser une question à ChatGPT, gratuitement",
     "ctaButton": "Mesurer mes chances",
     "clusters": {
       "fundamentals": {
