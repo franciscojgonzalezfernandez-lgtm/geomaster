@@ -95,6 +95,7 @@ tasks.register<Test>("extractorEval") {
 	useJUnitPlatform()
 	filter { includeTestsMatching("com.geomaster.core.extraction.ExtractorEval") }
 	systemProperty("extractorEval", "true")
+	testLogging { showStandardStreams = true }
 	outputs.upToDateWhen { false }
 }
 
@@ -109,6 +110,7 @@ tasks.register<Test>("retrievalEval") {
 	useJUnitPlatform()
 	filter { includeTestsMatching("com.geomaster.core.rag.RetrievalEval") }
 	systemProperty("retrievalEval", "true")
+	testLogging { showStandardStreams = true }
 	outputs.upToDateWhen { false }
 }
 
@@ -136,5 +138,6 @@ tasks.register<Test>("providerSmoke") {
 		if (missing.isNotEmpty()) throw GradleException("providerSmoke needs ${missing.joinToString()} in the environment.")
 	}
 	environment("GEOMASTER_PROVIDER_SMOKE", "true")
+	testLogging { showStandardStreams = true }
 	outputs.upToDateWhen { false }
 }
