@@ -1391,6 +1391,45 @@
         "a": "Jeder Check kostet uns echtes Geld, und wir möchten wissen, wer ihn ausprobiert. Wir senden Ihnen das Ergebnis und kontaktieren Sie vielleicht dazu. Wir verkaufen Ihre Adresse nicht und nehmen sie in keinen Newsletter auf."
       }
     },
-    "othersTitle": "Die anderen Assistenten prüfen"
+    "othersTitle": "Die anderen Assistenten prüfen",
+    "result": {
+      "title": "Nennt {engine} {domain}?",
+      "runningTitle": "Wir fragen {engine} für Sie",
+      "runningNote": "Das dauert meist etwa eine Minute. Sie können die Seite schliessen: Der Link funktioniert weiter.",
+      "progress": {
+        "question": "{domain} lesen und die Frage formulieren",
+        "ask": "{engine} sucht im Web und antwortet",
+        "answer": "Die genannten Marken markieren"
+      },
+      "stepDone": "erledigt",
+      "stepNow": "läuft",
+      "stepNext": "danach",
+      "named": "{engine} nennt {brand}",
+      "notNamed": "{engine} nennt {brand} nicht",
+      "position": "An Position {position} von {total}",
+      "others": "{count, plural, =0 {Es wird gar keine Marke genannt.} one {Stattdessen wird # Marke genannt.} other {Stattdessen werden # Marken genannt.}}",
+      "question": "Unsere Frage",
+      "context": "Gefragt auf {language}, Land: {country}, {date}",
+      "answer": "Die wörtliche Antwort",
+      "own": "Ihre Marke",
+      "other": "andere Marke",
+      "brands": "Marken in dieser Antwort, der Reihe nach",
+      "sources": "Zitierte Seiten",
+      "noSources": "Diese Antwort zitiert keine Seiten.",
+      "copy": "Link zu diesem Ergebnis kopieren",
+      "copied": "Link kopiert",
+      "again": "Einen anderen Assistenten fragen",
+      "failedTitle": "Wir konnten diesen Check nicht abschliessen",
+      "failed": {
+        "site": "Wir konnten auf der Startseite von {domain} nicht erkennen, was das Unternehmen anbietet. Oft liegt es daran, dass eine Seite nur mit Skripten lädt.",
+        "engine": "{engine} hat nicht richtig geantwortet. Das sagt nichts über Ihr Unternehmen aus.",
+        "timeout": "Die Antwort hat zu lange gedauert. Das sagt nichts über Ihr Unternehmen aus.",
+        "internal": "Bei uns ist etwas schiefgelaufen. Das sagt nichts über Ihr Unternehmen aus."
+      },
+      "retry": "Erneut versuchen",
+      "missingTitle": "Dieses Ergebnis gibt es nicht",
+      "missingBody": "Ergebnisse werden nach 90 Tagen gelöscht. Sie können jederzeit neu fragen.",
+      "loadError": "Das Ergebnis lässt sich gerade nicht laden. Laden Sie die Seite gleich noch einmal."
+    }
   }
 }

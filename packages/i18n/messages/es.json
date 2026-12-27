@@ -1391,6 +1391,45 @@
         "a": "Cada comprobación nos cuesta dinero y queremos saber quién la prueba. Te enviamos el resultado y podemos escribirte sobre él. No vendemos tu dirección ni la metemos en una newsletter."
       }
     },
-    "othersTitle": "Comprueba los otros asistentes"
+    "othersTitle": "Comprueba los otros asistentes",
+    "result": {
+      "title": "¿Nombra {engine} a {domain}?",
+      "runningTitle": "Estamos preguntando a {engine}",
+      "runningNote": "Suele tardar alrededor de un minuto. Puedes cerrar la página: el enlace sigue funcionando.",
+      "progress": {
+        "question": "Leemos {domain} y escribimos la pregunta",
+        "ask": "{engine} busca en la web y responde",
+        "answer": "Marcamos las marcas que nombra"
+      },
+      "stepDone": "hecho",
+      "stepNow": "en curso",
+      "stepNext": "después",
+      "named": "{engine} nombra a {brand}",
+      "notNamed": "{engine} no nombra a {brand}",
+      "position": "En la posición {position} de {total}",
+      "others": "{count, plural, =0 {No nombra ninguna marca.} one {Nombra # marca en su lugar.} other {Nombra # marcas en su lugar.}}",
+      "question": "La pregunta que hicimos",
+      "context": "Hecha en {language} para {country}, {date}",
+      "answer": "La respuesta literal",
+      "own": "tu marca",
+      "other": "otra marca",
+      "brands": "Marcas de esta respuesta, en orden",
+      "sources": "Páginas que cita",
+      "noSources": "Esta respuesta no cita ninguna página.",
+      "copy": "Copiar el enlace a este resultado",
+      "copied": "Enlace copiado",
+      "again": "Preguntar a otro asistente",
+      "failedTitle": "No hemos podido terminar esta comprobación",
+      "failed": {
+        "site": "La página de inicio de {domain} no nos ha permitido entender qué ofrece el negocio. Suele pasar con páginas que solo cargan con scripts.",
+        "engine": "{engine} no ha respondido bien. Esto no dice nada de tu negocio.",
+        "timeout": "La respuesta ha tardado demasiado. Esto no dice nada de tu negocio.",
+        "internal": "Algo ha fallado por nuestra parte. Esto no dice nada de tu negocio."
+      },
+      "retry": "Probar otra vez",
+      "missingTitle": "Este resultado no existe",
+      "missingBody": "Los resultados se borran a los 90 días. Puedes volver a preguntar cuando quieras.",
+      "loadError": "Ahora mismo no se puede cargar el resultado. Recarga la página en un momento."
+    }
   }
 }

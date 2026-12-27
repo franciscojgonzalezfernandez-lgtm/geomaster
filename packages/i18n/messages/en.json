@@ -1391,6 +1391,45 @@
         "a": "Each check costs us real money, and we want to know who is trying it. We send you the result and may contact you about it. We do not sell your address or add it to a newsletter."
       }
     },
-    "othersTitle": "Check the other assistants"
+    "othersTitle": "Check the other assistants",
+    "result": {
+      "title": "Does {engine} mention {domain}?",
+      "runningTitle": "Asking {engine} for you",
+      "runningNote": "This usually takes about a minute. You can close this page: the link keeps working.",
+      "progress": {
+        "question": "Reading {domain} and writing the question",
+        "ask": "{engine} searches the web and answers",
+        "answer": "Marking the brands it names"
+      },
+      "stepDone": "done",
+      "stepNow": "in progress",
+      "stepNext": "next",
+      "named": "{engine} names {brand}",
+      "notNamed": "{engine} does not name {brand}",
+      "position": "In position {position} of {total}",
+      "others": "{count, plural, =0 {It names no brand at all.} one {It names # brand instead.} other {It names # brands instead.}}",
+      "question": "The question we asked",
+      "context": "Asked in {language} for {country}, {date}",
+      "answer": "The literal answer",
+      "own": "your brand",
+      "other": "other brand",
+      "brands": "Brands in this answer, in order",
+      "sources": "Pages it cites",
+      "noSources": "This answer cites no pages.",
+      "copy": "Copy link to this result",
+      "copied": "Link copied",
+      "again": "Ask another assistant",
+      "failedTitle": "We could not finish this check",
+      "failed": {
+        "site": "We could not work out from the home page of {domain} what the business offers. Pages that only load with scripts are a common reason.",
+        "engine": "{engine} did not answer properly. This does not say anything about your business.",
+        "timeout": "The answer took too long. This does not say anything about your business.",
+        "internal": "Something went wrong on our side. This does not say anything about your business."
+      },
+      "retry": "Try again",
+      "missingTitle": "This result does not exist",
+      "missingBody": "Results are deleted after 90 days. You can ask again at any time.",
+      "loadError": "The result cannot be loaded right now. Reload the page in a moment."
+    }
   }
 }
