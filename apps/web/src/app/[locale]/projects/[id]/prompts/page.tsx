@@ -55,7 +55,7 @@ async function ProjectLoading() {
   return <p role="status">{t("loading")}</p>;
 }
 
-/** Prompts view: prompts (scan-engine REQ-1, REQ-2), "Scan now" (REQ-16) and scans per engine (REQ-17). */
+/** Prompts view: prompts (scan-engine REQ-1, REQ-2), the first "Scan now" (REQ-16; later ones are in the header) and scans per engine (REQ-17). */
 async function PromptsDetail({
   params,
   searchParams,
@@ -101,7 +101,6 @@ async function PromptsDetail({
   const p = project.data;
   const languages = (p.languages ?? []) as Lang[];
   const promptCap = getPlan((account.data?.planId ?? "free") as PlanId).prompts;
-  const active = scans.data.some((s) => isActiveScan(s.status));
   const byTopic = (topic: Topic) => prompts.data!.filter((q) => q.topic === topic);
   const filters = parseFilters(query, languages);
 
@@ -121,7 +120,7 @@ async function PromptsDetail({
           <h2 id="scans-heading" className={`${ui.h2} scroll-mt-24`}>
             {t("scansTitle")}
           </h2>
-          <ScanButton action={startScan.bind(null, locale, id)} active={active} firstScan={scans.data.length === 0} />
+          {scans.data.length === 0 && <ScanButton action={startScan.bind(null, locale, id)} active={false} firstScan />}
         </div>
         {scans.data.length === 0 ? (
           <p className={muted}>{t("scansEmpty")}</p>
