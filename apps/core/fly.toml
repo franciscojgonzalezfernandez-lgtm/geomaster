@@ -29,6 +29,8 @@ primary_region = "fra"
   # Scan emails (notifications T4): core posts ids here and web sends the email.
   NOTIFICATIONS_ENABLED = "true"
   WEB_URL = "https://geo-masterizer.com"
+  # Free tool (free-tool T8): needs EXTRACTOR_ENABLED=true and ANTHROPIC_API_KEY, or core does not start.
+  FREE_TOOL_ENABLED = "true"
 
 [http_service]
   internal_port = 8080
