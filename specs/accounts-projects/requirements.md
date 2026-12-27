@@ -51,6 +51,9 @@ Postgres with `account_id` tenant isolation.
 - REQ-20: WHEN an owner asks for a copy of their data, THE SYSTEM SHALL return one JSON file with their user record and everything the account owns (projects, brands, prompts, scans with the literal answers, scores, recommendations, artifacts, subscription), without secrets, tokens or internal cost records. A new table with an `account_id` SHALL fail a test until it is exported or listed as left out.
 - REQ-21: WHEN production is deployed (web or core), and at least every 3 hours, THE SYSTEM SHALL check the live auth API, core health and the sign-in page rendered in a real browser in EN/DE/FR/ES, and IF any check fails, THEN it SHALL fail a CI run so the owner is notified. (NFR-03)
 
+### Knowing who signs up (FR-ACC-01)
+- REQ-22: WHEN a person without an account asks for a sign-in link, or an account is created, THE SYSTEM SHALL email the operators (`OPS_EMAILS`) the person's email address, whether it is confirmed, and the language, at most once per person in 24 hours. IF that email cannot be sent, THEN the sign-in SHALL go on unaffected.
+
 ## Out of scope
 
 - Onboarding crawl, competitor and prompt generation (`onboarding-agent`).

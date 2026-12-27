@@ -2,9 +2,12 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { signIn, uniqueEmail } from "./auth";
+import { closeDb, signupAlerts } from "./db";
 
 // Runs after the other specs' sign-ins: waiting out the sign-in rate limit can take most of a minute.
 test.describe.configure({ timeout: 120_000 });
+
+test.afterAll(closeDb);
 
 /** Listed in OPS_EMAILS of the CI smoke job. */
 const OPS_EMAIL = "e2e-ops@example.com";
@@ -41,4 +44,16 @@ test("anyone else gets the not-found page (budget-guard-backoffice REQ-12)", asy
   await page.goto("/en/ops/costs");
   await expect(page.getByRole("heading", { name: "This page could not be found." })).toBeVisible();
   await expect(page.getByText("Cost per answer")).toHaveCount(0);
+});
+
+test("operators hear about a new person once they ask for a link, not when they come back (accounts-projects T22)", async ({ page }) => {
+  const email = uniqueEmail("signup");
+  await signIn(page, "de", email);
+  await expect.poll(() => signupAlerts(email)).toEqual(["link_requested", "account_created"]);
+
+  // Back later on another device: signing in again tells nobody.
+  await page.context().clearCookies();
+  await signIn(page, "de", email);
+  await page.waitForTimeout(500); // the alert is sent after the response
+  expect(await signupAlerts(email)).toHaveLength(2);
 });

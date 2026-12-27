@@ -418,7 +418,13 @@
     "weeklyNoScore": "Noch zu wenige Daten für einen GEO Score.",
     "weeklyNoScan": "Kein neuer Scan in den letzten 7 Tagen.",
     "weeklyButton": "Meine Projekte öffnen",
-    "weeklyNote": "Sie erhalten diese E-Mail jeden Montag, weil Sie mehrere Projekte auf GEOMASTER verfolgen."
+    "weeklyNote": "Sie erhalten diese E-Mail jeden Montag, weil Sie mehrere Projekte auf GEOMASTER verfolgen.",
+    "signupSubject": "Neue Anmeldung: {email}",
+    "signupHeading": "{email} möchte GEOMASTER testen",
+    "signupConfirmed": "Das Konto besteht und die E-Mail-Adresse ist bestätigt.",
+    "signupUnconfirmed": "Es wurde ein Anmeldelink angefordert. Die E-Mail-Adresse ist noch nicht bestätigt.",
+    "signupLanguage": "Sprache: {language}",
+    "signupButton": "Backoffice öffnen"
   },
   "Theme": {
     "label": "Farbschema",

@@ -55,3 +55,4 @@ Ordered so the slice is demonstrable end-to-end as early as possible.
 - [x] T21 — Core accepts a signing key created just after it fetched the JWKS. Two simultaneous first sign-ins make web
       create two keys; core had fetched one and refused tokens signed with the other for 30 s, which failed web-smoke.
       Fetches now have a small burst, still rate-limited. (REQ-4, REQ-5)
+- [x] T22 — Email to `OPS_EMAILS` for every new sign-up, also when the address is never confirmed. (REQ-22)
