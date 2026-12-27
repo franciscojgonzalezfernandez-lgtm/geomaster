@@ -27,8 +27,8 @@ public class PromptsViewRepository {
         this.db = db;
     }
 
-    /** Scan unit id → the brand it names first, for every unit of the window that names one. */
-    public Map<UUID, FirstBrand> firstBrands(ScoreWindow w) {
+    /** Scan unit id → the brand it names first, for every unit of {@code scanIds} that names one. */
+    public Map<UUID, FirstBrand> firstBrands(UUID accountId, UUID[] scanIds) {
         Map<UUID, FirstBrand> out = new HashMap<>();
         db.sql("""
                 SELECT DISTINCT ON (sm.scan_unit_id) sm.scan_unit_id, sm.brand_id,
@@ -38,7 +38,7 @@ public class PromptsViewRepository {
                 WHERE sm.account_id = :a AND sm.scan_id = ANY(CAST(:ids AS uuid[]))
                 ORDER BY sm.scan_unit_id, sm.position, sm.ordinal
                 """)
-                .param("a", w.accountId()).param("ids", w.scanIds())
+                .param("a", accountId).param("ids", scanIds)
                 .query((rs, i) -> out.put(rs.getObject("scan_unit_id", UUID.class), new FirstBrand(
                         rs.getObject("brand_id", UUID.class), rs.getString("name"), rs.getString("kind"))))
                 .list();

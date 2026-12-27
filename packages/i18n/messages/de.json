@@ -226,7 +226,18 @@
     },
     "scanAnswers": "Antworten und Nennungen",
     "scanFailed": "{failed, plural, one {# fehlgeschlagene Antwort} other {# fehlgeschlagene Antworten}}",
-    "scanCost": "Kosten: {amount}"
+    "scanCost": "Kosten: {amount}",
+    "keyRun": "Wichtige Prompts",
+    "keyToggle": "Wichtiger Prompt: {text}",
+    "keyAdd": "Zweimal pro Woche messen",
+    "keyRemove": "Wieder einmal pro Woche",
+    "keyHint": "Markieren Sie bis zu {allowed} wichtige Prompts in Ihrem Konto mit dem Stern: Wir messen sie zweimal pro Woche.",
+    "keyHintUnlimited": "Markieren Sie Ihre wichtigen Prompts mit dem Stern: Wir messen sie zweimal pro Woche.",
+    "keyMarked": "{count, plural, =0 {In diesem Projekt ist keiner markiert.} one {# in diesem Projekt markiert.} other {# in diesem Projekt markiert.}}",
+    "keyErrors": {
+      "limit": "Ihr Plan erlaubt {allowed, plural, one {# wichtigen Prompt} other {# wichtige Prompts}} über alle Projekte. Entfernen Sie zuerst eine Markierung.",
+      "generic": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es gleich noch einmal."
+    }
   },
   "BusinessProfile": {
     "title": "Firmenprofil",
@@ -527,7 +538,8 @@
     "first": "{brand} am häufigsten zuerst genannt",
     "firstYou": "Sie ({brand}) am häufigsten zuerst genannt",
     "noBrand": "Keine Marke genannt",
-    "legend": "Pro Engine: Antworten, die Sie nennen, und die am häufigsten zuerst genannte Marke."
+    "legend": "Pro Engine: Antworten, die Sie nennen, und die am häufigsten zuerst genannte Marke.",
+    "key": "Zweimal pro Woche"
   },
   "CompetitorsView": {
     "loadError": "Die Mitbewerber-Zahlen konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",

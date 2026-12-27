@@ -75,7 +75,8 @@ public class AnswersService {
             if (window.isEmpty()) {
                 return new AnswerView.AnswerPage(List.of(), null);
             }
-            scans = window.get().scanIds();
+            // One prompt's list matches its figures in the Prompts view, key runs included (scan-engine REQ-27).
+            scans = f.promptId() != null ? windows.withKeyRuns(window.get()) : window.get().scanIds();
         }
 
         List<AnswersRepository.Row> rows = answers.page(new AnswersRepository.Query(account, projectId, scans, null,

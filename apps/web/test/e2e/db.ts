@@ -15,7 +15,7 @@ export async function interfaceLocale(email: string): Promise<string | undefined
 }
 
 /** A live subscription as the Stripe webhook would store it; `free` removes it. */
-export async function seedSubscription(email: string, plan: "free" | "pro"): Promise<void> {
+export async function seedSubscription(email: string, plan: "free" | "pro" | "premium"): Promise<void> {
   const { rows } = await pool.query<{ id: string }>(
     "SELECT m.account_id AS id FROM account_member m JOIN app_user u ON u.id = m.user_id WHERE u.email = $1",
     [email],
@@ -118,6 +118,17 @@ export async function signupAlerts(email: string): Promise<string[]> {
 /** Moves the project's scans back in time, so the plan's weekly interval has passed. */
 export async function ageScans(projectId: string, days: number): Promise<void> {
   await pool.query("UPDATE scan SET created_at = created_at - make_interval(days => $2) WHERE project_id = $1", [projectId, days]);
+}
+
+/** `n` more key prompts in the project, to reach the plan's limit without clicking each. */
+export async function seedKeyPrompts(projectId: string, n: number): Promise<void> {
+  await pool.query(
+    `WITH p AS (INSERT INTO prompt (account_id, project_id, locale, topic, is_key)
+                SELECT account_id, id, 'en', 'pricing', true FROM project, generate_series(1, $2) WHERE id = $1
+                RETURNING id, account_id)
+     INSERT INTO prompt_version (prompt_id, version, account_id, text) SELECT id, 1, account_id, 'Key ' || id FROM p`,
+    [projectId, n],
+  );
 }
 
 /** Ids of a seeded scored project (see {@link seedScoredProject}). */

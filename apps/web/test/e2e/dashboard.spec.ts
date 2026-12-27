@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { signIn, uniqueEmail } from "./auth";
-import { ageScans, closeDb, seedAudit, seedInferredProfile, seedRecommendation, seedScoredProject, seedSubscription } from "./db";
+import { ageScans, closeDb, seedAudit, seedInferredProfile, seedKeyPrompts, seedRecommendation, seedScoredProject, seedSubscription } from "./db";
 
 test.afterAll(closeDb);
 
@@ -174,4 +174,38 @@ test("seeded recommendation: Opportunities, detail, status change, axe (recommen
   await expect(page).toHaveURL(/status=in_progress/);
   await expect(page.getByRole("link", { name: rec.title })).toBeVisible();
   await checkA11y(page);
+});
+
+test("key prompts are marked with the star, up to the plan's limit (scan-engine REQ-24)", async ({ page }) => {
+  const domain = `key-${Date.now()}-${Math.floor(Math.random() * 1e4)}.ch`;
+  const email = uniqueEmail("key");
+  await signIn(page, "en", email);
+  await page.getByRole("link", { name: "New project" }).click();
+  await page.getByLabel("Domain").fill(domain);
+  await page.getByRole("button", { name: "Create project" }).click();
+  await expect(page).toHaveURL(/\/en\/projects\/[^/]+\/profile$/);
+  const { projectId } = await seedScoredProject(domain);
+  const star = page.getByRole("button", { name: "Key prompt: Best snowboard school in Flumserberg?" });
+
+  // Free has no key prompts, so the star is not offered.
+  await page.goto(`/en/projects/${projectId}/prompts`);
+  await expect(page.getByRole("button", { name: /^Delete prompt: Best snowboard/ })).toBeVisible();
+  await expect(star).toHaveCount(0);
+
+  await seedSubscription(email, "premium");
+  await page.reload();
+  await expect(page.getByText("Mark up to 25 key prompts")).toBeVisible();
+  await expect(star).toHaveAttribute("aria-pressed", "false");
+  await star.click();
+  await expect(star).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Twice a week", { exact: true })).toBeVisible();
+  await checkA11y(page);
+  await star.click();
+  await expect(star).toHaveAttribute("aria-pressed", "false");
+
+  await seedKeyPrompts(projectId, 25);
+  await page.reload();
+  await star.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Your plan allows 25 key prompts" })).toBeVisible();
+  await expect(star).toHaveAttribute("aria-pressed", "false");
 });

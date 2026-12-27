@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isActiveScan, promptProblem, retryHintKey, scanRefusal, SCAN_REFUSALS } from "@/lib/scan-errors";
+import { isActiveScan, keyPromptProblem, promptProblem, retryHintKey, scanRefusal, SCAN_REFUSALS } from "@/lib/scan-errors";
 
 describe("core 409 → scan refusal (scan-engine REQ-16)", () => {
   it("maps every reason core sends", () => {
@@ -49,5 +49,13 @@ describe("missing-answers note (scan-engine REQ-22)", () => {
     expect(retryHintKey("waiting_for_provider")).toBe("retryWaiting");
     expect(retryHintKey("stopped")).toBe("retryStopped");
     expect(retryHintKey(undefined)).toBe("retryStopped");
+  });
+});
+
+describe("keyPromptProblem (scan-engine REQ-24)", () => {
+  it("names the plan's limit and hides anything else", () => {
+    expect(keyPromptProblem({ limit: "keyPrompts", allowed: 25 })).toEqual({ error: "limit", allowed: 25 });
+    expect(keyPromptProblem({ limit: "prompts", allowed: 25 })).toEqual({ error: "generic" });
+    expect(keyPromptProblem(undefined)).toEqual({ error: "generic" });
   });
 });

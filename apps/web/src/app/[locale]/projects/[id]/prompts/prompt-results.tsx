@@ -18,7 +18,20 @@ type Topic = "reviews" | "pricing" | "use_cases" | "alternatives" | "how_to" | "
  * then every prompt with each engine's hits and the brand it names first. Every figure links to the
  * answers behind it (REQ-17).
  */
-export async function PromptResults({ core, projectId, base, scope }: { core: Core; projectId: string; base: string; scope: AnswerFilters }) {
+export async function PromptResults({
+  core,
+  projectId,
+  base,
+  scope,
+  keyPrompts,
+}: {
+  core: Core;
+  projectId: string;
+  base: string;
+  scope: AnswerFilters;
+  /** Prompts measured twice a week, whose figures rest on more answers (scan-engine REQ-27). */
+  keyPrompts: string[];
+}) {
   const [t, tTopic, tEngine, tLang, view] = await Promise.all([
     getTranslations("PromptsView"),
     getTranslations("Project.topics"),
@@ -81,6 +94,7 @@ export async function PromptResults({ core, projectId, base, scope }: { core: Co
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <p className="min-w-0 font-semibold">{p.text}</p>
                   <span className="flex shrink-0 items-center gap-2">
+                    {p.promptId && keyPrompts.includes(p.promptId) && <Badge tone="you">{t("key")}</Badge>}
                     <Tag title={tLang((p.locale ?? "en") as Lang)}>{(p.locale ?? "en").toUpperCase()}</Tag>
                     <span className={`${ui.chip} whitespace-nowrap`}>{tTopic((p.topic ?? "reviews") as Topic)}</span>
                   </span>

@@ -16,13 +16,14 @@ import { packView } from "@/lib/prompt-pack";
 import { isActiveScan, retryHintKey, TOPICS, type Topic } from "@/lib/scan-errors";
 import { requireSession } from "@/lib/session";
 
-import { addPrompt, deletePrompt, retryScan, startPromptPack, startScan } from "../actions";
+import { addPrompt, deletePrompt, retryScan, setKeyPrompt, startPromptPack, startScan } from "../actions";
 import { FilterBar } from "../filter-bar";
 import { BackLink, ProjectFrame } from "../project-frame";
 import { PromptForm } from "../prompt-form";
 import { PromptPack } from "../prompt-pack";
 import { RetryButton, ScanButton } from "../scan-controls";
 
+import { KeyToggle } from "./key-toggle";
 import { PromptResults } from "./prompt-results";
 
 type Scan = components["schemas"]["ScanView"];
@@ -100,7 +101,10 @@ async function PromptsDetail({
 
   const p = project.data;
   const languages = (p.languages ?? []) as Lang[];
-  const promptCap = getPlan((account.data?.planId ?? "free") as PlanId).prompts;
+  const plan = getPlan((account.data?.planId ?? "free") as PlanId);
+  const promptCap = plan.prompts;
+  const keyPrompts = prompts.data.filter((q) => q.key);
+  const keyAllowed = plan.keyPrompts !== 0;
   const byTopic = (topic: Topic) => prompts.data!.filter((q) => q.topic === topic);
   const filters = parseFilters(query, languages);
 
@@ -113,7 +117,7 @@ async function PromptsDetail({
         showPeriod={false}
       />
       <Suspense key={JSON.stringify(filters)} fallback={<p role="status" className={`${ui.card} ${muted}`}>{t("loading")}</p>}>
-        <PromptResults core={core} projectId={id} base={`/projects/${id}`} scope={scoreQuery(filters)} />
+        <PromptResults core={core} projectId={id} base={`/projects/${id}`} scope={scoreQuery(filters)} keyPrompts={keyPrompts.map((q) => q.id!)} />
       </Suspense>
       <section aria-labelledby="scans-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -135,6 +139,7 @@ async function PromptsDetail({
                   <Badge tone={scanTone(s)} icon={s.status === "completed" ? "check" : undefined}>
                     {t(`scanStatus.${(s.status ?? "queued") as ScanStatus}`)}
                   </Badge>
+                  {s.scope === "key" && <span className={ui.chip}>{t("keyRun")}</span>}
                   <Count
                     icon={<Icon name="answers" className="size-3.5" />}
                     value={`${s.unitsDone ?? 0} / ${s.unitsTotal ?? 0}`}
@@ -205,6 +210,11 @@ async function PromptsDetail({
           </h2>
           {promptCap !== null && <p className={muted}>{t("promptsUsage", { used: prompts.data.length, allowed: promptCap })}</p>}
         </div>
+        {keyAllowed && (
+          <p className={muted}>
+            {plan.keyPrompts === null ? t("keyHintUnlimited") : t("keyHint", { allowed: plan.keyPrompts })} {t("keyMarked", { count: keyPrompts.length })}
+          </p>
+        )}
         <PromptPack view={packView(pack.data?.pack)} start={startPromptPack.bind(null, locale, id)} />
         <PromptForm
           action={addPrompt.bind(null, locale, id)}
@@ -222,9 +232,12 @@ async function PromptsDetail({
               </h3>
               <ul className="grid gap-2">
                 {byTopic(topic).map((q: Prompt) => (
-                  <li key={q.id} className={`${card} flex items-center gap-3 py-2.5`}>
+                  <li key={q.id} className={`${card} flex flex-wrap items-center gap-3 py-2.5`}>
                     <Tag title={tLang((q.locale ?? "en") as Lang)}>{(q.locale ?? "en").toUpperCase()}</Tag>
                     <span className="min-w-0 flex-1">{q.text}</span>
+                    {(keyAllowed || q.key) && (
+                      <KeyToggle action={setKeyPrompt.bind(null, locale, id, q.id!, !q.key)} isKey={q.key ?? false} text={q.text ?? ""} />
+                    )}
                     <form action={deletePrompt.bind(null, locale, id, q.id!)}>
                       <button
                         type="submit"

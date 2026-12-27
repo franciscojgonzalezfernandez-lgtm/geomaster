@@ -37,6 +37,14 @@ export function promptProblem(problem: unknown): Pick<AddPromptState, "error" | 
   return { error: "generic" };
 }
 
+export type KeyPromptState = { error?: "limit" | "generic"; allowed?: number };
+
+/** Core's 422 for one key prompt too many (scan-engine REQ-24). */
+export function keyPromptProblem(problem: unknown): KeyPromptState {
+  const p = props(problem);
+  return p.limit === "keyPrompts" ? { error: "limit", allowed: Number(p.allowed) } : { error: "generic" };
+}
+
 export function isActiveScan(status: string | undefined): boolean {
   return (ACTIVE_SCAN_STATUSES as readonly (string | undefined)[]).includes(status);
 }

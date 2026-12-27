@@ -57,8 +57,12 @@ public class PromptsViewService {
         ScoreWindow w = window.get();
         List<AnswerFact> matching = facts.facts(w).stream()
                 .filter(f -> ScoreSummaryService.matches(filters, f.engine(), f.locale(), f.topic())).toList();
+        // One prompt's figures also use its key runs; a topic's would weigh the key prompts double (REQ-26, REQ-27).
+        UUID[] scans = windows.withKeyRuns(w);
+        List<AnswerFact> perPrompt = facts.facts(account, scans).stream()
+                .filter(f -> ScoreSummaryService.matches(filters, f.engine(), f.locale(), f.topic())).toList();
         Map<UUID, String> sentiments = prompts.ownSentiments(w);
-        Map<UUID, PromptsViewRepository.FirstBrand> firsts = prompts.firstBrands(w);
+        Map<UUID, PromptsViewRepository.FirstBrand> firsts = prompts.firstBrands(account, scans);
 
         List<PromptsView.TopicView> topics = TOPIC_ORDER.stream()
                 .map(t -> topic(t, matching.stream().filter(f -> t.equals(f.topic())).toList(), sentiments))
@@ -66,7 +70,7 @@ public class PromptsViewService {
                 .toList();
 
         Map<UUID, List<AnswerFact>> byPrompt = new LinkedHashMap<>();
-        matching.forEach(f -> byPrompt.computeIfAbsent(f.promptId(), k -> new ArrayList<>()).add(f));
+        perPrompt.forEach(f -> byPrompt.computeIfAbsent(f.promptId(), k -> new ArrayList<>()).add(f));
         Map<UUID, String> texts = prompts.promptTexts(account, byPrompt.keySet());
         List<PromptsView.PromptRow> rows = byPrompt.entrySet().stream()
                 .map(e -> promptRow(e.getKey(), texts.get(e.getKey()), e.getValue(), firsts))
