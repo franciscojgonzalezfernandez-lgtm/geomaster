@@ -17,7 +17,7 @@ type Line = components["schemas"]["OpsCostLine"];
 type SearchParams = Promise<{ month?: string | string[] }>;
 
 const PROVIDERS = ["openai", "gemini", "claude", "other"] as const;
-const PURPOSES = ["scan_answers", "extraction", "onboarding", "recommendations", "embeddings", "artifacts"] as const;
+const PURPOSES = ["scan_answers", "extraction", "onboarding", "recommendations", "embeddings", "artifacts", "free_tool"] as const;
 
 function isOneOf<K extends string>(list: readonly K[], key: string): key is K {
   return (list as readonly string[]).includes(key);

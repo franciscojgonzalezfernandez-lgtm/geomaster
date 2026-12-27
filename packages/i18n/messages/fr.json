@@ -1301,7 +1301,8 @@
       "onboarding": "Onboarding",
       "recommendations": "Rédaction des recommandations",
       "embeddings": "Embeddings",
-      "artifacts": "Artefacts"
+      "artifacts": "Artefacts",
+      "free_tool": "Outil gratuit (question et analyse)"
     },
     "accounts": "Comptes les plus coûteux",
     "projects": "Projets les plus coûteux",
