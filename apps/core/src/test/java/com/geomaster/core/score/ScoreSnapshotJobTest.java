@@ -172,4 +172,22 @@ class ScoreSnapshotJobTest extends ScoreTestSupport {
         assertEquals(new BigDecimal("60.00"), snapshotOf(next).get("t"));
         assertEquals(new BigDecimal("80.00"), snapshotOf(latest).get("t")); // not recomputed: it already has T
     }
+
+    /** Key runs would weigh the key prompts double (scan-engine REQ-26). */
+    @Test
+    void keyRunsStayOutOfTheWindowAndGetNoSnapshot() {
+        UUID rival = competitor("Snowboard Heroes", false);
+        UUID first = seededScan(rival);
+        UUID key = seededScan(rival);
+        db.sql("UPDATE scan SET scope = 'key' WHERE id = :s").param("s", key).update();
+        sweep();
+        assertEquals(0, snapshotCount(key));
+        assertEquals(first, windows.latestAnalysedScan(s.accountId(), project).orElseThrow());
+        assertTrue(windows.endingAt(s.accountId(), key).isEmpty());
+
+        UUID second = seededScan(rival);
+        sweep();
+        assertEquals(List.of(first, second), List.of(windows.endingAt(s.accountId(), second).orElseThrow().scanIds()));
+        assertEquals(4, snapshotOf(second).get("answers"));
+    }
 }

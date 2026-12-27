@@ -3895,6 +3895,8 @@ components:
         samples:
           type: integer
           format: int32
+        scope:
+          type: string
         startedAt:
           type: string
           format: date-time

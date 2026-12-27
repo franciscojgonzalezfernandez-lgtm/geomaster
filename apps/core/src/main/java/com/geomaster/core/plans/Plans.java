@@ -106,6 +106,12 @@ public final class Plans {
         return byId.values().stream().filter(p -> frequency.equals(p.scanFrequency())).map(Plan::id).toList();
     }
 
+    /** Ids of the {@code weekly} plans with key prompts (scan-engine REQ-25). */
+    public List<String> idsWithKeyPrompts() {
+        return idsWithScanFrequency("weekly").stream()
+                .filter(id -> get(id).keyPrompts() == null || get(id).keyPrompts() > 0).toList();
+    }
+
     /** The plan for {@code planId}; an unknown id is a configuration error, not a user error. */
     public Plan get(String planId) {
         return find(planId).orElseThrow(() -> new IllegalStateException("Unknown plan id: " + planId));

@@ -37,7 +37,7 @@ public class NotificationRepository {
                 JOIN project p ON p.id = s.project_id AND p.account_id = s.account_id AND p.status = 'active'
                 JOIN account_member m ON m.account_id = s.account_id
                 LEFT JOIN notification_preference np ON np.user_id = m.user_id
-                WHERE s.status IN ('completed', 'partial') AND s.analysed_at IS NOT NULL
+                WHERE s.scope = 'full' AND s.status IN ('completed', 'partial') AND s.analysed_at IS NOT NULL
                   AND s.finished_at > now() - interval '24 hours'
                   AND coalesce(np.scan_emails, true)
                   AND EXISTS (SELECT 1 FROM score_snapshot ss WHERE ss.scan_id = s.id AND ss.account_id = s.account_id)
@@ -60,7 +60,7 @@ public class NotificationRepository {
                 SELECT f.account_id, m.user_id, f.project_id, f.id, 'scan_failed', 'scan_failed:' || f.id
                 FROM (SELECT DISTINCT ON (s.project_id) s.id, s.account_id, s.project_id
                       FROM scan s
-                      WHERE s.status = 'failed' AND s.created_at < now() - interval '3 hours'
+                      WHERE s.scope = 'full' AND s.status = 'failed' AND s.created_at < now() - interval '3 hours'
                         AND s.finished_at > now() - interval '24 hours'
                         AND NOT EXISTS (SELECT 1 FROM scan ok
                                         WHERE ok.project_id = s.project_id AND ok.account_id = s.account_id

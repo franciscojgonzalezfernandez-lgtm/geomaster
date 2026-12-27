@@ -49,7 +49,7 @@ public class RecommendationReadRepository {
 
     public boolean hasAnalysedScan(UUID accountId, UUID projectId) {
         return db.sql("""
-                SELECT EXISTS (SELECT 1 FROM scan WHERE account_id = :a AND project_id = :p
+                SELECT EXISTS (SELECT 1 FROM scan WHERE account_id = :a AND project_id = :p AND scope = 'full'
                                AND analysed_at IS NOT NULL AND status IN ('completed', 'partial'))
                 """).param("a", accountId).param("p", projectId).query(Boolean.class).single();
     }

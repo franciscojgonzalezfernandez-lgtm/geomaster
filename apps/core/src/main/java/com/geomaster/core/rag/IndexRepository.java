@@ -62,7 +62,7 @@ public class IndexRepository {
                   FROM scan s JOIN project p ON p.id = s.project_id AND p.account_id = s.account_id
                   JOIN account a ON a.id = s.account_id
                  WHERE p.status = 'active' AND a.plan_id IN (:plans)
-                   AND s.analysed_at > now() - make_interval(days => :days)
+                   AND s.scope = 'full' AND s.analysed_at > now() - make_interval(days => :days)
                  ORDER BY s.project_id, s.analysed_at DESC, s.id
                 """).param("plans", planIds).param("days", refreshDays).query(CitedScan.class).list();
     }

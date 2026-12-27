@@ -171,4 +171,70 @@ class WeeklyScanSchedulerTest {
         assertEquals(1, scheduler.runOnce().started(), "the lock is free again");
         assertEquals(List.of("queued"), scheduledScans(p));
     }
+
+    /** Marks {@code n} new prompts of {@code p} as key. */
+    void keyPrompts(Project p, int n) {
+        for (int i = 0; i < n; i++) {
+            UUID prompt = db.sql("INSERT INTO prompt (account_id, project_id, locale, topic, is_key) VALUES (:a, :p, 'de', 'pricing', true) RETURNING id")
+                    .param("a", p.account()).param("p", p.id()).query(UUID.class).single();
+            db.sql("INSERT INTO prompt_version (prompt_id, version, account_id, text) VALUES (:id, 1, :a, :t)")
+                    .param("id", prompt).param("a", p.account()).param("t", "Preise? " + UUID.randomUUID()).update();
+        }
+    }
+
+    List<String> scopes(Project p) {
+        return db.sql("SELECT scope FROM scan WHERE project_id = :p AND trigger = 'schedule' ORDER BY created_at")
+                .param("p", p.id()).query(String.class).list();
+    }
+
+    @Test
+    void keyPromptsAreMeasuredASecondTimeInTheWeek() {
+        Project due = project("premium", true);
+        keyPrompts(due, 2);
+        pastScan(due, "completed", 4);
+        Project tooEarly = project("premium", true);
+        keyPrompts(tooEarly, 1);
+        pastScan(tooEarly, "completed", 2);
+        Project tooLate = project("premium", true);
+        keyPrompts(tooLate, 1);
+        pastScan(tooLate, "completed", 6);
+        Project noneMarked = project("premium", true);
+        pastScan(noneMarked, "completed", 4);
+        Project downgraded = project("pro", true);
+        keyPrompts(downgraded, 1);
+        pastScan(downgraded, "completed", 4);
+
+        assertEquals(1, scheduler.runOnce().started());
+
+        assertEquals(List.of("key"), scopes(due));
+        // Two key prompts x one engine x one sample; the third prompt is not asked.
+        assertEquals(2, db.sql("SELECT count(*) FROM scan_unit u JOIN prompt q ON q.id = u.prompt_id JOIN scan s ON s.id = u.scan_id"
+                + " WHERE s.project_id = :p AND q.is_key AND u.sample = 1").param("p", due.id()).query(Integer.class).single());
+        assertEquals(2, db.sql("SELECT units_total FROM scan WHERE project_id = :p AND scope = 'key'")
+                .param("p", due.id()).query(Integer.class).single());
+        for (Project p : List.of(tooEarly, tooLate, noneMarked, downgraded)) {
+            assertEquals(List.of(), scopes(p));
+        }
+
+        // Once per weekly scan, also when the key run failed (it is repaired instead).
+        db.sql("UPDATE scan SET status = 'failed' WHERE project_id = :p AND scope = 'key'").param("p", due.id()).update();
+        assertEquals(0, scheduler.runOnce().started());
+
+        // The key run does not move the weekly scan.
+        db.sql("UPDATE scan SET status = 'completed' WHERE project_id = :p AND scope = 'key'").param("p", due.id()).update();
+        db.sql("UPDATE scan SET created_at = created_at - interval '3 days' WHERE project_id = :p").param("p", due.id()).update();
+        assertEquals(1, scheduler.runOnce().started());
+        assertEquals(List.of("key", "full"), scopes(due));
+    }
+
+    @Test
+    void aKeyRunAsksNoMoreThanThePlansKeyPrompts() {
+        Project p = project("premium", false);
+        int max = com.geomaster.core.plans.Plans.fromClasspath().get("premium").keyPrompts();
+        keyPrompts(p, max + 2);
+        pastScan(p, "partial", 3);
+        assertEquals(1, scheduler.runOnce().started());
+        assertEquals(max, db.sql("SELECT units_total FROM scan WHERE project_id = :p AND scope = 'key'")
+                .param("p", p.id()).query(Integer.class).single());
+    }
 }

@@ -5,13 +5,17 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
-/** A scan as its account sees it (REQ-17): status, progress per engine and cost. */
+/**
+ * A scan as its account sees it (REQ-17): status, progress per engine and cost. {@code scope} is {@code full}
+ * or {@code key}, the second weekly measurement of the key prompts (REQ-25).
+ */
 public record ScanView(
         UUID id,
         UUID projectId,
         String status,
         String statusReason,
         String trigger,
+        String scope,
         int samples,
         int unitsTotal,
         int unitsDone,

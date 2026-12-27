@@ -297,4 +297,15 @@ class NotificationWorkerTest extends ScoreTestSupport {
         web.stop(0);
         assertEquals(NotificationSender.Result.RETRY, sender.send(id).result());
     }
+
+    /** scan-engine REQ-26. */
+    @Test
+    void keyRunsSendNothing() {
+        db.sql("UPDATE scan SET scope = 'key' WHERE id = :s").param("s", failed(4)).update();
+        UUID done = scored(0);
+        recommended(done);
+        db.sql("UPDATE scan SET scope = 'key' WHERE id = :s").param("s", done).update();
+        worker.runOnce();
+        assertEquals(List.of(), rows());
+    }
 }
