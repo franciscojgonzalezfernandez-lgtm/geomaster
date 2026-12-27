@@ -1,6 +1,6 @@
 # scan-engine — Design
 
-Implements: REQ-1..REQ-18 · Constrained by: ADR-0004, ADR-0005, ADR-0007, ADR-0010, ADR-0012
+Implements: REQ-1..REQ-27 · Constrained by: ADR-0004, ADR-0005, ADR-0007, ADR-0010, ADR-0012
 
 ## Overview
 
@@ -83,6 +83,17 @@ POST /v1/projects/{id}/scans ─┐          weekly scheduler ─┐
 - Tenant view: `scan_unit.llm_call_id` links an account's unit to the (possibly shared) call; the
   cost an account is charged is the cost of calls its units caused (cache hit → 0).
 - All tenant-owned tables carry `account_id` and `ON DELETE CASCADE` from `account` (REQ-18 of accounts).
+
+## Key prompts (T18–T20)
+
+- Twice a week in total, not two extra runs (owner's decision, 2026-12-27): about 325 more answers a month, which is what the
+  PRD economics of Premium already include.
+- `prompt.is_key` (V22); `PATCH …/prompts/{promptId}` takes `key`. Marking locks the account row first, like `ScanPlanner`, so
+  two marks cannot overshoot the limit and a starting scan cannot deadlock with an edit.
+- `scan.scope` (`full` | `key`, T19): a key run is a normal scan for the queue, the cache, the repairs, extraction and costs.
+  Every reader that means "the project's scan" (score window, history, recommendations, notifications, frequency, first-scan
+  baseline) takes `full` only.
+- Only the scheduler starts key runs; "Scan now" keeps meaning the full scan.
 
 ## Error handling and idempotency
 
