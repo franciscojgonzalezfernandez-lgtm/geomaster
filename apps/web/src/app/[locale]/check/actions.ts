@@ -8,6 +8,7 @@ import { coreForFreeTool } from "@/lib/core";
 import { clientKey, visitorIp } from "@/lib/free-tool/client-key";
 import { CHECK_COUNTRIES, findCheckEngine, freeToolPublished } from "@/lib/free-tool/engines";
 import { isEmail, refusal, type FreeCheckError, type FreeCheckState } from "@/lib/free-tool/errors";
+import { emailCheckResult } from "@/lib/free-tool/result-email";
 import { verifyTurnstile } from "@/lib/free-tool/turnstile";
 import { alertFreeCheck } from "@/lib/signup-alert";
 
@@ -30,6 +31,7 @@ export async function startCheck(locale: string, slug: string, token: string, fo
   const started = await start({ domain, engine: engine.id, locale: l, country, clientKey: clientKey(visitorIp(await headers())) });
   if ("error" in started) return started;
   alertFreeCheck({ email, domain, engine: engine.name, locale: l, checkId: started.id });
+  emailCheckResult({ email, locale: l, checkId: started.id });
   redirect({ href: `/check/result/${started.id}`, locale: l });
   return {};
 }

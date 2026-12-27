@@ -27,6 +27,10 @@ result page /<locale>/check/result/<id> ──polls──▶ GET /v1/free-checks
   Env: `NEXT_PUBLIC_FREE_TOOL` (`true` publishes the landings; read at build), `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
   The server also checks the token's action and hostname. The client key is an HMAC with `BETTER_AUTH_SECRET`. Cloudflare's published test keys are used in local runs and CI.
 
+- **Result email (T7)**: after the response, the server action asks core every 5 s until the check ends (at most 120 s) and
+  sends the verdict, the question and the brands with a link. The literal answer stays on the page: a Gemini answer may only be
+  shown with Google's suggestions. One idempotency key per check and address. A failed check sends nothing.
+
 ## Data model
 
 `free_check` (V21): domain, engine, locale, country, status, fail reason, brand, category, question, `llm_call_id`,

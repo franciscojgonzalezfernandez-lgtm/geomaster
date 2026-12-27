@@ -10,11 +10,12 @@ Gonzalez Fernandez Snowball Effect, Francisco Javier González Fernández, Josef
 - **Project data:** the domains, prompts, competitors, languages and regions you enter, and the AI answers, citations and metrics our scans produce. These relate to businesses; they contain personal data only if you enter it.
 - **Billing data:** plan, billing interval, currency, subscription status and the Stripe customer reference. Card details are handled by Stripe and never reach our servers.
 - **Email:** sign-in links and service emails we send you.
+- **Free check:** the domain and email address you enter without an account. We email you the result and tell our team who tried the tool. The address is not stored in our database: it stays in our mailbox and in the sending records of our email provider. Of your IP address we store only a keyed hash, to limit use, for 48 hours.
 - **Technical data:** IP address, browser, pages requested and error logs, kept to run and secure the service.
 
 ## Purposes and legal basis
 
-We use this data to provide the service you signed up for and to bill it (contract, Art. 6(1)(b) GDPR), to keep the service secure and working and to measure our own costs (legitimate interest, Art. 6(1)(f) GDPR), and to meet accounting and tax duties (legal obligation, Art. 6(1)(c) GDPR). We do not sell personal data and do not use it for advertising.
+We use this data to provide the service you signed up for and to bill it (contract, Art. 6(1)(b) GDPR), to keep the service secure and working and to measure our own costs (legitimate interest, Art. 6(1)(f) GDPR), to answer your free check, follow up on it and protect it against abuse (legitimate interest, Art. 6(1)(f) GDPR), and to meet accounting and tax duties (legal obligation, Art. 6(1)(c) GDPR). We do not sell personal data and do not use it for advertising.
 
 ## Processors
 
@@ -29,8 +30,9 @@ We use these providers, each under a data processing agreement:
 - **OpenAI:** ChatGPT API (USA)
 - **Anthropic:** Claude API (USA)
 - **Langfuse:** Technical traces of scans, without prompt or answer text (EU)
+- **Cloudflare:** Turnstile, which checks that a person is using the free check: it receives your IP address and browser data (USA)
 
-AI providers receive the prompts of your projects, not your account data. Where data goes to a country without adequate protection, we rely on the EU standard contractual clauses (as recognised by the Swiss FDPIC) or the Swiss-US and EU-US Data Privacy Framework.
+AI providers receive the prompts of your projects, not your account data. For a free check they receive the public home page of the domain and the question, not your email address. Where data goes to a country without adequate protection, we rely on the EU standard contractual clauses (as recognised by the Swiss FDPIC) or the Swiss-US and EU-US Data Privacy Framework.
 
 ## Cookies
 
@@ -38,7 +40,7 @@ We only use cookies needed to sign you in and keep the site working. We do not u
 
 ## How long we keep data
 
-Account and project data stay as long as your account exists. You can delete your account yourself in the account settings: its data is removed from the service at once and from backups within 30 days. AI answers may stay in a shared cache without any link to your account. We must keep billing records for 10 years under Swiss law. Technical logs are deleted after at most 90 days.
+Account and project data stay as long as your account exists. You can delete your account yourself in the account settings: its data is removed from the service at once and from backups within 30 days. AI answers may stay in a shared cache without any link to your account. We must keep billing records for 10 years under Swiss law. Results of the free check are deleted after 90 days, and anyone with the link can open them until then. Write to us and we delete your address from our mailbox. Technical logs are deleted after at most 90 days.
 
 ## Your rights
 

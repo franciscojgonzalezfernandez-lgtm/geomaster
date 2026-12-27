@@ -18,6 +18,9 @@ import { siteUrl } from "@/lib/site";
 import { startCheck } from "../actions";
 import { CheckForm } from "./check-form";
 
+/** The action started here waits for the check after its response, to email the result (REQ-15). */
+export const maxDuration = 150;
+
 const STEPS = ["question", "ask", "answer"] as const;
 const FAQ = ["sample", "app", "email"] as const;
 

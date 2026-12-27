@@ -428,7 +428,12 @@
     "freeCheckSubject": "Gratis-Check: {domain} ({email})",
     "freeCheckHeading": "{email} hat {domain} geprüft",
     "freeCheckBody": "Gratis-Tool, {engine}. Sprache der Seite: {language}. Die E-Mail-Adresse ist nicht bestätigt.",
-    "freeCheckButton": "Ergebnis ansehen"
+    "freeCheckButton": "Ergebnis ansehen",
+    "checkResultSubject": "{engine} und {domain}: Ihr Ergebnis",
+    "checkResultQuestion": "Unsere Frage: «{question}»",
+    "checkResultBrands": "Marken in der Antwort, der Reihe nach: {brands}",
+    "checkResultButton": "Ganze Antwort lesen",
+    "checkResultNote": "Sie erhalten diese eine E-Mail, weil jemand diese Adresse beim kostenlosen Check auf GEOMASTER eingegeben hat. Waren Sie es nicht, ignorieren Sie sie."
   },
   "Theme": {
     "label": "Farbschema",
