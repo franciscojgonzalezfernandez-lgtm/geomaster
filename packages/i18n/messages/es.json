@@ -137,6 +137,9 @@
     "scansTitle": "Escaneos",
     "scansEmpty": "Aún no hay escaneos. Lanza uno ahora: si no has añadido prompts, GEOMASTER te sugiere un conjunto completo.",
     "scanNow": "Escanear ahora",
+    "nextScan": "Próximo escaneo automático:",
+    "scanUsed": "Tu plan incluye un escaneo por proyecto.",
+    "scanUsedPlans": "Ver planes",
     "scanStarting": "Iniciando…",
     "scanPreparing": "Preparando tu primer escaneo…",
     "scanPreparingHint": "Si no has añadido prompts, GEOMASTER los escribe por ti. Puede tardar hasta un minuto.",
@@ -415,7 +418,13 @@
     "weeklyNoScore": "Aún no hay datos suficientes para un GEO Score.",
     "weeklyNoScan": "Sin escaneos nuevos en los últimos 7 días.",
     "weeklyButton": "Abrir mis proyectos",
-    "weeklyNote": "Recibes este email cada lunes porque sigues varios proyectos en GEOMASTER."
+    "weeklyNote": "Recibes este email cada lunes porque sigues varios proyectos en GEOMASTER.",
+    "signupSubject": "Nuevo registro: {email}",
+    "signupHeading": "{email} quiere probar GEOMASTER",
+    "signupConfirmed": "La cuenta ya existe y el email está confirmado.",
+    "signupUnconfirmed": "Ha pedido un enlace de acceso. El email aún no está confirmado.",
+    "signupLanguage": "Idioma: {language}",
+    "signupButton": "Abrir el backoffice"
   },
   "Theme": {
     "label": "Tema",

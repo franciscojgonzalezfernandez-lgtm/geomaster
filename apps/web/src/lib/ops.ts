@@ -3,12 +3,15 @@
  * Operators are the emails in `OPS_EMAILS` (comma-separated, case-insensitive); everyone else gets 404.
  */
 export function isOpsEmail(email: string | null | undefined, list: string | undefined = process.env.OPS_EMAILS): boolean {
-  if (!email || !list) return false;
-  const wanted = email.trim().toLowerCase();
-  return list
+  return Boolean(email) && opsEmails(list).includes(email!.trim().toLowerCase());
+}
+
+/** The operators' addresses, lower-cased; empty when none is configured. */
+export function opsEmails(list: string | undefined = process.env.OPS_EMAILS): string[] {
+  return (list ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
-    .some((e) => e !== "" && e === wanted);
+    .filter(Boolean);
 }
 
 /** `YYYY-MM` from a search param, or `undefined` for the current month. */

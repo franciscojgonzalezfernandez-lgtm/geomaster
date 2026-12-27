@@ -90,7 +90,7 @@ async function Overview({
         engineNames={{ openai: tEngine("openai"), gemini: tEngine("gemini"), claude: tEngine("claude") }}
       />
       <Suspense key={JSON.stringify(filters)} fallback={<CardLoading />}>
-        <OutlookCard core={core} locale={locale} projectId={id} active={active} filters={filters} />
+        <OutlookCard core={core} locale={locale} projectId={id} active={active} firstScan={scans.data.length === 0} filters={filters} />
       </Suspense>
       <Suspense fallback={<CardLoading />}>
         <Opportunities core={core} locale={locale} projectId={id} />
@@ -189,12 +189,15 @@ async function OutlookCard({
   locale,
   projectId,
   active,
+  firstScan,
   filters,
 }: {
   core: Core;
   locale: string;
   projectId: string;
   active: boolean;
+  /** No scan yet: the empty state offers it here; later ones start from the header. */
+  firstScan: boolean;
   filters: Filters;
 }) {
   const from = periodFrom(filters.period, new Date());
@@ -223,7 +226,7 @@ async function OutlookCard({
           {t("emptyTitle")}
         </h2>
         <p className={ui.muted}>{scanning ? t("emptyScanning") : t("emptyBody")}</p>
-        {!scanning && <ScanButton action={startScan.bind(null, locale, projectId)} active={active} firstScan />}
+        {!scanning && firstScan && <ScanButton action={startScan.bind(null, locale, projectId)} active={active} firstScan />}
       </section>
     );
   }
