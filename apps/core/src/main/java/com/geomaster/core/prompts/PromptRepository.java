@@ -13,7 +13,7 @@ import java.util.UUID;
 public class PromptRepository {
 
     private static final String SELECT = """
-            SELECT p.id, p.project_id, p.locale, p.topic, p.current_version, v.text, p.created_at, p.updated_at
+            SELECT p.id, p.project_id, p.locale, p.topic, p.current_version, v.text, p.is_key AS key, p.created_at, p.updated_at
             FROM prompt p
             JOIN prompt_version v ON v.prompt_id = p.id AND v.version = p.current_version
             """;
@@ -61,6 +61,17 @@ public class PromptRepository {
     public int countActiveForAccount() {
         return db.sql("SELECT count(*) FROM prompt WHERE account_id = :accountId AND deleted_at IS NULL")
                 .param("accountId", TenantContext.accountId()).query(Integer.class).single();
+    }
+
+    /** Active key prompts across the account's projects (the plan's `keyPrompts` limit is per account). */
+    public int countKeyForAccount() {
+        return db.sql("SELECT count(*) FROM prompt WHERE account_id = :accountId AND is_key AND deleted_at IS NULL")
+                .param("accountId", TenantContext.accountId()).query(Integer.class).single();
+    }
+
+    public void setKey(UUID promptId, boolean key) {
+        db.sql("UPDATE prompt SET is_key = :key, updated_at = now() WHERE id = :id AND account_id = :accountId")
+                .param("key", key).param("id", promptId).param("accountId", TenantContext.accountId()).update();
     }
 
     /** New text → new version; past answers keep pointing at the old one (REQ-2, NFR-13). */

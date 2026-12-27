@@ -89,6 +89,42 @@ class PromptsApiTest extends ApiTestSupport {
         add(s, project, "{\"locale\":\"de\",\"topic\":\"how_to\",\"text\":\"now it fits\"}").andExpect(status().isCreated());
     }
 
+    ResultActions mark(Session s, UUID project, UUID prompt, boolean key) throws Exception {
+        return mvc.perform(patch("/v1/projects/" + project + "/prompts/" + prompt).header("Authorization", s.token())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"key\":" + key + "}"));
+    }
+
+    @Test
+    void keyPromptsAreMarkedWithinThePlansLimit() throws Exception {
+        Session s = signIn();
+        UUID project = project(s);
+        UUID first = idOf(add(s, project, "{\"locale\":\"de\",\"topic\":\"how_to\",\"text\":\"Frage\"}")
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.key").value(false)));
+        // Free has none.
+        mark(s, project, first, true).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.limit").value("keyPrompts")).andExpect(jsonPath("$.allowed").value(0));
+
+        db.sql("UPDATE account SET plan_id = 'premium' WHERE id = (SELECT account_id FROM project WHERE id = :p)").param("p", project).update();
+        mark(s, project, first, true).andExpect(status().isOk())
+                .andExpect(jsonPath("$.key").value(true)).andExpect(jsonPath("$.version").value(1));
+        mark(s, project, first, true).andExpect(status().isOk()); // already marked: counts once
+
+        int max = plans.get("premium").keyPrompts();
+        for (int i = 1; i < max; i++) {
+            UUID id = idOf(add(s, project, "{\"locale\":\"de\",\"topic\":\"how_to\",\"text\":\"Frage " + i + "\"}"));
+            mark(s, project, id, true).andExpect(status().isOk());
+        }
+        UUID extra = idOf(add(s, project, "{\"locale\":\"de\",\"topic\":\"how_to\",\"text\":\"one too many\"}"));
+        mark(s, project, extra, true).andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.allowed").value(max));
+
+        // Editing the text keeps the mark; unmarking frees a place, also on a plan without key prompts.
+        mvc.perform(patch("/v1/projects/" + project + "/prompts/" + first).header("Authorization", s.token())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"text\":\"Neue Frage\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.key").value(true));
+        mark(s, project, first, false).andExpect(status().isOk()).andExpect(jsonPath("$.key").value(false));
+        mark(s, project, extra, true).andExpect(status().isOk());
+    }
+
     @Test
     void anotherAccountsProjectOrPromptIs404() throws Exception {
         Session owner = signIn();

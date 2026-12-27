@@ -12,6 +12,8 @@ export interface Plan {
   engines: number;
   languages: number;
   scanFrequency: "once" | "weekly";
+  /** Prompts per account measured a second time each week (scan-engine REQ-24); 0 = none. */
+  keyPrompts: number | null;
   competitorsPerDomain: number | null;
   artifactsPerMonth: number | null;
   seats: number | null;

@@ -28,7 +28,7 @@ public final class Plans {
 
     private static final Set<String> FIELDS = Set.of(
             "id", "selfServe", "priceChfMonthly", "domains", "prompts", "engines", "languages",
-            "scanFrequency", "competitorsPerDomain", "artifactsPerMonth", "seats", "historyMonths",
+            "scanFrequency", "keyPrompts", "competitorsPerDomain", "artifactsPerMonth", "seats", "historyMonths",
             "consultingMinutesPerMonth", "recommendationsVisible", "recommendationVerification");
     private static final Set<String> SCAN_FREQUENCIES = Set.of("once", "weekly");
 
@@ -85,7 +85,7 @@ public final class Plans {
             throw new IllegalStateException("plans.json: plan " + p.id() + " has unknown scanFrequency " + p.scanFrequency());
         }
         List<Integer> numbers = new ArrayList<>(List.of(p.engines(), p.languages()));
-        for (Integer n : new Integer[] {p.priceChfMonthly(), p.domains(), p.prompts(), p.competitorsPerDomain(),
+        for (Integer n : new Integer[] {p.priceChfMonthly(), p.domains(), p.prompts(), p.keyPrompts(), p.competitorsPerDomain(),
                 p.artifactsPerMonth(), p.seats(), p.historyMonths(), p.consultingMinutesPerMonth(),
                 p.recommendationsVisible()}) {
             if (n != null) {
@@ -124,6 +124,11 @@ public final class Plans {
     /** Reject when the account would measure more prompts (each prompt is one language) than allowed. */
     public void requirePrompts(String planId, int promptsAfterCreate) {
         require(planId, "prompts", get(planId).prompts(), promptsAfterCreate);
+    }
+
+    /** Reject when the account would mark more key prompts than allowed (scan-engine REQ-24). */
+    public void requireKeyPrompts(String planId, int keyPromptsAfterMark) {
+        require(planId, "keyPrompts", get(planId).keyPrompts(), keyPromptsAfterMark);
     }
 
     /** Reject when a project would track more competitors than allowed (extraction-analysis REQ-2). */

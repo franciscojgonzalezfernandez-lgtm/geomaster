@@ -103,8 +103,12 @@ public class PromptService {
     }
 
     @Transactional
-    public Prompt update(UUID projectId, UUID promptId, String rawTopic, String rawText) {
+    public Prompt update(UUID projectId, UUID promptId, String rawTopic, String rawText, Boolean key) {
         projects.get(projectId);
+        // The account first, as a starting scan does: it holds that lock while it references prompts.
+        var account = Boolean.TRUE.equals(key)
+                ? accounts.lockForMember(TenantContext.accountId(), TenantContext.userId()).orElseThrow(() -> new NotFoundException("account"))
+                : null;
         Prompt current = prompts.lock(projectId, promptId).orElseThrow(() -> new NotFoundException("prompt"));
         if (rawText != null) {
             String text = text(rawText);
@@ -114,6 +118,12 @@ public class PromptService {
         }
         if (rawTopic != null) {
             prompts.setTopic(promptId, topic(rawTopic));
+        }
+        if (key != null && key != current.key()) {
+            if (key) {
+                plans.requireKeyPrompts(account.planId(), prompts.countKeyForAccount() + 1);
+            }
+            prompts.setKey(promptId, key);
         }
         return prompts.find(projectId, promptId).orElseThrow();
     }

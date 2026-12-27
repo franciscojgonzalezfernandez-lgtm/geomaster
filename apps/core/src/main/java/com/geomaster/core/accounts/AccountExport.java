@@ -71,7 +71,7 @@ public class AccountExport {
                         FROM brand_alias a WHERE a.brand_id = b.id AND a.account_id = :accountId AND a.deleted_at IS NULL) AS aliases
                 FROM brand b WHERE b.account_id = :accountId ORDER BY b.created_at, b.id"""),
         many("prompts", """
-                SELECT p.id, p.project_id, p.locale, p.topic, p.created_at, p.deleted_at,
+                SELECT p.id, p.project_id, p.locale, p.topic, p.is_key, p.created_at, p.deleted_at,
                        (SELECT json_agg(json_build_object('version', v.version, 'text', v.text, 'created_at', v.created_at) ORDER BY v.version)
                         FROM prompt_version v WHERE v.prompt_id = p.id AND v.account_id = :accountId) AS versions
                 FROM prompt p WHERE p.account_id = :accountId ORDER BY p.created_at, p.id"""),
