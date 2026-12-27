@@ -169,6 +169,91 @@ paths:
       summary: "Apply a Stripe subscription snapshot (web, after a verified webhook)"
       tags:
       - billing-controller
+  /v1/free-checks:
+    post:
+      operationId: startFreeCheck
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartFreeCheck"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartedFreeCheck"
+          description: "The same check was made in the last 24 hours: nothing was\
+            \ started"
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartedFreeCheck"
+          description: Check started
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: "Missing or invalid service token, or one without the free_tool\
+            \ scope"
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Not available now; reason is free_tool_paused or free_tool_disabled
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: "Invalid domain, engine, language or country"
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: "A cap of the last 24 hours was reached; reason is client_limit,\
+            \ domain_limit or daily_limit"
+      summary: "Start an anonymous check, or return the one of the last 24 hours"
+      tags:
+      - free-checks-controller
+  /v1/free-checks/{id}:
+    get:
+      operationId: getFreeCheck
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FreeCheck"
+          description: The check; one still open after the time limit reads as failed
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: "Missing or invalid service token, or one without the free_tool\
+            \ scope"
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: "No such check, or deleted after 90 days"
+      summary: "An anonymous check: its progress, then its result"
+      tags:
+      - free-checks-controller
   /v1/ops/costs:
     get:
       operationId: getOpsCosts
@@ -3024,6 +3109,101 @@ components:
           type: string
         topic:
           type: string
+    FreeCheck:
+      type: object
+      properties:
+        answer:
+          type: "null"
+          $ref: "#/components/schemas/FreeCheckAnswer"
+        brand:
+          type:
+          - string
+          - "null"
+        brands:
+          type: array
+          description: "Brands the answer names, in order of appearance"
+          items:
+            $ref: "#/components/schemas/FreeCheckBrand"
+        category:
+          type:
+          - string
+          - "null"
+        country:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        domain:
+          type: string
+        engine:
+          type: string
+          enum:
+          - openai
+          - gemini
+          - claude
+        failReason:
+          type:
+          - string
+          - "null"
+          description: "Why it failed: unknown_business, question_failed, engine_failed,\
+            \ extraction_failed, timeout or internal"
+        id:
+          type: string
+          format: uuid
+        locale:
+          type: string
+          enum:
+          - en
+          - de
+          - fr
+          - es
+        question:
+          type:
+          - string
+          - "null"
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - done
+          - failed
+    FreeCheckAnswer:
+      type: object
+      properties:
+        citations:
+          type: array
+          items:
+            $ref: "#/components/schemas/FreeCheckCitation"
+        searchSuggestionsHtml:
+          type:
+          - string
+          - "null"
+          description: "Google Search Suggestions, to show next to a Gemini answer"
+        text:
+          type: string
+    FreeCheckBrand:
+      type: object
+      properties:
+        name:
+          type: string
+        own:
+          type: boolean
+          description: The visitor's brand
+        position:
+          type: integer
+          format: int32
+    FreeCheckCitation:
+      type: object
+      properties:
+        domain:
+          type: string
+        title:
+          type:
+          - string
+          - "null"
+        url:
+          type: string
     LatestPromptPackResponse:
       type: object
       properties:
@@ -3821,6 +4001,47 @@ components:
           $ref: "#/components/schemas/Figures"
         key:
           type: string
+    StartFreeCheck:
+      type: object
+      properties:
+        clientKey:
+          type: string
+          description: Keyed SHA-256 (hex) of the visitor's IP; never the address
+            itself
+        country:
+          type: string
+          enum:
+          - CH
+          - DE
+          - AT
+          - ES
+        domain:
+          type: string
+        engine:
+          type: string
+          enum:
+          - openai
+          - gemini
+          - claude
+        locale:
+          type: string
+          enum:
+          - en
+          - de
+          - fr
+          - es
+      required:
+      - clientKey
+      - country
+      - domain
+      - engine
+      - locale
+    StartedFreeCheck:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
     SubscriptionResponse:
       type: object
       properties:

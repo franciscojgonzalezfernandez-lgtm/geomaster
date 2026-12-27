@@ -92,6 +92,10 @@ public final class FreeCheckRunner implements AutoCloseable {
         this.clock = clock;
     }
 
+    public boolean serves(Engine engine) {
+        return adapters.stream().anyMatch(a -> a.engine() == engine);
+    }
+
     /** Runs a check just created by {@link FreeChecks} in the background; the future ends with the check. */
     public Future<?> submit(UUID id, FreeChecks.Request r) {
         Future<?> work = threads.submit(() -> run(id, r));

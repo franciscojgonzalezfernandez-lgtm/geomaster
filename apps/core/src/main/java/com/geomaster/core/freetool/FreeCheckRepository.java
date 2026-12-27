@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -101,6 +102,39 @@ public final class FreeCheckRepository {
 
     String answerText(UUID llmCallId) {
         return db.sql("SELECT answer_text FROM llm_call WHERE id = :id").param("id", llmCallId).query(String.class).single();
+    }
+
+    /** A check with its answer; one still open and started before {@code openSince} reads as timed out (REQ-8). */
+    Optional<FreeCheckView> find(UUID id, Instant openSince) {
+        return db.sql("""
+                SELECT f.*, c.answer_text, c.search_suggestions_html
+                FROM free_check f LEFT JOIN llm_call c ON c.id = f.llm_call_id AND f.status = 'done'
+                WHERE f.id = :id
+                """).param("id", id)
+                .query((rs, i) -> {
+                    Instant created = rs.getObject("created_at", OffsetDateTime.class).toInstant();
+                    String status = rs.getString("status");
+                    boolean stuck = !status.equals("done") && !status.equals("failed") && !created.isAfter(openSince);
+                    String text = rs.getString("answer_text");
+                    String result = rs.getString("result");
+                    List<FreeCheckView.Brand> brands = result == null ? List.of()
+                            : JSON.readValue(result, FreeCheckResult.class).brands().stream()
+                                    .map(b -> new FreeCheckView.Brand(b.name(), b.position(), b.own())).toList();
+                    return new FreeCheckView(id, rs.getString("domain"), rs.getString("engine"), rs.getString("locale"),
+                            rs.getString("country"), stuck ? "failed" : status,
+                            stuck ? FreeCheckRunner.TIMEOUT : rs.getString("fail_reason"),
+                            rs.getString("brand"), rs.getString("category"), rs.getString("question"),
+                            text == null ? null : new FreeCheckView.Answer(text,
+                                    citations(rs.getObject("llm_call_id", UUID.class)), rs.getString("search_suggestions_html")),
+                            brands, created);
+                }).optional();
+    }
+
+    private List<FreeCheckView.Citation> citations(UUID llmCallId) {
+        return db.sql("SELECT url, title, domain FROM llm_call_citation WHERE llm_call_id = :c ORDER BY position")
+                .param("c", llmCallId)
+                .query((rs, i) -> new FreeCheckView.Citation(rs.getString("url"), rs.getString("title"), rs.getString("domain")))
+                .list();
     }
 
     /** Forgets client keys and deletes checks past their retention (REQ-16). */
