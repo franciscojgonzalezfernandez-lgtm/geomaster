@@ -97,6 +97,9 @@ class ScoreReadPerformanceTest extends ScoreTestSupport {
         db.sql("UPDATE account SET plan_id = 'premium' WHERE id = :a").param("a", s.accountId()).update();
         seedPremiumWindow(competitor("Rival", false));
         while (job.computePending(50) > 0) { }
+        // Production tables have statistics. Rows seeded a moment ago have them only if autovacuum happened to
+        // run, and without them the planner may pick a plan many times slower.
+        db.sql("ANALYZE").update();
 
         String summary = "/v1/projects/" + project + "/score";
         mvc.perform(get(summary).header("Authorization", s.token()))

@@ -8,7 +8,8 @@ import { magicLink } from "better-auth/plugins/magic-link";
 import { localeFromHeaders } from "@/i18n/negotiate";
 
 import { db } from "./db";
-import { sendMagicLinkEmail } from "./email";
+import { localeFromMagicLink, sendMagicLinkEmail } from "./email";
+import { alertSignup } from "./signup-alert";
 
 /**
  * Better Auth (ADR-0017). Tables are created by Flyway in apps/core (V2); web reads and writes
@@ -89,6 +90,9 @@ export const auth = betterAuth({
         before: async (user, ctx) => ({
           data: { ...user, interfaceLocale: localeFromHeaders(ctx?.request?.headers ?? ctx?.headers) },
         }),
+        // REQ-22: the operators hear about every new account, whichever way it signed up.
+        after: async (user, ctx) =>
+          alertSignup({ email: user.email, step: "account_created", locale: localeFromHeaders(ctx?.request?.headers ?? ctx?.headers) }),
       },
     },
     session: {
@@ -131,7 +135,11 @@ export const auth = betterAuth({
     }),
     magicLink({
       expiresIn: 15 * 60,
-      sendMagicLink: async ({ email, url }) => sendMagicLinkEmail(email, url),
+      sendMagicLink: async ({ email, url }) => {
+        await sendMagicLinkEmail(email, url);
+        // REQ-22: also when the person never opens the link.
+        alertSignup({ email, step: "link_requested", locale: localeFromMagicLink(url) });
+      },
     }),
     nextCookies(), // must stay last: lets server actions set the session cookie
   ],

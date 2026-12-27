@@ -1,32 +1,37 @@
 import type { components } from "@geomaster/api-contract";
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { ProjectRail } from "@/components/ui/project-rail";
 import { ScanStrip } from "@/components/ui/scan-strip";
 import { ui } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
+import type { AppLocale } from "@/i18n/routing";
 import { isActiveScan } from "@/lib/scan-errors";
 
 import { AutoRefresh } from "./scan-controls";
+import { ScanNow } from "./scan-now";
 
 type Project = components["schemas"]["ProjectResponse"];
 type Scan = components["schemas"]["ScanView"];
 type Lang = "en" | "de" | "fr" | "es";
 type Engine = "openai" | "gemini" | "claude";
 
-/** Rail, title and live scan strip shared by every project view (dashboard REQ-13, REQ-16). */
+/** Rail, title, "Scan now" and live scan strip shared by every project view (dashboard REQ-13, REQ-16; scan-engine REQ-23). */
 export async function ProjectFrame({
   locale,
   project,
   scans,
   current,
+  scanNow = true,
   children,
 }: {
-  locale: string;
+  locale: AppLocale;
   project: Project;
   scans: Scan[];
   current: "overview" | "prompts" | "competitors" | "cited" | "recommendations" | "answers" | "profile";
+  /** Off in the guided first run, which has its own scan step. */
+  scanNow?: boolean;
   children: ReactNode;
 }) {
   const [t, tLang, tEngine] = await Promise.all([
@@ -57,10 +62,18 @@ export async function ProjectFrame({
       />
       <div className="flex min-w-0 flex-col gap-8">
         <AutoRefresh active={live !== undefined} />
-        <div className="flex flex-col gap-2">
-          <BackLink label={t("back")} />
-          <h1 className={ui.h1}>{project.domain}</h1>
-          <p className={ui.muted}>{languageNames}</p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-2">
+            <BackLink label={t("back")} />
+            <h1 className={ui.h1}>{project.domain}</h1>
+            <p className={ui.muted}>{languageNames}</p>
+          </div>
+          {/* Before the first scan the page body offers it; while one runs, the live strip replaces it. */}
+          {scanNow && scans.length > 0 && !live && project.id && (
+            <Suspense fallback={null}>
+              <ScanNow locale={locale} projectId={project.id} scans={scans} />
+            </Suspense>
+          )}
         </div>
         {live && (
           <ScanStrip

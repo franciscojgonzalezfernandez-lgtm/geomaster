@@ -45,6 +45,7 @@ cheap (≤ CHF 0.05 per answer, shared cache).
 
 ### API
 - REQ-16: WHEN a user starts a scan manually (`POST /v1/projects/{id}/scans`), THE SYSTEM SHALL enforce REQ-5/REQ-6 and return the scan with status `queued`.
+- REQ-23: WHERE a project has at least one scan and none in progress, THE SYSTEM SHALL offer "Scan now" in the header of every project view; IF the plan does not allow another scan yet, THEN the button SHALL be disabled and the header SHALL say when the next automatic scan is due (weekly plans) or that the plan's scan is used, with a link to the plans (one-scan plans).
 - REQ-17: WHEN a user reads a scan, THE SYSTEM SHALL return its status, progress (units done / total / failed) and cost, account-scoped (404 for other accounts).
 
 ### Budget
