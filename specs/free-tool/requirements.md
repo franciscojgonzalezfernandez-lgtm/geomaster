@@ -13,7 +13,7 @@ Traces to: FR-FREE-01..05, FR-OPS-02, FR-SCN-07, NFR-01, NFR-04, NFR-05, NFR-06,
 ### Landings
 
 - REQ-1: THE SYSTEM SHALL publish one landing per engine (ChatGPT, Gemini, Claude) in EN, DE, FR and ES: 12 pages with their own title, description, `hreflang` alternates, structured data and sitemap entry.
-- REQ-2: THE SYSTEM SHALL ask only for a domain and a country (CH, DE, AT, ES; CH by default); the language is the page's and the engine is the landing's.
+- REQ-2: THE SYSTEM SHALL ask only for a domain, a country (CH, DE, AT, ES; CH by default) and an email address; the language is the page's and the engine is the landing's.
 - REQ-3: THE SYSTEM SHALL keep Lighthouse ≥ 90 on the landings: the Turnstile script loads only when the visitor starts using the form.
 
 ### Check
@@ -35,7 +35,8 @@ Traces to: FR-FREE-01..05, FR-OPS-02, FR-SCN-07, NFR-01, NFR-04, NFR-05, NFR-06,
 ### Sharing and privacy
 
 - REQ-14: THE SYSTEM SHALL give every result its own unguessable URL with an Open Graph image; result pages are `noindex`.
-- REQ-15: WHERE the visitor leaves an email, THE SYSTEM SHALL send the result there once and not store the address.
+- REQ-15: WHEN a check is done, THE SYSTEM SHALL send the result once to the visitor's email address.
+- REQ-17: IF the visitor gives no valid email address, THEN THE SYSTEM SHALL start no check. The address need not be confirmed. WHEN a check starts, THE SYSTEM SHALL email the operators (`OPS_EMAILS`) the address, the domain, the engine and a link to the result, and say next to the field what the address is used for. The address SHALL reach neither core nor the database.
 - REQ-16: THE SYSTEM SHALL never store an IP address: only a keyed hash of it (IPv6 by /64), removed after 48 hours. Checks are deleted after 90 days.
 
 ## Out of scope
