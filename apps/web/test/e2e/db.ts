@@ -313,3 +313,34 @@ export async function seedAudit(projectId: string): Promise<void> {
     [projectId, JSON.stringify(checks)],
   );
 }
+
+/** An anonymous check in a given state, as core stores it (specs/free-tool); returns its id. */
+export async function seedFreeCheck(state: "queued" | "asking" | "failed" | "named" | "not-named"): Promise<string> {
+  const finished = state === "named" || state === "not-named";
+  const question = "Which snowboard school near Zurich do you recommend?";
+  let call: string | null = null;
+  const brands = [{ name: "Alpine Riders", position: 1, own: false }, ...(state === "named" ? [{ name: "Example School", position: 2, own: true }] : [])];
+  if (finished) {
+    const text = `I recommend ${brands.map((b) => b.name).join(" and ")}.`;
+    const { rows } = await pool.query<{ id: string }>(
+      `INSERT INTO llm_call (cache_key, engine, model, model_version, locale, prompt_sha256, answer_text, search_count,
+                             cost_chf, price_version, search_suggestions_html, latency_ms)
+       VALUES ('e2e-free-' || gen_random_uuid(), 'gemini', 'e2e', 'e2e', 'en', repeat('a', 64), $1, 1, 0.01, 't', $2, 5) RETURNING id`,
+      [text, GEMINI_SUGGESTIONS],
+    );
+    call = rows[0]!.id;
+    await pool.query("INSERT INTO llm_call_citation (llm_call_id, position, url, title, domain) VALUES ($1, 1, 'https://guide.example/schools', 'Snowboard schools', 'guide.example')", [call]);
+  }
+  const status = finished ? "done" : state === "asking" ? "running" : state;
+  const { rows } = await pool.query<{ id: string }>(
+    `INSERT INTO free_check (domain, engine, locale, country, status, fail_reason, brand, category, question, llm_call_id, result, finished_at)
+     VALUES ('example.com', 'gemini', 'en', 'CH', $1, $2, $3, 'snowboard school', $4, $5, $6, CASE WHEN $1 IN ('done', 'failed') THEN now() END) RETURNING id`,
+    [status, state === "failed" ? "unknown_business" : null, finished ? "Example School" : null, state === "queued" || state === "failed" ? null : question, call, finished ? JSON.stringify({ brands }) : null],
+  );
+  return rows[0]!.id;
+}
+
+/** The engine's answer never comes: the check ends as core ends it. */
+export async function failFreeCheck(id: string): Promise<void> {
+  await pool.query("UPDATE free_check SET status = 'failed', fail_reason = 'engine_failed', finished_at = now() WHERE id = $1", [id]);
+}

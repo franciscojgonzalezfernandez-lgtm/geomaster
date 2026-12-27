@@ -10,7 +10,7 @@ Web owns the page, Turnstile and the visitor's IP; core owns the limits, the pro
 landing form ──▶ server action (web): Turnstile siteverify, client key = HMAC(IP)
                    └─▶ POST /v1/free-checks (core): reuse 24 h? limits? guard? ─▶ row `queued`
                          └─▶ virtual thread: SiteReader ─▶ question ─▶ engine + search ─▶ extractor ─▶ `done`
-result page /<locale>/check/<id> ──polls──▶ GET /v1/free-checks/{id}
+result page /<locale>/check/result/<id> ──polls──▶ GET /v1/free-checks/{id}
 ```
 
 ## Components and interfaces

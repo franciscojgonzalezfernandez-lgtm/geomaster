@@ -2,6 +2,7 @@ import type { components } from "@geomaster/api-contract";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { AnswerText } from "@/components/ui/answer-text";
 import { Badge, STRIPE, Tag } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icons";
 import { Count } from "@/components/ui/meter";
@@ -19,12 +20,6 @@ type Answer = components["schemas"]["AnswerView"];
 type Engine = "openai" | "gemini" | "claude";
 type Lang = "en" | "de" | "fr" | "es";
 type Topic = NonNullable<Answer["topic"]>;
-
-const MARK: Record<Kind, string> = {
-  own: "bg-you/20 text-fg underline decoration-you decoration-2 underline-offset-2",
-  competitor: "bg-rival-1/20 text-fg underline decoration-rival-1 decoration-dashed decoration-2 underline-offset-2",
-  untracked: "bg-panel-2 text-fg underline decoration-dotted underline-offset-2",
-};
 
 export default function AnswersPage({ params, searchParams }: PageProps<"/[locale]/projects/[id]/answers">) {
   return (
@@ -214,18 +209,7 @@ async function AnswerCard({ answer: a, engine, lang, topic }: { answer: Answer; 
         </div>
       </div>
       <p className="font-semibold">{a.promptText}</p>
-      <p className="text-sm leading-relaxed whitespace-pre-line text-fg">
-        {segments.map((s, i) =>
-          s.mark ? (
-            <mark key={i} title={`${s.mark.label} (${kindLabel(s.mark.kind)})`} className={`rounded-xs px-0.5 ${MARK[s.mark.kind]}`}>
-              {s.text}
-              <span className="sr-only"> ({kindLabel(s.mark.kind)})</span>
-            </mark>
-          ) : (
-            s.text
-          ),
-        )}
-      </p>
+      <AnswerText segments={segments} kindLabel={kindLabel} />
       {!analysed && <p className={ui.muted}>{t(a.extraction === "failed" ? "extraction.failed" : "extraction.pending")}</p>}
       {a.searchSuggestionsHtml ? (
         <SearchSuggestions html={a.searchSuggestionsHtml} />
