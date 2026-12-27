@@ -428,7 +428,12 @@
     "freeCheckSubject": "Free check: {domain} ({email})",
     "freeCheckHeading": "{email} checked {domain}",
     "freeCheckBody": "Free tool, {engine}. Page language: {language}. The email address is not confirmed.",
-    "freeCheckButton": "See the result"
+    "freeCheckButton": "See the result",
+    "checkResultSubject": "{engine} and {domain}: your result",
+    "checkResultQuestion": "We asked: “{question}”",
+    "checkResultBrands": "Brands in the answer, in order: {brands}",
+    "checkResultButton": "Read the full answer",
+    "checkResultNote": "You get this one email because somebody entered this address in the free check on GEOMASTER. If it was not you, ignore it."
   },
   "Theme": {
     "label": "Theme",

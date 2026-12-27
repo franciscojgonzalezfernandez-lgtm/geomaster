@@ -10,11 +10,12 @@ Gonzalez Fernandez Snowball Effect, Francisco Javier González Fernández, Josef
 - **Datos de los proyectos:** los dominios, prompts, competidores, idiomas y regiones que introduces, y las respuestas de IA, citas y métricas que producen nuestros escaneos. Se refieren a empresas; solo contienen datos personales si tú los introduces.
 - **Datos de facturación:** plan, intervalo de facturación, moneda, estado de la suscripción y la referencia de cliente de Stripe. Los datos de la tarjeta los trata Stripe y nunca llegan a nuestros servidores.
 - **Email:** enlaces de acceso y emails del servicio que te enviamos.
+- **Comprobación gratis:** el dominio y el email que escribes sin tener cuenta. Te enviamos el resultado y avisamos a nuestro equipo de quién ha probado la herramienta. El email no se guarda en nuestra base de datos: queda en nuestro buzón y en los registros de envío de nuestro proveedor de email. De tu dirección IP solo guardamos un hash con clave, para limitar el uso, durante 48 horas.
 - **Datos técnicos:** dirección IP, navegador, páginas solicitadas y registros de errores, para que el servicio funcione y sea seguro.
 
 ## Finalidades y base legal
 
-Usamos estos datos para prestar y cobrar el servicio que contratas (contrato, art. 6.1.b RGPD), para mantener el servicio seguro y operativo y medir nuestros propios costes (interés legítimo, art. 6.1.f RGPD) y para cumplir obligaciones contables y fiscales (obligación legal, art. 6.1.c RGPD). No vendemos datos personales ni los usamos para publicidad.
+Usamos estos datos para prestar y cobrar el servicio que contratas (contrato, art. 6.1.b RGPD), para mantener el servicio seguro y operativo y medir nuestros propios costes (interés legítimo, art. 6.1.f RGPD) para responder a tu comprobación gratis, hacerle seguimiento y protegerla de abusos (interés legítimo, art. 6.1.f RGPD) y para cumplir obligaciones contables y fiscales (obligación legal, art. 6.1.c RGPD). No vendemos datos personales ni los usamos para publicidad.
 
 ## Encargados del tratamiento
 
@@ -29,8 +30,9 @@ Trabajamos con estos proveedores, cada uno con un contrato de encargo del tratam
 - **OpenAI:** API de ChatGPT (EE. UU.)
 - **Anthropic:** API de Claude (EE. UU.)
 - **Langfuse:** Trazas técnicas de los escaneos, sin el texto de prompts ni respuestas (UE)
+- **Cloudflare:** Turnstile, que comprueba que una persona usa la comprobación gratis y recibe para ello tu dirección IP y datos del navegador (EE. UU.)
 
-Los proveedores de IA reciben los prompts de tus proyectos, no los datos de tu cuenta. Cuando los datos van a un país sin protección adecuada, nos basamos en las cláusulas contractuales tipo de la UE (reconocidas por el PFPDT suizo) o en el Swiss-US y EU-US Data Privacy Framework.
+Los proveedores de IA reciben los prompts de tus proyectos, no los datos de tu cuenta. En una comprobación gratis reciben la página de inicio pública del dominio y la pregunta, no tu email. Cuando los datos van a un país sin protección adecuada, nos basamos en las cláusulas contractuales tipo de la UE (reconocidas por el PFPDT suizo) o en el Swiss-US y EU-US Data Privacy Framework.
 
 ## Cookies
 
@@ -38,7 +40,7 @@ Solo usamos las cookies necesarias para iniciar sesión y para que el sitio func
 
 ## Cuánto tiempo guardamos los datos
 
-Los datos de la cuenta y de los proyectos se guardan mientras exista tu cuenta. Puedes borrar tu cuenta en los ajustes de la cuenta: sus datos se eliminan al momento del servicio y en 30 días de las copias de seguridad. Las respuestas de IA pueden quedar en una caché compartida, sin relación con tu cuenta. La ley suiza nos obliga a conservar los registros de facturación 10 años. Los registros técnicos se borran como máximo a los 90 días.
+Los datos de la cuenta y de los proyectos se guardan mientras exista tu cuenta. Puedes borrar tu cuenta en los ajustes de la cuenta: sus datos se eliminan al momento del servicio y en 30 días de las copias de seguridad. Las respuestas de IA pueden quedar en una caché compartida, sin relación con tu cuenta. La ley suiza nos obliga a conservar los registros de facturación 10 años. Los resultados de la comprobación gratis se borran a los 90 días; hasta entonces puede abrirlos cualquiera que tenga el enlace. Escríbenos y borramos tu email de nuestro buzón. Los registros técnicos se borran como máximo a los 90 días.
 
 ## Tus derechos
 

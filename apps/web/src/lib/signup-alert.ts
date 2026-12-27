@@ -53,7 +53,7 @@ export async function sendSignupAlert(signup: Signup): Promise<void> {
   await toOperators((locale) => signupAlertEmail(signup, locale, siteUrl()), `signup/${digest(signup.email)}`, `[signup-alert] ${signup.step} ${signup.email}`);
 }
 
-const digest = (email: string) => createHash("sha256").update(email.toLowerCase()).digest("hex").slice(0, 32);
+export const digest = (email: string) => createHash("sha256").update(email.toLowerCase()).digest("hex").slice(0, 32);
 
 /** One email to each operator, in their own language; a repeated `key` is delivered once in 24 hours. */
 async function toOperators(message: (locale: AppLocale) => Promise<EmailMessage>, key: string, logLine: string): Promise<void> {
@@ -100,6 +100,6 @@ export function alertSignup(signup: Signup): void {
   afterResponse(() => sendSignupAlert(signup));
 }
 
-function afterResponse(send: () => Promise<void>): void {
-  after(() => send().catch((e: unknown) => console.error(`[operator-alert] not sent: ${e instanceof Error ? e.message : String(e)}`)));
+export function afterResponse(send: () => Promise<void>): void {
+  after(() => send().catch((e: unknown) => console.error(`[after-response] not sent: ${e instanceof Error ? e.message : String(e)}`)));
 }
