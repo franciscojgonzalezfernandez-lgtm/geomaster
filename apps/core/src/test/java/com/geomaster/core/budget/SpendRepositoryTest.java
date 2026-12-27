@@ -62,7 +62,10 @@ class SpendRepositoryTest extends ApiTestSupport {
                 VALUES (:a, :p, 'index', 'fake', 0.001, 'ok', :t)
                 """).param("a", s.accountId()).param("p", project).param("t", at("2031-03-31T23:59:59Z")).update();
 
-        assertThat(spend.spendChf(MONTH, NEXT)).isEqualByComparingTo("0.073");
+        db.sql("INSERT INTO free_check (domain, engine, locale, country, cost_chf, created_at) VALUES ('x.ch', 'openai', 'de', 'CH', 0.004, :t)")
+                .param("t", at("2031-03-05T08:00:00Z")).update();
+
+        assertThat(spend.spendChf(MONTH, NEXT)).isEqualByComparingTo("0.077");
     }
 
     @Test

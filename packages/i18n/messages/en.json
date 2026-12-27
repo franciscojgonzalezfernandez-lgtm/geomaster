@@ -1292,7 +1292,8 @@
       "onboarding": "Onboarding",
       "recommendations": "Recommendation writing",
       "embeddings": "Embeddings",
-      "artifacts": "Artifacts"
+      "artifacts": "Artifacts",
+      "free_tool": "Free tool (question and analysis)"
     },
     "accounts": "Top accounts",
     "projects": "Top projects",

@@ -1,9 +1,16 @@
 package com.geomaster.core.freetool;
 
 import com.geomaster.core.budget.BudgetGuard;
+import com.geomaster.core.extraction.Extractor;
+import com.geomaster.core.observability.ScanTelemetry;
+import com.geomaster.core.onboarding.SiteReader;
 import com.geomaster.core.providers.CostCalculator;
+import com.geomaster.core.providers.ProviderAdapter;
+import com.geomaster.core.providers.ProvidersProperties;
 import com.geomaster.core.providers.claude.AnthropicClients;
 import com.geomaster.core.providers.claude.ClaudeAdapter;
+import com.geomaster.core.scan.LlmCallRepository;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -36,5 +43,16 @@ public class FreeToolConfig {
             throw new IllegalStateException("the free tool is enabled but ANTHROPIC_API_KEY is not set");
         }
         return new FreeQuestionWriter(new ClaudeAdapter(AnthropicClients.create(props.apiKey(), props.timeout())), props, costs);
+    }
+
+    /** Needs the extractor too: with the free tool on and the extractor off, core does not start. */
+    @Bean
+    @ConditionalOnProperty("geomaster.free-tool.question.enabled")
+    FreeCheckRunner freeCheckRunner(FreeCheckRepository checks, SiteReader site, FreeQuestionWriter questions,
+                                    ObjectProvider<ProviderAdapter> adapters, ProvidersProperties providers,
+                                    CostCalculator costs, LlmCallRepository calls, Extractor extractor,
+                                    ScanTelemetry telemetry, FreeToolProperties props) {
+        return new FreeCheckRunner(checks, domain -> site.read(domain).text(), questions, adapters.orderedStream().toList(),
+                providers, costs, calls, extractor, telemetry, props.timeout(), Clock.systemUTC());
     }
 }

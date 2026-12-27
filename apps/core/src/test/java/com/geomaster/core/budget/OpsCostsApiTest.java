@@ -75,18 +75,22 @@ class OpsCostsApiTest extends ApiTestSupport {
                 VALUES (:a, :p, 'prompt_suggestions', 'de', 'claude-sonnet-5-5', 0.03, 'test', 'ok', :t)
                 """).param("a", s.accountId()).param("p", project).param("t", at("2019-05-02T08:00:00Z")).update();
 
-        // 0.04 + 0.06 + 0.002 + 0.03 = 0.132; answers 2; per answer (0.10 + 0.002) / 2 = 0.051 > 0.05
+        db.sql("INSERT INTO free_check (domain, engine, locale, country, cost_chf, created_at) VALUES ('x.ch', 'gemini', 'de', 'CH', 0.004, :t)")
+                .param("t", at("2019-05-03T08:00:00Z")).update();
+
+        // 0.04 + 0.06 + 0.002 + 0.03 + 0.004 = 0.136; answers 2; per answer (0.10 + 0.002) / 2 = 0.051 > 0.05
         mvc.perform(get("/v1/ops/costs?month=2019-05").header("Authorization", opsToken(s)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.month").value("2019-05"))
-                .andExpect(jsonPath("$.spendChf").value(0.132))
+                .andExpect(jsonPath("$.spendChf").value(0.136))
                 .andExpect(jsonPath("$.answers").value(2))
                 .andExpect(jsonPath("$.costPerAnswerChf").value(0.051))
                 .andExpect(jsonPath("$.targetCostPerAnswerChf").value(0.05))
                 .andExpect(jsonPath("$.aboveTarget").value(true))
                 .andExpect(jsonPath("$.byPurpose[?(@.key == 'scan_answers')].calls").value(hasItem(2)))
                 .andExpect(jsonPath("$.byPurpose[?(@.key == 'onboarding')].costChf").value(hasItem(0.03)))
-                .andExpect(jsonPath("$.byProvider[?(@.key == 'claude')].costChf").value(hasItem(0.032)))
+                .andExpect(jsonPath("$.byPurpose[?(@.key == 'free_tool')].costChf").value(hasItem(0.004)))
+                .andExpect(jsonPath("$.byProvider[?(@.key == 'claude')].costChf").value(hasItem(0.036)))
                 .andExpect(jsonPath("$.byProvider[?(@.key == 'gemini')].calls").value(hasItem(1)))
                 .andExpect(jsonPath("$.forecast.fixedCostsChf").value(100))
                 .andExpect(jsonPath("$.forecast.level").value("NORMAL"))
