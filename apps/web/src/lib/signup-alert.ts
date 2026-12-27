@@ -50,20 +50,56 @@ const isKnown = async (email: string) => (await db.query("SELECT 1 FROM app_user
  */
 export async function sendSignupAlert(signup: Signup): Promise<void> {
   if (signup.step === "link_requested" && (await isKnown(signup.email))) return;
+  await toOperators((locale) => signupAlertEmail(signup, locale, siteUrl()), `signup/${digest(signup.email)}`, `[signup-alert] ${signup.step} ${signup.email}`);
+}
+
+const digest = (email: string) => createHash("sha256").update(email.toLowerCase()).digest("hex").slice(0, 32);
+
+/** One email to each operator, in their own language; a repeated `key` is delivered once in 24 hours. */
+async function toOperators(message: (locale: AppLocale) => Promise<EmailMessage>, key: string, logLine: string): Promise<void> {
   const operators = opsEmails();
   if (operators.length === 0) console.warn("[signup-alert] OPS_EMAILS is not set: nobody is told about new sign-ups");
-  const person = createHash("sha256").update(signup.email.toLowerCase()).digest("hex").slice(0, 32);
   for (const operator of operators) {
     const stored = await userLocale(operator);
-    const message = await signupAlertEmail(signup, isAppLocale(stored) ? stored : routing.defaultLocale, siteUrl());
-    const recipient = createHash("sha256").update(operator).digest("hex").slice(0, 16);
-    await sendEmail(operator, message, `[signup-alert] ${signup.step} ${signup.email}`, { idempotencyKey: `signup/${person}/${recipient}` });
+    await sendEmail(operator, await message(isAppLocale(stored) ? stored : routing.defaultLocale), logLine, { idempotencyKey: `${key}/${digest(operator)}` });
   }
 }
 
+export interface FreeCheckLead {
+  email: string;
+  domain: string;
+  /** Product name, as the visitor sees it. */
+  engine: string;
+  locale: AppLocale;
+  checkId: string;
+}
+
+/** Who tried the free tool, with what, and the link to their result (free-tool REQ-17). */
+export async function freeCheckAlertEmail(lead: FreeCheckLead, locale: AppLocale, base: string): Promise<EmailMessage> {
+  const t = createTranslator({ locale, messages: await loadMessages(locale), namespace: "Email" });
+  const { email, domain, engine } = lead;
+  const language = new Intl.DisplayNames([locale], { type: "language" }).of(lead.locale) ?? lead.locale;
+  const heading = t("freeCheckHeading", { email, domain });
+  const body = t("freeCheckBody", { engine, language });
+  const url = `${base}/${lead.locale}/check/result/${lead.checkId}`;
+  return {
+    subject: t("freeCheckSubject", { domain, email }),
+    html: emailHtml(locale, { heading, body: emailParagraph(body), button: { label: t("freeCheckButton"), url } }),
+    text: `${heading}\n\n${body}\n\n${url}`,
+  };
+}
+
+const sendFreeCheckAlert = (lead: FreeCheckLead): Promise<void> =>
+  toOperators((locale) => freeCheckAlertEmail(lead, locale, siteUrl()), `free-check/${lead.checkId}/${digest(lead.email)}`, `[free-check-alert] ${lead.domain} ${lead.email}`);
+
+/** Tells the operators after the response; the address is not stored anywhere else. */
+export const alertFreeCheck = (lead: FreeCheckLead): void => afterResponse(() => sendFreeCheckAlert(lead));
+
 /** Sends the alert after the response: a failure is logged and never delays or breaks the sign-in. */
 export function alertSignup(signup: Signup): void {
-  after(() =>
-    sendSignupAlert(signup).catch((e: unknown) => console.error(`[signup-alert] not sent: ${e instanceof Error ? e.message : String(e)}`)),
-  );
+  afterResponse(() => sendSignupAlert(signup));
+}
+
+function afterResponse(send: () => Promise<void>): void {
+  after(() => send().catch((e: unknown) => console.error(`[operator-alert] not sent: ${e instanceof Error ? e.message : String(e)}`)));
 }

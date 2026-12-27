@@ -5,7 +5,7 @@ vi.mock("@/lib/db", () => ({ db: { query } }));
 vi.mock("@/lib/email", async (original) => ({ ...(await original<object>()), sendEmail }));
 
 import { opsEmails } from "@/lib/ops";
-import { sendSignupAlert, signupAlertEmail } from "@/lib/signup-alert";
+import { freeCheckAlertEmail, sendSignupAlert, signupAlertEmail } from "@/lib/signup-alert";
 
 const signup = { email: "ana@example.com", step: "link_requested", locale: "de" } as const;
 
@@ -52,5 +52,15 @@ describe("sign-up alert (accounts-projects REQ-22)", () => {
     expect(sendEmail).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledOnce();
     expect(opsEmails()).toEqual([]);
+  });
+});
+
+describe("free-check notice (free-tool REQ-17)", () => {
+  it("says who checked what and links the result in the visitor's language", async () => {
+    const mail = await freeCheckAlertEmail({ email: "ana@example.com", domain: "<b>x.ch", engine: "Gemini", locale: "fr", checkId: "id-1" }, "es", "https://x.test");
+    expect(mail.subject).toBe("Comprobación gratis: <b>x.ch (ana@example.com)");
+    expect(mail.text).toContain("Herramienta gratis, Gemini. Idioma de la página: francés.");
+    expect(mail.text).toContain("https://x.test/fr/check/result/id-1");
+    expect(mail.html).not.toContain("<b>x.ch");
   });
 });
