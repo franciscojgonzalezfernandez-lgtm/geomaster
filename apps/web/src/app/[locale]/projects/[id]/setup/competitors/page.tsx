@@ -71,7 +71,7 @@ async function SetupCompetitors({ params }: { params: Promise<{ id: string }> })
   const next = `/projects/${id}/setup/scan`;
   const manual = <CompetitorForm action={addCompetitor.bind(null, locale, id)} full={full} />;
   return (
-    <ProjectFrame locale={locale} project={project.data} scans={scans.data} current="competitors">
+    <ProjectFrame locale={locale} project={project.data} scans={scans.data} current="competitors" scanNow={false}>
       <section aria-labelledby="setup-heading" className={`${ui.card} flex max-w-3xl flex-col gap-6 p-6`}>
         <SetupSteps current="competitors" />
         <div className="flex flex-col gap-2">

@@ -27,3 +27,4 @@ recorded fixtures).
 - [x] T15 — Web: a finished scan with failures shows its results with a note ("N answers missing, retried automatically") and a "Retry failed answers" button, in EN/DE/FR/ES. (REQ-20)
 - [x] T16 — Out-of-credit answers: `V18__scan_unit_fail_kind.sql`, `ProviderException.outOfCredit`, repair on proof of credit or a daily probe,
       `ScanView.retry`; web notes worded by it in EN/DE/FR/ES; contract regenerated. (REQ-22)
+- [x] T17 — Web: "Scan now" in the header of every project view, with the date of the next automatic scan or the plan's limit, in EN/DE/FR/ES. (REQ-23)

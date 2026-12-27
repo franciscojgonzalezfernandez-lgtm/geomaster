@@ -73,7 +73,7 @@ async function SetupScan({ params }: { params: Promise<{ id: string }> }) {
   const rivals = brands.data?.competitors?.length ?? 0;
   const running = scans.data.some((s) => isActiveScan(s.status));
   return (
-    <ProjectFrame locale={locale} project={project.data} scans={scans.data} current="overview">
+    <ProjectFrame locale={locale} project={project.data} scans={scans.data} current="overview" scanNow={false}>
       <section aria-labelledby="setup-heading" className={`${ui.card} flex max-w-3xl flex-col gap-6 p-6`}>
         <SetupSteps current="scan" />
         <div className="flex flex-col gap-2">
