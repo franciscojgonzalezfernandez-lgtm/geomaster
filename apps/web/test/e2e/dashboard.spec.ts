@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { signIn, uniqueEmail } from "./auth";
-import { closeDb, seedAudit, seedInferredProfile, seedRecommendation, seedScoredProject } from "./db";
+import { ageScans, closeDb, seedAudit, seedInferredProfile, seedRecommendation, seedScoredProject, seedSubscription } from "./db";
 
 test.afterAll(closeDb);
 
@@ -48,7 +48,8 @@ async function checkRail(page: Page) {
 
 test("seeded Overview, drill-down to a Gemini answer with search suggestions, axe (dashboard T10)", async ({ page }) => {
   const domain = `dash-${Date.now()}-${Math.floor(Math.random() * 1e4)}.ch`;
-  await signIn(page, "en", uniqueEmail("dash"));
+  const email = uniqueEmail("dash");
+  await signIn(page, "en", email);
   await page.getByRole("link", { name: "New project" }).click();
   await page.getByLabel("Domain").fill(domain);
   await page.getByRole("button", { name: "Create project" }).click();
@@ -119,6 +120,21 @@ test("seeded Overview, drill-down to a Gemini answer with search suggestions, ax
   await expect(page.getByText("Saved. New prompt suggestions will use it.")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Category")).toHaveValue("Snowboard and ski school");
+
+  // "Scan now" sits in the header of every view and says why it is not available yet (scan-engine REQ-23).
+  const scanNow = page.getByRole("button", { name: "Scan now" });
+  await expect(scanNow).toBeDisabled();
+  await expect(scanNow).toHaveAccessibleDescription(/Your plan includes one scan per project/);
+  await seedSubscription(email, "pro");
+  await page.goto(`/en/projects/${seeded.projectId}/cited`);
+  await expect(scanNow).toBeDisabled();
+  await expect(scanNow).toHaveAccessibleDescription(/^Next automatic scan: \w+day, /);
+  await checkA11y(page);
+  await ageScans(seeded.projectId, 8);
+  await page.goto(`/en/projects/${seeded.projectId}`);
+  await scanNow.click();
+  // No engine is enabled here, so core refuses and says why next to the button.
+  await expect(page.locator("#scan-error")).toHaveText("No AI engine is available for your plan right now.");
 });
 
 test("seeded recommendation: Opportunities, detail, status change, axe (recommendations T8)", async ({ page }) => {

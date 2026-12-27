@@ -109,6 +109,11 @@ export async function magicLinkFromLog(email: string): Promise<string> {
   throw new Error(`no magic link logged for ${email}`);
 }
 
+/** Moves the project's scans back in time, so the plan's weekly interval has passed. */
+export async function ageScans(projectId: string, days: number): Promise<void> {
+  await pool.query("UPDATE scan SET created_at = created_at - make_interval(days => $2) WHERE project_id = $1", [projectId, days]);
+}
+
 /** Ids of a seeded scored project (see {@link seedScoredProject}). */
 export type Seeded = { projectId: string; ownName: string; rivalName: string };
 
