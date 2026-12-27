@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { serviceTokenClaims, TOKEN_TTL_SECONDS } from "@/lib/token-claims";
+import { freeToolClaims, serviceTokenClaims, TOKEN_TTL_SECONDS } from "@/lib/token-claims";
 
 const NOW = Date.UTC(2026, 10, 23, 12, 0, 0, 750);
 const USER = "6f1d2c3b-0000-4000-8000-000000000001";
@@ -26,6 +26,11 @@ describe("service token claims (ADR-0017)", () => {
     expect(claims).not.toHaveProperty("acct");
     expect(claims).not.toHaveProperty("plan");
     expect(claims.sub).toBe(USER);
+  });
+
+  it("names no user or account for the free tool", () => {
+    const iat = Math.floor(NOW / 1000);
+    expect(freeToolClaims(NOW)).toEqual({ iat, exp: iat + 60, scope: "free_tool" });
   });
 
   it("uses whole seconds", () => {

@@ -35,6 +35,12 @@ public class FreeToolConfig {
         return new FreeChecks(checks, props, budget, new TransactionTemplate(tx), Clock.systemUTC());
     }
 
+    @Bean
+    FreeCheckService freeCheckService(FreeChecks checks, FreeCheckRepository repository, ObjectProvider<FreeCheckRunner> runner,
+                                      FreeToolProperties props) {
+        return new FreeCheckService(checks, repository, runner, props, Clock.systemUTC());
+    }
+
     /** Only where the free tool is on ({@code FREE_TOOL_ENABLED}, default off; REQ-13). */
     @Bean
     @ConditionalOnProperty("geomaster.free-tool.question.enabled")

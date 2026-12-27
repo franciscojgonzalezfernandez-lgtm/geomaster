@@ -27,10 +27,12 @@ public final class ServiceTokenVerifier {
      * The verified identity carried by a service token. {@code accountId} and {@code planId} are
      * {@code null} only on a provisioning token, minted before the user's first account exists
      * (REQ-2); {@link ServiceTokenFilter} accepts such a token only on {@code POST /v1/users/me}.
+     * {@code freeTool} marks a token for an anonymous visitor (free-tool T4): it has no user and no
+     * account, and opens {@code /v1/free-checks} only.
      */
-    public record VerifiedToken(UUID userId, UUID accountId, String planId, boolean ops) {
+    public record VerifiedToken(UUID userId, UUID accountId, String planId, boolean ops, boolean freeTool) {
         public VerifiedToken(UUID userId, UUID accountId, String planId) {
-            this(userId, accountId, planId, false);
+            this(userId, accountId, planId, false, false);
         }
 
         public boolean hasAccount() {
@@ -40,6 +42,8 @@ public final class ServiceTokenVerifier {
 
     /** Scope that opens the operator backoffice. */
     public static final String OPS_SCOPE = "ops";
+    /** Scope of the anonymous check; it is the token's only scope and excludes {@code acct}. */
+    public static final String FREE_TOOL_SCOPE = "free_tool";
 
     private final ServiceTokenProperties props;
     private final SigningKeys keys;
@@ -83,13 +87,19 @@ public final class ServiceTokenVerifier {
         if (claims.getAudience() == null || !claims.getAudience().contains(props.audience())) {
             throw new InvalidServiceTokenException("wrong audience");
         }
-        UUID userId = uuidClaim(claims.getSubject(), "sub");
         String acct = stringClaim(claims, "acct");
+        if (hasScope(stringClaim(claims, "scope"), FREE_TOOL_SCOPE)) {
+            if (acct != null) {
+                throw new InvalidServiceTokenException("free_tool token with an account");
+            }
+            return new VerifiedToken(null, null, null, false, true);
+        }
+        UUID userId = uuidClaim(claims.getSubject(), "sub");
         if (acct == null) {
             return new VerifiedToken(userId, null, null); // provisioning token (first sign-in)
         }
         return new VerifiedToken(userId, uuidClaim(acct, "acct"), requireText(stringClaim(claims, "plan"), "plan"),
-                hasScope(stringClaim(claims, "scope"), OPS_SCOPE));
+                hasScope(stringClaim(claims, "scope"), OPS_SCOPE), false);
     }
 
     static boolean hasScope(String scope, String wanted) {

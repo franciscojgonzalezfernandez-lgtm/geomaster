@@ -85,6 +85,15 @@ public class ApiExceptionHandler {
         return p;
     }
 
+    /** free-tool REQ-10, REQ-11: a cap resets within a day (429); paused or disabled does not depend on the visitor (409). */
+    @ExceptionHandler(com.geomaster.core.freetool.FreeCheckRefusedException.class)
+    ProblemDetail freeCheckRefused(com.geomaster.core.freetool.FreeCheckRefusedException e) {
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(e.limit() ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.CONFLICT, e.getMessage());
+        p.setTitle("Free check not started");
+        p.setProperty("reason", e.reason());
+        return p;
+    }
+
     /** onboarding-agent REQ-11: no suggestion could be produced; nothing was stored. */
     @ExceptionHandler(SuggestionsUnavailableException.class)
     ProblemDetail suggestionsUnavailable(SuggestionsUnavailableException e) {

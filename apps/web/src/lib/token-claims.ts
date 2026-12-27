@@ -2,12 +2,13 @@
 export const TOKEN_TTL_SECONDS = 60;
 
 export type ServiceTokenClaims = {
-  sub: string;
+  /** The user; missing only on the free tool's token. */
+  sub?: string;
   iat: number;
   exp: number;
   acct?: string;
   plan?: string;
-  /** `ops` for operator emails only (budget-guard-backoffice REQ-11). */
+  /** `ops` for operator emails only (budget-guard-backoffice REQ-11); `free_tool` for an anonymous check. */
   scope?: string;
 };
 
@@ -29,4 +30,10 @@ export function serviceTokenClaims(
     if (ops) claims.scope = "ops";
   }
   return claims;
+}
+
+/** Claims for an anonymous visitor (free-tool T4): no user, no account; core accepts it on `/v1/free-checks` only. */
+export function freeToolClaims(nowMs: number = Date.now()): ServiceTokenClaims {
+  const iat = Math.floor(nowMs / 1000);
+  return { iat, exp: iat + TOKEN_TTL_SECONDS, scope: "free_tool" };
 }
