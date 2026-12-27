@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["brand", "category", "question"],
+  "properties": {
+    "brand": { "type": "string", "description": "Brand name without legal form, or an empty string." },
+    "category": { "type": "string", "description": "Kind of business in a few words, or an empty string." },
+    "question": { "type": "string", "description": "One category question that names no brand, or an empty string." }
+  }
+}
