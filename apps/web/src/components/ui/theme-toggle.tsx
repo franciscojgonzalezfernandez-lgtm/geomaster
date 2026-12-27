@@ -59,7 +59,7 @@ export function ThemeToggle() {
           aria-label={t(option)}
           title={t(option)}
           onClick={() => write(option)}
-          className="grid size-8 place-items-center rounded-[4px] text-fg-3 transition-colors duration-150 hover:text-fg aria-pressed:bg-panel-2 aria-pressed:text-fg"
+          className="grid size-8 max-[400px]:size-7 place-items-center rounded-[4px] text-fg-3 transition-colors duration-150 hover:text-fg aria-pressed:bg-panel-2 aria-pressed:text-fg"
         >
           <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {ICONS[option]}

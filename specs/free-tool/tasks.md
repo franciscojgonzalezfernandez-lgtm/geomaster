@@ -9,4 +9,5 @@
 - [x] T5 — Web: 12 landings, form with Turnstile and a required email, notice to the operators, refusals, sitemap and `hreflang`; hidden until switched on. (REQ-1..REQ-4, REQ-10, REQ-11, REQ-13, REQ-17)
 - [x] T6 — Web: result page with progress, highlights, sources, suggestions, sample note and Open Graph image. (REQ-6..REQ-8, REQ-14)
 - [x] T7 — Web: send the result by email once; the free tool, the email address and Cloudflare in the privacy policy (EN, DE, FR, ES). (REQ-15, REQ-17)
-- [ ] T8 — 🔑 Owner: Turnstile keys in Vercel. Then enable in production (`FREE_TOOL_ENABLED` in core, then `NEXT_PUBLIC_FREE_TOOL=true` in web and redeploy), link from the header and the blog, check one result per engine and record its cost and time here. (REQ-8, REQ-12, REQ-13)
+- [x] T8a — Web: link the check from the header, the footer (phones) and the blog articles, shown only where the free tool is published. (REQ-13)
+- [ ] T8 — 🔑 Owner: Turnstile keys in Vercel (saved 2026-12-27). Then enable in production (`FREE_TOOL_ENABLED` in core, then `NEXT_PUBLIC_FREE_TOOL=true` in web and redeploy), check one result per engine and record its cost and time here. (REQ-8, REQ-12, REQ-13)

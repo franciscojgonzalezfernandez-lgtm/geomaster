@@ -72,6 +72,7 @@
     "compare": "Compare",
     "glossary": "Glossary",
     "main": "Main",
+    "check": "Free check",
     "pricing": "Pricing",
     "billing": "Billing",
     "settings": "Settings",
@@ -753,6 +754,7 @@
     "keepReading": "Keep reading",
     "ctaTitle": "Does AI name your brand?",
     "ctaText": "GEOMASTER asks ChatGPT, Gemini and Claude your customers' questions every week, in four languages, and shows how often they name you, with its range.",
+    "ctaCheck": "Ask ChatGPT one question, free",
     "ctaButton": "Measure my odds",
     "clusters": {
       "fundamentals": {

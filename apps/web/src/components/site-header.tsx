@@ -9,6 +9,7 @@ import { ui } from "@/components/ui/styles";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Link } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
+import { freeToolPublished } from "@/lib/free-tool/engines";
 
 /** Header of the public pages (landing, blog). `localePaths`: per-locale URLs of this page when its slug is translated. */
 export async function SiteHeader({ localePaths }: { localePaths?: Partial<Record<AppLocale, string>> } = {}) {
@@ -17,11 +18,16 @@ export async function SiteHeader({ localePaths }: { localePaths?: Partial<Record
   const paths = localePaths && (Object.fromEntries(routing.locales.map((l) => [l, localePaths[l] ?? `/${l}/blog`])) as Record<AppLocale, string>);
   return (
     <HideOnScroll>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 px-3 sm:gap-3 sm:px-6">
         <Link href="/" aria-label="GEOMASTER">
           <Logo />
         </Link>
-        <nav className="ml-4 hidden gap-5 text-sm font-semibold text-fg-2 sm:flex" aria-label={tNav("main")}>
+        <nav className="ml-4 hidden gap-5 text-sm font-semibold text-fg-2 md:flex" aria-label={tNav("main")}>
+          {freeToolPublished() && (
+            <Link href="/check/chatgpt" className={`hover:text-fg ${ui.link}`}>
+              {tNav("check")}
+            </Link>
+          )}
           <Link href="/pricing" className={`hover:text-fg ${ui.link}`}>
             {tNav("pricing")}
           </Link>
@@ -29,7 +35,7 @@ export async function SiteHeader({ localePaths }: { localePaths?: Partial<Record
             {tNav("blog")}
           </Link>
         </nav>
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+        <div className="ml-auto flex items-center gap-1 sm:gap-3">
           <ThemeToggle />
           <Suspense fallback={<span className="w-24" aria-hidden />}>
             <LocaleSwitcher paths={paths} />
