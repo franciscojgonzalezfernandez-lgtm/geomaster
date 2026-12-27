@@ -204,9 +204,9 @@ Cada requisito lleva un identificador estable y la fase en que entra (B = beta, 
 ### Herramienta gratis
 
 - **FR-FREE-01 (L)** 12 landings localizadas: "¿Aparece mi marca en ChatGPT / Gemini / Claude?" × EN, DE, FR, ES.
-- **FR-FREE-02 (L)** Sin registro: el usuario introduce su dominio; el sistema genera una pregunta real de su categoría, la lanza en vivo y muestra pregunta, respuesta literal con menciones resaltadas, si aparece y qué marcas nombra.
+- **FR-FREE-02 (L)** Sin registro, pero con email obligatorio (aunque no esté confirmado): el usuario introduce su dominio y su email; el sistema genera una pregunta real de su categoría, la lanza en vivo y muestra pregunta, respuesta literal con menciones resaltadas, si aparece y qué marcas nombra.
 - **FR-FREE-03 (L)** Explica que una consulta es una muestra con margen de error y lleva al escaneo Free.
-- **FR-FREE-04 (L)** Resultado compartible con URL propia e imagen OG; email opcional para recibir el informe.
+- **FR-FREE-04 (L)** Resultado compartible con URL propia e imagen OG; el informe se envía al email del visitante y el operador recibe un aviso con quién lo ha probado.
 - **FR-FREE-05 (L)** Protección anti-abuso con Cloudflare Turnstile y límite por IP y por dominio.
 
 ### Blog
